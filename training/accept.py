@@ -39,6 +39,7 @@ def check(model, run, bundle):
     keys = [(row["variant"], row["kind"]) for row in guest if row.get("mode") == "auto" and "passed" in row]
     if set(keys) != expected or len(keys) != len(expected) or len(guest) != len(expected):
         raise ValueError("VM log does not contain exactly the eight automatic export verdicts")
+    guest_by_case = {(row["variant"], row["kind"]): row for row in guest}
     fixtures = ROOT / "work/pilot-kit/check-ocr-challenge.py"
     environment = {**os.environ, "REDACTOR_PILOT_BUNDLE": str(bundle)}
     python = bundle / "runtime/python/python.exe"
@@ -48,6 +49,9 @@ def check(model, run, bundle):
         verdict = json.loads(subprocess.check_output(
             [python, "-B", fixtures, variant, kind, output], text=True, env=environment,
         ))
+        record = guest_by_case[variant, kind]
+        if "modelStatuses" in record:
+            verdict["modelStatuses"] = record["modelStatuses"]
         results.append({"variant": variant, "kind": kind, **verdict})
     passed = "FULL CHECK EXIT 0" in log and all(
         row["passed"] and row["emailCoverage"] == 1 for row in [*guest, *results]

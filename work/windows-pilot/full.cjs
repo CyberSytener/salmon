@@ -37,11 +37,24 @@ async function exportAndCheck(page, variant, kind, mode, details) {
             await ready(page, manual);
             const suite = challenges ? "Challenges" : "Cases";
             const name = challenges && kind === "photo" ? "photo.jpg" : fileNames[kind];
-            await page.locator("#file").setInputFiles(path.join(bundle, "Pilot", suite, variant, name));
-            await page.waitForFunction(() => !document.querySelector("#editor").hidden &&
-              !document.querySelector("#download").disabled, null, { timeout: 420000 });
+            const scans = [];
+            const recordScan = (response) => {
+              if (new URL(response.url()).pathname.startsWith("/api/scan/")) {
+                scans.push(response.json().then(result => result.model).catch(() => "error"));
+              }
+            };
+            page.on("response", recordScan);
+            let modelStatuses;
+            try {
+              await page.locator("#file").setInputFiles(path.join(bundle, "Pilot", suite, variant, name));
+              await page.waitForFunction(() => !document.querySelector("#editor").hidden &&
+                !document.querySelector("#download").disabled, null, { timeout: 420000 });
+              modelStatuses = await Promise.all(scans);
+            } finally {
+              page.off("response", recordScan);
+            }
             const findings = await page.evaluate(() => state.findings.length);
-            if (!manual) await exportAndCheck(page, variant, kind, "auto", { findings });
+            if (!manual) await exportAndCheck(page, variant, kind, "auto", { findings, modelStatuses });
             if (automatic) continue;
             const corrections = await review(page, kind, variant);
             await exportAndCheck(page, variant, kind, manual ? "manual" : "reviewed", { findings, corrections });

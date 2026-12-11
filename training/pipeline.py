@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -108,7 +109,7 @@ def train(args):
     if args.output.exists():
         raise FileExistsError(args.output)
     import torch
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from peft import LoraConfig, get_peft_model
     from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig,
                               DataCollatorForSeq2Seq, Trainer, TrainingArguments, set_seed)
 
@@ -131,7 +132,8 @@ def train(args):
         ))
     model = AutoModelForCausalLM.from_pretrained(args.base, **options)
     if cuda:
-        model = prepare_model_for_kbit_training(model)
+        # Keep frozen embeddings and the output head in the load dtype on small GPUs.
+        model.requires_grad_(False)
     model.config.use_cache = False
     model = get_peft_model(model, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
                                            target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))
@@ -142,13 +144,16 @@ def train(args):
                           output_dir=str(args.output / "trainer"), num_train_epochs=args.epochs,
                           max_steps=args.max_steps, per_device_train_batch_size=1,
                           per_device_eval_batch_size=1, gradient_accumulation_steps=args.accumulate,
-                          learning_rate=2e-4, eval_strategy="no", save_strategy="no",
-                          gradient_checkpointing=cuda, optim="paged_adamw_8bit" if cuda else "adamw_torch",
+                          learning_rate=args.learning_rate, eval_strategy="no", save_strategy="no",
+                          gradient_checkpointing=cuda, gradient_checkpointing_kwargs={"use_reentrant": False},
+                          optim="adamw_torch",
                           bf16=cuda and dtype == torch.bfloat16, fp16=cuda and dtype == torch.float16,
                           use_cpu=not cuda, report_to=[], logging_steps=1, seed=42, label_names=["labels"],
                       ))
     trained = trainer.train()
     evaluated = trainer.evaluate()
+    if not math.isfinite(evaluated["eval_loss"]):
+        raise ValueError("Validation loss is not finite")
     model.save_pretrained(args.output / "adapter", safe_serialization=True)
     tokenizer.save_pretrained(args.output / "adapter")
     source = args.base / "salmon-base.json"
@@ -156,7 +161,8 @@ def train(args):
         "base_files": hashes, "base_source": json.loads(source.read_text()) if source.exists() else None,
         "train_sha256": sha256(args.train_data), "validation_sha256": sha256(args.validation_data),
         "train_examples": len(training), "validation_examples": len(validation), "device": args.device,
-        "steps": trained.global_step, "eval_loss": evaluated["eval_loss"], "max_length": args.max_length,
+        "learning_rate": args.learning_rate, "accumulate": args.accumulate, "steps": trained.global_step,
+        "eval_loss": evaluated["eval_loss"], "max_length": args.max_length, "seed": 42,
     })
 
 
@@ -204,6 +210,7 @@ if __name__ == "__main__":
     command.add_argument("--epochs", default=1, type=int)
     command.add_argument("--max-steps", default=-1, type=int)
     command.add_argument("--accumulate", default=8, type=int)
+    command.add_argument("--learning-rate", default=2e-4, type=float)
     command.set_defaults(run_command=train)
     command = commands.add_parser("export")
     for option in ("base", "run", "llama-cpp", "quantizer", "output"):
@@ -211,6 +218,7 @@ if __name__ == "__main__":
     command.set_defaults(run_command=export)
     args = parser.parse_args()
     if args.run_command is train and (min(args.max_length, args.epochs, args.accumulate) < 1
+                                      or not math.isfinite(args.learning_rate) or args.learning_rate <= 0
                                       or args.max_steps < -1 or args.max_steps == 0):
         parser.error("training lengths and batch settings must be positive")
     args.run_command(args)
