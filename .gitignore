@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+node_modules/
+*.gguf
+*.qcow2
+*.vhdx
+*.iso
+.env
+guest-login.txt
+Autounattend.xml
+**/Pilot/Results/pilot-*.csv
+**/pilot/Results/pilot-*.csv
+/work/llama/
+/work/ffmpeg/
+/work/windows-build/
+/outputs/Redactor Windows/runtime/
+/outputs/Redactor Windows/resources/

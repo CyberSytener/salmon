@@ -1,0 +1,15 @@
+﻿Windows full check 2026-12-11T18:15:54.1076182+01:00 adapters=0 default-routes=0
+Candidate server SHA256=176E3BE498AD18A9CF434BC58278E38BAD33ACDA720B775EB847DCE6175FBCB4, automatic exports only
+Candidate media.py SHA256=0C59A94E84C5938E6D1EED7A27C8A553DDDEAEFF31C961A4BCB2D8B0284D41CF
+Candidate app.js SHA256=90C1C39C1BAEB0395AE41A1B5F94205E30C6668A28DE2ABC3BC89A0AF36067E2
+OCR challenges: small, skew, faded, mixed
+DeepSeek ready on CPU
+{"variant":"small","kind":"pdf","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"faded","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"small","kind":"photo","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"photo","mode":"auto","findings":3,"passed":true,"issues":[],"emailCoverage":1,"labelPreservation":1}
+{"variant":"faded","kind":"photo","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"photo","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+FULL CHECK EXIT 0

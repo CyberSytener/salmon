@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Таймер пилота</title>
+  <style>
+    :root{font:16px "Segoe UI",sans-serif;color:#18253a;background:#eef2f7;--line:#d6dfea;--accent:#304eb5}
+    *{box-sizing:border-box}
+    body{margin:0}
+    header{background:#18253a;color:white;padding:19px clamp(16px,5vw,55px)}
+    h1,h2,p{margin:0}
+    h1{font-size:1.35rem}
+    h2{font-size:1.03rem}
+    main{max-width:1120px;margin:auto;padding:clamp(12px,3vw,30px);display:grid;gap:14px}
+    section{min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:17px}
+    .setup,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+    label{display:grid;gap:4px;font-size:.85rem;color:#40516a}
+    input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:white;padding:9px}
+    button{cursor:pointer;font-weight:600}
+    button:hover:not(:disabled){border-color:var(--accent)}
+    button:disabled{opacity:.5;cursor:default}
+    button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #6482e6;outline-offset:2px}
+    .primary{background:var(--accent);color:white;border-color:var(--accent)}
+    .quiet{color:#485b75;font-size:.88rem;line-height:1.5}
+    .section-head{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+    .table-box{overflow:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #e4ebf3;white-space:nowrap}
+    th{background:#edf2f8;color:#40516a;font-size:.84rem}
+    td{font-size:.91rem}
+    tr.running{background:#edf3ff}
+    .seconds{font-variant-numeric:tabular-nums}
+    a{color:#304ba2}
+    #notice{margin-top:8px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header><h1>Таймер пилота</h1></header>
+<main>
+  <section>
+    <div class="section-head">
+      <h2>Параметры сессии</h2>
+      <a href="http://127.0.0.1:8870/" target="_blank" rel="noopener">Открыть редактор ↗</a>
+    </div>
+    <div class="setup">
+      <label>Код участника <input id="participant" maxlength="24" placeholder="P01" autocomplete="off"></label>
+      <label>Схема прохождения <select id="scheme">
+        <option value="1">1. Вручную A → поиск B</option><option value="2">2. Поиск A → вручную B</option>
+        <option value="3">3. Вручную B → поиск A</option><option value="4">4. Поиск B → вручную A</option>
+      </select></label>
+      <label>Где работает DeepSeek <select id="compute">
+        <option value="gpu">GPU</option><option value="cpu">CPU</option>
+      </select></label>
+      <label>Среда <select id="environment">
+        <option value="native">Физический ПК</option><option value="sandbox">Песочница</option>
+      </select></label>
+      <button id="reset">Новая сессия</button>
+    </div>
+    <p class="quiet" id="notice" role="status">Подготовьте профиль режима до старта. Засекайте время от открытия исходника до проверки скачанной копии.</p>
+  </section>
+  <section>
+    <div class="section-head">
+      <h2>Задания</h2>
+      <button id="download" class="primary" disabled>Скачать журнал CSV</button>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>Режим</th><th>Исходник</th><th>Время</th><th>Таймер</th><th>Итог проверки</th></tr></thead>
+        <tbody id="tasks"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const storageKey = "redactor-pilot-v1";
+const formats = [["pdf", "document.pdf"], ["photo", "photo.png"], ["video", "video.mp4"]];
+const schemes = {
+  "1": [["manual", "A"], ["assisted", "B"]],
+  "2": [["assisted", "A"], ["manual", "B"]],
+  "3": [["manual", "B"], ["assisted", "A"]],
+  "4": [["assisted", "B"], ["manual", "A"]],
+};
+const quality = { pending: "Ожидает проверки", passed: "Принято", failed: "Есть ошибка" };
+const empty = () => ({ participant: "", scheme: "1", compute: "gpu", environment: "native", active: null, results: {} });
+let state = empty();
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey));
+  if (stored && schemes[stored.scheme] && stored.results) state = { ...empty(), ...stored };
+} catch {}
+let timeCell = null;
+
+function persist() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+}
+
+function tasks() {
+  return formats.flatMap(([format, name]) =>
+    schemes[state.scheme].map(([mode, variant]) => ({
+      key: format + "-" + mode, format, mode, variant, path: "Cases/" + variant + "/" + name,
+    }))
+  );
+}
+
+function cell(row, value) {
+  const td = row.insertCell();
+  td.textContent = value;
+  return td;
+}
+
+function elapsed() {
+  return Math.max(0, (Date.now() - state.active.started) / 1000);
+}
+
+function render() {
+  const results = state.results;
+  const started = !!state.active || Object.keys(results).length > 0;
+  for (const name of ["participant", "scheme", "compute", "environment"]) {
+    $(name).value = state[name];
+    $(name).disabled = started;
+  }
+  $("download").disabled = !Object.keys(results).length;
+  const body = $("tasks");
+  body.replaceChildren();
+  timeCell = null;
+  const sequence = tasks();
+  const next = sequence.find((task) => !results[task.key])?.key;
+  sequence.forEach((task) => {
+    const row = body.insertRow();
+    const result = results[task.key];
+    const active = state.active?.key === task.key;
+    row.className = active ? "running" : "";
+    cell(row, task.mode === "manual" ? "Вручную" : "С поиском");
+    cell(row, task.path);
+    const time = cell(row, result ? result.seconds.toFixed(1) + " с" : "—");
+    time.className = "seconds";
+    if (active) {
+      timeCell = time;
+      timeCell.textContent = elapsed().toFixed(1) + " с";
+    }
+    const action = document.createElement("button");
+    action.textContent = active ? "Завершить" : "Начать";
+    action.disabled = !!result || (!active && (!!state.active || next !== task.key));
+    action.setAttribute("aria-label", action.textContent + " " + task.path);
+    action.addEventListener("click", () => {
+      if (active) {
+        results[task.key] = { seconds: elapsed(), quality: "pending" };
+        state.active = null;
+      } else {
+        if (!/^[A-Za-z0-9_-]{1,24}$/.test(state.participant)) {
+          $("notice").textContent = "Введите код участника латиницей, цифрами, дефисом или подчёркиванием.";
+          $("participant").focus();
+          return;
+        }
+        state.active = { key: task.key, started: Date.now() };
+        $("notice").textContent = "Таймер идёт. Завершите задание после проверки скачанной копии.";
+      }
+      if (!state.active) $("notice").textContent = "Время сохранено. Итог выставляет проверяющий по ключу.";
+      persist();
+      render();
+    });
+    cell(row, "").append(action);
+    const check = cell(row, "—");
+    if (!result) return;
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Итог " + task.path);
+    for (const [value, label] of Object.entries(quality)) select.add(new Option(label, value));
+    select.value = result.quality;
+    select.addEventListener("change", () => {
+      result.quality = select.value;
+      persist();
+    });
+    check.textContent = "";
+    check.append(select);
+  });
+}
+
+for (const name of ["participant", "scheme", "compute", "environment"]) {
+  $(name).addEventListener(name === "participant" ? "input" : "change", () => {
+    state[name] = $(name).value.trim();
+    persist();
+    if (name === "scheme") render();
+  });
+}
+$("reset").addEventListener("click", () => {
+  if ((state.active || Object.keys(state.results).length) &&
+      !confirm("Начать новую сессию и очистить журнал в этой вкладке?")) return;
+  state = empty();
+  persist();
+  $("notice").textContent = "Подготовьте профиль режима до старта.";
+  render();
+});
+$("download").addEventListener("click", () => {
+  const rows = [["participant", "scheme", "compute", "environment", "order", "format", "variant", "mode", "seconds", "quality"]];
+  tasks().forEach((task, index) => {
+    const result = state.results[task.key];
+    if (result) rows.push([state.participant, state.scheme, state.compute, state.environment, index + 1, task.format, task.variant,
+      task.mode, result.seconds.toFixed(3), result.quality]);
+  });
+  const url = URL.createObjectURL(new Blob([rows.map((row) => row.join(",")).join("\r\n") + "\r\n"],
+    { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "pilot-" + state.participant + ".csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+setInterval(() => {
+  if (timeCell && state.active) timeCell.textContent = elapsed().toFixed(1) + " с";
+}, 150);
+render();
+</script>
+</body>
+</html>

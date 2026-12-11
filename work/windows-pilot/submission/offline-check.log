@@ -1,0 +1,35 @@
+﻿2026-12-11T11:00:52.1774613+01:00 Windows edition EnterpriseSEval 24H2 26100.1742
+2026-12-11T11:00:58.4233149+01:00 Network adapters=0 default routes=0 Python on PATH=0
+2026-12-11T11:01:00.8818562+01:00 Logical CPUs=8 RAM MiB=12282
+2026-12-11T11:01:00.8979426+01:00 Copying the portable bundle from read-only media
+2026-12-11T11:01:58.3807084+01:00 OFFLINE CHECK FAILED Exception calling "Create" with "1" argument(s): "Could not find a part of the path 'C:\Users\Pilot\Desktop\Redactor Windows\resources\models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf'."
+2026-12-11T11:03:36.9510138+01:00 Windows edition EnterpriseSEval 24H2 26100.1742
+2026-12-11T11:03:40.0300424+01:00 Network adapters=0 default routes=0 Python on PATH=0
+2026-12-11T11:03:42.1983768+01:00 Logical CPUs=8 RAM MiB=12282
+2026-12-11T11:03:42.1983768+01:00 Copying model weights from read-only media
+2026-12-11T11:04:14.4349062+01:00 Model SHA256 713D3A7A93F306763A6DE2B5E9F9350E3AEEE3BBFE8C3EE0066B61939FEAA332
+2026-12-11T11:04:34.7003362+01:00 Resources: C:\Users\Pilot\Desktop\Redactor Windows\resources
+2026-12-11T11:04:34.7164803+01:00 [OK] Python
+2026-12-11T11:04:34.7164803+01:00 [OK] DeepSeek runtime
+2026-12-11T11:04:34.7323356+01:00 [OK] DeepSeek weights
+2026-12-11T11:04:34.7323356+01:00 [OK] OCR Russian
+2026-12-11T11:04:34.7482380+01:00 [OK] OCR English
+2026-12-11T11:04:34.7482380+01:00 [OK] OCR Norwegian
+2026-12-11T11:04:34.7642149+01:00 [OK] Face detector
+2026-12-11T11:04:34.7642149+01:00 [OK] Plate detector
+2026-12-11T11:04:34.7800941+01:00 [OK] FFmpeg
+2026-12-11T11:04:34.7800941+01:00 [OK] FFprobe
+2026-12-11T11:04:34.7959620+01:00 [OK] Portable component sizes
+2026-12-11T11:04:34.7959620+01:00 [OK] Python dependencies
+2026-12-11T11:04:34.8117681+01:00 Port 8870: free
+2026-12-11T11:04:34.8117681+01:00 Port 8869: free
+2026-12-11T11:04:34.8279052+01:00 Press any key to continue . . . 
+2026-12-11T11:04:57.0686481+01:00 DeepSeek ready after 22.22 s via Start.cmd -CpuOnly
+2026-12-11T11:04:57.5514020+01:00 document.pdf opened, 2 page(s)
+2026-12-11T11:05:37.3431433+01:00 document.pdf scan returned 1 findings, model=ok
+2026-12-11T11:05:37.4057824+01:00 photo.png opened, 1 page(s)
+2026-12-11T11:05:38.0084115+01:00 photo.png scan returned 3 findings, model=off
+2026-12-11T11:05:43.6387740+01:00 video.mp4 opened, 1 page(s)
+2026-12-11T11:05:54.3420970+01:00 video.mp4 scan returned 2 findings, model=off
+2026-12-11T11:06:13.1752422+01:00 DeepSeek ready after 16.62 s via Start.cmd -CpuOnly
+2026-12-11T11:06:13.1752422+01:00 OFFLINE CHECK PASSED

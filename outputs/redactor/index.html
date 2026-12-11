@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обезличивание файлов</title>
+  <style>
+    :root{color-scheme:light;font-family:Segoe UI,system-ui,sans-serif;color:#1d2940;background:#edf1f7;
+      --muted:#506078;--line:#d6dfeb;--accent:#344bb0;--paper:#fff}
+    *{box-sizing:border-box}
+    body{margin:0}
+    [hidden]{display:none!important}
+    button{font:inherit;font-size:.91rem;font-weight:650;cursor:pointer;color:inherit;background:#fff;
+      border:1px solid var(--line);border-radius:8px;padding:.63rem .88rem;min-height:38px}
+    button:hover:not(:disabled){border-color:#6378c5;background:#f5f7ff}
+    button:disabled{opacity:.49;cursor:default}
+    button:focus-visible,input:focus-visible{outline:3px solid #5874eb;outline-offset:3px}
+    .primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .primary:hover:not(:disabled){background:#263e9a;color:#fff}
+    .top{background:#17223a;color:#fff;padding:20px clamp(18px,4vw,56px);display:flex;gap:15px;
+      align-items:center;justify-content:space-between}
+    h1,h2,p{margin:0}
+    h1{font-size:clamp(1.12rem,2.6vw,1.43rem);letter-spacing:-.024em}
+    h2{font-size:1.02rem}
+    .local{color:#d0dbef;font-size:.83rem;display:flex;align-items:center;gap:8px}
+    .local::before{content:"";height:8px;width:8px;border-radius:50%;background:#67e0ae;flex:none}
+    .top-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 14px}
+    .top-actions button{background:#23314f;color:#fff;border-color:#51617b}
+    .top-actions button:hover:not(:disabled){background:#344565}
+    .model-status{color:#d0dbef;font-size:.83rem}
+    .model-status[data-state="unavailable"]{color:#ffd58d}
+    main{margin:auto;max-width:1540px;padding:clamp(14px,3vw,34px)}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:13px}
+    .empty{display:grid;place-items:center;min-height:62vh;padding:20px}
+    .drop{text-align:center;border:1px dashed #9cafd2;border-radius:12px;background:#f7f9fe;
+      width:min(100%,590px);padding:clamp(25px,6vw,58px) 18px}
+    .drop.active{background:#e6edff;border-color:var(--accent)}
+    .drop h2{font-size:clamp(1.4rem,3.3vw,2.05rem);letter-spacing:-.035em}
+    .drop p{margin:.75rem 0 1.4rem;color:var(--muted)}
+    .toolbar{display:flex;align-items:center;gap:10px;padding:13px 15px;margin-bottom:14px;flex-wrap:wrap}
+    .filename{flex:1;min-width:min(175px,100%);overflow-wrap:anywhere;font-weight:650}
+    .range-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .pager{font-variant-numeric:tabular-nums;min-width:66px;text-align:center;font-size:.85rem}
+    .nav{padding:.39rem .56rem;min-width:37px}
+    .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:14px;
+      align-items:start}
+    .viewer{overflow:hidden}
+    .viewer-head{display:flex;align-items:center;justify-content:space-between;gap:9px;
+      padding:12px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .preview{display:grid;justify-items:center;align-items:start;background:#dfe6f0;
+      padding:clamp(10px,2.7vw,28px);min-height:440px;max-height:calc(100vh - 205px);overflow:auto}
+    .page{position:relative;width:min(100%,var(--page-width,640px));user-select:none;
+      background:#fff;box-shadow:0 4px 22px #17223a28;overflow:hidden}
+    .page.drawing{cursor:crosshair;touch-action:none}
+    .page img{display:block;width:100%;height:100%;pointer-events:none;object-fit:fill}
+    .page video{display:block;width:100%;height:100%;pointer-events:none;object-fit:fill}
+    .mask-layer{position:absolute;inset:0;pointer-events:none}
+    .mask{position:absolute;background:#05070b;outline:1px solid #fff5}
+    .mask.highlight{outline:2px solid #8298ff}
+    .mask.draft{outline:2px solid #8298ff;background:#344bb099}
+    .mask.outline{background:transparent;outline:2px dashed #8298ff}
+    .mask.blur{background:#18233d14;backdrop-filter:blur(13px)}
+    .mask.blur.highlight{background:#344bb02e}
+    .transport{display:flex;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid var(--line)}
+    .transport input{flex:1;min-width:55px;accent-color:var(--accent)}
+    .transport output{white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums}
+    .effect,.trim,.audio{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem}
+    .effect select,.trim input{font:inherit;border:1px solid var(--line);border-radius:6px;
+      padding:6px;color:inherit;background:#fff}
+    .trim{padding:0 15px 12px;background:#fff;border-bottom:1px solid var(--line)}
+    .trim input{width:4.8em}
+    .audio input{accent-color:var(--accent)}
+    .panel{min-width:0}
+    .panel-head{padding:16px;border-bottom:1px solid var(--line)}
+    .panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .count{font-size:.79rem;color:var(--muted);white-space:nowrap;font-weight:600}
+    .status{font-size:.84rem;line-height:1.45;color:var(--muted);margin-top:8px}
+    .hint{font-size:.83rem;line-height:1.5;padding:14px 16px;color:var(--muted)}
+    .scan-panel{padding:16px;border-bottom:1px solid var(--line)}
+    .scan-panel progress{display:block;width:100%;height:8px;margin-top:10px;accent-color:var(--accent)}
+    .scan-panel progress:indeterminate{height:10px}
+    .scan-state{padding:4px 8px;border-radius:5px;color:#40516c;background:#edf1f7;font-size:.79rem}
+    .scan-state[data-status="attention"]{color:#814000;background:#fff0d6}
+    .scan-state[data-status="complete"]{color:#1e604a;background:#e5f1eb}
+    .issues{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none;max-height:220px;overflow:auto}
+    .issue{display:grid;gap:3px;width:100%;text-align:left;border-color:#e5cda6;background:#fff8eb}
+    .issue small{font-weight:500;color:#6e532a}
+    .fill{margin-top:10px;width:100%}
+    .results{margin:0;padding:0;list-style:none;max-height:min(63vh,720px);overflow:auto}
+    .results li{border-bottom:1px solid #e5ebf3;display:flex;gap:8px;align-items:flex-start;padding:11px 14px}
+    .results input{height:17px;width:17px;accent-color:var(--accent);flex:none;margin:8px 0 0}
+    .result{display:grid;gap:4px;width:100%;padding:3px 5px;border:1px solid transparent;
+      min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+    .result small{color:var(--muted);font-weight:500}
+    .result-text{font-weight:600}
+    .result-value{font-weight:500;color:#354367}
+    .show-values{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:.82rem;margin-top:9px}
+    .show-values input{accent-color:var(--accent)}
+    .result[aria-current="true"]{background:#eff2fc;border-color:#b8c4e2}
+    .edit-hint{padding:9px 15px;color:var(--muted);background:#f4f6fc;font-size:.84rem}
+    dialog{width:min(92vw,470px);padding:23px;border:1px solid var(--line);border-radius:13px;color:inherit;
+      box-shadow:0 12px 46px #17223a35}
+    dialog::backdrop{background:#15203677}
+    dialog p{margin:10px 0 18px;line-height:1.5}
+    .dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .profile-group{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+    .profile-group legend{padding:0 5px;color:var(--muted);font-size:.84rem;font-weight:600}
+    .profile-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+    .profile-options label{display:flex;align-items:flex-start;gap:8px;font-size:.88rem}
+    .profile-options input{margin:3px 0 0;accent-color:var(--accent)}
+    .profile-note{font-size:.84rem;color:var(--muted)}
+    .alert{background:#fff0e6;border:1px solid #eebc9d;color:#70351d;border-radius:8px;
+      margin:0 0 14px;padding:10px 15px;font-size:.88rem}
+    button[aria-pressed="true"]{background:#e9edff;border-color:#7d92df;color:#23388e}
+    @media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.preview{max-height:65vh;min-height:260px}
+      .results{max-height:360px}.toolbar>.filename{flex-basis:100%}.top{align-items:start;flex-wrap:wrap}
+      .top-actions{justify-content:flex-start}}
+    @media(max-width:390px){.panel-title{align-items:start}.profile-options{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>Обезличивание файлов</h1>
+    <div class="top-actions">
+      <span class="local">Локальная обработка</span>
+      <span class="model-status" id="modelStatus" role="status"></span>
+      <button id="openProfile">Профиль поиска</button>
+    </div>
+  </header>
+  <main>
+    <input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png,.mp4" hidden>
+    <p id="alert" class="alert" role="alert" hidden></p>
+    <section id="empty" class="empty card">
+      <div id="drop" class="drop">
+        <h2>Откройте файл</h2>
+        <p>Перетащите сюда PDF, фото JPG или PNG, либо видео MP4.</p>
+        <button class="primary" id="choose">Выбрать файл</button>
+      </div>
+    </section>
+    <section id="editor" hidden>
+      <div class="toolbar card">
+        <span class="filename" id="filename"></span>
+        <label class="audio" id="audioOption" hidden>
+          <input type="checkbox" id="keepAudio"> Сохранить звук
+        </label>
+        <button id="replace">Открыть другой файл</button>
+        <button class="primary" id="download" disabled>Скачать PDF</button>
+      </div>
+      <div class="workspace">
+        <section class="card viewer" id="viewer" aria-label="Предпросмотр" tabindex="-1">
+          <div class="viewer-head">
+            <div class="range-controls" id="pageControls">
+              <button id="previous" class="nav" aria-label="Предыдущая страница">←</button>
+              <span id="pager" class="pager" aria-live="polite"></span>
+              <button id="next" class="nav" aria-label="Следующая страница">→</button>
+              <span id="pageStatus" class="scan-state"></span>
+            </div>
+            <div class="range-controls">
+              <label class="effect" id="effectOption" hidden>Ручная маска
+                <select id="effect">
+                  <option value="blur">Блюр</option>
+                  <option value="solid">Заливка</option>
+                </select>
+              </label>
+              <button id="draw" aria-pressed="false">Нарисовать маску</button>
+              <button id="editMask" disabled>Изменить границы</button>
+              <button id="undo" disabled>Отменить правку</button>
+            </div>
+          </div>
+          <p id="editHint" class="edit-hint" role="status" hidden></p>
+          <div class="trim" id="trim" hidden>
+            <span>Действует</span>
+            <label>с <input id="from" type="number" step=".01" min="0"></label>
+            <label>по <input id="to" type="number" step=".01" min="0"></label>
+            <span>с</span>
+          </div>
+          <div class="preview">
+            <div class="page" id="page">
+              <img id="image" alt="Страница документа" draggable="false">
+              <video id="video" playsinline preload="auto" hidden></video>
+              <div class="mask-layer" id="maskLayer" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="transport" id="transport" hidden>
+            <button id="play">Воспроизвести</button>
+            <input type="range" id="seek" min="0" step=".01" value="0" aria-label="Позиция видео">
+            <output id="time" for="seek"></output>
+          </div>
+        </section>
+        <aside class="card panel">
+          <section class="scan-panel" aria-labelledby="scanTitle">
+            <h2 id="scanTitle">Автоматический поиск</h2>
+            <p id="appliedProfile" class="status"></p>
+            <p id="scanCadence" class="status" hidden></p>
+            <p id="status" class="status" role="status"></p>
+            <progress id="scanProgress" aria-label="Ход поиска"></progress>
+            <ul id="issues" class="issues" aria-label="Участки для ручной проверки" hidden></ul>
+            <button class="fill" id="rescan" hidden>Повторить поиск на этих участках</button>
+          </section>
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>Области для скрытия</h2>
+              <span id="count" class="count"></span>
+            </div>
+            <label class="show-values" id="valuesOption" hidden>
+              <input type="checkbox" id="showValues"> Показать найденный текст
+            </label>
+          </div>
+          <ul class="results" id="results"></ul>
+          <p class="hint" id="hint">Проверьте выделение и добавьте маски вручную. Копия PDF состоит из изображений страниц.</p>
+        </aside>
+      </div>
+    </section>
+    <dialog id="profileDialog" aria-labelledby="profileTitle">
+      <h2 id="profileTitle">Передача подрядчику</h2>
+      <p>Выберите, какие данные искать автоматически.</p>
+      <fieldset class="profile-group" id="textCategories">
+        <legend>Текст в PDF и на фото</legend>
+        <div class="profile-options">
+          <label><input type="checkbox" value="name"> ФИО</label>
+          <label><input type="checkbox" value="address"> Адреса</label>
+          <label><input type="checkbox" value="contact"> Контакты</label>
+          <label><input type="checkbox" value="identifier"> Номера документов</label>
+          <label><input type="checkbox" value="financial"> Реквизиты и карты</label>
+          <label><input type="checkbox" value="secret"> Пароли и ключи</label>
+          <label><input type="checkbox" value="other"> Другие чувствительные данные</label>
+        </div>
+      </fieldset>
+      <fieldset class="profile-group" id="objectCategories">
+        <legend>Объекты на фото и видео</legend>
+        <div class="profile-options">
+          <label><input type="checkbox" value="face"> Лица</label>
+          <label><input type="checkbox" value="plate"> Автомобильные номера</label>
+        </div>
+      </fieldset>
+      <p class="profile-note">Ручные маски доступны при любом наборе категорий.</p>
+      <div class="dialog-actions">
+        <button id="resetProfile">Выбрать все</button>
+        <button id="closeProfile">Отмена</button>
+        <button class="primary" id="applyProfile">Применить</button>
+      </div>
+    </dialog>
+    <dialog id="exportReview" aria-labelledby="exportTitle" aria-describedby="exportSummary">
+      <h2 id="exportTitle">Сохранить копию?</h2>
+      <p id="exportSummary"></p>
+      <div class="dialog-actions">
+        <button id="backToReview" autofocus>Вернуться к файлу</button>
+        <button class="primary" id="confirmExport">Сохранить копию</button>
+      </div>
+    </dialog>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

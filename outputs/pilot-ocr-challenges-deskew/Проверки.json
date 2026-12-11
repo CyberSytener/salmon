@@ -1,0 +1,66 @@
+[
+  {
+    "variant": "small",
+    "kind": "pdf",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "6eec9e61115e97a3694e8495a5c370c9e05e0c1c5fe9659aa742bd76e18e1421"
+  },
+  {
+    "variant": "small",
+    "kind": "photo",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "c95c0bfa93dfb0da6a364f12a82df8e804fd6b0451e040de87be72a005697c6c"
+  },
+  {
+    "variant": "skew",
+    "kind": "pdf",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "c9b44da2ce4834210dafcd4faf382b6f5040a7123ff98fdaa4015a7691c9456a"
+  },
+  {
+    "variant": "skew",
+    "kind": "photo",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "43af1171e28a4a680aec220abcffe8f49040f12d6f10ffd9bc87aff436e2e0b9"
+  },
+  {
+    "variant": "faded",
+    "kind": "pdf",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "7c70f2dc3db3c4e0b3448d0a02ae91063ead0136dff70d342358921b794a1c2f"
+  },
+  {
+    "variant": "faded",
+    "kind": "photo",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "4112155e4fb7d9f24385273064b26c23c841fb72c00947874f9a9450e316749f"
+  },
+  {
+    "variant": "mixed",
+    "kind": "pdf",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "bc9fbeb162f0bf36c703805c8a59d35ef6f7a06b0673bd4a19604bcab1264334"
+  },
+  {
+    "variant": "mixed",
+    "kind": "photo",
+    "passed": true,
+    "issues": [],
+    "emailCoverage": 1.0,
+    "sha256": "01a393443896a241eb6e1363552d43437f50ee0f96412aabc1c754be96c53d94"
+  }
+]

@@ -1,0 +1,14 @@
+﻿Windows full check 2026-12-11T18:03:21.7999392+01:00 adapters=0 default-routes=0
+Candidate server SHA256=14CA1E605EB7CF2B2CE3C6D1A77EA4469877E80A1746BDF6B5C09F25050E03D6, automatic exports only
+Candidate media SHA256=585D59362E3BB40B8DE6FDDA8399320247FAE11B4B497221807CC7699F0F4976
+OCR challenges: small, skew, faded, mixed
+DeepSeek ready on CPU
+{"variant":"small","kind":"pdf","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"faded","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"small","kind":"photo","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"photo","mode":"auto","findings":3,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"faded","kind":"photo","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"photo","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+FULL CHECK EXIT 0

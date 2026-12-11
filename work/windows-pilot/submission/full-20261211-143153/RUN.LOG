@@ -1,0 +1,21 @@
+﻿Windows full check 2026-12-11T14:31:57.0636621+01:00 adapters=0 default-routes=0
+DeepSeek ready on CPU
+{"variant":"A","kind":"pdf","mode":"auto","findings":4,"passed":true,"issues":[]}
+{"variant":"A","kind":"pdf","mode":"reviewed","findings":4,"corrections":2,"passed":true,"issues":[]}
+{"variant":"A","kind":"pdf","mode":"manual","findings":0,"corrections":4,"passed":true,"issues":[]}
+{"variant":"B","kind":"pdf","mode":"auto","findings":3,"passed":false,"issues":["page-2-area-4"]}
+{"variant":"B","kind":"pdf","mode":"reviewed","findings":3,"corrections":1,"passed":true,"issues":[]}
+{"variant":"B","kind":"pdf","mode":"manual","findings":0,"corrections":4,"passed":true,"issues":[]}
+{"variant":"A","kind":"photo","mode":"auto","findings":3,"passed":true,"issues":[]}
+{"variant":"A","kind":"photo","mode":"reviewed","findings":3,"corrections":0,"passed":true,"issues":[]}
+{"variant":"A","kind":"photo","mode":"manual","findings":0,"corrections":3,"passed":true,"issues":[]}
+{"variant":"B","kind":"photo","mode":"auto","findings":3,"passed":true,"issues":[]}
+{"variant":"B","kind":"photo","mode":"reviewed","findings":3,"corrections":0,"passed":true,"issues":[]}
+{"variant":"B","kind":"photo","mode":"manual","findings":0,"corrections":3,"passed":true,"issues":[]}
+{"variant":"A","kind":"video","mode":"auto","findings":2,"passed":true,"issues":[]}
+{"variant":"A","kind":"video","mode":"reviewed","findings":2,"corrections":0,"passed":true,"issues":[]}
+{"variant":"A","kind":"video","mode":"manual","findings":0,"corrections":2,"passed":true,"issues":[]}
+{"variant":"B","kind":"video","mode":"auto","findings":2,"passed":true,"issues":[]}
+{"variant":"B","kind":"video","mode":"reviewed","findings":2,"corrections":0,"passed":true,"issues":[]}
+{"variant":"B","kind":"video","mode":"manual","findings":0,"corrections":2,"passed":true,"issues":[]}
+FULL CHECK EXIT 0

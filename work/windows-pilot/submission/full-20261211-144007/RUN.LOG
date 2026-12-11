@@ -1,0 +1,9 @@
+﻿Windows full check 2026-12-11T14:40:09.6832340+01:00 adapters=0 default-routes=0
+DeepSeek ready on CPU
+{"variant":"A","kind":"photo","mode":"auto","findings":3,"passed":false,"issues":["solid"]}
+{"variant":"A","kind":"photo","mode":"reviewed","findings":3,"corrections":2,"passed":true,"issues":[]}
+{"variant":"A","kind":"photo","mode":"manual","findings":0,"corrections":3,"passed":true,"issues":[]}
+{"variant":"B","kind":"photo","mode":"auto","findings":3,"passed":false,"issues":["solid"]}
+{"variant":"B","kind":"photo","mode":"reviewed","findings":3,"corrections":2,"passed":true,"issues":[]}
+{"variant":"B","kind":"photo","mode":"manual","findings":0,"corrections":3,"passed":true,"issues":[]}
+FULL CHECK EXIT 0

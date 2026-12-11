@@ -1,0 +1,10 @@
+﻿Windows full check 2026-12-11T16:06:21.1160842+01:00 adapters=0 default-routes=0
+Candidate server SHA256=D384DDD67F0CF6586DDD96593286E932790D79C8DB24AA03DD2FEC16D68FDFB0, automatic exports only
+DeepSeek ready on CPU
+{"variant":"A","kind":"pdf","mode":"auto","findings":4,"passed":true,"issues":[]}
+{"variant":"B","kind":"pdf","mode":"auto","findings":4,"passed":true,"issues":[]}
+{"variant":"A","kind":"photo","mode":"auto","findings":3,"passed":true,"issues":[]}
+{"variant":"B","kind":"photo","mode":"auto","findings":3,"passed":true,"issues":[]}
+{"variant":"A","kind":"video","mode":"auto","findings":2,"passed":true,"issues":[]}
+{"variant":"B","kind":"video","mode":"auto","findings":2,"passed":true,"issues":[]}
+FULL CHECK EXIT 0

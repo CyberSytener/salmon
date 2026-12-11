@@ -1,0 +1,7 @@
+participant,scheme,compute,environment,order,format,variant,mode,seconds,quality
+TECH01,1,gpu,native,1,pdf,A,manual,3.103,passed
+TECH01,1,gpu,native,2,pdf,B,assisted,16.196,passed
+TECH01,1,gpu,native,3,photo,A,manual,3.003,passed
+TECH01,1,gpu,native,4,photo,B,assisted,9.459,passed
+TECH01,1,gpu,native,5,video,A,manual,4.421,passed
+TECH01,1,gpu,native,6,video,B,assisted,6.856,passed

@@ -1,0 +1,13 @@
+﻿Windows full check 2026-12-11T16:35:04.6996271+01:00 adapters=0 default-routes=0
+Candidate server SHA256=D384DDD67F0CF6586DDD96593286E932790D79C8DB24AA03DD2FEC16D68FDFB0, automatic exports only
+OCR challenges: small, skew, faded, mixed
+DeepSeek ready on CPU
+{"variant":"small","kind":"pdf","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"faded","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"pdf","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"small","kind":"photo","mode":"auto","findings":2,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"photo","mode":"auto","findings":2,"passed":false,"issues":["email-visible"],"emailCoverage":0.6664}
+{"variant":"faded","kind":"photo","mode":"auto","findings":1,"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"photo","mode":"auto","findings":1,"passed":false,"issues":["email-visible"],"emailCoverage":0.8195}
+FULL CHECK EXIT 1

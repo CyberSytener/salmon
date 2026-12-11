@@ -1,0 +1,13 @@
+Python 3.12.10: https://www.python.org/downloads/release/python-31210/
+Python dependencies and licenses: runtime/python/Lib/site-packages/*.dist-info.
+Visual C++ x64 app-local libraries: https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+PyMuPDF 1.28.2: https://pypi.org/project/PyMuPDF/1.28.2/
+PyMuPDF license options: https://pymupdf.io/licensing
+llama.cpp b13146: https://github.com/ggml-org/llama.cpp/releases/tag/b13146
+DeepSeek GGUF: https://huggingface.co/lmstudio-community/DeepSeek-R1-0528-Qwen3-8B-GGUF
+Tesseract language files: https://github.com/tesseract-ocr/tessdata_fast
+YuNet: https://github.com/opencv/opencv_zoo/tree/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet
+YOLOX-tiny plate detector: https://huggingface.co/Dominevo/dominevo-models/tree/97525ec7338a110d4303f500e9314ded8a29fbaa/plateDetection/yolox-tiny-plate
+FFmpeg 9.1 Essentials as supplied by https://www.gyan.dev/ffmpeg/builds/
+FFmpeg build configuration: resources/ffmpeg/ffmpeg.exe -buildconf
+FFmpeg licensing: https://ffmpeg.org/legal.html

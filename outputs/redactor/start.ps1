@@ -1,0 +1,164 @@
+param(
+    [switch]$NoBrowser,
+    [switch]$WithoutModel,
+    [switch]$Diagnose,
+    [switch]$CpuOnly,
+    [ValidateRange(1024,65535)][int]$Port = 8770,
+    [ValidateRange(1024,65535)][int]$ModelPort = 8769
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$portable = Test-Path -LiteralPath (Join-Path $root 'portable.json') -PathType Leaf
+if ($portable) {
+    $workDir = Join-Path $root 'resources'
+    $python = Join-Path $root 'runtime\python\python.exe'
+    if (!$PSBoundParameters.ContainsKey('Port')) { $Port = 8870 }
+    if (!$PSBoundParameters.ContainsKey('ModelPort')) { $ModelPort = 8869 }
+} else {
+    $workDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\work'))
+    $python = (Get-Command python.exe -ErrorAction SilentlyContinue).Source
+}
+$runtime = Join-Path $workDir 'llama\llama-server.exe'
+$weights = Join-Path $workDir 'models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf'
+$address = "http://127.0.0.1:$Port"
+$modelAddress = "http://127.0.0.1:$ModelPort"
+$gpuLayers = if ($CpuOnly) { '0' } else { '99' }
+if ($Port -eq $ModelPort) { throw 'The application and DeepSeek require different ports.' }
+
+function Test-Listener($Port) {
+    $tcp = [Net.Sockets.TcpClient]::new()
+    try { $tcp.Connect('127.0.0.1', $Port); return $true }
+    catch { return $false }
+    finally { $tcp.Dispose() }
+}
+
+function Wait-Ready($Url, $Process, $Seconds) {
+    $deadline = [DateTime]::UtcNow.AddSeconds($Seconds)
+    while ([DateTime]::UtcNow -lt $deadline) {
+        if ($Process.HasExited) { throw "Process stopped (exit $($Process.ExitCode))." }
+        try {
+            $health = Invoke-RestMethod $Url -TimeoutSec 2
+            if ($health.status -eq 'ok' -or $health.app -eq 'local-redactor') { return }
+        } catch {}
+        Start-Sleep -Milliseconds 500
+    }
+    throw "Service startup timed out at $Url"
+}
+
+if ($Diagnose) {
+    Write-Host "Resources: $workDir"
+    $components = [ordered]@{
+        'Python' = $python
+        'DeepSeek runtime' = $runtime
+        'DeepSeek weights' = $weights
+        'OCR Russian' = (Join-Path $workDir 'tessdata\rus.traineddata')
+        'OCR English' = (Join-Path $workDir 'tessdata\eng.traineddata')
+        'OCR Norwegian' = (Join-Path $workDir 'tessdata\nor.traineddata')
+        'Face detector' = (Join-Path $workDir 'media-models\yunet.onnx')
+        'Plate detector' = (Join-Path $workDir 'media-models\plates.onnx')
+        'FFmpeg' = (Join-Path $workDir 'ffmpeg\ffmpeg.exe')
+        'FFprobe' = (Join-Path $workDir 'ffmpeg\ffprobe.exe')
+    }
+    $missing = $false
+    foreach ($item in $components.GetEnumerator()) {
+        if ($item.Value -and (Test-Path -LiteralPath $item.Value -PathType Leaf)) {
+            Write-Host "[OK] $($item.Key)"
+        } else {
+            Write-Host "[MISSING] $($item.Key)"
+            $missing = $true
+        }
+    }
+    if ($portable) {
+        $manifest = Get-Content -LiteralPath (Join-Path $root 'portable.json') -Raw | ConvertFrom-Json
+        foreach ($entry in $manifest.components.PSObject.Properties) {
+            $file = Get-Item -LiteralPath (Join-Path $root $entry.Name) -ErrorAction SilentlyContinue
+            if (!$file -or $file.PSIsContainer -or $file.Length -ne $entry.Value.bytes) {
+                Write-Host "[INCOMPLETE] $($entry.Name)"
+                $missing = $true
+            }
+        }
+        if (!$missing) { Write-Host '[OK] Portable component sizes' }
+    }
+    if ($python -and (Test-Path -LiteralPath $python -PathType Leaf)) {
+        & $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
+        if ($LASTEXITCODE) {
+            Write-Host '[FAILED] Python dependencies'
+            $missing = $true
+        } else {
+            Write-Host '[OK] Python dependencies'
+        }
+    }
+    foreach ($servicePort in @($Port, $ModelPort)) {
+        $portState = if (Test-Listener $servicePort) { 'in use' } else { 'free' }
+        Write-Host "Port ${servicePort}: $portState"
+    }
+    if ($missing) { exit 1 }
+    exit 0
+}
+if (Test-Listener $Port) {
+    if ((Invoke-RestMethod "$address/api/health" -TimeoutSec 2).app -ne 'local-redactor') {
+        throw "Port $Port is in use."
+    }
+    if (!$NoBrowser) { Start-Process $address }
+    exit
+}
+if (!$python -or !(Test-Path -LiteralPath $python -PathType Leaf)) {
+    throw 'Python is missing. Run the diagnostic launcher.'
+}
+& $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
+if ($LASTEXITCODE) { throw 'Install the dependencies from requirements.txt.' }
+
+Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY -ErrorAction SilentlyContinue
+$env:REDACTOR_RESOURCES = $workDir
+$env:REDACTOR_PORT = [string]$Port
+$env:REDACTOR_MODEL_PORT = [string]$ModelPort
+$env:REDACTOR_MODEL_TIMEOUT = if ($CpuOnly) { '180' } else { '45' }
+$model = $null
+$app = $null
+try {
+    if (!$WithoutModel) {
+        try {
+            if (Test-Listener $ModelPort) { throw "Port $ModelPort is already in use." }
+            if (!(Test-Path -LiteralPath $runtime) -or !(Test-Path -LiteralPath $weights)) {
+                throw 'The local DeepSeek runtime or model is missing. See README.md.'
+            }
+            $key = & $python -B -c 'import secrets; print(secrets.token_urlsafe(32))'
+            if ($LASTEXITCODE -or !$key) { throw 'Could not create the local DeepSeek API key.' }
+            $env:LLAMA_API_KEY = $key
+            Write-Host 'Loading local DeepSeek...'
+            $model = Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList @(
+                '--model', ('"' + $weights + '"'), '--host', '127.0.0.1', '--port', [string]$ModelPort,
+                '--ctx-size', '4096', '--n-gpu-layers', $gpuLayers, '--parallel', '1', '--no-ui',
+                '--reasoning', 'on', '--reasoning-budget', '192', '--no-warmup', '--offline', '--log-disable'
+            )
+            Wait-Ready "$modelAddress/health" $model 40
+            $env:REDACTOR_MODEL_KEY = $key
+        } catch {
+            Write-Warning "Continuing without DeepSeek. $($_.Exception.Message)"
+            if ($model -and !$model.HasExited) { Stop-Process -Id $model.Id -ErrorAction SilentlyContinue }
+            $model = $null
+        } finally {
+            Remove-Item Env:LLAMA_API_KEY -ErrorAction SilentlyContinue
+        }
+    }
+    $app = Start-Process -FilePath $python -WindowStyle Hidden -PassThru -ArgumentList @(
+        '-B', ('"' + (Join-Path $PSScriptRoot 'server.py') + '"')
+    )
+    Wait-Ready "$address/api/health" $app 20
+    Write-Host "Ready at $address - press Ctrl+C to stop."
+    if (!$NoBrowser) { Start-Process $address }
+    while (!$app.HasExited) {
+        if ($model -and $model.HasExited) {
+            Write-Warning 'DeepSeek stopped. The editor remains available.'
+            $model = $null
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    throw 'The application process stopped.'
+} finally {
+    foreach ($child in @($app, $model)) {
+        if ($child -and !$child.HasExited) { Stop-Process -Id $child.Id }
+    }
+    Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY -ErrorAction SilentlyContinue
+}
