@@ -1,0 +1,58 @@
+# Дообучение и офлайн-приёмка
+
+Сценарий загружает зафиксированный чекпойнт DeepSeek из `safetensors`, обучает LoRA-адаптер, объединяет его с исходными весами и выпускает GGUF Q4_K_M. Пилот проверяет результат автоматического экспорта в редакторе на восьми исходниках. [Закреплённая ревизия DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/tree/6e8885a6ff5c1dc5201574c8fd700323f23c25fa)
+
+## Среда и данные
+
+На хосте нужны Windows x64, Python 3.12, PyTorch с поддержкой CUDA для QLoRA, Node.js и Git. Используйте исходники llama.cpp и бинарный `llama-quantize` из того же релиза. Слияние выполняется на CPU из неквантованных весов FP16. Оставьте на хосте порядка 32 ГБ ОЗУ и 80 ГБ свободного диска для исходника, промежуточных файлов и образа VM. Размер доступной VRAM для 8B зависит от длины последовательностей и окружения. [QLoRA](https://huggingface.co/docs/bitsandbytes/quickstart), [llama.cpp b13146](https://github.com/ggml-org/llama.cpp/releases/tag/b13146), [бинарные сборки PyTorch](https://pytorch.org/get-started/previous-versions/)
+
+```powershell
+python -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+& $py -m pip install -r training/requirements.txt
+git clone --depth 1 --branch b13146 https://github.com/ggml-org/llama.cpp.git training-runs/llama.cpp
+& $py -m pip install -e training-runs/llama.cpp/gguf-py
+npm ci --prefix work
+```
+
+Подготовьте два утверждённых файла JSONL в `training-data/`. Одна строка описывает пронумерованный текст для модели и ожидаемые находки. Цитата должна буквально встречаться в указанной строке. Для примеров без чувствительных данных используйте пустой массив `matches`.
+
+```jsonl
+{"lines":{"1":"Контакт подрядчика: sample@example.invalid","2":"Статус — требуется осмотр"},"matches":[{"line":1,"quote":"sample@example.invalid","kind":"contact"}]}
+```
+
+Приведённая запись показывает формат. Данные для обучения и валидации указываются явно. Сценарий отклоняет дубликаты между наборами, известные email восьми файлов пилота и записи, которые вышли бы за лимит токенов. Адаптер обучается на ответе в формате редактора. Утверждённые рабочие данные и веса прогонов хранятся локально.
+
+## Обучение и экспорт
+
+```powershell
+& $py training/pipeline.py fetch training-runs/base
+& $py training/pipeline.py train --base training-runs/base --train-data training-data/train.jsonl --validation-data training-data/validation.jsonl --output training-runs/run-01
+& $py training/pipeline.py export --base training-runs/base --run training-runs/run-01 --llama-cpp training-runs/llama.cpp --quantizer work/llama/llama-quantize.exe --output training-runs/run-01/export
+```
+
+`training.json` фиксирует хеши входов и итоговую ошибку на валидации. Экспорт сверяет хеши базовых `safetensors`, сохраняет отдельный `candidate.gguf` и записывает его размер и SHA-256 в `candidate.json`. Для небольшого прогона на целевом GPU используйте `--max-steps 1` и подберите `--max-length` под размеченные записи.
+
+## Проверка восьми экспортов в VM
+
+При подготовке диска с кандидатом интернет на хосте доступен для установки инструментов. Для проверки нужна подготовленная Windows VM пилота с Edge и переносимой сборкой Redactor на рабочем столе. Используйте существующий каталог VM с QEMU, `windows.qcow2`, `uefi-vars.fd` и диском результатов `results.img` с меткой `PILOTRES`. Виртуальная NIC отключена. Запускатель ожидает ту же конфигурацию QEMU/WHPX, что и проверенная VM пилота.
+
+```powershell
+$candidate = 'training-runs/run-01/export/candidate.gguf'
+$vm = 'C:\path\to\windows-pilot'
+& $py training/vm_media.py $candidate training-runs/run-01/candidate.iso
+& .\training\start_vm.ps1 -VmDirectory $vm -Iso 'training-runs/run-01/candidate.iso'
+```
+
+В гостевой Windows запустите `Run-QA.cmd` с диска `SALMON_QA`. Сценарий проверяет SHA-256 собранного GGUF и запускает отдельный экземпляр редактора с кандидатом на CPU. В Edge он открывает четыре PDF и четыре JPEG, дожидается поиска и выгружает копии без редактирования масок. После завершения выключите гостевую Windows, чтобы диск результатов был доступен для чтения на хосте.
+
+```powershell
+& $py training/accept.py --model $candidate --results-disk "$vm\results.img" --output training-runs/run-01/acceptance
+```
+
+Приёмка связывает журнал с SHA-256 кандидата, проверяет все восемь автоматических экспортов повторно и записывает `acceptance.json`. Нужны полное покрытие email по разметке и сохранность строк о дефекте и статусе. На фото с наклоном 8° отдельно проверяется подпись поля «Email:». Результат приёмки измеряет прохождение этого пилота.
+
+## Проверка пайплайна
+
+Обучение, слияние и квантование проверены на миниатюрной Qwen3 с тестовыми записями и одним шагом LoRA на CPU. Для проверки сценария VM текущий рабочий GGUF прошёл весь путь от отдельного ISO до проверки выгруженных копий на хосте. Результат базовой модели — 8 из 8 без ручных правок. Для запуска дообучения 8B нужны утверждённые обучающая и валидационная выборки. [Приёмка базовых весов](baseline-acceptance.json)

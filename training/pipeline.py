@@ -1,0 +1,216 @@
+"""Train a supervised adapter on a safetensors checkpoint and export a standalone GGUF."""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "outputs/redactor"))
+from model_contract import SYSTEM_PROMPT
+
+BASE = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+REVISION = "6e8885a6ff5c1dc5201574c8fd700323f23c25fa"
+KINDS = ("name", "address", "contact", "identifier", "financial", "secret", "other")
+PILOT_EMAIL = re.compile(r"(?:pdf|photo)\.(?:small|skew|faded|mixed)@example\.test", re.IGNORECASE)
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def read_examples(path):
+    examples, fingerprints = [], set()
+    for number, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        try:
+            row = json.loads(raw)
+            if not isinstance(row, dict) or row.keys() != {"lines", "matches"}:
+                raise ValueError("expected lines and matches")
+            lines, matches = row["lines"], row["matches"]
+            if not isinstance(lines, dict) or not lines or any(
+                not re.fullmatch(r"[1-9]\d*", key) or not isinstance(line, str) or not line.strip()
+                for key, line in lines.items()
+            ) or not isinstance(matches, list):
+                raise ValueError("invalid lines or matches")
+            if any(PILOT_EMAIL.search(line) for line in lines.values()):
+                raise ValueError("offline pilot examples are held out")
+            for match in matches:
+                if (not isinstance(match, dict) or match.keys() != {"line", "quote", "kind"}
+                        or type(match["line"]) is not int or str(match["line"]) not in lines
+                        or not isinstance(match["quote"], str) or not match["quote"].strip()
+                        or match["quote"] not in lines[str(match["line"])] or match["kind"] not in KINDS):
+                    raise ValueError("each match must quote the numbered line exactly")
+            fingerprint = hashlib.sha256(json.dumps(
+                [" ".join(line.split()).casefold() for line in lines.values()],
+                ensure_ascii=False,
+            ).encode()).hexdigest()
+            if fingerprint in fingerprints:
+                raise ValueError("duplicate input")
+            fingerprints.add(fingerprint)
+            examples.append(row)
+        except (ValueError, TypeError) as error:
+            raise ValueError(f"{path.name}, row {number}: {error}") from None
+    if not examples:
+        raise ValueError(f"{path.name} contains no examples")
+    return examples, fingerprints
+
+
+def fetch(args):
+    from huggingface_hub import snapshot_download
+
+    if args.output.exists():
+        raise FileExistsError(args.output)
+    pending = args.output.with_name(args.output.name + ".partial")
+    snapshot_download(BASE, revision=REVISION, local_dir=pending,
+                      allow_patterns=["*.safetensors", "*.json", "*.model", "*.jinja", "LICENSE"])
+    write_json(pending / "salmon-base.json", {"repo": BASE, "revision": REVISION})
+    pending.rename(args.output)
+
+
+def checkpoint_hashes(base):
+    files = sorted(base.glob("*.safetensors"))
+    if not files:
+        raise ValueError("The base directory must contain safetensors weights")
+    return {path.name: sha256(path) for path in files}
+
+
+def tokenize(row, tokenizer, max_length):
+    prompt = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": json.dumps(row["lines"], ensure_ascii=False)},
+    ]
+    answer = {"role": "assistant", "content": json.dumps({"matches": row["matches"]}, ensure_ascii=False)}
+    prefix = tokenizer.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True, enable_thinking=False)
+    full = tokenizer.apply_chat_template([*prompt, answer], tokenize=True, add_generation_prompt=False,
+                                         enable_thinking=False)
+    if full[:len(prefix)] != prefix or len(full) <= len(prefix):
+        raise ValueError("The tokenizer template does not expose a stable assistant completion")
+    if len(full) > max_length:
+        raise ValueError(f"{len(full)} tokens exceed --max-length {max_length}. Split the record without losing labels.")
+    return {"input_ids": full, "attention_mask": [1] * len(full),
+            "labels": [-100] * len(prefix) + full[len(prefix):]}
+
+
+def train(args):
+    train_rows, train_ids = read_examples(args.train_data)
+    val_rows, val_ids = read_examples(args.validation_data)
+    if train_ids & val_ids:
+        raise ValueError("An input occurs in both training and validation")
+    if args.output.exists():
+        raise FileExistsError(args.output)
+    import torch
+    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig,
+                              DataCollatorForSeq2Seq, Trainer, TrainingArguments, set_seed)
+
+    cuda = args.device == "cuda"
+    if cuda and not torch.cuda.is_available():
+        raise ValueError("CUDA training requires a CUDA-enabled PyTorch installation")
+    set_seed(42)
+    tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    training = [tokenize(row, tokenizer, args.max_length) for row in train_rows]
+    validation = [tokenize(row, tokenizer, args.max_length) for row in val_rows]
+    hashes = checkpoint_hashes(args.base)
+    options = {"use_safetensors": True, "local_files_only": True, "attn_implementation": "sdpa"}
+    dtype = torch.bfloat16 if cuda and torch.cuda.is_bf16_supported() else torch.float16
+    if cuda:
+        options.update(device_map={"": 0}, torch_dtype=dtype, quantization_config=BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=dtype,
+        ))
+    model = AutoModelForCausalLM.from_pretrained(args.base, **options)
+    if cuda:
+        model = prepare_model_for_kbit_training(model)
+    model.config.use_cache = False
+    model = get_peft_model(model, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
+                                           target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))
+    args.output.mkdir(parents=True)
+    trainer = Trainer(model=model, train_dataset=training, eval_dataset=validation,
+                      data_collator=DataCollatorForSeq2Seq(tokenizer, pad_to_multiple_of=8),
+                      args=TrainingArguments(
+                          output_dir=str(args.output / "trainer"), num_train_epochs=args.epochs,
+                          max_steps=args.max_steps, per_device_train_batch_size=1,
+                          per_device_eval_batch_size=1, gradient_accumulation_steps=args.accumulate,
+                          learning_rate=2e-4, eval_strategy="no", save_strategy="no",
+                          gradient_checkpointing=cuda, optim="paged_adamw_8bit" if cuda else "adamw_torch",
+                          bf16=cuda and dtype == torch.bfloat16, fp16=cuda and dtype == torch.float16,
+                          use_cpu=not cuda, report_to=[], logging_steps=1, seed=42, label_names=["labels"],
+                      ))
+    trained = trainer.train()
+    evaluated = trainer.evaluate()
+    model.save_pretrained(args.output / "adapter", safe_serialization=True)
+    tokenizer.save_pretrained(args.output / "adapter")
+    source = args.base / "salmon-base.json"
+    write_json(args.output / "training.json", {
+        "base_files": hashes, "base_source": json.loads(source.read_text()) if source.exists() else None,
+        "train_sha256": sha256(args.train_data), "validation_sha256": sha256(args.validation_data),
+        "train_examples": len(training), "validation_examples": len(validation), "device": args.device,
+        "steps": trained.global_step, "eval_loss": evaluated["eval_loss"], "max_length": args.max_length,
+    })
+
+
+def export(args):
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    provenance = json.loads((args.run / "training.json").read_text(encoding="utf-8"))
+    if checkpoint_hashes(args.base) != provenance["base_files"]:
+        raise ValueError("Base checkpoint differs from the one used to train the adapter")
+    args.output.mkdir(parents=True, exist_ok=False)
+    with TemporaryDirectory(dir=args.output) as scratch:
+        tmp = Path(scratch).resolve()
+        model = AutoModelForCausalLM.from_pretrained(args.base, use_safetensors=True, local_files_only=True,
+                                                     torch_dtype=torch.float16, low_cpu_mem_usage=True)
+        merged = PeftModel.from_pretrained(model, args.run / "adapter").merge_and_unload(safe_merge=True)
+        merged.save_pretrained(tmp / "merged", safe_serialization=True, max_shard_size="4GB")
+        AutoTokenizer.from_pretrained(args.run / "adapter", local_files_only=True).save_pretrained(tmp / "merged")
+        del merged, model
+        f16 = tmp / "merged-f16.gguf"
+        subprocess.run([sys.executable, args.llama_cpp / "convert_hf_to_gguf.py", tmp / "merged",
+                        "--outtype", "f16", "--outfile", f16], check=True)
+        quantized = tmp / "candidate.gguf"
+        subprocess.run([args.quantizer.resolve(), f16, quantized, "Q4_K_M"], check=True)
+        with quantized.open("rb") as stream:
+            if stream.read(4) != b"GGUF":
+                raise ValueError("The quantizer did not produce a GGUF")
+        write_json(args.output / "candidate.json", {"sha256": sha256(quantized), "bytes": quantized.stat().st_size,
+                                                    "quantization": "Q4_K_M", "training": provenance})
+        quantized.rename(args.output / "candidate.gguf")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True)
+    command = commands.add_parser("fetch")
+    command.add_argument("output", type=Path)
+    command.set_defaults(run_command=fetch)
+    command = commands.add_parser("train")
+    for option in ("base", "train-data", "validation-data", "output"):
+        command.add_argument("--" + option, required=True, type=Path)
+    command.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    command.add_argument("--max-length", default=512, type=int)
+    command.add_argument("--epochs", default=1, type=int)
+    command.add_argument("--max-steps", default=-1, type=int)
+    command.add_argument("--accumulate", default=8, type=int)
+    command.set_defaults(run_command=train)
+    command = commands.add_parser("export")
+    for option in ("base", "run", "llama-cpp", "quantizer", "output"):
+        command.add_argument("--" + option, required=True, type=Path)
+    command.set_defaults(run_command=export)
+    args = parser.parse_args()
+    if args.run_command is train and (min(args.max_length, args.epochs, args.accumulate) < 1
+                                      or args.max_steps < -1 or args.max_steps == 0):
+        parser.error("training lengths and batch settings must be positive")
+    args.run_command(args)

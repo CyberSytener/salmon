@@ -2,6 +2,10 @@ __pycache__/
 *.py[cod]
 node_modules/
 *.gguf
+*.safetensors
+/training-runs/
+/training-data/
+/.venv/
 *.qcow2
 *.vhdx
 *.iso

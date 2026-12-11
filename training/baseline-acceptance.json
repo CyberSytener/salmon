@@ -1,0 +1,63 @@
+{
+  "model_sha256": "713d3a7a93f306763a6de2b5e9f9350e3aeee3bbfe8c3ee0066b61939feaa332",
+  "passed": true,
+  "cases": [
+    {
+      "variant": "faded",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "variant": "faded",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "variant": "mixed",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "variant": "mixed",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "variant": "skew",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "variant": "skew",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "labelPreservation": 1.0
+    },
+    {
+      "variant": "small",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "variant": "small",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    }
+  ]
+}

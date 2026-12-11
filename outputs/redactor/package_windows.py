@@ -20,7 +20,7 @@ WORK = OUTPUTS.parent / "work"
 CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
-APP_FILES = ("app.js", "index.html", "media.py", "server.py", "start.ps1", "requirements.txt",
+APP_FILES = ("app.js", "index.html", "media.py", "server.py", "model_contract.py", "start.ps1", "requirements.txt",
              "verify.py", "verify_media.py")
 MODEL = "models/DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf"
 VC_DLLS = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")

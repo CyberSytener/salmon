@@ -1,0 +1,10 @@
+transformers==4.53.3
+peft==0.16.0
+accelerate==1.8.1
+safetensors==0.5.3
+bitsandbytes==0.47.0
+pycdlib==1.14.0
+pyfatfs==1.1.0
+setuptools==80.9.0
+sentencepiece==0.2.0
+protobuf==5.29.6

@@ -3,6 +3,7 @@ param(
     [switch]$WithoutModel,
     [switch]$Diagnose,
     [switch]$CpuOnly,
+    [string]$WeightsPath,
     [ValidateRange(1024,65535)][int]$Port = 8770,
     [ValidateRange(1024,65535)][int]$ModelPort = 8769
 )
@@ -21,6 +22,10 @@ if ($portable) {
 }
 $runtime = Join-Path $workDir 'llama\llama-server.exe'
 $weights = Join-Path $workDir 'models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf'
+if ($WeightsPath) {
+    $weights = (Get-Item -LiteralPath $WeightsPath -ErrorAction Stop).FullName
+    if ($WithoutModel) { throw 'WeightsPath requires the model to be enabled.' }
+}
 $address = "http://127.0.0.1:$Port"
 $modelAddress = "http://127.0.0.1:$ModelPort"
 $gpuLayers = if ($CpuOnly) { '0' } else { '99' }
@@ -97,6 +102,7 @@ if ($Diagnose) {
     exit 0
 }
 if (Test-Listener $Port) {
+    if ($WeightsPath) { throw 'The candidate requires its own free editor port.' }
     if ((Invoke-RestMethod "$address/api/health" -TimeoutSec 2).app -ne 'local-redactor') {
         throw "Port $Port is in use."
     }
@@ -135,6 +141,7 @@ try {
             Wait-Ready "$modelAddress/health" $model 40
             $env:REDACTOR_MODEL_KEY = $key
         } catch {
+            if ($WeightsPath) { throw }
             Write-Warning "Continuing without DeepSeek. $($_.Exception.Message)"
             if ($model -and !$model.HasExited) { Stop-Process -Id $model.Id -ErrorAction SilentlyContinue }
             $model = $null
