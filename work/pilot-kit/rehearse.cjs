@@ -62,7 +62,7 @@ async function draw(page, type, target) {
     while (await page.evaluate(() => state.page) > target.page) await page.locator("#previous").click();
   }
   if (await page.locator("#draw").getAttribute("aria-pressed") !== "true") await page.locator("#draw").click();
-  if (type !== "pdf") await page.locator("#effect").selectOption(target.kind === "solid" ? "solid" : "blur");
+  if (type === "photo") await page.locator("#effect").selectOption(target.kind === "solid" ? "solid" : "blur");
   await page.waitForFunction((kind) => kind === "video"
     ? document.querySelector("#video").readyState >= 2
     : document.querySelector("#image").complete && document.querySelector("#image").naturalWidth > 0, type);

@@ -172,6 +172,17 @@ def page_lines(page, *, words=None, language=None):
     return result, ocr_failure
 
 
+def normalize_email_hyphens(text):
+    if "\u00ad" not in text:
+        return text
+    # PDF extraction can represent a visible email hyphen as U+00AD. Keep word offsets.
+    candidate = text.replace("\u00ad", "-")
+    for match in EMAIL.finditer(candidate):
+        start, end = match.span()
+        text = text[:start] + match.group() + text[end:]
+    return text
+
+
 def model_chunks(lines):
     chunk, size = {}, 0
     for line_id, (text, _) in lines.items():
@@ -224,6 +235,8 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
               ocr_emails=(), page_aspect=None):
     found, unique = [], set()
     email_findings = []
+    if "contact" in categories:
+        lines = {number: (normalize_email_hyphens(text), spans) for number, (text, spans) in lines.items()}
 
     def add(line, start, stop, kind, source, *, email=False):
         text, spans = line
@@ -257,7 +270,8 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
             email_findings.append(item)
 
     if "contact" in categories:
-        for line in (*lines.values(), *ocr_emails):
+        extra = ((normalize_email_hyphens(text), spans) for text, spans in ocr_emails)
+        for line in (*lines.values(), *extra):
             for match in EMAIL.finditer(line[0]):
                 add(line, *match.span(), "contact", "Правило", email=True)
 
@@ -325,7 +339,7 @@ def scan_deskewed_emails(image):
     fused = []
     for text, spans in lines.values():
         for start, stop, box in spans:
-            word = text[start:stop]
+            word = normalize_email_hyphens(text[start:stop])
             label = EMAIL_LABEL.match(word)
             if label and EMAIL.fullmatch(word[label.end():]):
                 boundary = media.email_after_colon(corrected, box, label.end() / len(word))

@@ -331,7 +331,7 @@ def video_findings(data, info, categories=OBJECT_CATEGORIES):
                 if moment < info["duration"]:
                     connect_tracks(tracks, detect_objects(frame, categories), round(moment, 4))
         return [
-            {"page": 0, "kind": kind, "label": LABELS[kind], "effect": "blur", "source": "Детектор",
+            {"page": 0, "kind": kind, "label": LABELS[kind], "effect": "solid", "source": "Детектор",
              "start": max(0, round(keys[0][0] - 0.23, 4)),
              "end": min(info["duration"], round(keys[-1][0] + 0.28, 4)), "keys": keys}
             for kind, keys in tracks if keys[0][0] < info["duration"]

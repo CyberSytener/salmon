@@ -410,7 +410,7 @@ async function openFile(file) {
     $("keepAudio").checked = false;
     $("trim").hidden = true;
     $("effectOption").hidden = true;
-    $("effect").value = "blur";
+    $("effect").value = moving ? "solid" : "blur";
     $("scanCadence").textContent = value.scanEveryFrame ? "Покадровый поиск" : "Поиск с частотой 6 кадров/с";
     $("hint").textContent = value.kind === "pdf"
       ? "Проверьте выделение и добавьте маски вручную. Копия PDF состоит из изображений страниц."
