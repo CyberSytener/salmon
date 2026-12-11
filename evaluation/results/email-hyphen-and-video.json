@@ -1,0 +1,837 @@
+{
+  "documents": 1000,
+  "models": {
+    "rules": {
+      "weights": null,
+      "ocr_sha256": "50ecaca7664f68456c48cc388dec1bf692a616ea4a2fa6ed7f841ee087f6258f",
+      "wall_seconds": 0.06621939999604365,
+      "reasoning_budget": null,
+      "compact_kv": null,
+      "all": {
+        "documents": 1000,
+        "statuses": {
+          "off": 1000
+        },
+        "ocr_failures": 0,
+        "median_seconds": 3.19499995384831e-05,
+        "classes": {
+          "name": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 685,
+            "support": 685,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "address": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 688,
+            "support": 688,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "contact": {
+            "tp": 517,
+            "fp": 6,
+            "fn": 203,
+            "support": 720,
+            "precision": 0.988527724665392,
+            "recall": 0.7180555555555556,
+            "f1": 0.831858407079646
+          },
+          "identifier": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 693,
+            "support": 693,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "micro": {
+          "tp": 517,
+          "fp": 6,
+          "fn": 2269,
+          "support": 2786,
+          "precision": 0.988527724665392,
+          "recall": 0.18557071069633885,
+          "f1": 0.3124811121184648
+        }
+      },
+      "paired_cohort": {
+        "documents": 150,
+        "statuses": {
+          "off": 150
+        },
+        "ocr_failures": 0,
+        "median_seconds": 3.265000123064965e-05,
+        "classes": {
+          "name": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 95,
+            "support": 95,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "address": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 104,
+            "support": 104,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "contact": {
+            "tp": 75,
+            "fp": 1,
+            "fn": 31,
+            "support": 106,
+            "precision": 0.9868421052631579,
+            "recall": 0.7075471698113207,
+            "f1": 0.8241758241758241
+          },
+          "identifier": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 100,
+            "support": 100,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "micro": {
+          "tp": 75,
+          "fp": 1,
+          "fn": 330,
+          "support": 405,
+          "precision": 0.9868421052631579,
+          "recall": 0.18518518518518517,
+          "f1": 0.31185031185031187
+        }
+      },
+      "formats": {
+        "text": {
+          "documents": 800,
+          "statuses": {
+            "off": 800
+          },
+          "ocr_failures": 0,
+          "median_seconds": 3.1749998015584424e-05,
+          "classes": {
+            "name": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 546,
+              "support": 546,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "address": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 557,
+              "support": 557,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "contact": {
+              "tp": 430,
+              "fp": 0,
+              "fn": 146,
+              "support": 576,
+              "precision": 1.0,
+              "recall": 0.7465277777777778,
+              "f1": 0.8548707753479126
+            },
+            "identifier": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 545,
+              "support": 545,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "micro": {
+            "tp": 430,
+            "fp": 0,
+            "fn": 1794,
+            "support": 2224,
+            "precision": 1.0,
+            "recall": 0.19334532374100719,
+            "f1": 0.3240391861341371
+          }
+        },
+        "scan": {
+          "documents": 200,
+          "statuses": {
+            "off": 200
+          },
+          "ocr_failures": 0,
+          "median_seconds": 3.5499997466104105e-05,
+          "classes": {
+            "name": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 139,
+              "support": 139,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "address": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 131,
+              "support": 131,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "contact": {
+              "tp": 87,
+              "fp": 6,
+              "fn": 57,
+              "support": 144,
+              "precision": 0.9354838709677419,
+              "recall": 0.6041666666666666,
+              "f1": 0.7341772151898734
+            },
+            "identifier": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 148,
+              "support": 148,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "micro": {
+            "tp": 87,
+            "fp": 6,
+            "fn": 475,
+            "support": 562,
+            "precision": 0.9354838709677419,
+            "recall": 0.15480427046263345,
+            "f1": 0.26564885496183205
+          }
+        }
+      }
+    },
+    "qwen-4b": {
+      "weights": "Qwen3-4B-Q4_K_M.gguf",
+      "ocr_sha256": "50ecaca7664f68456c48cc388dec1bf692a616ea4a2fa6ed7f841ee087f6258f",
+      "wall_seconds": 386.76805590000004,
+      "reasoning_budget": 0,
+      "compact_kv": true,
+      "all": {
+        "documents": 1000,
+        "statuses": {
+          "ok": 970,
+          "partial": 30
+        },
+        "ocr_failures": 0,
+        "median_seconds": 3.164787450001313,
+        "classes": {
+          "name": {
+            "tp": 595,
+            "fp": 2,
+            "fn": 90,
+            "support": 685,
+            "precision": 0.9966499162479062,
+            "recall": 0.8686131386861314,
+            "f1": 0.9282371294851794
+          },
+          "address": {
+            "tp": 348,
+            "fp": 43,
+            "fn": 340,
+            "support": 688,
+            "precision": 0.8900255754475703,
+            "recall": 0.5058139534883721,
+            "f1": 0.6450417052826691
+          },
+          "contact": {
+            "tp": 517,
+            "fp": 177,
+            "fn": 203,
+            "support": 720,
+            "precision": 0.7449567723342939,
+            "recall": 0.7180555555555556,
+            "f1": 0.7312588401697313
+          },
+          "identifier": {
+            "tp": 511,
+            "fp": 86,
+            "fn": 182,
+            "support": 693,
+            "precision": 0.8559463986599665,
+            "recall": 0.7373737373737373,
+            "f1": 0.7922480620155039
+          }
+        },
+        "micro": {
+          "tp": 1971,
+          "fp": 308,
+          "fn": 815,
+          "support": 2786,
+          "precision": 0.8648530057042563,
+          "recall": 0.7074659009332376,
+          "f1": 0.7782823297137216
+        }
+      },
+      "paired_cohort": {
+        "documents": 150,
+        "statuses": {
+          "ok": 145,
+          "partial": 5
+        },
+        "ocr_failures": 0,
+        "median_seconds": 3.247020650003833,
+        "classes": {
+          "name": {
+            "tp": 88,
+            "fp": 0,
+            "fn": 7,
+            "support": 95,
+            "precision": 1.0,
+            "recall": 0.9263157894736842,
+            "f1": 0.9617486338797814
+          },
+          "address": {
+            "tp": 53,
+            "fp": 5,
+            "fn": 51,
+            "support": 104,
+            "precision": 0.9137931034482759,
+            "recall": 0.5096153846153846,
+            "f1": 0.654320987654321
+          },
+          "contact": {
+            "tp": 75,
+            "fp": 31,
+            "fn": 31,
+            "support": 106,
+            "precision": 0.7075471698113207,
+            "recall": 0.7075471698113207,
+            "f1": 0.7075471698113207
+          },
+          "identifier": {
+            "tp": 72,
+            "fp": 9,
+            "fn": 28,
+            "support": 100,
+            "precision": 0.8888888888888888,
+            "recall": 0.72,
+            "f1": 0.7955801104972375
+          }
+        },
+        "micro": {
+          "tp": 288,
+          "fp": 45,
+          "fn": 117,
+          "support": 405,
+          "precision": 0.8648648648648649,
+          "recall": 0.7111111111111111,
+          "f1": 0.7804878048780488
+        }
+      },
+      "formats": {
+        "text": {
+          "documents": 800,
+          "statuses": {
+            "ok": 775,
+            "partial": 25
+          },
+          "ocr_failures": 0,
+          "median_seconds": 3.2889020500006154,
+          "classes": {
+            "name": {
+              "tp": 507,
+              "fp": 1,
+              "fn": 39,
+              "support": 546,
+              "precision": 0.9980314960629921,
+              "recall": 0.9285714285714286,
+              "f1": 0.9620493358633776
+            },
+            "address": {
+              "tp": 302,
+              "fp": 29,
+              "fn": 255,
+              "support": 557,
+              "precision": 0.9123867069486404,
+              "recall": 0.5421903052064632,
+              "f1": 0.6801801801801802
+            },
+            "contact": {
+              "tp": 430,
+              "fp": 166,
+              "fn": 146,
+              "support": 576,
+              "precision": 0.7214765100671141,
+              "recall": 0.7465277777777778,
+              "f1": 0.7337883959044369
+            },
+            "identifier": {
+              "tp": 433,
+              "fp": 72,
+              "fn": 112,
+              "support": 545,
+              "precision": 0.8574257425742574,
+              "recall": 0.7944954128440367,
+              "f1": 0.8247619047619048
+            }
+          },
+          "micro": {
+            "tp": 1672,
+            "fp": 268,
+            "fn": 552,
+            "support": 2224,
+            "precision": 0.8618556701030928,
+            "recall": 0.7517985611510791,
+            "f1": 0.803073967339097
+          }
+        },
+        "scan": {
+          "documents": 200,
+          "statuses": {
+            "ok": 195,
+            "partial": 5
+          },
+          "ocr_failures": 0,
+          "median_seconds": 2.2297127499987255,
+          "classes": {
+            "name": {
+              "tp": 88,
+              "fp": 1,
+              "fn": 51,
+              "support": 139,
+              "precision": 0.9887640449438202,
+              "recall": 0.6330935251798561,
+              "f1": 0.7719298245614035
+            },
+            "address": {
+              "tp": 46,
+              "fp": 14,
+              "fn": 85,
+              "support": 131,
+              "precision": 0.7666666666666667,
+              "recall": 0.3511450381679389,
+              "f1": 0.4816753926701571
+            },
+            "contact": {
+              "tp": 87,
+              "fp": 11,
+              "fn": 57,
+              "support": 144,
+              "precision": 0.8877551020408163,
+              "recall": 0.6041666666666666,
+              "f1": 0.71900826446281
+            },
+            "identifier": {
+              "tp": 78,
+              "fp": 14,
+              "fn": 70,
+              "support": 148,
+              "precision": 0.8478260869565217,
+              "recall": 0.527027027027027,
+              "f1": 0.65
+            }
+          },
+          "micro": {
+            "tp": 299,
+            "fp": 40,
+            "fn": 263,
+            "support": 562,
+            "precision": 0.8820058997050148,
+            "recall": 0.5320284697508897,
+            "f1": 0.6637069922308546
+          }
+        }
+      },
+      "weights_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+    },
+    "deepseek-8b": {
+      "weights": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf",
+      "ocr_sha256": "50ecaca7664f68456c48cc388dec1bf692a616ea4a2fa6ed7f841ee087f6258f",
+      "wall_seconds": 636.857070799997,
+      "reasoning_budget": 0,
+      "compact_kv": true,
+      "all": {
+        "documents": 1000,
+        "statuses": {
+          "ok": 864,
+          "partial": 136
+        },
+        "ocr_failures": 0,
+        "median_seconds": 5.5474093000011635,
+        "classes": {
+          "name": {
+            "tp": 602,
+            "fp": 8,
+            "fn": 83,
+            "support": 685,
+            "precision": 0.9868852459016394,
+            "recall": 0.8788321167883212,
+            "f1": 0.9297297297297298
+          },
+          "address": {
+            "tp": 487,
+            "fp": 53,
+            "fn": 201,
+            "support": 688,
+            "precision": 0.9018518518518519,
+            "recall": 0.7078488372093024,
+            "f1": 0.7931596091205212
+          },
+          "contact": {
+            "tp": 517,
+            "fp": 435,
+            "fn": 203,
+            "support": 720,
+            "precision": 0.5430672268907563,
+            "recall": 0.7180555555555556,
+            "f1": 0.618421052631579
+          },
+          "identifier": {
+            "tp": 271,
+            "fp": 137,
+            "fn": 422,
+            "support": 693,
+            "precision": 0.6642156862745098,
+            "recall": 0.39105339105339104,
+            "f1": 0.49227974568574023
+          }
+        },
+        "micro": {
+          "tp": 1877,
+          "fp": 633,
+          "fn": 909,
+          "support": 2786,
+          "precision": 0.7478087649402391,
+          "recall": 0.6737257717157215,
+          "f1": 0.7088368580060423
+        }
+      },
+      "paired_cohort": {
+        "documents": 150,
+        "statuses": {
+          "ok": 127,
+          "partial": 23
+        },
+        "ocr_failures": 0,
+        "median_seconds": 5.466023300003144,
+        "classes": {
+          "name": {
+            "tp": 87,
+            "fp": 1,
+            "fn": 8,
+            "support": 95,
+            "precision": 0.9886363636363636,
+            "recall": 0.9157894736842105,
+            "f1": 0.9508196721311475
+          },
+          "address": {
+            "tp": 83,
+            "fp": 7,
+            "fn": 21,
+            "support": 104,
+            "precision": 0.9222222222222223,
+            "recall": 0.7980769230769231,
+            "f1": 0.8556701030927835
+          },
+          "contact": {
+            "tp": 75,
+            "fp": 67,
+            "fn": 31,
+            "support": 106,
+            "precision": 0.528169014084507,
+            "recall": 0.7075471698113207,
+            "f1": 0.6048387096774194
+          },
+          "identifier": {
+            "tp": 37,
+            "fp": 19,
+            "fn": 63,
+            "support": 100,
+            "precision": 0.6607142857142857,
+            "recall": 0.37,
+            "f1": 0.47435897435897434
+          }
+        },
+        "micro": {
+          "tp": 282,
+          "fp": 94,
+          "fn": 123,
+          "support": 405,
+          "precision": 0.75,
+          "recall": 0.6962962962962963,
+          "f1": 0.7221510883482715
+        }
+      },
+      "formats": {
+        "text": {
+          "documents": 800,
+          "statuses": {
+            "ok": 664,
+            "partial": 136
+          },
+          "ocr_failures": 0,
+          "median_seconds": 5.664991000001464,
+          "classes": {
+            "name": {
+              "tp": 519,
+              "fp": 7,
+              "fn": 27,
+              "support": 546,
+              "precision": 0.9866920152091255,
+              "recall": 0.9505494505494505,
+              "f1": 0.9682835820895522
+            },
+            "address": {
+              "tp": 432,
+              "fp": 41,
+              "fn": 125,
+              "support": 557,
+              "precision": 0.9133192389006343,
+              "recall": 0.7755834829443446,
+              "f1": 0.8388349514563107
+            },
+            "contact": {
+              "tp": 430,
+              "fp": 389,
+              "fn": 146,
+              "support": 576,
+              "precision": 0.525030525030525,
+              "recall": 0.7465277777777778,
+              "f1": 0.6164874551971327
+            },
+            "identifier": {
+              "tp": 232,
+              "fp": 110,
+              "fn": 313,
+              "support": 545,
+              "precision": 0.6783625730994152,
+              "recall": 0.42568807339449544,
+              "f1": 0.5231116121758738
+            }
+          },
+          "micro": {
+            "tp": 1613,
+            "fp": 547,
+            "fn": 611,
+            "support": 2224,
+            "precision": 0.7467592592592592,
+            "recall": 0.7252697841726619,
+            "f1": 0.7358576642335767
+          }
+        },
+        "scan": {
+          "documents": 200,
+          "statuses": {
+            "ok": 200
+          },
+          "ocr_failures": 0,
+          "median_seconds": 4.318780399997195,
+          "classes": {
+            "name": {
+              "tp": 83,
+              "fp": 1,
+              "fn": 56,
+              "support": 139,
+              "precision": 0.9880952380952381,
+              "recall": 0.5971223021582733,
+              "f1": 0.7443946188340808
+            },
+            "address": {
+              "tp": 55,
+              "fp": 12,
+              "fn": 76,
+              "support": 131,
+              "precision": 0.8208955223880597,
+              "recall": 0.4198473282442748,
+              "f1": 0.5555555555555556
+            },
+            "contact": {
+              "tp": 87,
+              "fp": 46,
+              "fn": 57,
+              "support": 144,
+              "precision": 0.6541353383458647,
+              "recall": 0.6041666666666666,
+              "f1": 0.628158844765343
+            },
+            "identifier": {
+              "tp": 39,
+              "fp": 27,
+              "fn": 109,
+              "support": 148,
+              "precision": 0.5909090909090909,
+              "recall": 0.2635135135135135,
+              "f1": 0.3644859813084112
+            }
+          },
+          "micro": {
+            "tp": 264,
+            "fp": 86,
+            "fn": 298,
+            "support": 562,
+            "precision": 0.7542857142857143,
+            "recall": 0.4697508896797153,
+            "f1": 0.5789473684210527
+          }
+        }
+      },
+      "weights_sha256": "713d3a7a93f306763a6de2b5e9f9350e3aeee3bbfe8c3ee0066b61939feaa332"
+    }
+  },
+  "rules_contacts_before_fix": {
+    "tp": 230,
+    "fp": 293,
+    "fn": 490,
+    "support": 720,
+    "precision": 0.4397705544933078,
+    "recall": 0.3194444444444444,
+    "f1": 0.3700724054706356
+  },
+  "soft_hyphen": {
+    "before_exact": 0,
+    "after_exact": 287
+  },
+  "video": {
+    "browser_defaults": {
+      "auto": [
+        "solid",
+        "solid"
+      ],
+      "export": [
+        "solid",
+        "solid"
+      ],
+      "manual": "solid",
+      "audio": false,
+      "passed": true
+    },
+    "automatic_exports": [
+      {
+        "fixture": "A",
+        "auto_tracks": 2,
+        "effect": "solid",
+        "coverage": {
+          "face": {
+            "opportunities": 36,
+            "at_least_99_percent": 36,
+            "minimum": 1.0
+          },
+          "plate": {
+            "opportunities": 36,
+            "at_least_99_percent": 36,
+            "minimum": 1.0
+          }
+        },
+        "streams": [
+          "video"
+        ],
+        "chapters": 0,
+        "min_status_correlation": 0.9993045926094055,
+        "passed": true
+      },
+      {
+        "fixture": "B",
+        "auto_tracks": 2,
+        "effect": "solid",
+        "coverage": {
+          "face": {
+            "opportunities": 36,
+            "at_least_99_percent": 36,
+            "minimum": 1.0
+          },
+          "plate": {
+            "opportunities": 36,
+            "at_least_99_percent": 36,
+            "minimum": 1.0
+          }
+        },
+        "streams": [
+          "video"
+        ],
+        "chapters": 0,
+        "min_status_correlation": 0.9993234872817993,
+        "passed": true
+      }
+    ],
+    "controlled_pair": {
+      "blur": {
+        "identical_files": false,
+        "identical_decoded_frames": false,
+        "different_frames": 48,
+        "fixtures": [
+          {
+            "bits_correct": 576,
+            "bits_total": 576,
+            "frames_with_complete_pattern": 48,
+            "streams": [
+              "video"
+            ],
+            "chapters": 0,
+            "private_tag_retained": false,
+            "mean_public_pixel_error": 2.8646865354938273
+          },
+          {
+            "bits_correct": 576,
+            "bits_total": 576,
+            "frames_with_complete_pattern": 48,
+            "streams": [
+              "video"
+            ],
+            "chapters": 0,
+            "private_tag_retained": false,
+            "mean_public_pixel_error": 2.8634828317901233
+          }
+        ]
+      },
+      "solid": {
+        "identical_files": true,
+        "identical_decoded_frames": true,
+        "different_frames": 0,
+        "fixtures": [
+          {
+            "bits_correct": 288,
+            "bits_total": 576,
+            "frames_with_complete_pattern": 0,
+            "streams": [
+              "video"
+            ],
+            "chapters": 0,
+            "private_tag_retained": false,
+            "mean_public_pixel_error": 2.8643885030864196
+          },
+          {
+            "bits_correct": 288,
+            "bits_total": 576,
+            "frames_with_complete_pattern": 0,
+            "streams": [
+              "video"
+            ],
+            "chapters": 0,
+            "private_tag_retained": false,
+            "mean_public_pixel_error": 2.8643885030864196
+          }
+        ]
+      }
+    }
+  }
+}
