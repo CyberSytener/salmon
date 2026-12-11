@@ -1,0 +1,22 @@
+{
+  "file": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf",
+  "bytes": 5027782720,
+  "sha256": "713d3a7a93f306763a6de2b5e9f9350e3aeee3bbfe8c3ee0066b61939feaa332",
+  "parts": [
+    {
+      "file": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M-01.part",
+      "bytes": 2013265920,
+      "sha256": "b4130127b4a7fbd741a707613d401b58fafccd709af978a023b84b74486535d5"
+    },
+    {
+      "file": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M-02.part",
+      "bytes": 2013265920,
+      "sha256": "019347c7c021e3ae760840b9da67bfd8504dccca14046709df55c2ddf081d39c"
+    },
+    {
+      "file": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M-03.part",
+      "bytes": 1001250880,
+      "sha256": "ef9272f7b6418e8a251dd0c585869063c0d2836b464e6225ce492192d4fadad1"
+    }
+  ]
+}
