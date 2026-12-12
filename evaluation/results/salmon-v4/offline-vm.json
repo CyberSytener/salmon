@@ -1,0 +1,88 @@
+{
+  "model_sha256": "94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3",
+  "passed": false,
+  "modelStatusesOk": false,
+  "cases": [
+    {
+      "variant": "faded",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    },
+    {
+      "variant": "faded",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    },
+    {
+      "variant": "mixed",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    },
+    {
+      "variant": "mixed",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    },
+    {
+      "variant": "skew",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    },
+    {
+      "variant": "skew",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "labelPreservation": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    },
+    {
+      "variant": "small",
+      "kind": "pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "partial"
+      ]
+    },
+    {
+      "variant": "small",
+      "kind": "photo",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "modelStatuses": [
+        "ok"
+      ]
+    }
+  ]
+}

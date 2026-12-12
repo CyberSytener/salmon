@@ -1,0 +1,12 @@
+{
+  "gguf_sha256": "94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3",
+  "adapter_sha256": "31660b01be82748e2c507d533f3e1f4d2ca8dcf6da9a544979ab130e2df6d70d",
+  "gguf_bytes": 2497280448,
+  "verified_training_files": 12,
+  "fresh_github_lfs_download_verified": true,
+  "portable_default_cpu_launch_verified": true,
+  "rejected_wrong_gguf_at_startup": true,
+  "base_safetensors_shards_verified": 3,
+  "trainable_peft_tensors_verified": 288,
+  "trainable_parameters": 5898240
+}
