@@ -10,12 +10,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import RLock
 from urllib.error import URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 import pymupdf
 from PIL import Image, ImageDraw
 
+import hub
 import media
 from model_contract import SYSTEM_PROMPT
 
@@ -49,9 +50,48 @@ TEXT_CATEGORIES = frozenset(LABELS)
 SCAN_CATEGORIES = TEXT_CATEGORIES | media.OBJECT_CATEGORIES
 EMAIL = re.compile(r"(?<![\w.])[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 EMAIL_LABEL = re.compile(r"e-?mail:", re.IGNORECASE)
+STREET_PREFIX = re.compile(r"(?i)(?:^|(?<=\s))(?:ул\.|улица|пер\.|переулок|пр-?т\.?|проспект|ш\.|шоссе|наб\.|б-р)\s+$")
+
+
+def valid_luhn(text):
+    digits = [int(ch) for ch in text if ch.isdigit()]
+    if not 13 <= len(digits) <= 19 or len(set(digits)) == 1:
+        return False
+    # Restrict to major payment card IIN ranges (Visa 4, MC 51-55/2221-2720, Amex 34/37, Mir 2200-2204, Discover/UnionPay 6).
+    prefix2, prefix4 = int("".join(map(str, digits[:2]))), int("".join(map(str, digits[:4])))
+    if not (digits[0] in (4, 6) or prefix2 in (34, 37) or 51 <= prefix2 <= 55
+            or 2200 <= prefix4 <= 2204 or 2221 <= prefix4 <= 2720):
+        return False
+    total = 0
+    for idx, digit in enumerate(reversed(digits)):
+        if idx % 2 == 1:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+        total += digit
+    return total % 10 == 0
+
+
+def valid_iban(text):
+    compact = re.sub(r"[\s-]+", "", text).upper()
+    if not (15 <= len(compact) <= 34 and compact[:2].isalpha() and compact[2:4].isdigit() and compact.isalnum()):
+        return False
+    rearranged = compact[4:] + compact[:4]
+    numeric = "".join(str(ord(ch) - 55) if ch.isalpha() else ch for ch in rearranged)
+    return int(numeric) % 97 == 1
+
+
 RULES = [
-    ("contact", re.compile(r"(?<!\w)(?:\+\d[\d ().-]{7,19}\d|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4})(?!\d)")),
-    ("secret", re.compile(r"(?i)(?:пароль|password|api[_ -]?key|access[_ -]?token|токен)\s*[:=]\s*([^\s,;]+)")),
+    ("contact", re.compile(
+        r"(?<!\w)(?:\+\d[\d ().-]{7,19}\d|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}|8[ (.-]*\d{3}[ ).-]+\d{3}[ .-]\d{2}[ .-]\d{2})(?!\d)"
+    )),
+    ("secret", re.compile(r"(?i)(?:пароль|password|api[_ -]?key|access[_ -]?token|secret[_ -]?key|токен)\s*[:=]\s*([^\s,;]+)")),
+    ("secret", re.compile(
+        r"(?<!\w)(?:sk-(?:live|test|proj)-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|"
+        r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})(?![\w-])"
+    )),
+    ("financial", re.compile(r"(?<!\w)[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,3})?(?!\w)"), valid_iban),
+    ("financial", re.compile(r"(?<!\d)(?:(?:\d{4}[ -]){3}\d{1,4}|\d{4}[ -]\d{6}[ -]\d{5}|\d{16})(?!\d)"), valid_luhn),
 ]
 MODEL_SCHEMA = {
     "type": "object",
@@ -183,6 +223,26 @@ def normalize_email_hyphens(text):
     return text
 
 
+def normalize_soft_hyphens(text, categories=TEXT_CATEGORIES):
+    if "\u00ad" not in text:
+        return text
+    if "contact" in categories:
+        text = normalize_email_hyphens(text)
+    candidate = text.replace("\u00ad", "-")
+    for rule in RULES:
+        kind, pattern = rule[0], rule[1]
+        validator = rule[2] if len(rule) > 2 else None
+        if kind not in categories:
+            continue
+        for match in pattern.finditer(candidate):
+            value = match.group(1 if match.lastindex else 0)
+            if validator and not validator(value):
+                continue
+            start, end = match.span()
+            text = text[:start] + match.group() + text[end:]
+    return re.sub(r"(?<=\d)\u00ad|\u00ad(?=\d)", "-", text)
+
+
 def model_chunks(lines):
     chunk, size = {}, 0
     for line_id, (text, _) in lines.items():
@@ -235,8 +295,7 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
               ocr_emails=(), page_aspect=None):
     found, unique = [], set()
     email_findings = []
-    if "contact" in categories:
-        lines = {number: (normalize_email_hyphens(text), spans) for number, (text, spans) in lines.items()}
+    lines = {number: (normalize_soft_hyphens(text, categories), spans) for number, (text, spans) in lines.items()}
 
     def add(line, start, stop, kind, source, *, email=False):
         text, spans = line
@@ -277,11 +336,16 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
 
     for line in lines.values():
         text, _ = line
-        for kind, pattern in RULES:
+        for rule in RULES:
+            kind, pattern = rule[0], rule[1]
+            validator = rule[2] if len(rule) > 2 else None
             if kind not in categories:
                 continue
             for match in pattern.finditer(text):
-                start, stop = match.span(1 if kind == "secret" else 0)
+                group_index = 1 if match.lastindex else 0
+                if validator and not validator(match.group(group_index)):
+                    continue
+                start, stop = match.span(group_index)
                 add(line, start, stop, kind, "Правило")
 
     status = "off"
@@ -305,11 +369,25 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                         or not isinstance(kind, str) or kind not in categories):
                     status = "partial"
                     continue
-                occurrences = list(re.finditer(re.escape(quote), chunk[line_id], re.IGNORECASE))
+                line_text = chunk[line_id]
+                occurrences = list(re.finditer(re.escape(quote), line_text, re.IGNORECASE))
+                target_line = lines[line_id]
+                if not occurrences and ("\u00ad" in line_text or "\u00ad" in quote):
+                    normalized_line = line_text.replace("\u00ad", "-")
+                    occurrences = list(re.finditer(
+                        re.escape(quote.replace("\u00ad", "-")), normalized_line, re.IGNORECASE
+                    ))
+                    if occurrences:
+                        target_line = (normalized_line, lines[line_id][1])
                 if not occurrences:
                     status = "partial"
                 for occurrence in occurrences:
-                    add(lines[line_id], *occurrence.span(), kind, "DeepSeek")
+                    start, stop = occurrence.span()
+                    if kind == "address":
+                        prefix_match = STREET_PREFIX.search(target_line[0][:start])
+                        if prefix_match:
+                            start = prefix_match.start()
+                    add(target_line, start, stop, kind, "DeepSeek")
     return found, status
 
 
@@ -580,6 +658,235 @@ class Handler(BaseHTTPRequestHandler):
             with DOCUMENT_LOCK:
                 DOCUMENTS.pop(route[2], None)
             self.json({})
+        elif route == ["api", "hub", "stats"] and self.command == "GET":
+            self.json(hub.default_hub().stats())
+        elif route == ["api", "hub", "sources"] and self.command == "GET":
+            self.json({"sources": hub.default_hub().list_sources()})
+        elif len(route) == 4 and route[:3] == ["api", "hub", "source"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.json(hub.default_hub().get_source(int(route[3]), sanitized=sanitized))
+        elif route == ["api", "hub", "entities"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            kind = query.get("kind", [None])[0]
+            if kind and kind not in (SCAN_CATEGORIES | hub.OPERATIONAL_CATEGORIES):
+                raise ValueError("Некорректная категория сущности.")
+            min_sources = int(query.get("min_sources", ["1"])[0])
+            sanitized = query.get("sanitized", ["0"])[0] == "1"
+            self.json({"entities": hub.default_hub().entities(kind=kind, min_sources=min_sources, sanitized=sanitized)})
+        elif route == ["api", "hub", "graph"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            focus = query.get("focus", [None])[0]
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.json(hub.default_hub().graph(
+                focus_entity_id=int(focus) if focus else None,
+                sanitized=sanitized,
+            ))
+        elif route == ["api", "hub", "timeline"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.json({"events": hub.default_hub().timeline(sanitized=sanitized)})
+        elif len(route) == 4 and route[:3] == ["api", "hub", "dossier"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            entity_id = int(route[3])
+            if query.get("format", ["json"])[0] == "md":
+                md = hub.default_hub().export_dossier(entity_id, sanitized=sanitized).encode("utf-8")
+                self.send(md, "text/markdown; charset=utf-8", attachment=f"dossier-{entity_id}.md")
+            else:
+                self.json(hub.default_hub().object_dossier(entity_id, sanitized=sanitized))
+        elif route == ["api", "hub", "connectors"] and self.command == "GET":
+            self.json({"connectors": hub.default_hub().list_connectors()})
+        elif route == ["api", "hub", "connectors"] and self.command == "POST":
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict) or not str(options.get("path", "")).strip():
+                raise ValueError("Укажите путь локальной папки для коннектора.")
+            conn_info = hub.default_hub().register_connector(str(options["path"]), options.get("label"))
+            synced = hub.default_hub().sync_connectors(conn_info["id"], use_model=model_available())
+            self.json({"connector": conn_info, "sync": synced[0] if synced else None})
+        elif route == ["api", "hub", "sync"] and self.command == "POST":
+            options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
+            cid = options.get("id") if isinstance(options, dict) else None
+            self.json({"synced": hub.default_hub().sync_connectors(cid, use_model=model_available())})
+        elif route == ["api", "hub", "merge"] and self.command == "POST":
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры слияния объектов.")
+            self.json(hub.default_hub().merge_entities(options.get("primaryId"), options.get("secondaryId")))
+        elif route == ["api", "hub", "ask"] and self.command == "POST":
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный аналитический запрос.")
+            self.json(hub.default_hub().ask(
+                str(options.get("question", "")),
+                sanitized=options.get("sanitized", True) is not False,
+                use_model=options.get("model", True) is not False,
+            ))
+        elif route == ["api", "hub", "cloud-bridge"] and self.command == "POST":
+            options = json.loads(self.body(32 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный запрос Cloud Bridge.")
+            if "rehydrate" in options:
+                self.json({"text": hub.default_hub().rehydrate_pseudonyms(str(options.get("rehydrate", "")))})
+            else:
+                self.json(hub.default_hub().prepare_cloud_bridge(str(options.get("question", ""))))
+        elif route == ["api", "hub", "ingest-url"] and self.command == "POST":
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict) or not str(options.get("url", "")).strip():
+                raise ValueError("Укажите URL источника.")
+            self.json(hub.default_hub().ingest_url(str(options["url"]), use_model=model_available()))
+        elif route == ["api", "hub", "ingest-imap"] and self.command == "POST":
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры IMAP.")
+            ingested = hub.default_hub().ingest_imap(
+                str(options.get("host", "")),
+                str(options.get("username", "")),
+                str(options.get("password", "")),
+                port=int(options.get("port", 993)),
+                folder=str(options.get("folder", "INBOX")),
+                limit=int(options.get("limit", 15)),
+                unread_only=bool(options.get("unreadOnly", False)),
+                use_model=model_available(),
+            )
+            self.json({"ingested": len(ingested), "sources": ingested})
+        elif route == ["api", "hub", "packet"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            focus = query.get("focus", [None])[0]
+            entity_id = int(focus) if focus else None
+            fname = f"declassified-entity-{entity_id}.zip" if entity_id else "declassified-vault-packet.zip"
+            payload = hub.default_hub().export_packet_zip(entity_id=entity_id)
+            self.send(payload, "application/zip", attachment=fname)
+        elif route == ["api", "hub", "objects"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            otype = query.get("type", [None])[0]
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.json({"objects": hub.default_hub().foundry.list_domain_objects(object_type=otype, sanitized=sanitized)})
+        elif route == ["api", "hub", "actions"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            status = query.get("status", ["OPEN"])[0]
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.json({"actions": hub.default_hub().foundry.list_actions(status=status, sanitized=sanitized)})
+        elif len(route) == 4 and route[:3] == ["api", "hub", "actions"] and self.command == "POST":
+            options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
+            decision = str(options.get("decision", "EXECUTED")) if isinstance(options, dict) else "EXECUTED"
+            self.json(hub.default_hub().foundry.execute_action(int(route[3]), decision=decision))
+        elif route == ["api", "hub", "lineage"] and self.command == "GET":
+            self.json(hub.default_hub().foundry.lineage())
+        elif route == ["api", "hub", "metrics"] and self.command == "GET":
+            self.json(hub.default_hub().foundry.metrics())
+        elif route == ["api", "hub", "verify"] and self.command == "POST":
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры проверки качества.")
+            self.json(hub.default_hub().foundry.set_quality_verification(
+                str(options.get("targetKind", "")),
+                options.get("targetId"),
+                str(options.get("status", "VERIFIED")),
+                str(options.get("note", "")),
+            ))
+        elif route == ["api", "hub", "vtabs"] and self.command == "GET":
+            self.json({"virtualTables": hub.default_hub().foundry.list_virtual_tables()})
+        elif route == ["api", "hub", "vtabs"] and self.command == "POST":
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры виртуальной таблицы.")
+            self.json(hub.default_hub().foundry.register_virtual_table(
+                str(options.get("name", "")),
+                str(options.get("path", "")),
+                subtable=str(options.get("subtable", "")),
+            ))
+        elif route == ["api", "hub", "sql"] and self.command == "POST":
+            options = json.loads(self.body(32 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный SQL-запрос.")
+            self.json(hub.default_hub().foundry.execute_readonly_sql(
+                str(options.get("sql", "")),
+                sanitized=options.get("sanitized", True) is not False,
+                limit=int(options.get("limit", 200)),
+            ))
+        elif len(route) == 4 and route[:3] == ["api", "hub", "dataset"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            ds_name = route[3]
+            if ds_name == "training":
+                data = hub.default_hub().foundry.export_verified_training_jsonl()
+                self.send(data, "application/x-ndjson; charset=utf-8", attachment="verified-training.jsonl")
+            else:
+                fmt = query.get("fmt", ["csv"])[0]
+                sanitized = query.get("sanitized", ["1"])[0] != "0"
+                data, mime, fname = hub.default_hub().foundry.export_dataset(ds_name, fmt=fmt, sanitized=sanitized)
+                self.send(data, mime, attachment=fname)
+        elif len(route) == 4 and route[:3] == ["api", "hub", "webhook"] and self.command == "POST":
+            payload = self.body(4 * 1024 * 1024)
+            self.json(hub.default_hub().foundry.ingest_webhook_event(route[3], payload))
+        elif route == ["api", "hub", "webhooks"] and self.command == "POST":
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры вебхука.")
+            self.json(hub.default_hub().foundry.register_webhook(
+                str(options.get("url", "")),
+                str(options.get("label", "Webhook")),
+                str(options.get("eventFilter", "*")),
+            ))
+        elif route == ["api", "hub", "pipelines"] and self.command == "GET":
+            self.json({"pipelines": hub.default_hub().foundry.list_pipelines()})
+        elif route == ["api", "hub", "pipelines"] and self.command == "POST":
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректное описание пайплайна.")
+            self.json(hub.default_hub().foundry.save_pipeline(options))
+        elif len(route) == 5 and route[:3] == ["api", "hub", "pipelines"] and route[4] == "run" and self.command == "POST":
+            self.json(hub.default_hub().foundry.run_pipeline(route[3]))
+        elif route == ["api", "hub", "hyperauto"] and self.command == "POST":
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Укажите виртуальную таблицу для HyperAuto.")
+            suggestion = hub.default_hub().foundry.hyperauto_suggest_pipeline(str(options.get("vtab", "")))
+            if options.get("autoRun") is True:
+                hub.default_hub().foundry.save_pipeline(suggestion)
+                run_res = hub.default_hub().foundry.run_pipeline(suggestion["name"])
+                self.json({"pipeline": suggestion, "run": run_res})
+            else:
+                self.json({"pipeline": suggestion})
+        elif route == ["api", "hub", "rules"] and self.command == "GET":
+            self.json({"rules": hub.default_hub().foundry.list_custom_rules()})
+        elif route == ["api", "hub", "rules"] and self.command == "POST":
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректное описание бизнес-правила.")
+            self.json(hub.default_hub().foundry.save_custom_rule(
+                str(options.get("name", "")),
+                str(options.get("sql", "")),
+                action_type=str(options.get("actionType", "CUSTOM_RULE_ALERT")),
+                severity=str(options.get("severity", "HIGH")),
+            ))
+        elif route == ["api", "hub", "simulate"] and self.command == "POST":
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры симуляции.")
+            self.json(hub.default_hub().foundry.simulate_scenario(
+                options,
+                sanitized=options.get("sanitized", True) is not False,
+            ))
+        elif route == ["api", "hub", "ingest"] and self.command == "POST":
+            query = parse_qs(urlsplit(self.path).query)
+            raw_name = unquote(self.headers.get("X-Filename", "document.txt"))
+            use_model = query.get("model", ["1"])[0] == "1" and model_available()
+            reprocess = query.get("reprocess", ["0"])[0] == "1"
+            payload = self.body(media.VIDEO_LIMIT)
+            self.json(hub.default_hub().ingest_bytes(
+                raw_name, payload, use_model=use_model, categories=SCAN_CATEGORIES, reprocess=reprocess,
+            ))
+        elif route == ["api", "hub", "search"] and self.command == "POST":
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный поисковый запрос.")
+            results = hub.default_hub().search(
+                str(options.get("query", "")),
+                sanitized=options.get("sanitized", True) is not False,
+                limit=int(options.get("limit", 20)),
+            )
+            self.json({"results": results})
         else:
             self.json({"error": HTTPStatus.NOT_FOUND.phrase}, 404)
 
@@ -594,5 +901,6 @@ class LocalServer(ThreadingHTTPServer):
 
 
 if __name__ == "__main__":
+    hub.default_hub().start_auto_watch(20.0)
     print(f"http://{HOST}:{PORT}", flush=True)
     LocalServer((HOST, PORT), Handler).serve_forever()

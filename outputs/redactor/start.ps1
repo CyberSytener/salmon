@@ -5,7 +5,8 @@ param(
     [switch]$CpuOnly,
     [string]$WeightsPath,
     [ValidateRange(1024,65535)][int]$Port = 8770,
-    [ValidateRange(1024,65535)][int]$ModelPort = 8769
+    [ValidateRange(1024,65535)][int]$ModelPort = 8769,
+    [ValidateRange(1024,65535)][int]$EmbedPort = 8768
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,20 +17,37 @@ if ($portable) {
     $python = Join-Path $root 'runtime\python\python.exe'
     if (!$PSBoundParameters.ContainsKey('Port')) { $Port = 8870 }
     if (!$PSBoundParameters.ContainsKey('ModelPort')) { $ModelPort = 8869 }
+    if (!$PSBoundParameters.ContainsKey('EmbedPort')) { $EmbedPort = 8868 }
 } else {
     $workDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\work'))
     $python = (Get-Command python.exe -ErrorAction SilentlyContinue).Source
 }
 $runtime = Join-Path $workDir 'llama\llama-server.exe'
-$weights = Join-Path $workDir 'models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf'
+$preferredWeights = Join-Path $workDir 'models\Qwen3-4B-Q4_K_M.gguf'
+$fallbackWeights = Join-Path $workDir 'models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf'
+$weights = if (Test-Path -LiteralPath $preferredWeights -PathType Leaf) { $preferredWeights } else { $fallbackWeights }
+$embedWeights = Join-Path $workDir 'models\Qwen3-Embedding-0.6B-Q8_0.gguf'
 if ($WeightsPath) {
     $weights = (Get-Item -LiteralPath $WeightsPath -ErrorAction Stop).FullName
     if ($WithoutModel) { throw 'WeightsPath requires the model to be enabled.' }
 }
 $address = "http://127.0.0.1:$Port"
 $modelAddress = "http://127.0.0.1:$ModelPort"
-$gpuLayers = if ($CpuOnly) { '0' } else { '99' }
-if ($Port -eq $ModelPort) { throw 'The application and DeepSeek require different ports.' }
+$embedAddress = "http://127.0.0.1:$EmbedPort"
+$useCpu = [bool]$CpuOnly
+if (!$useCpu) {
+    try {
+        $freeVram = [int]((& nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>$null | Select-Object -First 1).Trim())
+        if ($freeVram -gt 0 -and $freeVram -lt 3200) {
+            Write-Warning "Free GPU VRAM is ${freeVram} MiB (< 3200 MiB). Auto-switching LLM to CPU to prevent PCIe VRAM paging."
+            $useCpu = $true
+        }
+    } catch {}
+}
+$gpuLayers = if ($useCpu) { '0' } else { '99' }
+if ($Port -eq $ModelPort -or $Port -eq $EmbedPort -or $ModelPort -eq $EmbedPort) {
+    throw 'The application, LLM, and embedding server require distinct ports.'
+}
 
 function Test-Listener($Port) {
     $tcp = [Net.Sockets.TcpClient]::new()
@@ -115,36 +133,56 @@ if (!$python -or !(Test-Path -LiteralPath $python -PathType Leaf)) {
 & $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
 if ($LASTEXITCODE) { throw 'Install the dependencies from requirements.txt.' }
 
-Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY -ErrorAction SilentlyContinue
+Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY,Env:REDACTOR_EMBED_URL,Env:REDACTOR_EMBED_KEY -ErrorAction SilentlyContinue
 $env:REDACTOR_RESOURCES = $workDir
 $env:REDACTOR_PORT = [string]$Port
 $env:REDACTOR_MODEL_PORT = [string]$ModelPort
-$env:REDACTOR_MODEL_TIMEOUT = if ($CpuOnly) { '180' } else { '45' }
+$env:REDACTOR_MODEL_TIMEOUT = if ($useCpu) { '180' } else { '45' }
 $model = $null
+$embed = $null
 $app = $null
 try {
     if (!$WithoutModel) {
         try {
             if (Test-Listener $ModelPort) { throw "Port $ModelPort is already in use." }
             if (!(Test-Path -LiteralPath $runtime) -or !(Test-Path -LiteralPath $weights)) {
-                throw 'The local DeepSeek runtime or model is missing. See README.md.'
+                throw 'The local LLM runtime or model is missing. Run setup_runtime.py or see README.md.'
             }
             $key = & $python -B -c 'import secrets; print(secrets.token_urlsafe(32))'
-            if ($LASTEXITCODE -or !$key) { throw 'Could not create the local DeepSeek API key.' }
+            if ($LASTEXITCODE -or !$key) { throw 'Could not create the local LLM API key.' }
             $env:LLAMA_API_KEY = $key
-            Write-Host 'Loading local DeepSeek...'
-            $model = Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList @(
+            $modelName = [IO.Path]::GetFileName($weights)
+            Write-Host "Loading local LLM ($modelName)..."
+            $llmArgs = @(
                 '--model', ('"' + $weights + '"'), '--host', '127.0.0.1', '--port', [string]$ModelPort,
-                '--ctx-size', '4096', '--n-gpu-layers', $gpuLayers, '--parallel', '1', '--no-ui',
-                '--reasoning', 'on', '--reasoning-budget', '192', '--no-warmup', '--offline', '--log-disable'
+                '--ctx-size', $(if ($useCpu) { '4096' } else { '8192' }), '--n-gpu-layers', $gpuLayers,
+                '--parallel', $(if ($useCpu) { '1' } else { '4' }), '--no-ui',
+                '--reasoning', 'off', '--no-warmup', '--offline', '--log-disable'
             )
-            Wait-Ready "$modelAddress/health" $model 40
+            $model = Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList $llmArgs
+            Wait-Ready "$modelAddress/health" $model 60
             $env:REDACTOR_MODEL_KEY = $key
+
+            if ((Test-Path -LiteralPath $embedWeights -PathType Leaf) -and !(Test-Listener $EmbedPort)) {
+                Write-Host 'Loading local Qwen3-Embedding-0.6B vector server...'
+                $embLayers = if ($useCpu) { '0' } else { '99' }
+                $embArgs = @(
+                    '--model', ('"' + $embedWeights + '"'), '--host', '127.0.0.1', '--port', [string]$EmbedPort,
+                    '--embedding', '--pooling', 'last', '--ctx-size', '4096', '--ubatch-size', '1024',
+                    '--n-gpu-layers', $embLayers, '--no-ui', '--no-warmup', '--offline', '--log-disable'
+                )
+                $embed = Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList $embArgs
+                Wait-Ready "$embedAddress/health" $embed 30
+                $env:REDACTOR_EMBED_URL = "$embedAddress/v1"
+                $env:REDACTOR_EMBED_KEY = $key
+            }
         } catch {
             if ($WeightsPath) { throw }
-            Write-Warning "Continuing without DeepSeek. $($_.Exception.Message)"
+            Write-Warning "Continuing without local LLM. $($_.Exception.Message)"
             if ($model -and !$model.HasExited) { Stop-Process -Id $model.Id -ErrorAction SilentlyContinue }
+            if ($embed -and !$embed.HasExited) { Stop-Process -Id $embed.Id -ErrorAction SilentlyContinue }
             $model = $null
+            $embed = $null
         } finally {
             Remove-Item Env:LLAMA_API_KEY -ErrorAction SilentlyContinue
         }
@@ -164,8 +202,8 @@ try {
     }
     throw 'The application process stopped.'
 } finally {
-    foreach ($child in @($app, $model)) {
+    foreach ($child in @($app, $model, $embed)) {
         if ($child -and !$child.HasExited) { Stop-Process -Id $child.Id }
     }
-    Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY,Env:REDACTOR_EMBED_URL,Env:REDACTOR_EMBED_KEY -ErrorAction SilentlyContinue
 }

@@ -692,7 +692,864 @@ window.addEventListener("dragleave", (event) => {
 window.addEventListener("drop", (event) => {
   event.preventDefault();
   $("drop").classList.remove("active");
+  if ($("hubDialog") && $("hubDialog").open) {
+    void ingestHubFiles(event.dataTransfer.files);
+    return;
+  }
   void openFile(event.dataTransfer.files[0]);
+});
+
+let hubMode = "graph";
+let hubFocusEntity = null;
+let hubSelectedEntity = null;
+
+function isSanitized() {
+  return $("hubSanitized").checked;
+}
+
+function updateClearanceBadge() {
+  const badge = $("hubClearanceBadge");
+  if (isSanitized()) {
+    badge.dataset.raw = "0";
+    badge.textContent = "DECLASSIFIED · ПСЕВДОНИМЫ";
+  } else {
+    badge.dataset.raw = "1";
+    badge.textContent = "CLASSIFIED · RAW VAULT";
+  }
+}
+
+function setHubTab(mode) {
+  hubMode = mode;
+  const tabs = {
+    graph: "hubTabGraph", business: "hubTabBusiness", entities: "hubTabEntities",
+    timeline: "hubTabTimeline", lineage: "hubTabLineage", studio: "hubTabStudio",
+    mmdp: "hubTabMmdp", sources: "hubTabSources",
+  };
+  for (const [key, id] of Object.entries(tabs)) {
+    $(id).setAttribute("aria-pressed", String(key === mode));
+  }
+  $("hubGraphWrap").hidden = mode !== "graph";
+  $("hubMmdpWrap").hidden = mode !== "mmdp";
+  $("hubMmdpWrap").style.display = mode === "mmdp" ? "flex" : "none";
+  $("hubStudioWrap").hidden = mode !== "studio";
+  $("hubStudioWrap").style.display = mode === "studio" ? "flex" : "none";
+  $("hubList").hidden = mode === "graph" || mode === "mmdp" || mode === "studio";
+}
+
+async function refreshHubStats() {
+  updateClearanceBadge();
+  try {
+    const res = await fetch("/api/hub/stats");
+    if (!res.ok) return;
+    const s = await res.json();
+    $("hubStats").textContent =
+      `Источников: ${s.sources} · Бизнес-объектов: ${s.domainObjects || 0} · Открытых разрывов/действий: ${s.openActions || 0} · ` +
+      `Сущностей: ${s.canonicalEntities} (Сквозных: ${s.crossDocumentEntities}) · Билдов: ${s.builds || 0}`;
+  } catch {
+    $("hubStats").textContent = "Локальная онтология недоступна.";
+  }
+}
+
+async function refreshConnectors() {
+  try {
+    const res = await fetch("/api/hub/connectors");
+    if (!res.ok) return;
+    const { connectors = [] } = await res.json();
+    const box = $("hubConnList");
+    box.replaceChildren();
+    for (const c of connectors) {
+      const row = document.createElement("div");
+      row.textContent = `• ${c.label} (${c.last_count} ф.)`;
+      row.title = c.path;
+      box.append(row);
+    }
+  } catch {}
+}
+
+function renderHubItems(items, renderer, emptyText) {
+  const list = $("hubList");
+  list.replaceChildren();
+  if (!items.length) {
+    const li = document.createElement("li");
+    li.textContent = emptyText;
+    list.append(li);
+    return;
+  }
+  for (const item of items) list.append(renderer(item));
+}
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+function nodeColor(node) {
+  if (node.nodeType === "source") return "#334155";
+  if (node.kind === "asset") return "#0ea5e9";
+  if (node.kind === "org") return "#f59e0b";
+  if (node.kind === "financial" || node.kind === "secret") return "#ef4444";
+  return "#8b5cf6";
+}
+
+async function loadHubGraph(focusId = hubFocusEntity) {
+  hubFocusEntity = focusId;
+  $("hubResetFocus").hidden = focusId === null;
+  setHubTab("graph");
+  await refreshHubStats();
+  const san = isSanitized() ? "1" : "0";
+  const focusParam = focusId !== null ? `&focus=${focusId}` : "";
+  const res = await fetch(`/api/hub/graph?sanitized=${san}${focusParam}`);
+  const { nodes = [], edges = [] } = res.ok ? await res.json() : {};
+  const svg = $("hubGraphSvg");
+  svg.replaceChildren();
+  const W = 820, H = 560, cx = W / 2, cy = H / 2;
+  if (!nodes.length) {
+    const txt = svgEl("text", { x: cx, y: cy, fill: "#64748b", "text-anchor": "middle", "font-size": "14" });
+    txt.textContent = "Онтология пуста — загрузите файлы/ZIP или подключите папку слева.";
+    svg.append(txt);
+    return;
+  }
+
+  // Deterministic multi-ring + force relaxation layout.
+  const entities = nodes.filter((n) => n.nodeType === "entity");
+  const sources = nodes.filter((n) => n.nodeType === "source");
+  const pos = new Map();
+  entities.forEach((n, i) => {
+    const isCenter = focusId !== null && n.entityId === focusId;
+    const angle = (2 * Math.PI * i) / Math.max(1, entities.length);
+    const r = isCenter ? 0 : Math.min(165, 75 + entities.length * 4);
+    pos.set(n.id, { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), fixed: isCenter });
+  });
+  sources.forEach((n, i) => {
+    const angle = (2 * Math.PI * i) / Math.max(1, sources.length) + 0.25;
+    pos.set(n.id, { x: cx + 235 * Math.cos(angle), y: cy + 215 * Math.sin(angle), fixed: false });
+  });
+
+  for (let step = 0; step < 55; step++) {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = pos.get(nodes[i].id), b = pos.get(nodes[j].id);
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const dist2 = Math.max(120, dx * dx + dy * dy);
+        const force = 1900 / dist2;
+        if (!a.fixed) { a.x -= dx * force * 0.04; a.y -= dy * force * 0.04; }
+        if (!b.fixed) { b.x += dx * force * 0.04; b.y += dy * force * 0.04; }
+      }
+    }
+    for (const e of edges) {
+      const a = pos.get(e.source), b = pos.get(e.target);
+      if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const pull = e.relation === "CO_OCCURS" ? 0.018 : 0.012;
+      if (!a.fixed) { a.x += dx * pull; a.y += dy * pull; }
+      if (!b.fixed) { b.x -= dx * pull; b.y -= dy * pull; }
+    }
+    for (const p of pos.values()) {
+      p.x = Math.max(58, Math.min(W - 58, p.x));
+      p.y = Math.max(36, Math.min(H - 36, p.y));
+    }
+  }
+
+  for (const e of edges) {
+    const a = pos.get(e.source), b = pos.get(e.target);
+    if (!a || !b) continue;
+    const isCo = e.relation === "CO_OCCURS";
+    svg.append(svgEl("line", {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+      stroke: isCo ? "#38bdf866" : (e.relation === "CONTAINS" ? "#60a5fa88" : "#334155aa"),
+      "stroke-width": Math.min(4, 1 + (e.weight || 1) * 0.45),
+      "stroke-dasharray": isCo ? "4 3" : "",
+    }));
+  }
+
+  for (const n of nodes) {
+    const p = pos.get(n.id);
+    const g = svgEl("g", { style: "cursor:pointer" });
+    if (n.nodeType === "source") {
+      g.append(svgEl("rect", {
+        x: p.x - 11, y: p.y - 9, width: 22, height: 18, rx: 4,
+        fill: "#1e293b", stroke: "#64748b", "stroke-width": "1.5",
+      }));
+    } else {
+      const r = Math.min(18, 9 + (n.sourceCount || 1) * 2);
+      g.append(svgEl("circle", {
+        cx: p.x, cy: p.y, r, fill: nodeColor(n),
+        stroke: n.entityId === hubSelectedEntity ? "#fff" : "#0f172a",
+        "stroke-width": n.entityId === hubSelectedEntity ? "2.5" : "1.5",
+      }));
+    }
+    const label = svgEl("text", {
+      x: p.x, y: p.y + 22, fill: "#cbd5e1", "font-size": "10.5", "text-anchor": "middle",
+    });
+    label.textContent = (n.label || "").slice(0, 24);
+    g.append(label);
+    g.addEventListener("click", () => {
+      if (n.nodeType === "entity") {
+        void openObjectDossier(n.entityId);
+      } else if (n.nodeType === "source") {
+        void openSourceDetail(n.sourceId);
+      }
+    });
+    g.addEventListener("dblclick", () => {
+      if (n.nodeType === "entity") void loadHubGraph(n.entityId);
+    });
+    svg.append(g);
+  }
+}
+
+async function openSourceDetail(sourceId) {
+  const san = isSanitized() ? "1" : "0";
+  const res = await fetch(`/api/hub/source/${sourceId}?sanitized=${san}`);
+  if (!res.ok) return;
+  const src = await res.json();
+  const box = $("hubDossier");
+  box.replaceChildren();
+  const h3 = document.createElement("h3");
+  h3.textContent = `[Source #${src.id}] ${src.name}`;
+  const sub = document.createElement("div");
+  sub.style.color = "#93a5c4";
+  sub.textContent = `${src.kind.toUpperCase()} · ${src.title} · SHA256 ${src.sha256.slice(0, 14)}…`;
+  const qaBar = document.createElement("div");
+  qaBar.className = "range-controls";
+  qaBar.style.marginTop = "8px";
+  for (const [stLabel, stCode] of [["✓ Подтвердить (VERIFIED)", "VERIFIED"], ["⚑ Ошибка разбора", "FLAGGED"]]) {
+    const b = document.createElement("button");
+    b.textContent = stLabel;
+    b.addEventListener("click", async () => {
+      await fetch("/api/hub/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+        body: JSON.stringify({ targetKind: "source", targetId: src.id, status: stCode }),
+      });
+      await openSourceDetail(src.id);
+    });
+    qaBar.append(b);
+  }
+  box.append(h3, sub, qaBar);
+
+  if (src.entities.length) {
+    const sec = document.createElement("div");
+    sec.className = "hub-sec";
+    const h4 = document.createElement("h4");
+    h4.textContent = "Объекты в источнике";
+    sec.append(h4);
+    for (const ent of src.entities) {
+      const pill = document.createElement("span");
+      pill.className = "hub-pill";
+      pill.textContent = `${ent.kind}: ${ent.value}`;
+      pill.addEventListener("click", () => void openObjectDossier(ent.id));
+      sec.append(pill);
+    }
+    box.append(sec);
+  }
+  if (src.text) {
+    const sec = document.createElement("div");
+    sec.className = "hub-sec";
+    const h4 = document.createElement("h4");
+    h4.textContent = "Содержимое (с учётом допуска)";
+    const pre = document.createElement("div");
+    pre.className = "hub-snippet";
+    pre.textContent = src.text.slice(0, 1200);
+    sec.append(h4, pre);
+    box.append(sec);
+  }
+}
+
+async function openObjectDossier(entityId) {
+  hubSelectedEntity = entityId;
+  const san = isSanitized() ? "1" : "0";
+  const res = await fetch(`/api/hub/dossier/${entityId}?sanitized=${san}`);
+  if (!res.ok) return;
+  const d = await res.json();
+  const box = $("hubDossier");
+  box.replaceChildren();
+
+  const tag = document.createElement("span");
+  tag.className = `hub-tag ${d.sensitive ? "pii" : "op"}`;
+  tag.textContent = `${d.kind.toUpperCase()} · ${d.clearance} · #${d.id}`;
+  const h3 = document.createElement("h3");
+  h3.textContent = d.value;
+  const meta = document.createElement("div");
+  meta.style.color = "#93a5c4";
+  meta.textContent = `Упоминаний: ${d.mentionCount} · Источников: ${d.sourceCount} · Токен: ${d.pseudonym}`;
+
+  const actions = document.createElement("div");
+  actions.className = "range-controls";
+  actions.style.marginTop = "8px";
+  const pivotBtn = document.createElement("button");
+  pivotBtn.textContent = "Фокус на графе";
+  pivotBtn.addEventListener("click", () => void loadHubGraph(d.id));
+  const dlBtn = document.createElement("button");
+  dlBtn.textContent = "Досье .md";
+  dlBtn.addEventListener("click", () => {
+    window.open(`/api/hub/dossier/${d.id}?sanitized=${san}&format=md`, "_blank");
+  });
+  const pktBtn = document.createElement("button");
+  pktBtn.textContent = "Пакет .zip";
+  pktBtn.addEventListener("click", () => {
+    window.open(`/api/hub/packet?focus=${d.id}`, "_blank");
+  });
+  actions.append(pivotBtn, dlBtn, pktBtn);
+  box.append(tag, h3, meta, actions);
+
+  if (d.linkedObjects.length) {
+    const sec = document.createElement("div");
+    sec.className = "hub-sec";
+    const h4 = document.createElement("h4");
+    h4.textContent = "Связанные объекты онтологии";
+    sec.append(h4);
+    for (const rel of d.linkedObjects) {
+      const pill = document.createElement("span");
+      pill.className = "hub-pill";
+      pill.textContent = `${rel.kind}: ${rel.value} (${rel.sharedSources})`;
+      pill.addEventListener("click", () => void openObjectDossier(rel.id));
+      sec.append(pill);
+    }
+    box.append(sec);
+  }
+
+  if (d.facts.length) {
+    const sec = document.createElement("div");
+    sec.className = "hub-sec";
+    const h4 = document.createElement("h4");
+    h4.textContent = "Структурированные факты";
+    sec.append(h4);
+    for (const f of d.facts.slice(0, 10)) {
+      const row = document.createElement("div");
+      row.textContent = `• ${f.key}: ${f.value} [#${f.sourceId}]`;
+      sec.append(row);
+    }
+    box.append(sec);
+  }
+
+  if (d.timeline.length) {
+    const sec = document.createElement("div");
+    sec.className = "hub-sec";
+    const h4 = document.createElement("h4");
+    h4.textContent = "Хронология";
+    sec.append(h4);
+    for (const ev of d.timeline.slice(0, 6)) {
+      const row = document.createElement("div");
+      row.textContent = `• ${ev.date}: ${ev.summary.slice(0, 95)}`;
+      sec.append(row);
+    }
+    box.append(sec);
+  }
+
+  const mergeSec = document.createElement("div");
+  mergeSec.className = "hub-sec";
+  const mh4 = document.createElement("h4");
+  mh4.textContent = "Entity Resolution (слияние дубликата)";
+  const mwrap = document.createElement("div");
+  mwrap.className = "hub-merge";
+  const minput = document.createElement("input");
+  minput.type = "number";
+  minput.placeholder = "ID дубля";
+  const mbtn = document.createElement("button");
+  mbtn.textContent = "Слить в этот";
+  mbtn.addEventListener("click", async () => {
+    const secId = Number(minput.value);
+    if (!secId) return;
+    const mres = await fetch("/api/hub/merge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+      body: JSON.stringify({ primaryId: d.id, secondaryId: secId }),
+    });
+    if (mres.ok) {
+      await openObjectDossier(d.id);
+      if (hubMode === "graph") await loadHubGraph(hubFocusEntity);
+      else if (hubMode === "entities") await loadHubEntities();
+    }
+  });
+  mwrap.append(minput, mbtn);
+  mergeSec.append(mh4, mwrap);
+  box.append(mergeSec);
+}
+
+async function loadHubSources() {
+  setHubTab("sources");
+  await refreshHubStats();
+  const res = await fetch("/api/hub/sources");
+  const { sources = [] } = res.ok ? await res.json() : {};
+  renderHubItems(sources, (src) => {
+    const li = document.createElement("li");
+    const tag = document.createElement("span");
+    tag.className = "hub-tag";
+    tag.textContent = `${src.kind.toUpperCase()} · #${src.id}`;
+    const title = document.createElement("strong");
+    title.textContent = `${src.name} — ${src.title}`;
+    const meta = document.createElement("div");
+    meta.style.color = "#93a5c4";
+    meta.textContent = `Объектов: ${src.entityCount} · Фактов: ${src.factCount} · Фрагментов: ${src.chunkCount}`;
+    li.append(tag, title, meta);
+    li.addEventListener("click", () => void openSourceDetail(src.id));
+    return li;
+  }, "Реестр пуст. Перетащите сюда файлы/архивы или подключите рабочую папку.");
+}
+
+async function loadHubEntities() {
+  setHubTab("entities");
+  await refreshHubStats();
+  const sanitized = isSanitized() ? "1" : "0";
+  const res = await fetch(`/api/hub/entities?sanitized=${sanitized}`);
+  const { entities = [] } = res.ok ? await res.json() : {};
+  renderHubItems(entities, (ent) => {
+    const li = document.createElement("li");
+    const tag = document.createElement("span");
+    tag.className = `hub-tag ${ent.sensitive ? "pii" : "op"}`;
+    tag.textContent = `${ent.kind.toUpperCase()} · #${ent.id} · док: ${ent.sourceCount}`;
+    const val = document.createElement("strong");
+    val.textContent = ent.value;
+    const docs = document.createElement("div");
+    docs.style.color = "#93a5c4";
+    docs.textContent = `Источники: ${ent.sources.map((s) => s.name).join(", ")}`;
+    li.append(tag, val, docs);
+    li.addEventListener("click", () => void openObjectDossier(ent.id));
+    return li;
+  }, "Объекты онтологии ещё не извлечены.");
+}
+
+async function loadHubTimeline() {
+  setHubTab("timeline");
+  await refreshHubStats();
+  const sanitized = isSanitized() ? "1" : "0";
+  const res = await fetch(`/api/hub/timeline?sanitized=${sanitized}`);
+  const { events = [] } = res.ok ? await res.json() : {};
+  renderHubItems(events, (ev) => {
+    const li = document.createElement("li");
+    const tag = document.createElement("span");
+    tag.className = "hub-tag op";
+    tag.textContent = ev.date;
+    const head = document.createElement("strong");
+    head.textContent = `[Source #${ev.sourceId}] ${ev.sourceName} (${ev.section})`;
+    const sum = document.createElement("div");
+    sum.textContent = ev.summary;
+    li.append(tag, head, sum);
+    li.addEventListener("click", () => void openSourceDetail(ev.sourceId));
+    return li;
+  }, "В загруженных источниках пока не обнаружено датированных событий.");
+}
+
+async function runHubSearch() {
+  const query = $("hubQuery").value.trim();
+  if (!query) {
+    await loadHubGraph(null);
+    return;
+  }
+  setHubTab("sources");
+  const res = await fetch("/api/hub/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ query, sanitized: isSanitized(), limit: 25 }),
+  });
+  const { results = [] } = res.ok ? await res.json() : {};
+  renderHubItems(results, (hit) => {
+    const li = document.createElement("li");
+    const tag = document.createElement("span");
+    tag.className = "hub-tag";
+    tag.textContent = `${hit.sourceKind.toUpperCase()} · #${hit.sourceId} · ${hit.section}`;
+    const head = document.createElement("strong");
+    head.textContent = `${hit.sourceName} (${hit.title})`;
+    const snippet = document.createElement("div");
+    snippet.className = "hub-snippet";
+    snippet.textContent = hit.text.slice(0, 420);
+    li.append(tag, head, snippet);
+    li.addEventListener("click", () => void openSourceDetail(hit.sourceId));
+    return li;
+  }, "По запросу ничего не найдено.");
+}
+
+async function runHubAsk() {
+  const question = $("hubQuery").value.trim();
+  if (!question) return;
+  const box = $("hubAipBox");
+  box.hidden = false;
+  box.textContent = "AIP анализирует онтологию, связи и первичные источники…";
+  const res = await fetch("/api/hub/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ question, sanitized: isSanitized(), model: true }),
+  });
+  if (!res.ok) {
+    box.textContent = "Не удалось выполнить аналитический запрос.";
+    return;
+  }
+  const data = await res.json();
+  box.textContent = `[AIP · ${data.mode} · ${data.clearance}]\n${data.answer}`;
+}
+
+async function ingestHubFiles(files) {
+  const items = [...(files || [])];
+  if (!items.length) return;
+  $("hubStats").textContent = `Инжест в онтологию (0 / ${items.length})…`;
+  let done = 0;
+  for (const file of items) {
+    await fetch("/api/hub/ingest", {
+      method: "POST",
+      headers: { "X-Redactor": "local", "X-Filename": encodeURIComponent(file.name) },
+      body: file,
+    });
+    done += 1;
+    $("hubStats").textContent = `Инжест в онтологию (${done} / ${items.length})…`;
+  }
+  $("hubFiles").value = "";
+  await loadHubGraph(hubFocusEntity);
+}
+
+$("openHub").addEventListener("click", () => {
+  $("hubDialog").showModal();
+  void refreshConnectors();
+  void loadHubGraph(null);
+});
+$("closeHub").addEventListener("click", () => $("hubDialog").close());
+$("hubUpload").addEventListener("click", () => $("hubFiles").click());
+$("hubFiles").addEventListener("change", () => void ingestHubFiles($("hubFiles").files));
+$("hubSearchBtn").addEventListener("click", () => void runHubSearch());
+$("hubAskBtn").addEventListener("click", () => void runHubAsk());
+$("hubPacketBtn").addEventListener("click", () => {
+  const focus = hubSelectedEntity !== null ? `?focus=${hubSelectedEntity}` : "";
+  window.open(`/api/hub/packet${focus}`, "_blank");
+});
+$("hubCloudBtn").addEventListener("click", async () => {
+  const question = $("hubQuery").value.trim() || "Сделай аналитическую сводку по найденным объектам и рискам";
+  const box = $("hubAipBox");
+  box.hidden = false;
+  box.textContent = "Формирование DECLASSIFIED-промпта (0% ПДн) для внешнего ИИ…";
+  const res = await fetch("/api/hub/cloud-bridge", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ question }),
+  });
+  if (!res.ok) {
+    box.textContent = "Не удалось подготовить Cloud Bridge промпт.";
+    return;
+  }
+  const data = await res.json();
+  try { await navigator.clipboard.writeText(data.safePrompt); } catch {}
+  box.textContent = `[SAFE CLOUD BRIDGE · СКОПИРОВАНО В БУФЕР · Цитат: ${data.citations}]\n${data.safePrompt}`;
+});
+$("hubAddUrl").addEventListener("click", async () => {
+  const u = $("hubUrlInput").value.trim();
+  if (!u) return;
+  $("hubStats").textContent = `Инжест веб-источника ${u}…`;
+  const res = await fetch("/api/hub/ingest-url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ url: u }),
+  });
+  if (res.ok) {
+    $("hubUrlInput").value = "";
+    await loadHubGraph(hubFocusEntity);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    $("hubStats").textContent = err.error || "Ошибка загрузки URL.";
+  }
+});
+$("hubResetFocus").addEventListener("click", () => void loadHubGraph(null));
+$("hubQuery").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") void (e.ctrlKey || e.metaKey ? runHubAsk() : runHubSearch());
+});
+$("hubTabGraph").addEventListener("click", () => void loadHubGraph(hubFocusEntity));
+$("hubTabBusiness").addEventListener("click", () => void loadHubBusiness());
+$("hubTabEntities").addEventListener("click", () => void loadHubEntities());
+$("hubTabTimeline").addEventListener("click", () => void loadHubTimeline());
+$("hubTabLineage").addEventListener("click", () => void loadHubLineage());
+$("hubTabStudio").addEventListener("click", () => void loadHubStudio());
+$("hubTabMmdp").addEventListener("click", () => void loadHubMmdp());
+$("hubTabSources").addEventListener("click", () => void loadHubSources());
+
+async function loadHubBusiness() {
+  setHubTab("business");
+  await refreshHubStats();
+  const san = isSanitized() ? "1" : "0";
+  const [actRes, objRes, metRes] = await Promise.all([
+    fetch(`/api/hub/actions?status=OPEN&sanitized=${san}`),
+    fetch(`/api/hub/objects?sanitized=${san}`),
+    fetch("/api/hub/metrics"),
+  ]);
+  const { actions = [] } = actRes.ok ? await actRes.json() : {};
+  const { objects = [] } = objRes.ok ? await objRes.json() : {};
+  const metrics = metRes.ok ? await metRes.json() : null;
+  const combined = [];
+  if (metrics) {
+    combined.push({ kind: "kpi", metrics });
+  }
+  for (const a of actions) combined.push({ kind: "action", data: a });
+  for (const o of objects) combined.push({ kind: "object", data: o });
+
+  renderHubItems(combined, (entry) => {
+    const li = document.createElement("li");
+    if (entry.kind === "kpi") {
+      const b = entry.metrics.businessOntology, q = entry.metrics.extractionQuality;
+      li.innerHTML = "";
+      const head = document.createElement("strong");
+      head.style.color = "#6ee7b7";
+      head.textContent =
+        `KPI Бизнеса и Качества: Неоплаченных счетов: ${b.unpaidInvoicesCount} (просрочено: ${b.overdueInvoicesCount}) ` +
+        `на сумму ${b.unpaidInvoicesTotalAmount} · Открытых разрывов: ${b.openDiscrepanciesTotal} · ` +
+        `Подтверждено источников (VERIFIED): ${q.verifiedSources}/${q.totalSources} (OCR OK: ${(q.ocrSuccessRate * 100).toFixed(0)}%)`;
+      li.append(head);
+      return li;
+    }
+    if (entry.kind === "action") {
+      const a = entry.data;
+      const tag = document.createElement("span");
+      tag.className = "hub-tag pii";
+      tag.textContent = `ACTION · ${a.severity} · ${a.actionType}`;
+      const title = document.createElement("strong");
+      title.textContent = a.title;
+      const bar = document.createElement("div");
+      bar.className = "range-controls";
+      bar.style.marginTop = "6px";
+      const execBtn = document.createElement("button");
+      execBtn.className = "primary";
+      execBtn.textContent = "Выполнить действие";
+      execBtn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        await fetch(`/api/hub/actions/${a.id}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+          body: JSON.stringify({ decision: "EXECUTED" }),
+        });
+        await loadHubBusiness();
+      });
+      const disBtn = document.createElement("button");
+      disBtn.textContent = "Отклонить";
+      disBtn.addEventListener("click", async (ev) => {
+        ev.stopPropagation();
+        await fetch(`/api/hub/actions/${a.id}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+          body: JSON.stringify({ decision: "DISMISSED" }),
+        });
+        await loadHubBusiness();
+      });
+      bar.append(execBtn, disBtn);
+      li.append(tag, title, bar);
+      return li;
+    }
+    const o = entry.data;
+    const tag = document.createElement("span");
+    tag.className = "hub-tag op";
+    tag.textContent = `${o.objectType} · ${o.status.toUpperCase()}`;
+    const title = document.createElement("strong");
+    const amt = o.amount ? ` — ${o.amount} ${o.currency}` : "";
+    const due = o.dueDate ? ` (срок: ${o.dueDate})` : "";
+    title.textContent = `${o.title}${amt}${due}`;
+    const lnk = document.createElement("div");
+    lnk.style.color = "#93a5c4";
+    lnk.textContent = o.links.length
+      ? `Связи: ${o.links.map((l) => `${l.relation} → ${l.title}`).join(" · ")}`
+      : `UUID: ${o.uuid.slice(0, 12)}… · Источников: ${o.sourceCount}`;
+    li.append(tag, title, lnk);
+    return li;
+  }, "Бизнес-объекты (Договоры, Счета, Контрагенты, Платежи) появятся автоматически при загрузке документов и таблиц.");
+}
+
+async function loadHubLineage() {
+  setHubTab("lineage");
+  await refreshHubStats();
+  const res = await fetch("/api/hub/lineage");
+  const { builds = [], edges = [], auditLog = [] } = res.ok ? await res.json() : {};
+  const rows = [
+    ...builds.map((b) => ({ kind: "build", b })),
+    ...edges.slice(0, 25).map((e) => ({ kind: "edge", e })),
+    ...auditLog.slice(0, 20).map((a) => ({ kind: "audit", a })),
+  ];
+  renderHubItems(rows, (r) => {
+    const li = document.createElement("li");
+    const tag = document.createElement("span");
+    if (r.kind === "build") {
+      tag.className = `hub-tag ${r.b.status === "SUCCEEDED" ? "op" : "pii"}`;
+      tag.textContent = `BUILD #${r.b.id} · ${r.b.status}`;
+      const t = document.createElement("strong");
+      t.textContent = `${r.b.kind} ← ${r.b.trigger} (${r.b.metrics.durationMs || 0} мс, объектов: ${r.b.metrics.objectsTouched || 0})`;
+      li.append(tag, t);
+    } else if (r.kind === "edge") {
+      tag.className = "hub-tag";
+      tag.textContent = `LINEAGE · Build #${r.e.build_id}`;
+      const t = document.createElement("span");
+      t.textContent = `${r.e.upstream_ref}  ──[${r.e.transform}]──▶  ${r.e.downstream_ref}`;
+      li.append(tag, t);
+    } else {
+      tag.className = "hub-tag";
+      tag.textContent = `AUDIT · ${r.a.clearance}`;
+      const t = document.createElement("span");
+      t.textContent = `${r.a.operation} → ${r.a.target} (${r.a.actor})`;
+      li.append(tag, t);
+    }
+    return li;
+  }, "История сборок и трассировка данных пока пуста.");
+}
+
+async function refreshVtabs() {
+  const res = await fetch("/api/hub/vtabs");
+  if (!res.ok) return;
+  const { virtualTables = [] } = await res.json();
+  $("hubVtabList").textContent = virtualTables.length
+    ? "Виртуальные таблицы (доступны в SQL как vtab_<имя>): " +
+      virtualTables.map((v) => `vtab_${v.name} [${v.format}: ${v.columns.join(", ")}]`).join(" · ")
+    : "Виртуальные таблицы не подключены (можно подключить внешний CSV, TSV, JSONL или SQLite без копирования в БД).";
+}
+
+async function loadHubMmdp() {
+  setHubTab("mmdp");
+  await refreshHubStats();
+  await refreshVtabs();
+}
+
+for (const btn of document.querySelectorAll("[data-ds]")) {
+  btn.addEventListener("click", () => {
+    const ds = btn.getAttribute("data-ds");
+    const san = isSanitized() ? "1" : "0";
+    window.open(`/api/hub/dataset/${ds}?sanitized=${san}&fmt=csv`, "_blank");
+  });
+}
+$("hubAddVtab").addEventListener("click", async () => {
+  const name = $("hubVtabName").value.trim(), path = $("hubVtabPath").value.trim();
+  if (!name || !path) return;
+  const res = await fetch("/api/hub/vtabs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ name, path }),
+  });
+  if (res.ok) {
+    $("hubVtabName").value = "";
+    $("hubVtabPath").value = "";
+    await refreshVtabs();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    $("hubSqlOut").textContent = err.error || "Ошибка подключения виртуальной таблицы.";
+  }
+});
+$("hubRunSql").addEventListener("click", async () => {
+  const sql = $("hubSqlInput").value.trim();
+  if (!sql) return;
+  const res = await fetch("/api/hub/sql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ sql, sanitized: isSanitized(), limit: 150 }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("hubSqlOut").textContent = `Ошибка SQL: ${data.error || res.statusText}`;
+    return;
+  }
+  const header = `[${data.clearance} · Строк: ${data.count}]\n` + data.columns.join(" | ");
+  const lines = data.rows.map((r) => r.map((v) => (v === null ? "NULL" : String(v))).join(" | "));
+  $("hubSqlOut").textContent = [header, "─".repeat(64), ...lines].join("\n");
+});
+
+async function loadHubStudio() {
+  setHubTab("studio");
+  await refreshHubStats();
+  const res = await fetch("/api/hub/pipelines");
+  const { pipelines = [] } = res.ok ? await res.json() : {};
+  $("hubPipeList").textContent = pipelines.length
+    ? "Пайплайны: " + pipelines.map((p) => `${p.name} → ${p.target_object_type} (строк: ${p.last_rows})`).join(" · ")
+    : "Сохранённых пайплайнов пока нет.";
+}
+
+$("hubRunHyper").addEventListener("click", async () => {
+  const vtab = $("hubHyperVtab").value.trim();
+  if (!vtab) return;
+  const res = await fetch("/api/hub/hyperauto", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ vtab, autoRun: true }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("hubPipeList").textContent = data.error || "Ошибка HyperAuto.";
+    return;
+  }
+  $("hubHyperVtab").value = "";
+  await loadHubStudio();
+  $("hubPipeList").textContent += ` | Выполнено: Build #${data.run.buildId}, объектов: ${data.run.objectsUpserted}`;
+});
+
+$("simRunBtn").addEventListener("click", async () => {
+  const payInv = $("simPayInv").value.trim(), payAmt = Number($("simPayAmt").value || 0);
+  const hypo = payInv && payAmt > 0 ? [{ invoice: payInv, amount: payAmt, currency: "RUB" }] : [];
+  const res = await fetch("/api/hub/simulate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      dateShiftDays: Number($("simDays").value || 0),
+      contractLimitDeltaPct: Number($("simLimitPct").value || 0),
+      hypotheticalPayments: hypo,
+      sanitized: isSanitized(),
+    }),
+  });
+  const s = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("simOut").textContent = s.error || "Ошибка симуляции.";
+    return;
+  }
+  const lines = [
+    `Горизонт: ${s.referenceDate} (${s.durationMs} мс в памяти, основная БД не изменена)`,
+    `• Неоплачено счетов: ${s.baseline.unpaidCount} → ${s.projected.unpaidCount} (Δ ${s.delta.unpaidCount >= 0 ? "+" : ""}${s.delta.unpaidCount}), сумма: ${s.baseline.unpaidAmount} → ${s.projected.unpaidAmount} (Δ ${s.delta.unpaidAmount})`,
+    `• Просрочено (OVERDUE): ${s.baseline.overdueCount} → ${s.projected.overdueCount} (Δ ${s.delta.overdueCount >= 0 ? "+" : ""}${s.delta.overdueCount}), сумма: ${s.baseline.overdueAmount} → ${s.projected.overdueAmount}`,
+    `• Открытых разрывов/действий: ${s.baseline.openActionsCount} → ${s.projected.openActionsCount} (закрыто: ${s.resolvedActionsCount}, новых: ${s.newTriggeredActions.length})`,
+    ...s.newTriggeredActions.map((a) => `  + [${a.severity}] ${a.actionType}: ${a.title}`),
+  ];
+  $("simOut").textContent = lines.join("\n");
+});
+
+$("ruleSaveBtn").addEventListener("click", async () => {
+  const name = $("ruleName").value.trim(), sql = $("ruleSql").value.trim();
+  if (!name || !sql) return;
+  const res = await fetch("/api/hub/rules", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ name, sql, severity: "HIGH", actionType: "CUSTOM_POLICY_ALERT" }),
+  });
+  const data = await res.json().catch(() => ({}));
+  $("simOut").textContent = res.ok
+    ? `Правило «${data.name}» сохранено и применено: срабатываний сейчас — ${data.matchesNow}, всего открытых действий — ${data.totalOpenActions}.`
+    : (data.error || "Ошибка сохранения правила.");
+  await refreshHubStats();
+});
+$("hubAddConn").addEventListener("click", async () => {
+  const p = $("hubConnPath").value.trim();
+  if (!p) return;
+  $("hubStats").textContent = `Подключение и синхронизация папки ${p}…`;
+  const res = await fetch("/api/hub/connectors", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ path: p }),
+  });
+  if (res.ok) {
+    $("hubConnPath").value = "";
+    await refreshConnectors();
+    await loadHubGraph(null);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    $("hubStats").textContent = err.error || "Ошибка подключения папки.";
+  }
+});
+$("hubSyncBtn").addEventListener("click", async () => {
+  $("hubStats").textContent = "Синхронизация всех подключённых папок…";
+  await fetch("/api/hub/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: "{}",
+  });
+  await refreshConnectors();
+  await loadHubGraph(hubFocusEntity);
+});
+$("hubSanitized").addEventListener("change", () => {
+  updateClearanceBadge();
+  if (hubSelectedEntity !== null) void openObjectDossier(hubSelectedEntity);
+  if (hubMode === "graph") void loadHubGraph(hubFocusEntity);
+  else if (hubMode === "business") void loadHubBusiness();
+  else if (hubMode === "entities") void loadHubEntities();
+  else if (hubMode === "timeline") void loadHubTimeline();
+  else if (hubMode === "lineage") void loadHubLineage();
+  else if (hubMode === "mmdp") $("hubRunSql").click();
+  else if ($("hubQuery").value.trim()) void runHubSearch();
+  else void loadHubSources();
 });
 window.addEventListener("pagehide", (event) => {
   if (state.token && !event.persisted) {

@@ -21,21 +21,30 @@ def generate(split):
         email = f"{split}.{ref:04d}+desk@{domain}"
         address = f"{ref} {street}, Apt {n % 7 + 1}"
         control = f"Document status: Approved | Batch {ref}" if training else f"Проверка завершена, лист {ref}"
+        ru_street = ("ул. Озёрная" if training else "пер. Тихий") + f", д. {n % 40 + 3}"
+        no_street = ("Sjøbrisveien" if training else "Nordlysveien") + f" {n % 50 + 5}"
         templates = (
             [("Email: ", email, "contact")],
             [("E-mail / ", email.upper(), "contact"), ("Account holder: ", person, "name")],
             [("Контактный адрес: ", email, "contact"), ("Получатель: ", person, "name")],
             [("Delivery address: ", address, "address"), ("Ref ID: ", f"PX-{ref}03", "identifier")],
+            [("Место доставки    ", ru_street, "address"), ("Документ клиента    ", f"RU{ref}91", "identifier")],
+            [("Leveringssted\n", no_street, "address"), ("Identitetsnummer\n", f"NO{ref}74", "identifier")],
             [("Служебный e-mail  ", email, "contact"), ("Номер счёта: ", f"0000 1000 00{ref}", "financial")],
             [("Kontoopplysning: ", person, "name"), ("E-post: ", email, "contact")],
             [("Reset code: ", f"9{ref}-47", "secret")],
             [],
         )
         fields = templates[n % len(templates)]
-        if not training:
-            fields = [(f"[OCR] {label.rstrip()} = ", value, kind) for label, value, kind in fields]
-        rows = [(control, None, None)]
-        rows.extend((label + value, value, kind) for label, value, kind in fields)
+        rows = [(control + " | Manual: CH-204", None, None)]
+        for label, value, kind in fields:
+            if label.endswith("\n"):
+                rows.append((label.strip(), None, None))
+                rows.append(("    " + value, value, kind))
+            elif not training:
+                rows.append((f"[OCR] {label.rstrip()} = {value}   /   Статус", value, kind))
+            else:
+                rows.append((label + value, value, kind))
         rows.append(("Retention period: 30 days | Public help page" if training else
                      "Поле Email | Форма утверждена | 10 рабочих дней", None, None))
         offset = n % len(rows)

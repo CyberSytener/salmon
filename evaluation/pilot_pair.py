@@ -30,7 +30,12 @@ def run(args):
     checker = ROOT / "work/pilot-kit/check-ocr-challenge.py"
     process = None
     with args.weights.open("rb") as stream:
-        report = {"deepseek_sha256": hashlib.file_digest(stream, "sha256").hexdigest(), "cases": []}
+        report = {
+            "deepseek_sha256": hashlib.file_digest(stream, "sha256").hexdigest(),
+            "reasoning_budget": args.reasoning_budget,
+            "compact_kv": args.compact_kv,
+            "cases": [],
+        }
     try:
         for mode in ("rules", "deepseek"):
             if mode == "deepseek":
@@ -66,4 +71,6 @@ if __name__ == "__main__":
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18969)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--reasoning-budget", type=int, default=192)
+    parser.add_argument("--compact-kv", action="store_true")
     run(parser.parse_args())

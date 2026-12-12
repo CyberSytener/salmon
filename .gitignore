@@ -16,6 +16,9 @@ Autounattend.xml
 **/pilot/Results/pilot-*.csv
 /work/llama/
 /work/ffmpeg/
+/work/models/
+/work/*.zip
+/work/knowledge.db*
 /work/windows-build/
 /outputs/Redactor Windows/runtime/
 /outputs/Redactor Windows/resources/

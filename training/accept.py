@@ -53,10 +53,16 @@ def check(model, run, bundle):
         if "modelStatuses" in record:
             verdict["modelStatuses"] = record["modelStatuses"]
         results.append({"variant": variant, "kind": kind, **verdict})
-    passed = "FULL CHECK EXIT 0" in log and all(
+    model_ok = all(
+        isinstance(row.get("modelStatuses"), list)
+        and bool(row["modelStatuses"])
+        and all(status == "ok" for status in row["modelStatuses"])
+        for row in guest
+    )
+    passed = "FULL CHECK EXIT 0" in log and model_ok and all(
         row["passed"] and row["emailCoverage"] == 1 for row in [*guest, *results]
     )
-    report = {"model_sha256": sha, "passed": passed, "cases": results}
+    report = {"model_sha256": sha, "passed": passed, "modelStatusesOk": model_ok, "cases": results}
     (run / "acceptance.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report))
     return passed

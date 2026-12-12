@@ -14,6 +14,10 @@ from model_contract import SYSTEM_PROMPT
 
 BASE = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
 REVISION = "6e8885a6ff5c1dc5201574c8fd700323f23c25fa"
+PRESETS = {
+    "qwen3-4b": ("Qwen/Qwen3-4B", "main"),
+    "deepseek-8b": (BASE, REVISION),
+}
 KINDS = ("name", "address", "contact", "identifier", "financial", "secret", "other")
 PILOT_EMAIL = re.compile(r"(?:pdf|photo)\.(?:small|skew|faded|mixed)@example\.test", re.IGNORECASE)
 
@@ -70,10 +74,13 @@ def fetch(args):
 
     if args.output.exists():
         raise FileExistsError(args.output)
+    default_repo, default_rev = PRESETS[args.preset]
+    repo = args.repo or default_repo
+    revision = args.revision or default_rev
     pending = args.output.with_name(args.output.name + ".partial")
-    snapshot_download(BASE, revision=REVISION, local_dir=pending,
+    snapshot_download(repo, revision=revision, local_dir=pending,
                       allow_patterns=["*.safetensors", "*.json", "*.model", "*.jinja", "LICENSE"])
-    write_json(pending / "salmon-base.json", {"repo": BASE, "revision": REVISION})
+    write_json(pending / "salmon-base.json", {"repo": repo, "revision": revision, "preset": args.preset})
     pending.rename(args.output)
 
 
@@ -84,15 +91,25 @@ def checkpoint_hashes(base):
     return {path.name: sha256(path) for path in files}
 
 
+def apply_template(tokenizer, messages, *, add_generation_prompt):
+    try:
+        return tokenizer.apply_chat_template(
+            messages, tokenize=True, add_generation_prompt=add_generation_prompt, enable_thinking=False
+        )
+    except TypeError:
+        return tokenizer.apply_chat_template(
+            messages, tokenize=True, add_generation_prompt=add_generation_prompt
+        )
+
+
 def tokenize(row, tokenizer, max_length):
     prompt = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": json.dumps(row["lines"], ensure_ascii=False)},
     ]
     answer = {"role": "assistant", "content": json.dumps({"matches": row["matches"]}, ensure_ascii=False)}
-    prefix = tokenizer.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True, enable_thinking=False)
-    full = tokenizer.apply_chat_template([*prompt, answer], tokenize=True, add_generation_prompt=False,
-                                         enable_thinking=False)
+    prefix = apply_template(tokenizer, prompt, add_generation_prompt=True)
+    full = apply_template(tokenizer, [*prompt, answer], add_generation_prompt=False)
     if full[:len(prefix)] != prefix or len(full) <= len(prefix):
         raise ValueError("The tokenizer template does not expose a stable assistant completion")
     if len(full) > max_length:
@@ -201,6 +218,10 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(required=True)
     command = commands.add_parser("fetch")
     command.add_argument("output", type=Path)
+    command.add_argument("--preset", choices=tuple(PRESETS), default="qwen3-4b",
+                         help="Recommended base model preset (qwen3-4b or deepseek-8b)")
+    command.add_argument("--repo", help="Override Hugging Face model repository")
+    command.add_argument("--revision", help="Override Hugging Face git revision")
     command.set_defaults(run_command=fetch)
     command = commands.add_parser("train")
     for option in ("base", "train-data", "validation-data", "output"):

@@ -25,15 +25,30 @@
 | Ресурс | Папка и имя файла |
 | --- | --- |
 | [llama.cpp b13146 для Windows x64 Vulkan](https://github.com/ggml-org/llama.cpp/releases/tag/b13146) | `work\llama\llama-server.exe` и DLL из архива |
-| [Веса DeepSeek в формате GGUF](https://huggingface.co/lmstudio-community/DeepSeek-R1-0528-Qwen3-8B-GGUF) | `work\models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf` |
+| [Веса Qwen3-4B в формате GGUF (рекомендуется)](https://huggingface.co/Qwen/Qwen3-4B-GGUF) | `work\models\Qwen3-4B-Q4_K_M.gguf` |
+| [Эмбеддинги Qwen3-Embedding-0.6B GGUF](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) | `work\models\Qwen3-Embedding-0.6B-Q8_0.gguf` |
+| [Веса DeepSeek в формате GGUF (альтернатива)](https://huggingface.co/lmstudio-community/DeepSeek-R1-0528-Qwen3-8B-GGUF) | `work\models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf` |
 | [Языки Tesseract](https://github.com/tesseract-ocr/tessdata_fast) | `work\tessdata\eng.traineddata`, `rus.traineddata`, `nor.traineddata` |
 | [YuNet, модель OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet) | Сохраните `face_detection_yunet_2026may.onnx` как `work\media-models\yunet.onnx` |
 | [YOLOX-tiny для автомобильных номеров](https://huggingface.co/Dominevo/dominevo-models/tree/97525ec7338a110d4303f500e9314ded8a29fbaa/plateDetection/yolox-tiny-plate/onnx) | Сохраните `dominevo-yolox-tiny-plate.onnx` как `work\media-models\plates.onnx` |
 | [FFmpeg Essentials для Windows](https://www.gyan.dev/ffmpeg/builds/) | `work\ffmpeg\ffmpeg.exe` и `work\ffmpeg\ffprobe.exe` |
 
-Самопроверки экспорта из каталога приложения.
+Автоматическая загрузка `llama.cpp`, `FFmpeg`, `Qwen3-4B` и `Qwen3-Embedding-0.6B`:
+
+```powershell
+python -B setup_runtime.py
+```
+
+Самопроверки экспорта, онтологии и коннекторов из каталога приложения:
 
 ```powershell
 python -B verify.py
 python -B verify_media.py
+python -B verify_hub.py
+python -B verify_foundry.py
+python -B verify_gpu_stack.py
 ```
+
+## Единая онтология и AIP (`hub.py`)
+
+Кнопка **«Онтология · AIP»** в верхней панели редактора (или CLI `python -B hub.py ...`) позволяет загружать документы (`PDF`, `DOCX`, `XLSX`, `CSV/TSV`, `EML` с вложениями, `HTML`, `JSON/JSONL`, `MD/TXT`, `ZIP`, фото, видео, аудио), подключать рабочие папки и веб-URL в локальную базу `work\knowledge.db` (`SQLite WAL + FTS5 + Vector RRF`), исследовать граф связей и хронологию в режимах `DECLASSIFIED` (сквозные псевдонимы) / `CLASSIFIED`, формировать безопасные пакеты `.zip` и запросы Cloud Bridge без утечки ПДн.

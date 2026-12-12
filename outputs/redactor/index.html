@@ -111,6 +111,44 @@
     .profile-note{font-size:.84rem;color:var(--muted)}
     .alert{background:#fff0e6;border:1px solid #eebc9d;color:#70351d;border-radius:8px;
       margin:0 0 14px;padding:10px 15px;font-size:.88rem}
+    .hub-dialog{width:min(97vw,1440px);max-width:1440px;padding:0;background:#0c121e;color:#dce5f4;border:1px solid #26344d;border-radius:12px;overflow:hidden}
+    .hub-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;background:#111a2b;border-bottom:1px solid #24324a;flex-wrap:wrap}
+    .hub-head h2{font-size:1.05rem;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+    .hub-badge{font-size:.72rem;padding:3px 8px;border-radius:4px;font-weight:700;letter-spacing:.05em;background:#163f32;color:#6ee7b7;border:1px solid #246c54}
+    .hub-badge[data-raw="1"]{background:#4a1d24;color:#fca5a5;border-color:#7f2d3a}
+    .hub-stats{font-size:.79rem;color:#93a5c4;margin:3px 0 0}
+    .hub-dialog button{background:#18243a;color:#dce5f4;border-color:#2d3e5c;min-height:34px;padding:.45rem .78rem;font-size:.84rem}
+    .hub-dialog button:hover:not(:disabled){background:#223352;border-color:#4f6ea8}
+    .hub-dialog button.primary{background:#2563eb;border-color:#3b82f6;color:#fff}
+    .hub-dialog button[aria-pressed="true"]{background:#1e3a8a;border-color:#60a5fa;color:#fff}
+    .hub-grid{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;height:min(78vh,760px)}
+    .hub-side{border-right:1px solid #223047;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto;background:#0e1625}
+    .hub-nav{display:grid;gap:6px}
+    .hub-nav button{text-align:left;width:100%}
+    .hub-conn{margin-top:10px;padding-top:10px;border-top:1px solid #223047;display:grid;gap:6px;font-size:.8rem}
+    .hub-conn input,.hub-bar input[type="search"],.hub-merge input{background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:7px 9px;font:inherit;font-size:.84rem}
+    .hub-center{display:flex;flex-direction:column;min-width:0;background:#0a0f1a;overflow:hidden}
+    .hub-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid #223047;background:#0f1726}
+    .hub-bar input[type="search"]{flex:1;min-width:180px}
+    .hub-aip{margin:10px 14px 0;padding:11px 13px;background:#111c30;border:1px solid #2d4a7c;border-radius:8px;font-size:.84rem;line-height:1.5;white-space:pre-wrap;max-height:175px;overflow:auto}
+    .hub-graph-wrap{flex:1;min-height:280px;position:relative;overflow:hidden}
+    .hub-graph-wrap svg{width:100%;height:100%;display:block}
+    .hub-list{flex:1;margin:0;padding:0;list-style:none;overflow:auto}
+    .hub-list li{padding:10px 14px;border-bottom:1px solid #1b263b;font-size:.84rem;line-height:1.45;cursor:pointer}
+    .hub-list li:hover{background:#131d30}
+    .hub-tag{display:inline-block;padding:2px 7px;border-radius:4px;background:#1b2a44;color:#93c5fd;font-size:.73rem;font-weight:600;margin-right:6px}
+    .hub-tag.op{background:#0f3548;color:#38bdf8}
+    .hub-tag.pii{background:#321d4a;color:#c4b5fd}
+    .hub-snippet{margin-top:6px;white-space:pre-wrap;color:#cbd5e1;background:#11192a;padding:7px 9px;border-radius:6px;border:1px solid #1e2c45;font-family:Consolas,monospace;font-size:.79rem}
+    .hub-inspector{border-left:1px solid #223047;padding:13px;overflow:auto;background:#0e1625;font-size:.83rem;line-height:1.45}
+    .hub-inspector h3{margin:0 0 6px;font-size:.96rem;color:#f8fafc}
+    .hub-sec{margin-top:12px;padding-top:10px;border-top:1px solid #1f2d44}
+    .hub-sec h4{margin:0 0 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#7f93b5}
+    .hub-pill{display:inline-block;margin:2px 4px 2px 0;padding:3px 8px;border-radius:5px;background:#17243b;border:1px solid #2a3c5e;cursor:pointer;font-size:.78rem}
+    .hub-pill:hover{border-color:#60a5fa;background:#1e3152}
+    .hub-merge{display:flex;gap:6px;margin-top:8px}
+    .hub-merge input{width:95px}
+    @media(max-width:1020px){.hub-grid{grid-template-columns:1fr;height:auto;max-height:82vh;overflow:auto}.hub-side,.hub-inspector{border:none;border-bottom:1px solid #223047}}
     button[aria-pressed="true"]{background:#e9edff;border-color:#7d92df;color:#23388e}
     @media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.preview{max-height:65vh;min-height:260px}
       .results{max-height:360px}.toolbar>.filename{flex-basis:100%}.top{align-items:start;flex-wrap:wrap}
@@ -124,6 +162,7 @@
     <div class="top-actions">
       <span class="local">Локальная обработка</span>
       <span class="model-status" id="modelStatus" role="status"></span>
+      <button id="openHub">Онтология · AIP</button>
       <button id="openProfile">Профиль поиска</button>
     </div>
   </header>
@@ -246,6 +285,124 @@
       <div class="dialog-actions">
         <button id="backToReview" autofocus>Вернуться к файлу</button>
         <button class="primary" id="confirmExport">Сохранить копию</button>
+      </div>
+    </dialog>
+    <dialog id="hubDialog" class="hub-dialog" aria-labelledby="hubTitle">
+      <div class="hub-head">
+        <div>
+          <h2 id="hubTitle">SALMON ONTOLOGY · AIP <span class="hub-badge" id="hubClearanceBadge">DECLASSIFIED · ПСЕВДОНИМЫ</span></h2>
+          <p class="hub-stats" id="hubStats">Загрузка телеметрии онтологии…</p>
+        </div>
+        <div class="range-controls">
+          <input type="file" id="hubFiles" multiple
+            accept=".pdf,.docx,.xlsx,.csv,.tsv,.eml,.html,.htm,.md,.txt,.log,.json,.jsonl,.xml,.yaml,.yml,.zip,.jpg,.jpeg,.png,.mp4,.wav,.mp3,.m4a,.ogg,.flac" hidden>
+          <button class="primary" id="hubUpload">+ Инжест файлов / ZIP</button>
+          <button id="hubPacketBtn">Пакет .zip</button>
+          <button id="hubSyncBtn">Синхр. папки</button>
+          <label class="show-values" style="margin:0;color:#cbd5e1">
+            <input type="checkbox" id="hubSanitized" checked> Псевдонимы
+          </label>
+          <button id="closeHub">Закрыть</button>
+        </div>
+      </div>
+      <div class="hub-grid">
+        <aside class="hub-side">
+          <div class="hub-nav">
+            <button id="hubTabGraph" aria-pressed="true">Граф связей (Gotham)</button>
+            <button id="hubTabBusiness" aria-pressed="false">Бизнес & Действия</button>
+            <button id="hubTabEntities" aria-pressed="false">Объекты онтологии</button>
+            <button id="hubTabTimeline" aria-pressed="false">Хронология событий</button>
+            <button id="hubTabLineage" aria-pressed="false">Lineage & Аудит</button>
+            <button id="hubTabStudio" aria-pressed="false">Пайплайны & Симуляции</button>
+            <button id="hubTabMmdp" aria-pressed="false">MMDP SQL & Датасеты</button>
+            <button id="hubTabSources" aria-pressed="false">Реестр источников</button>
+          </div>
+          <div class="hub-conn">
+            <strong style="color:#93c5fd">Foundry Коннекторы папок</strong>
+            <input type="text" id="hubConnPath" placeholder="C:\путь\к\папке">
+            <button id="hubAddConn">Подключить и всосать</button>
+            <div id="hubConnList" style="color:#93a5c4;font-size:.76rem"></div>
+          </div>
+          <div class="hub-conn">
+            <strong style="color:#93c5fd">Web / URL Инжест</strong>
+            <input type="text" id="hubUrlInput" placeholder="https://example.org/doc.html">
+            <button id="hubAddUrl">Загрузить по URL</button>
+          </div>
+        </aside>
+        <section class="hub-center">
+          <div class="hub-bar">
+            <input type="search" id="hubQuery" placeholder="Поиск FTS5 или аналитический вопрос к AIP (например: что известно про CH-204?)…">
+            <button id="hubSearchBtn">Поиск</button>
+            <button class="primary" id="hubAskBtn">Спросить AIP</button>
+            <button id="hubCloudBtn" title="Собрать безопасный пакет без ПДн для внешнего облачного ИИ">Cloud Bridge</button>
+            <button id="hubResetFocus" hidden>Весь граф</button>
+          </div>
+          <div class="hub-aip" id="hubAipBox" hidden></div>
+          <div class="hub-graph-wrap" id="hubGraphWrap">
+            <svg id="hubGraphSvg" viewBox="0 0 820 560" aria-label="Граф онтологии"></svg>
+          </div>
+          <div id="hubMmdpWrap" hidden style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1">
+            <div class="range-controls">
+              <strong style="color:#93c5fd">Open Datasets (MMDP):</strong>
+              <button data-ds="contracts">contracts.csv</button>
+              <button data-ds="invoices">invoices.csv</button>
+              <button data-ds="counterparties">counterparties.csv</button>
+              <button data-ds="actions">actions.csv</button>
+              <button data-ds="training" title="Экспорт VERIFIED-источников в JSONL для дообучения Qwen3-4B">training.jsonl (LoRA)</button>
+            </div>
+            <div class="range-controls">
+              <input type="text" id="hubVtabName" placeholder="имя_таблицы (напр. erp)" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px;width:170px">
+              <input type="text" id="hubVtabPath" placeholder="C:\путь\к\внешнему.csv или .jsonl или .db" style="flex:1;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+              <button id="hubAddVtab">+ Виртуальная таблица</button>
+            </div>
+            <div id="hubVtabList" style="font-size:.78rem;color:#93a5c4"></div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="hubSqlInput" value="SELECT object_type, title, status, amount, currency, due_date FROM domain_objects ORDER BY updated_at DESC"
+                style="flex:1;font-family:Consolas,monospace;font-size:.82rem;background:#090e18;color:#6ee7b7;border:1px solid #2b3b57;border-radius:6px;padding:8px 10px">
+              <button class="primary" id="hubRunSql">Выполнить SQL (RO)</button>
+            </div>
+            <div id="hubSqlOut" class="hub-snippet" style="flex:1;overflow:auto;min-height:180px">Нажмите «Выполнить SQL (RO)» для федеративного запроса по Онтологии и Виртуальным таблицам.</div>
+          </div>
+          <div id="hubStudioWrap" hidden style="padding:12px 14px;display:none;flex-direction:column;gap:12px;overflow:auto;flex:1">
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#93c5fd">1. HyperAuto Pipeline Builder (Виртуальная таблица → Онтология)</strong>
+              <div class="range-controls" style="margin-top:7px">
+                <input type="text" id="hubHyperVtab" placeholder="Имя вирт. таблицы (напр. erp)" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px;width:210px">
+                <button class="primary" id="hubRunHyper">Автосборка и запуск (HyperAuto)</button>
+              </div>
+              <div id="hubPipeList" style="margin-top:7px;font-size:.79rem;color:#93a5c4"></div>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#6ee7b7">2. Симулятор сценариев «Что-если» (In-Memory Ветвление Онтологии)</strong>
+              <div class="range-controls" style="margin-top:7px">
+                <label style="font-size:.81rem">Сдвиг даты (дней):
+                  <input type="number" id="simDays" value="30" style="width:68px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                </label>
+                <label style="font-size:.81rem">Лимиты договоров (%):
+                  <input type="number" id="simLimitPct" value="-15" style="width:68px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                </label>
+                <input type="text" id="simPayInv" placeholder="Счёт оплаты (опц., напр. СЧ-902)" style="width:190px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                <input type="number" id="simPayAmt" placeholder="Сумма" style="width:105px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                <button class="primary" id="simRunBtn">Симулировать ветку</button>
+              </div>
+              <div id="simOut" class="hub-snippet" style="margin-top:8px;max-height:175px;overflow:auto">Изолированный расчёт кассовых разрывов, просрочек и SLA без изменения основной БД.</div>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#c4b5fd">3. Конструктор декларативных SQL бизнес-правил</strong>
+              <div class="range-controls" style="margin-top:7px">
+                <input type="text" id="ruleName" placeholder="Название правила" style="width:170px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <input type="text" id="ruleSql" value="SELECT uuid, 'Крупный неоплаченный счёт: ' || title FROM domain_objects WHERE object_type='Invoice' AND status!='paid' AND amount >= 200000"
+                  style="flex:1;font-family:Consolas,monospace;font-size:.79rem;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <button id="ruleSaveBtn">+ Сохранить правило</button>
+              </div>
+            </div>
+          </div>
+          <ul class="hub-list" id="hubList" hidden></ul>
+        </section>
+        <aside class="hub-inspector" id="hubDossier">
+          <h3>Object Explorer 360°</h3>
+          <p style="color:#93a5c4">Выберите любой узел на графе или объект в списке, чтобы открыть полное досье, связи, факты и доказательства с SHA-256 провенансом.</p>
+        </aside>
       </div>
     </dialog>
   </main>
