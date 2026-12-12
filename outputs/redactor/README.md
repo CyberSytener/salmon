@@ -46,9 +46,13 @@ python -B verify.py
 python -B verify_media.py
 python -B verify_hub.py
 python -B verify_foundry.py
+python -B verify_security.py
 python -B verify_gpu_stack.py
 ```
 
-## Единая онтология и AIP (`hub.py`)
+## Единая онтология, Foundry Studio, RBAC и криптохранилище (`hub.py`, `foundry.py`, `security.py`)
 
-Кнопка **«Онтология · AIP»** в верхней панели редактора (или CLI `python -B hub.py ...`) позволяет загружать документы (`PDF`, `DOCX`, `XLSX`, `CSV/TSV`, `EML` с вложениями, `HTML`, `JSON/JSONL`, `MD/TXT`, `ZIP`, фото, видео, аудио), подключать рабочие папки и веб-URL в локальную базу `work\knowledge.db` (`SQLite WAL + FTS5 + Vector RRF`), исследовать граф связей и хронологию в режимах `DECLASSIFIED` (сквозные псевдонимы) / `CLASSIFIED`, формировать безопасные пакеты `.zip` и запросы Cloud Bridge без утечки ПДн.
+Кнопка **«Онтология · AIP»** в верхней панели редактора (или CLI `python -B hub.py ...`) открывает локальную операционную консоль Palantir-класса поверх `work\knowledge.db`:
+- **Коннекторы и инжест**: `PDF`, `DOCX`, `XLSX`, `CSV/TSV`, `EML` (с рекурсивным разбором вложений), `HTML`, `JSON/JSONL`, `MD/TXT`, `ZIP`, фото, видео, аудио, локальные папки (`auto-watch`), веб-URL (с защитой от SSRF) и SSL IMAP.
+- **Foundry Бизнес-онтология и MMDP**: автоматическая материализация объектов `Contract`, `Invoice`, `Payment`, `Counterparty` (MDM по `ИНН` / `Org.nr` / `VAT`), `Obligation`, `Incident`; автосверка платежей, генерация действий (`ontology_actions`), Zero-Copy виртуальные таблицы (`.csv/.tsv/.jsonl/.sqlite`), песочница read-only SQL с C-level маскированием (`sqlite3.set_authorizer`), HyperAuto-пайплайны и in-memory симулятор сценариев «Что-если».
+- **Шифрование на диске и Zero-Trust RBAC (`security.py`)**: бинарные исходники `source_blobs` и чувствительные поля таблиц шифруются аппаратным **AES-256-GCM** (OpenSSL / Windows CNG `bcrypt.dll`) со слепым хеш-индексом **HMAC-SHA256** и нулевым присутствием открытых ПДн в FTS5-индексах и на диске. Мастер-ключ запечатывается через **Windows DPAPI** или парольную фразу **PBKDF2-HMAC-SHA256 (600 000 итераций)** и может быть стёрт из ОЗУ (`LOCK`, `HTTP 423`) с сохранением работы `DECLASSIFIED` дашбордов. Ролевая модель (`ADMIN`, `ANALYST`, `AUDITOR`, `CONTRACTOR`) изолирует подрядчиков в контуре `DECLASSIFIED` (`HTTP 403` + запись `RBAC_DENIED` в `audit_log`).

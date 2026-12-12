@@ -44,7 +44,8 @@ def detect_gpu_layers():
 
 def main():
     runtime = media.WORK / "llama/llama-server.exe"
-    llm_weights = media.WORK / "models/Qwen3-4B-Q4_K_M.gguf"
+    lora_weights = media.WORK / "models/Qwen3-4B-Salmon-LoRA-Q4_K_M.gguf"
+    llm_weights = lora_weights if lora_weights.is_file() else (media.WORK / "models/Qwen3-4B-Q4_K_M.gguf")
     emb_weights = media.WORK / "models/Qwen3-Embedding-0.6B-Q8_0.gguf"
     if not (runtime.is_file() and llm_weights.is_file() and emb_weights.is_file()):
         raise SystemExit("Run setup_runtime.py first to unpack llama-server and Qwen3 GGUF models.")

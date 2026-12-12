@@ -316,6 +316,7 @@
             <button id="hubTabStudio" aria-pressed="false">Пайплайны & Симуляции</button>
             <button id="hubTabMmdp" aria-pressed="false">MMDP SQL & Датасеты</button>
             <button id="hubTabSources" aria-pressed="false">Реестр источников</button>
+            <button id="hubTabSecurity" aria-pressed="false">RBAC & Шифрование</button>
           </div>
           <div class="hub-conn">
             <strong style="color:#93c5fd">Foundry Коннекторы папок</strong>
@@ -395,6 +396,46 @@
                   style="flex:1;font-family:Consolas,monospace;font-size:.79rem;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
                 <button id="ruleSaveBtn">+ Сохранить правило</button>
               </div>
+            </div>
+          </div>
+          <div id="hubSecurityWrap" hidden style="padding:12px 14px;display:none;flex-direction:column;gap:12px;overflow:auto;flex:1">
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#6ee7b7">1. Криптохранилище AES-256-GCM + Windows DPAPI / PBKDF2</strong>
+              <div id="secVaultStatus" style="margin-top:6px;font-size:.82rem;color:#cbd5e1">Проверка состояния конверта мастер-ключа…</div>
+              <div class="range-controls" style="margin-top:8px">
+                <button id="secLockBtn">Заблокировать ключ в ОЗУ (LOCK)</button>
+                <input type="password" id="secPassInput" placeholder="Парольная фраза (опц., ≥8 симв.)" style="width:210px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <button class="primary" id="secUnlockBtn">Разблокировать</button>
+                <button id="secSetPassBtn" title="Обернуть мастер-ключ DEK паролем PBKDF2-SHA256 (600k)">Защитить паролем</button>
+                <button id="secSetDpapiBtn" title="Запечатать мастер-ключ через учётную запись Windows DPAPI">Режим DPAPI</button>
+                <button id="secMigrateBtn" title="Зашифровать все унаследованные записи и выполнить VACUUM">Миграция + VACUUM</button>
+              </div>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#93c5fd">2. Ролевой доступ (Zero-Trust RBAC) и активная сессия</strong>
+              <div class="range-controls" style="margin-top:7px">
+                <input type="text" id="secActiveToken" placeholder="Активный токен сессии slmn_... (пусто = локальная роль)" style="flex:1;font-family:Consolas,monospace;font-size:.8rem;background:#090e18;color:#6ee7b7;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <button class="primary" id="secApplyToken">Применить сессию</button>
+                <select id="secAnonRole" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
+                  <option value="ADMIN">Без токена: ADMIN</option>
+                  <option value="ANALYST">Без токена: ANALYST</option>
+                  <option value="AUDITOR">Без токена: AUDITOR (RO)</option>
+                  <option value="CONTRACTOR">Без токена: CONTRACTOR (0% ПДн)</option>
+                  <option value="NONE">Строгий Zero-Trust (только токен)</option>
+                </select>
+                <button id="secSavePolicy">Сохранить политику</button>
+              </div>
+              <div class="range-controls" style="margin-top:8px">
+                <input type="text" id="secTokenLabel" placeholder="Метка / Сотрудник (напр. Подрядчик Север)" style="width:230px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <select id="secTokenRole" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
+                  <option value="CONTRACTOR">CONTRACTOR (DECLASSIFIED)</option>
+                  <option value="AUDITOR">AUDITOR (DECLASSIFIED + Lineage)</option>
+                  <option value="ANALYST">ANALYST (CLASSIFIED)</option>
+                  <option value="ADMIN">ADMIN (Полный доступ)</option>
+                </select>
+                <button class="primary" id="secMintBtn">+ Выпустить RBAC-токен</button>
+              </div>
+              <div id="secOut" class="hub-snippet" style="margin-top:8px;max-height:190px;overflow:auto">Токены хранятся в БД только в виде SHA-256 хешей.</div>
             </div>
           </div>
           <ul class="hub-list" id="hubList" hidden></ul>

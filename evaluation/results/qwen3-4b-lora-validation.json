@@ -1,0 +1,87 @@
+{
+  "deployedModel": {
+    "name": "Qwen3-4B-Salmon-LoRA-Q4_K_M.gguf",
+    "sha256": "94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3",
+    "bytes": 2497280448,
+    "quantization": "Q4_K_M",
+    "training": {
+      "base_files": {
+        "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+        "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+        "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+      },
+      "base_source": {
+        "repo": "Qwen/Qwen3-4B",
+        "revision": "main",
+        "preset": "qwen3-4b"
+      },
+      "train_sha256": "fc1028608f065a9fea9dfa465d7b59d88a3308e3a6b2744d2c8d0093cdf1456e",
+      "validation_sha256": "438dc520204cae61bfe1bdb4c1a22bdbe4381ebc9474a10e06a17a88144a2f10",
+      "train_examples": 164,
+      "validation_examples": 40,
+      "device": "cuda",
+      "learning_rate": 0.0001,
+      "accumulate": 4,
+      "steps": 41,
+      "eval_loss": 0.03910278156399727,
+      "max_length": 1024,
+      "seed": 42
+    }
+  },
+  "denseMultiEntityBenchmark40": {
+    "description": "40 held-out EN/RU/NO documents with 0..6 entities per card (91 gold spans, pure LLM without deterministic RULES)",
+    "baseline_qwen3_4b": {
+      "model": "Qwen3-4B-Q4_K_M.gguf",
+      "examples": 40,
+      "validJsonRate": 1.0,
+      "tp": 84,
+      "fp": 16,
+      "fn": 7,
+      "precision": 0.84,
+      "recall": 0.9231,
+      "f1": 0.8796,
+      "byKind": {
+        "address": { "tp": 19, "fp": 1, "fn": 4, "f1": 0.8837 },
+        "contact": { "tp": 19, "fp": 5, "fn": 2, "f1": 0.8444 },
+        "financial": { "tp": 5, "fp": 0, "fn": 1, "f1": 0.9091 },
+        "identifier": { "tp": 19, "fp": 10, "fn": 0, "f1": 0.7917 },
+        "name": { "tp": 16, "fp": 0, "fn": 0, "f1": 1.0 },
+        "secret": { "tp": 6, "fp": 0, "fn": 0, "f1": 1.0 }
+      }
+    },
+    "deployed_lora_v4": {
+      "model": "Qwen3-4B-Salmon-LoRA-Q4_K_M.gguf",
+      "examples": 40,
+      "validJsonRate": 1.0,
+      "tp": 85,
+      "fp": 12,
+      "fn": 6,
+      "precision": 0.8763,
+      "recall": 0.9341,
+      "f1": 0.9043,
+      "byKind": {
+        "address": { "tp": 20, "fp": 2, "fn": 3, "f1": 0.8889 },
+        "contact": { "tp": 19, "fp": 5, "fn": 2, "f1": 0.8444 },
+        "financial": { "tp": 6, "fp": 0, "fn": 0, "f1": 1.0 },
+        "identifier": { "tp": 18, "fp": 4, "fn": 1, "f1": 0.878 },
+        "name": { "tp": 16, "fp": 1, "fn": 0, "f1": 0.9697 },
+        "secret": { "tp": 6, "fp": 0, "fn": 0, "f1": 1.0 }
+      }
+    },
+    "delta": {
+      "f1": 0.0247,
+      "precision": 0.0363,
+      "recall": 0.011,
+      "identifier_f1": 0.0863,
+      "financial_f1": 0.0909
+    }
+  },
+  "standardExtractionBenchmark40": {
+    "description": "40 held-out EN/RU/NO 1-2 entity documents (66 gold spans, 2-epoch r=16 extraction adapter)",
+    "baseline_f1": 0.8414,
+    "lora_r16_2ep_f1": 0.9565,
+    "lora_r16_2ep_recall": 1.0,
+    "lora_r16_2ep_precision": 0.9167,
+    "delta_f1": 0.1151
+  }
+}

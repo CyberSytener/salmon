@@ -702,6 +702,23 @@ window.addEventListener("drop", (event) => {
 let hubMode = "graph";
 let hubFocusEntity = null;
 let hubSelectedEntity = null;
+let hubActiveToken = "";
+
+const _nativeFetch = window.fetch.bind(window);
+window.fetch = (input, init = {}) => {
+  const url = typeof input === "string" ? input : input?.url || "";
+  if (hubActiveToken && url.startsWith("/api/hub/")) {
+    const headers = new Headers(init.headers || {});
+    if (!headers.has("X-Redactor-Token")) headers.set("X-Redactor-Token", hubActiveToken);
+    return _nativeFetch(input, { ...init, headers });
+  }
+  return _nativeFetch(input, init);
+};
+
+function withHubTokenUrl(url) {
+  if (!hubActiveToken) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(hubActiveToken)}`;
+}
 
 function isSanitized() {
   return $("hubSanitized").checked;
@@ -723,7 +740,7 @@ function setHubTab(mode) {
   const tabs = {
     graph: "hubTabGraph", business: "hubTabBusiness", entities: "hubTabEntities",
     timeline: "hubTabTimeline", lineage: "hubTabLineage", studio: "hubTabStudio",
-    mmdp: "hubTabMmdp", sources: "hubTabSources",
+    mmdp: "hubTabMmdp", sources: "hubTabSources", security: "hubTabSecurity",
   };
   for (const [key, id] of Object.entries(tabs)) {
     $(id).setAttribute("aria-pressed", String(key === mode));
@@ -733,7 +750,9 @@ function setHubTab(mode) {
   $("hubMmdpWrap").style.display = mode === "mmdp" ? "flex" : "none";
   $("hubStudioWrap").hidden = mode !== "studio";
   $("hubStudioWrap").style.display = mode === "studio" ? "flex" : "none";
-  $("hubList").hidden = mode === "graph" || mode === "mmdp" || mode === "studio";
+  $("hubSecurityWrap").hidden = mode !== "security";
+  $("hubSecurityWrap").style.display = mode === "security" ? "flex" : "none";
+  $("hubList").hidden = mode === "graph" || mode === "mmdp" || mode === "studio" || mode === "security";
 }
 
 async function refreshHubStats() {
@@ -1209,7 +1228,7 @@ $("hubSearchBtn").addEventListener("click", () => void runHubSearch());
 $("hubAskBtn").addEventListener("click", () => void runHubAsk());
 $("hubPacketBtn").addEventListener("click", () => {
   const focus = hubSelectedEntity !== null ? `?focus=${hubSelectedEntity}` : "";
-  window.open(`/api/hub/packet${focus}`, "_blank");
+  window.open(withHubTokenUrl(`/api/hub/packet${focus}`), "_blank");
 });
 $("hubCloudBtn").addEventListener("click", async () => {
   const question = $("hubQuery").value.trim() || "Сделай аналитическую сводку по найденным объектам и рискам";
@@ -1258,6 +1277,113 @@ $("hubTabLineage").addEventListener("click", () => void loadHubLineage());
 $("hubTabStudio").addEventListener("click", () => void loadHubStudio());
 $("hubTabMmdp").addEventListener("click", () => void loadHubMmdp());
 $("hubTabSources").addEventListener("click", () => void loadHubSources());
+$("hubTabSecurity").addEventListener("click", () => void loadHubSecurity());
+
+async function loadHubSecurity(flashMsg = "") {
+  setHubTab("security");
+  await refreshHubStats();
+  const res = await fetch("/api/hub/security/status");
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("secVaultStatus").textContent = data.error || "Нет доступа к статусу безопасности (проверьте токен).";
+    return;
+  }
+  const p = data.principal, v = data.vault;
+  if (p.maxClearance !== "CLASSIFIED" && !$("hubSanitized").checked) {
+    $("hubSanitized").checked = true;
+    updateClearanceBadge();
+  }
+  $("secVaultStatus").textContent =
+    `Активная роль: ${p.role} (${p.actor}, допуск: ${p.maxClearance}) · Шифр: ${v.cipher} (${v.backend}) · ` +
+    `Режим ключа: ${v.keyMode.toUpperCase()} · Статус ключа в ОЗУ: ${v.locked ? "ЗАБЛОКИРОВАН (LOCKED)" : "АКТИВЕН (UNLOCKED)"}`;
+  $("secAnonRole").value = data.anonymousRole || "ADMIN";
+  const tokenLines = (data.tokens || []).map(
+    (t) => `#${t.id} [${t.active ? "ACTIVE" : "REVOKED"}] ${t.role} (${t.maxClearance}) — ${t.label}`
+  );
+  $("secOut").textContent =
+    (flashMsg ? `${flashMsg}\n\n` : "") +
+    (tokenLines.length ? `Выпущенные токены (SHA-256):\n${tokenLines.join("\n")}` : "Активных выпущенных токенов пока нет (или роль не имеет права rbac:manage).");
+}
+
+$("secApplyToken").addEventListener("click", () => {
+  hubActiveToken = $("secActiveToken").value.trim();
+  void loadHubSecurity(hubActiveToken ? "Активный RBAC-токен применён к сессии." : "Возврат к локальной сессии по умолчанию.");
+});
+$("secSavePolicy").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/policy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ anonymousRole: $("secAnonRole").value }),
+  });
+  const d = await res.json().catch(() => ({}));
+  await loadHubSecurity(res.ok ? `Политика по умолчанию обновлена: ${d.anonymousRole}` : (d.error || "Ошибка политики"));
+});
+$("secMintBtn").addEventListener("click", async () => {
+  const label = $("secTokenLabel").value.trim() || "Оператор";
+  const role = $("secTokenRole").value;
+  const res = await fetch("/api/hub/security/tokens", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ label, role, actor: label }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) {
+    $("secTokenLabel").value = "";
+    try { await navigator.clipboard.writeText(d.token); } catch {}
+    await loadHubSecurity(`ВЫПУЩЕН ТОКЕН [${d.role}] (скопирован в буфер, сохраните — повторно не показывается):\n${d.token}`);
+  } else {
+    await loadHubSecurity(d.error || "Не удалось выпустить токен.");
+  }
+});
+$("secLockBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/lock", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: "{}",
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) $("hubSanitized").checked = true;
+  await loadHubSecurity(res.ok ? "Мастер-ключ стёрт из ОЗУ (VAULT LOCKED). Доступен только DECLASSIFIED контур." : (d.error || "Ошибка блокировки"));
+});
+$("secUnlockBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/unlock", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ passphrase: $("secPassInput").value }),
+  });
+  const d = await res.json().catch(() => ({}));
+  $("secPassInput").value = "";
+  await loadHubSecurity(res.ok ? "Хранилище разблокировано (VAULT UNLOCKED)." : (d.error || "Ошибка разблокировки"));
+});
+$("secSetPassBtn").addEventListener("click", async () => {
+  const pw = $("secPassInput").value;
+  const res = await fetch("/api/hub/security/mode", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ mode: "passphrase", passphrase: pw }),
+  });
+  const d = await res.json().catch(() => ({}));
+  $("secPassInput").value = "";
+  await loadHubSecurity(res.ok ? "Мастер-ключ обёрнут парольной фразой PBKDF2-HMAC-SHA256 (600,000 итераций)." : (d.error || "Ошибка смены режима"));
+});
+$("secSetDpapiBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/mode", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ mode: "dpapi" }),
+  });
+  const d = await res.json().catch(() => ({}));
+  await loadHubSecurity(res.ok ? "Мастер-ключ запечатан через Windows DPAPI." : (d.error || "Ошибка DPAPI"));
+});
+$("secMigrateBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/migrate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: "{}",
+  });
+  const d = await res.json().catch(() => ({}));
+  await loadHubSecurity(res.ok ? `Миграция шифрования и VACUUM завершены: ${JSON.stringify(d.migrated)}` : (d.error || "Ошибка миграции"));
+});
 
 async function loadHubBusiness() {
   setHubTab("business");

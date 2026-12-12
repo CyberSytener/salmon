@@ -27,17 +27,18 @@ npm ci --prefix work
 Для воспроизводимого синтетического прогона сгенерируйте обе выборки:
 
 ```powershell
-& $py training/make_synthetic.py training-data
+& $py training/make_synthetic.py training-data --extra-verified verified-training.jsonl --overwrite
 ```
 
-Генератор создаёт 96 обучающих и 24 валидационных примера. В выборках разные вымышленные имена, домены и адреса. Часть записей содержит только служебный текст. Восемь файлов пилота остаются отдельным набором приёмки.
+Генератор создаёт 160 обучающих и 40 валидационных мультиязычных примеров (`EN` / `RU` / `NO`, включая многострочные адреса с сохранением префиксов `ул.`/`пер.`/`пр.`, таблицы `Leveringssted` и бизнес-документы Foundry с негативным контролем кодов оборудования `CH-204`) и при наличии флага `--extra-verified` объединяет их с человеко-подтверждёнными (`VERIFIED`) записями, выгруженными из `/api/hub/dataset/training`. Восемь файлов пилота остаются отдельным набором приёмки.
 
-## Обучение и экспорт
+## Обучение, экспорт и сравнительный замер (`Qwen3-4B`)
 
 ```powershell
-& $py training/pipeline.py fetch training-runs/base
-& $py training/pipeline.py train --base training-runs/base --train-data training-data/train.jsonl --validation-data training-data/validation.jsonl --output training-runs/run-01
-& $py training/pipeline.py export --base training-runs/base --run training-runs/run-01 --llama-cpp training-runs/llama.cpp --quantizer work/llama/llama-quantize.exe --output training-runs/run-01/export
+& $py training/pipeline.py fetch training-runs/qwen3-4b-base --preset qwen3-4b
+& $py training/pipeline.py train --base training-runs/qwen3-4b-base --train-data training-data/train.jsonl --validation-data training-data/validation.jsonl --output training-runs/run-qwen3-4b
+& $py training/pipeline.py export --base training-runs/qwen3-4b-base --run training-runs/run-qwen3-4b --llama-cpp training-runs/llama.cpp --quantizer work/llama/llama-quantize.exe --output training-runs/run-qwen3-4b/export
+& $py training/eval_gguf.py --model work/models/Qwen3-4B-Q4_K_M.gguf --model training-runs/run-qwen3-4b/export/candidate.gguf --validation-data training-data/validation.jsonl
 ```
 
 `training.json` фиксирует хеши входов и итоговую ошибку на валидации. Экспорт сверяет хеши базовых `safetensors`, сохраняет отдельный `candidate.gguf` и записывает его размер и SHA-256 в `candidate.json`. Для небольшого прогона на целевом GPU используйте `--max-steps 1` и подберите `--max-length` под размеченные записи.

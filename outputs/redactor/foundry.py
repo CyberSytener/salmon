@@ -64,6 +64,7 @@ SENSITIVE_SQL_COLUMNS = {
     ("domain_objects", "raw_props_json"),
     ("ontology_actions", "raw_title"),
     ("source_blobs", "payload"),
+    ("rbac_tokens", "token_hash"),
 }
 
 
@@ -301,7 +302,7 @@ class FoundryEngine:
             (obj_uuid,),
         ).fetchone()
         if existing:
-            merged_props = json.loads(existing["raw_props_json"])
+            merged_props = json.loads(self.hub.vault.decrypt_text(existing["raw_props_json"]) or "{}")
             for k, v in props.items():
                 if v not in (None, "", []):
                     if isinstance(v, list) and isinstance(merged_props.get(k), list):
@@ -320,6 +321,8 @@ class FoundryEngine:
 
         raw_json = json.dumps(props, ensure_ascii=False)
         san_json = apply_pseudonyms(raw_json, replacements or {})
+        enc_raw_json = self.hub.vault.encrypt_text(raw_json) if not self.hub.vault.is_locked else san_json
+        safe_title = apply_pseudonyms(title, replacements or {})
         self.hub.conn.execute(
             """
             INSERT INTO domain_objects (
@@ -338,8 +341,8 @@ class FoundryEngine:
                 build_id = excluded.build_id,
                 updated_at = excluded.updated_at
             """,
-            (obj_uuid, object_type, business_key, title, status, amount, currency,
-             ref_date, due_date, raw_json, san_json, build_id, now),
+            (obj_uuid, object_type, business_key, safe_title, status, amount, currency,
+             ref_date, due_date, enc_raw_json, san_json, build_id, now),
         )
         if source_id is not None:
             self.hub.conn.execute(
@@ -371,7 +374,7 @@ class FoundryEngine:
             if not src:
                 raise ValueError("Источник не найден для сборки Foundry.")
             replacements = self.hub._source_replacements(src["id"])
-            raw_text = src["raw_text"] or ""
+            raw_text = self.hub.vault.decrypt_text(src["raw_text"] or "")
 
             # 1. Pipeline Health Checks (Release Management).
             checks = [
@@ -419,7 +422,7 @@ class FoundryEngine:
                         legal_names.append(cleaned_cp)
 
             fin_mentions = [
-                r["display_value"]
+                self.hub.vault.decrypt_text(r["display_value"])
                 for r in self.hub.conn.execute(
                     "SELECT DISTINCT e.display_value FROM entity_mentions m "
                     "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'financial'",
@@ -427,7 +430,7 @@ class FoundryEngine:
                 ).fetchall()
             ]
             contact_mentions = [
-                r["display_value"]
+                self.hub.vault.decrypt_text(r["display_value"])
                 for r in self.hub.conn.execute(
                     "SELECT DISTINCT e.display_value FROM entity_mentions m "
                     "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'contact'",
@@ -638,6 +641,7 @@ class FoundryEngine:
     def _upsert_action_on_conn(self, conn, action_key, action_type, severity, target_uuid,
                                raw_title, san_title, payload, build_id=None):
         now = time.time()
+        enc_raw_title = self.hub.vault.encrypt_text(raw_title) if not self.hub.vault.is_locked else san_title
         conn.execute(
             """
             INSERT INTO ontology_actions (
@@ -649,7 +653,7 @@ class FoundryEngine:
                 sanitized_title = excluded.sanitized_title,
                 payload_json = excluded.payload_json
             """,
-            (action_key, action_type, severity, target_uuid, raw_title, san_title,
+            (action_key, action_type, severity, target_uuid, enc_raw_title, san_title,
              json.dumps(payload, ensure_ascii=False), now),
         )
         act_row = conn.execute(
@@ -668,14 +672,16 @@ class FoundryEngine:
 
         db = conn or self.hub.conn
         today_iso = reference_date or date.today().isoformat()
-        all_sensitive = {
-            r["surface"]: r["pseudonym"]
-            for r in db.execute(
-                "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
-                "JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
-            ).fetchall()
-            if r["surface"]
-        }
+        all_sensitive = {}
+        if not self.hub.vault.is_locked:
+            all_sensitive = {
+                self.hub.vault.decrypt_text(r["surface"]): r["pseudonym"]
+                for r in db.execute(
+                    "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
+                    "JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
+                ).fetchall()
+                if r["surface"]
+            }
 
         # Rule 1: Reconcile Invoices against linked Payments.
         invoices = db.execute(
@@ -859,7 +865,9 @@ class FoundryEngine:
                     "currency": r["currency"],
                     "refDate": r["ref_date"],
                     "dueDate": r["due_date"],
-                    "properties": json.loads(r["props_json"]),
+                    "properties": json.loads(
+                        r["props_json"] if sanitized else (self.hub.vault.decrypt_text(r["props_json"]) or "{}")
+                    ),
                     "qualityStatus": r["quality_status"],
                     "qualityNote": r["quality_note"],
                     "sourceCount": r["source_count"],
@@ -895,7 +903,7 @@ class FoundryEngine:
                     "severity": r["severity"],
                     "status": r["status"],
                     "targetUuid": r["target_uuid"],
-                    "title": r["title"],
+                    "title": r["title"] if sanitized else self.hub.vault.decrypt_text(r["title"]),
                     "payload": json.loads(r["payload_json"]),
                     "createdAt": r["created_at"],
                     "executedAt": r["executed_at"],
@@ -1214,6 +1222,8 @@ class FoundryEngine:
             raise ValueError("Разрешён только один SQL-запрос за вызов.")
 
         limit = max(1, min(1000, int(limit)))
+        if not sanitized:
+            self.hub.vault._require_unlocked()
         clearance = "DECLASSIFIED" if sanitized else "CLASSIFIED"
         self.log_audit("MMDP_SQL_QUERY", cleaned[:120], clearance=clearance)
 
@@ -1231,6 +1241,8 @@ class FoundryEngine:
             def authorizer(action_code, arg1, arg2, dbname, source):
                 if action_code not in allowed_actions:
                     return sqlite3.SQLITE_DENY
+                if action_code == sqlite3.SQLITE_READ and (arg1, arg2) == ("rbac_tokens", "token_hash"):
+                    return sqlite3.SQLITE_IGNORE
                 if sanitized and action_code == sqlite3.SQLITE_READ and (arg1, arg2) in SENSITIVE_SQL_COLUMNS:
                     return sqlite3.SQLITE_IGNORE
                 return sqlite3.SQLITE_OK
@@ -1238,7 +1250,23 @@ class FoundryEngine:
             ro_conn.set_authorizer(authorizer)
             cur = ro_conn.execute(f"SELECT * FROM ({cleaned}) LIMIT ?", (limit,))
             columns = [desc[0] for desc in (cur.description or [])]
-            rows = [list(r) for r in cur.fetchall()]
+            raw_rows = cur.fetchall()
+            if sanitized:
+                rows = [list(r) for r in raw_rows]
+            else:
+                rows = [
+                    [
+                        self.hub.vault.decrypt_text(cell)
+                        if isinstance(cell, str) and cell.startswith("SLM1$")
+                        else (
+                            self.hub.vault.decrypt_blob(cell)
+                            if isinstance(cell, (bytes, memoryview)) and bytes(cell).startswith(b"SLMB1")
+                            else cell
+                        )
+                        for cell in r
+                    ]
+                    for r in raw_rows
+                ]
         except sqlite3.Error as err:
             raise ValueError(f"SQL отклонён: {err}") from None
         finally:
@@ -1283,12 +1311,14 @@ class FoundryEngine:
 
     def export_verified_training_jsonl(self):
         """Turn human-VERIFIED sources in the Vault into supervised training.jsonl records for Qwen3-4B LoRA!"""
+        self.hub.vault._require_unlocked()
         with self.hub.lock:
             sources = self.hub.conn.execute(
                 "SELECT id, raw_text FROM sources WHERE quality_status = 'VERIFIED' AND raw_text != ''"
             ).fetchall()
             records = []
             for src in sources:
+                dec_raw = self.hub.vault.decrypt_text(src["raw_text"])
                 mentions = self.hub.conn.execute(
                     """
                     SELECT DISTINCT m.surface, e.kind
@@ -1299,15 +1329,17 @@ class FoundryEngine:
                     """,
                     (src["id"],),
                 ).fetchall()
-                raw_lines = [ln.strip() for ln in src["raw_text"].splitlines() if ln.strip()][:25]
+                raw_lines = [ln.strip() for ln in dec_raw.splitlines() if ln.strip()][:25]
                 if not raw_lines:
                     continue
                 lines_dict = {str(idx): ln for idx, ln in enumerate(raw_lines, 1)}
                 matches = []
+                seen_matches = set()
                 for idx_str, ln in lines_dict.items():
                     for m in mentions:
-                        surf = m["surface"]
-                        if surf and surf in ln:
+                        surf = self.hub.vault.decrypt_text(m["surface"])
+                        if surf and surf in ln and (idx_str, surf, m["kind"]) not in seen_matches:
+                            seen_matches.add((idx_str, surf, m["kind"]))
                             matches.append({"line": int(idx_str), "quote": surf, "kind": m["kind"]})
                 records.append(json.dumps({"lines": lines_dict, "matches": matches}, ensure_ascii=False))
         return ("\n".join(records) + ("\n" if records else "")).encode("utf-8")
@@ -1539,7 +1571,11 @@ class FoundryEngine:
                 "FROM domain_objects WHERE object_type = 'Invoice' AND status = 'overdue'"
             ).fetchone()
             actions = {
-                r["action_key"]: {"actionType": r["action_type"], "severity": r["severity"], "title": r["t"]}
+                r["action_key"]: {
+                    "actionType": r["action_type"],
+                    "severity": r["severity"],
+                    "title": r["t"] if sanitized else self.hub.vault.decrypt_text(r["t"]),
+                }
                 for r in db.execute(
                     f"SELECT action_key, action_type, severity, {title_col} AS t FROM ontology_actions WHERE status = 'OPEN'"
                 ).fetchall()

@@ -93,13 +93,18 @@ def checkpoint_hashes(base):
 
 def apply_template(tokenizer, messages, *, add_generation_prompt):
     try:
-        return tokenizer.apply_chat_template(
+        out = tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=add_generation_prompt, enable_thinking=False
         )
     except TypeError:
-        return tokenizer.apply_chat_template(
+        out = tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=add_generation_prompt
         )
+    if isinstance(out, dict):
+        return list(out["input_ids"])
+    if hasattr(out, "input_ids"):
+        return list(out.input_ids)
+    return list(out)
 
 
 def tokenize(row, tokenizer, max_length):
@@ -107,11 +112,16 @@ def tokenize(row, tokenizer, max_length):
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": json.dumps(row["lines"], ensure_ascii=False)},
     ]
-    answer = {"role": "assistant", "content": json.dumps({"matches": row["matches"]}, ensure_ascii=False)}
+    answer_text = json.dumps({"matches": row["matches"]}, ensure_ascii=False)
+    answer = {"role": "assistant", "content": answer_text}
     prefix = apply_template(tokenizer, prompt, add_generation_prompt=True)
     full = apply_template(tokenizer, [*prompt, answer], add_generation_prompt=False)
     if full[:len(prefix)] != prefix or len(full) <= len(prefix):
-        raise ValueError("The tokenizer template does not expose a stable assistant completion")
+        eos = tokenizer.eos_token or "<|im_end|>"
+        suffix = tokenizer.encode(f"{answer_text}{eos}\n", add_special_tokens=False)
+        if not suffix:
+            raise ValueError("The tokenizer template does not expose a stable assistant completion")
+        full = prefix + suffix
     if len(full) > max_length:
         raise ValueError(f"{len(full)} tokens exceed --max-length {max_length}. Split the record without losing labels.")
     return {"input_ids": full, "attention_mask": [1] * len(full),
@@ -152,8 +162,10 @@ def train(args):
         # Keep frozen embeddings and the output head in the load dtype on small GPUs.
         model.requires_grad_(False)
     model.config.use_cache = False
-    model = get_peft_model(model, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
-                                           target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))
+    model = get_peft_model(model, LoraConfig(
+        r=args.lora_r, lora_alpha=args.lora_r * 2, lora_dropout=0.05,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"], task_type="CAUSAL_LM",
+    ))
     args.output.mkdir(parents=True)
     trainer = Trainer(model=model, train_dataset=training, eval_dataset=validation,
                       data_collator=DataCollatorForSeq2Seq(tokenizer, pad_to_multiple_of=8),
@@ -184,9 +196,7 @@ def train(args):
 
 
 def export(args):
-    import torch
-    from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    import shutil
 
     provenance = json.loads((args.run / "training.json").read_text(encoding="utf-8"))
     if checkpoint_hashes(args.base) != provenance["base_files"]:
@@ -194,17 +204,25 @@ def export(args):
     args.output.mkdir(parents=True, exist_ok=False)
     with TemporaryDirectory(dir=args.output) as scratch:
         tmp = Path(scratch).resolve()
-        model = AutoModelForCausalLM.from_pretrained(args.base, use_safetensors=True, local_files_only=True,
-                                                     torch_dtype=torch.float16, low_cpu_mem_usage=True)
-        merged = PeftModel.from_pretrained(model, args.run / "adapter").merge_and_unload(safe_merge=True)
-        merged.save_pretrained(tmp / "merged", safe_serialization=True, max_shard_size="4GB")
-        AutoTokenizer.from_pretrained(args.run / "adapter", local_files_only=True).save_pretrained(tmp / "merged")
-        del merged, model
+        merge_code = (
+            "import sys, pathlib, torch; "
+            "from peft import PeftModel; "
+            "from transformers import AutoModelForCausalLM, AutoTokenizer; "
+            "base, adapter, out = map(pathlib.Path, sys.argv[1:4]); "
+            "m = AutoModelForCausalLM.from_pretrained(base, use_safetensors=True, local_files_only=True, "
+            "torch_dtype=torch.float16, low_cpu_mem_usage=True); "
+            "m = PeftModel.from_pretrained(m, adapter).merge_and_unload(safe_merge=True); "
+            "m.save_pretrained(out, safe_serialization=True, max_shard_size='4GB'); "
+            "AutoTokenizer.from_pretrained(adapter, local_files_only=True).save_pretrained(out)"
+        )
+        subprocess.run([sys.executable, "-c", merge_code, args.base, args.run / "adapter", tmp / "merged"], check=True)
         f16 = tmp / "merged-f16.gguf"
         subprocess.run([sys.executable, args.llama_cpp / "convert_hf_to_gguf.py", tmp / "merged",
                         "--outtype", "f16", "--outfile", f16], check=True)
+        shutil.rmtree(tmp / "merged", ignore_errors=True)
         quantized = tmp / "candidate.gguf"
         subprocess.run([args.quantizer.resolve(), f16, quantized, "Q4_K_M"], check=True)
+        f16.unlink(missing_ok=True)
         with quantized.open("rb") as stream:
             if stream.read(4) != b"GGUF":
                 raise ValueError("The quantizer did not produce a GGUF")
@@ -227,7 +245,8 @@ if __name__ == "__main__":
     for option in ("base", "train-data", "validation-data", "output"):
         command.add_argument("--" + option, required=True, type=Path)
     command.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
-    command.add_argument("--max-length", default=512, type=int)
+    command.add_argument("--max-length", default=1024, type=int)
+    command.add_argument("--lora-r", default=16, type=int)
     command.add_argument("--epochs", default=1, type=int)
     command.add_argument("--max-steps", default=-1, type=int)
     command.add_argument("--accumulate", default=8, type=int)

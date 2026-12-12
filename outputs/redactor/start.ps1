@@ -23,9 +23,16 @@ if ($portable) {
     $python = (Get-Command python.exe -ErrorAction SilentlyContinue).Source
 }
 $runtime = Join-Path $workDir 'llama\llama-server.exe'
+$loraWeights = Join-Path $workDir 'models\Qwen3-4B-Salmon-LoRA-Q4_K_M.gguf'
 $preferredWeights = Join-Path $workDir 'models\Qwen3-4B-Q4_K_M.gguf'
 $fallbackWeights = Join-Path $workDir 'models\DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf'
-$weights = if (Test-Path -LiteralPath $preferredWeights -PathType Leaf) { $preferredWeights } else { $fallbackWeights }
+$weights = if (Test-Path -LiteralPath $loraWeights -PathType Leaf) {
+    $loraWeights
+} elseif (Test-Path -LiteralPath $preferredWeights -PathType Leaf) {
+    $preferredWeights
+} else {
+    $fallbackWeights
+}
 $embedWeights = Join-Path $workDir 'models\Qwen3-Embedding-0.6B-Q8_0.gguf'
 if ($WeightsPath) {
     $weights = (Get-Item -LiteralPath $WeightsPath -ErrorAction Stop).FullName

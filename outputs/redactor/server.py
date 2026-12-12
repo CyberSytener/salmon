@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 import hub
 import media
 from model_contract import SYSTEM_PROMPT
+import security
 
 
 HERE = Path(__file__).resolve().parent
@@ -81,6 +82,20 @@ def valid_iban(text):
     return int(numeric) % 97 == 1
 
 
+def valid_snils(text):
+    digits = [int(ch) for ch in text if ch.isdigit()]
+    if len(digits) != 11 or len(set(digits[:9])) == 1:
+        return False
+    num9 = int("".join(map(str, digits[:9])))
+    if num9 <= 1001998:
+        return False
+    total = sum(digits[i] * (9 - i) for i in range(9))
+    check = 0 if total in (100, 101) else (total % 101)
+    if check == 100:
+        check = 0
+    return check == digits[9] * 10 + digits[10]
+
+
 RULES = [
     ("contact", re.compile(
         r"(?<!\w)(?:\+\d[\d ().-]{7,19}\d|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}|8[ (.-]*\d{3}[ ).-]+\d{3}[ .-]\d{2}[ .-]\d{2})(?!\d)"
@@ -92,6 +107,12 @@ RULES = [
     )),
     ("financial", re.compile(r"(?<!\w)[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,3})?(?!\w)"), valid_iban),
     ("financial", re.compile(r"(?<!\d)(?:(?:\d{4}[ -]){3}\d{1,4}|\d{4}[ -]\d{6}[ -]\d{5}|\d{16})(?!\d)"), valid_luhn),
+    ("identifier", re.compile(r"(?<!\d)\d{3}-\d{3}-\d{3}[ ]\d{2}(?!\d)"), valid_snils),
+    ("identifier", re.compile(
+        r"(?i)(?:документ\s+клиента|паспорт(?:\s+клиента|\s+гражданина|\s+рф)?|номер\s+паспорта|"
+        r"identitetsnummer|fødselsnummer|passport(?:\s+no\.?|\s+number)?|client\s+document)\s*(?:[:=#-]|\s)\s*"
+        r"([A-Z]{2}\d{5,12}|\d{2}[ ]\d{2}[ ]\d{6}|\d{11})(?!\w)"
+    )),
 ]
 MODEL_SCHEMA = {
     "type": "object",
@@ -585,9 +606,29 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.route()
 
+    def extract_token(self):
+        hdr = (self.headers.get("X-Redactor-Token") or "").strip()
+        if hdr:
+            return hdr
+        auth = (self.headers.get("Authorization") or "").strip()
+        if auth.lower().startswith("bearer "):
+            return auth[7:].strip()
+        query = parse_qs(urlsplit(self.path).query)
+        return (query.get("token", [""])[0] or "").strip()
+
+    def hub_auth(self, permission, *, wants_classified=False, target=""):
+        return hub.default_hub().rbac.authorize(
+            self.extract_token(),
+            permission,
+            wants_classified=wants_classified,
+            target=target or urlsplit(self.path).path,
+        )
+
     def route(self):
         try:
             self.dispatch(self.parse())
+        except security.SecurityError as sec_error:
+            self.json({"error": str(sec_error)}, sec_error.status)
         except PermissionError:
             self.json({"error": "Доступ разрешён только из локального приложения."}, 403)
         except (pymupdf.FileDataError, ValueError, IndexError, OverflowError) as error:
@@ -658,13 +699,80 @@ class Handler(BaseHTTPRequestHandler):
             with DOCUMENT_LOCK:
                 DOCUMENTS.pop(route[2], None)
             self.json({})
+        elif route == ["api", "hub", "security", "status"] and self.command == "GET":
+            vault_hub = hub.default_hub()
+            principal = vault_hub.rbac.resolve_principal(self.extract_token())
+            can_manage = "rbac:manage" in principal["permissions"]
+            self.json({
+                "principal": principal,
+                "vault": vault_hub.vault.status(),
+                "anonymousRole": vault_hub.rbac.get_anonymous_role(),
+                "roles": list(security.ROLES),
+                "tokens": vault_hub.rbac.list_tokens() if can_manage else [],
+            })
+        elif route == ["api", "hub", "security", "tokens"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры токена RBAC.")
+            self.json(hub.default_hub().rbac.create_token(
+                str(options.get("label", "")),
+                str(options.get("role", "CONTRACTOR")),
+                actor_name=str(options.get("actor", "")),
+                ttl_hours=options.get("ttlHours"),
+                created_by=principal["actor"],
+            ))
+        elif route == ["api", "hub", "security", "revoke"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(2 * 1024))
+            if not isinstance(options, dict) or options.get("id") is None:
+                raise ValueError("Укажите id токена для отзыва.")
+            self.json(hub.default_hub().rbac.revoke_token(int(options["id"]), actor=principal["actor"]))
+        elif route == ["api", "hub", "security", "policy"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(2 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректная политика RBAC.")
+            self.json(hub.default_hub().rbac.set_anonymous_role(
+                str(options.get("anonymousRole", "ADMIN")), actor=principal["actor"]
+            ))
+        elif route == ["api", "hub", "security", "lock"] and self.command == "POST":
+            principal = self.hub_auth("vault:manage")
+            st = hub.default_hub().vault.lock()
+            hub.default_hub().foundry.log_audit("VAULT_LOCK", "memory_keys_wiped", actor=principal["actor"])
+            self.json({"vault": st})
+        elif route == ["api", "hub", "security", "unlock"] and self.command == "POST":
+            principal = self.hub_auth("read:classified")
+            options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
+            pw = str(options.get("passphrase", "")) if isinstance(options, dict) else ""
+            st = hub.default_hub().vault.unlock(pw)
+            hub.default_hub().foundry.log_audit("VAULT_UNLOCK", st["keyMode"], actor=principal["actor"], clearance="CLASSIFIED")
+            self.json({"vault": st})
+        elif route == ["api", "hub", "security", "mode"] and self.command == "POST":
+            principal = self.hub_auth("vault:manage")
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры защиты мастер-ключа.")
+            st = hub.default_hub().vault.set_protection_mode(
+                str(options.get("mode", "dpapi")), str(options.get("passphrase", ""))
+            )
+            hub.default_hub().foundry.log_audit("VAULT_KEY_MODE", st["keyMode"], actor=principal["actor"], clearance="CLASSIFIED")
+            self.json({"vault": st})
+        elif route == ["api", "hub", "security", "migrate"] and self.command == "POST":
+            self.hub_auth("vault:manage")
+            self.json(hub.default_hub().migrate_encrypt_at_rest())
         elif route == ["api", "hub", "stats"] and self.command == "GET":
+            self.hub_auth("read:declassified")
             self.json(hub.default_hub().stats())
         elif route == ["api", "hub", "sources"] and self.command == "GET":
-            self.json({"sources": hub.default_hub().list_sources()})
+            query = parse_qs(urlsplit(self.path).query)
+            sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            self.json({"sources": hub.default_hub().list_sources(sanitized=sanitized)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "source"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json(hub.default_hub().get_source(int(route[3]), sanitized=sanitized))
         elif route == ["api", "hub", "entities"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
@@ -673,11 +781,13 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Некорректная категория сущности.")
             min_sources = int(query.get("min_sources", ["1"])[0])
             sanitized = query.get("sanitized", ["0"])[0] == "1"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json({"entities": hub.default_hub().entities(kind=kind, min_sources=min_sources, sanitized=sanitized)})
         elif route == ["api", "hub", "graph"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             focus = query.get("focus", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json(hub.default_hub().graph(
                 focus_entity_id=int(focus) if focus else None,
                 sanitized=sanitized,
@@ -685,10 +795,12 @@ class Handler(BaseHTTPRequestHandler):
         elif route == ["api", "hub", "timeline"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json({"events": hub.default_hub().timeline(sanitized=sanitized)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "dossier"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             entity_id = int(route[3])
             if query.get("format", ["json"])[0] == "md":
                 md = hub.default_hub().export_dossier(entity_id, sanitized=sanitized).encode("utf-8")
@@ -696,8 +808,10 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.json(hub.default_hub().object_dossier(entity_id, sanitized=sanitized))
         elif route == ["api", "hub", "connectors"] and self.command == "GET":
+            self.hub_auth("lineage:read")
             self.json({"connectors": hub.default_hub().list_connectors()})
         elif route == ["api", "hub", "connectors"] and self.command == "POST":
+            self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict) or not str(options.get("path", "")).strip():
                 raise ValueError("Укажите путь локальной папки для коннектора.")
@@ -705,10 +819,12 @@ class Handler(BaseHTTPRequestHandler):
             synced = hub.default_hub().sync_connectors(conn_info["id"], use_model=model_available())
             self.json({"connector": conn_info, "sync": synced[0] if synced else None})
         elif route == ["api", "hub", "sync"] and self.command == "POST":
+            self.hub_auth("ingest")
             options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
             cid = options.get("id") if isinstance(options, dict) else None
             self.json({"synced": hub.default_hub().sync_connectors(cid, use_model=model_available())})
         elif route == ["api", "hub", "merge"] and self.command == "POST":
+            self.hub_auth("verify")
             options = json.loads(self.body(4 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры слияния объектов.")
@@ -717,9 +833,11 @@ class Handler(BaseHTTPRequestHandler):
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный аналитический запрос.")
+            sanitized = options.get("sanitized", True) is not False
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json(hub.default_hub().ask(
                 str(options.get("question", "")),
-                sanitized=options.get("sanitized", True) is not False,
+                sanitized=sanitized,
                 use_model=options.get("model", True) is not False,
             ))
         elif route == ["api", "hub", "cloud-bridge"] and self.command == "POST":
@@ -727,15 +845,19 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(options, dict):
                 raise ValueError("Некорректный запрос Cloud Bridge.")
             if "rehydrate" in options:
+                self.hub_auth("read:classified", wants_classified=True)
                 self.json({"text": hub.default_hub().rehydrate_pseudonyms(str(options.get("rehydrate", "")))})
             else:
+                self.hub_auth("read:declassified")
                 self.json(hub.default_hub().prepare_cloud_bridge(str(options.get("question", ""))))
         elif route == ["api", "hub", "ingest-url"] and self.command == "POST":
+            self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict) or not str(options.get("url", "")).strip():
                 raise ValueError("Укажите URL источника.")
             self.json(hub.default_hub().ingest_url(str(options["url"]), use_model=model_available()))
         elif route == ["api", "hub", "ingest-imap"] and self.command == "POST":
+            self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры IMAP.")
@@ -751,6 +873,7 @@ class Handler(BaseHTTPRequestHandler):
             )
             self.json({"ingested": len(ingested), "sources": ingested})
         elif route == ["api", "hub", "packet"] and self.command == "GET":
+            self.hub_auth("export:declassified")
             query = parse_qs(urlsplit(self.path).query)
             focus = query.get("focus", [None])[0]
             entity_id = int(focus) if focus else None
@@ -761,21 +884,27 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(urlsplit(self.path).query)
             otype = query.get("type", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json({"objects": hub.default_hub().foundry.list_domain_objects(object_type=otype, sanitized=sanitized)})
         elif route == ["api", "hub", "actions"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             status = query.get("status", ["OPEN"])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json({"actions": hub.default_hub().foundry.list_actions(status=status, sanitized=sanitized)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "actions"] and self.command == "POST":
+            principal = self.hub_auth("actions:execute")
             options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
             decision = str(options.get("decision", "EXECUTED")) if isinstance(options, dict) else "EXECUTED"
-            self.json(hub.default_hub().foundry.execute_action(int(route[3]), decision=decision))
+            self.json(hub.default_hub().foundry.execute_action(int(route[3]), decision=decision, actor=principal["actor"]))
         elif route == ["api", "hub", "lineage"] and self.command == "GET":
+            self.hub_auth("lineage:read")
             self.json(hub.default_hub().foundry.lineage())
         elif route == ["api", "hub", "metrics"] and self.command == "GET":
+            self.hub_auth("read:declassified")
             self.json(hub.default_hub().foundry.metrics())
         elif route == ["api", "hub", "verify"] and self.command == "POST":
+            principal = self.hub_auth("verify")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры проверки качества.")
@@ -784,10 +913,13 @@ class Handler(BaseHTTPRequestHandler):
                 options.get("targetId"),
                 str(options.get("status", "VERIFIED")),
                 str(options.get("note", "")),
+                actor=principal["actor"],
             ))
         elif route == ["api", "hub", "vtabs"] and self.command == "GET":
+            self.hub_auth("lineage:read")
             self.json({"virtualTables": hub.default_hub().foundry.list_virtual_tables()})
         elif route == ["api", "hub", "vtabs"] and self.command == "POST":
+            self.hub_auth("pipelines:manage")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры виртуальной таблицы.")
@@ -800,26 +932,32 @@ class Handler(BaseHTTPRequestHandler):
             options = json.loads(self.body(32 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный SQL-запрос.")
+            sanitized = options.get("sanitized", True) is not False
+            self.hub_auth("sql:declassified" if sanitized else "sql:classified", wants_classified=not sanitized)
             self.json(hub.default_hub().foundry.execute_readonly_sql(
                 str(options.get("sql", "")),
-                sanitized=options.get("sanitized", True) is not False,
+                sanitized=sanitized,
                 limit=int(options.get("limit", 200)),
             ))
         elif len(route) == 4 and route[:3] == ["api", "hub", "dataset"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             ds_name = route[3]
             if ds_name == "training":
+                self.hub_auth("export:training", wants_classified=True)
                 data = hub.default_hub().foundry.export_verified_training_jsonl()
                 self.send(data, "application/x-ndjson; charset=utf-8", attachment="verified-training.jsonl")
             else:
                 fmt = query.get("fmt", ["csv"])[0]
                 sanitized = query.get("sanitized", ["1"])[0] != "0"
+                self.hub_auth("export:declassified", wants_classified=not sanitized)
                 data, mime, fname = hub.default_hub().foundry.export_dataset(ds_name, fmt=fmt, sanitized=sanitized)
                 self.send(data, mime, attachment=fname)
         elif len(route) == 4 and route[:3] == ["api", "hub", "webhook"] and self.command == "POST":
+            self.hub_auth("ingest")
             payload = self.body(4 * 1024 * 1024)
             self.json(hub.default_hub().foundry.ingest_webhook_event(route[3], payload))
         elif route == ["api", "hub", "webhooks"] and self.command == "POST":
+            self.hub_auth("pipelines:manage")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры вебхука.")
@@ -829,15 +967,19 @@ class Handler(BaseHTTPRequestHandler):
                 str(options.get("eventFilter", "*")),
             ))
         elif route == ["api", "hub", "pipelines"] and self.command == "GET":
+            self.hub_auth("lineage:read")
             self.json({"pipelines": hub.default_hub().foundry.list_pipelines()})
         elif route == ["api", "hub", "pipelines"] and self.command == "POST":
+            self.hub_auth("pipelines:manage")
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректное описание пайплайна.")
             self.json(hub.default_hub().foundry.save_pipeline(options))
         elif len(route) == 5 and route[:3] == ["api", "hub", "pipelines"] and route[4] == "run" and self.command == "POST":
+            self.hub_auth("pipelines:manage")
             self.json(hub.default_hub().foundry.run_pipeline(route[3]))
         elif route == ["api", "hub", "hyperauto"] and self.command == "POST":
+            self.hub_auth("pipelines:manage")
             options = json.loads(self.body(4 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Укажите виртуальную таблицу для HyperAuto.")
@@ -849,8 +991,10 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.json({"pipeline": suggestion})
         elif route == ["api", "hub", "rules"] and self.command == "GET":
+            self.hub_auth("lineage:read")
             self.json({"rules": hub.default_hub().foundry.list_custom_rules()})
         elif route == ["api", "hub", "rules"] and self.command == "POST":
+            self.hub_auth("pipelines:manage")
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректное описание бизнес-правила.")
@@ -864,11 +1008,14 @@ class Handler(BaseHTTPRequestHandler):
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры симуляции.")
+            sanitized = options.get("sanitized", True) is not False
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json(hub.default_hub().foundry.simulate_scenario(
                 options,
-                sanitized=options.get("sanitized", True) is not False,
+                sanitized=sanitized,
             ))
         elif route == ["api", "hub", "ingest"] and self.command == "POST":
+            self.hub_auth("ingest")
             query = parse_qs(urlsplit(self.path).query)
             raw_name = unquote(self.headers.get("X-Filename", "document.txt"))
             use_model = query.get("model", ["1"])[0] == "1" and model_available()
@@ -881,9 +1028,11 @@ class Handler(BaseHTTPRequestHandler):
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный поисковый запрос.")
+            sanitized = options.get("sanitized", True) is not False
+            self.hub_auth("read:declassified", wants_classified=not sanitized)
             results = hub.default_hub().search(
                 str(options.get("query", "")),
-                sanitized=options.get("sanitized", True) is not False,
+                sanitized=sanitized,
                 limit=int(options.get("limit", 20)),
             )
             self.json({"results": results})

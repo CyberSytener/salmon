@@ -32,6 +32,7 @@ import zipfile
 import pymupdf
 
 import media
+import security
 
 
 DEFAULT_DB = Path(os.environ.get("REDACTOR_DB", media.WORK / "knowledge.db")).resolve()
@@ -878,9 +879,11 @@ class KnowledgeHub:
         self._watch_thread = None
         self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        self.vault = security.VaultCrypto(self.db_path)
         self._init_schema()
         from foundry import FoundryEngine
         self.foundry = FoundryEngine(self)
+        self.rbac = security.RBACManager(self)
 
     def close(self):
         self.stop_auto_watch()
@@ -894,6 +897,7 @@ class KnowledgeHub:
                 PRAGMA journal_mode = WAL;
                 PRAGMA synchronous = NORMAL;
                 PRAGMA foreign_keys = ON;
+                PRAGMA secure_delete = ON;
 
                 CREATE TABLE IF NOT EXISTS sources (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -998,17 +1002,28 @@ class KnowledgeHub:
     def _entity_label(self, row, sanitized):
         if sanitized and row["is_sensitive"]:
             return row["pseudonym"]
+        if row["is_sensitive"]:
+            return self.vault.decrypt_text(row["display_value"])
         return row["display_value"]
 
     def _resolve_entity(self, kind, surface, now):
-        key = canonical_key(kind, surface)
+        norm_key = canonical_key(kind, surface)
         sensitive = 0 if kind in OPERATIONAL_CATEGORIES else 1
+        key = self.vault.blind_index(f"{kind}:{norm_key}") if sensitive else norm_key
         row = self.conn.execute(
             "SELECT id, pseudonym, is_sensitive FROM canonical_entities WHERE kind = ? AND canonical_key = ?",
             (kind, key),
         ).fetchone()
         if row:
             return row["id"], row["pseudonym"], bool(row["is_sensitive"])
+        # Legacy plaintext fallback before vault migration.
+        if sensitive:
+            legacy = self.conn.execute(
+                "SELECT id, pseudonym, is_sensitive FROM canonical_entities WHERE kind = ? AND canonical_key = ?",
+                (kind, norm_key),
+            ).fetchone()
+            if legacy:
+                return legacy["id"], legacy["pseudonym"], bool(legacy["is_sensitive"])
         count = self.conn.execute(
             "SELECT COUNT(*) AS n FROM canonical_entities WHERE kind = ?", (kind,)
         ).fetchone()["n"]
@@ -1021,10 +1036,11 @@ class KnowledgeHub:
             ).fetchone()
             if clash:
                 pseudonym = f"{kind.upper()}:{clean_display}"
+        stored_display = self.vault.encrypt_text(clean_display) if sensitive else clean_display
         cur = self.conn.execute(
             "INSERT INTO canonical_entities (kind, canonical_key, display_value, pseudonym, is_sensitive, first_seen_at) "
             "VALUES (?, ?, ?, ?, ?, ?)",
-            (kind, key, clean_display, pseudonym, sensitive, now),
+            (kind, key, stored_display, pseudonym, sensitive, now),
         )
         return cur.lastrowid, pseudonym, bool(sensitive)
 
@@ -1221,7 +1237,7 @@ class KnowledgeHub:
                 entity_id, pseudonym, is_sensitive = self._resolve_entity(ent_kind, surface, now)
                 if is_sensitive and ent_kind in srv.TEXT_CATEGORIES:
                     replacements[surface] = pseudonym
-                resolved_mentions.append((entity_id, pseudonym, section, surface, detector, box))
+                resolved_mentions.append((entity_id, pseudonym, is_sensitive, section, surface, detector, box))
 
             chunk_pairs = []
             for section, sec_lines in sections:
@@ -1235,6 +1251,10 @@ class KnowledgeHub:
                 for section, raw_chunk in chunk_pairs
             ]
             sanitized_full = "\n\n".join(san for _, _, san in sanitized_chunks)
+            safe_title = apply_pseudonyms(extracted["title"], replacements)
+            safe_meta_json = apply_pseudonyms(json.dumps(extracted["metadata"], ensure_ascii=False), replacements)
+            enc_uri = self.vault.encrypt_text(uri or name)
+            enc_raw_full = self.vault.encrypt_text(raw_full)
             embeddings = embed_texts([san for _, _, san in sanitized_chunks])
             facts = extract_facts(sections, replacements.keys())
             timeline = extract_timeline(sections, extracted["metadata"], replacements)
@@ -1258,9 +1278,9 @@ class KnowledgeHub:
                     WHERE id = ?
                     """,
                     (
-                        parent_id, Path(name).name, uri or name, extracted["kind"], len(data),
-                        extracted["title"], json.dumps(extracted["metadata"], ensure_ascii=False),
-                        raw_full, sanitized_full, extracted["model_status"], int(extracted["ocr_failed"]),
+                        parent_id, Path(name).name, enc_uri, extracted["kind"], len(data),
+                        safe_title, safe_meta_json,
+                        enc_raw_full, sanitized_full, extracted["model_status"], int(extracted["ocr_failed"]),
                         now, source_id,
                     ),
                 )
@@ -1273,9 +1293,9 @@ class KnowledgeHub:
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
-                        sha, parent_id, Path(name).name, uri or name, extracted["kind"], len(data),
-                        extracted["title"], json.dumps(extracted["metadata"], ensure_ascii=False),
-                        raw_full, sanitized_full, extracted["model_status"], int(extracted["ocr_failed"]),
+                        sha, parent_id, Path(name).name, enc_uri, extracted["kind"], len(data),
+                        safe_title, safe_meta_json,
+                        enc_raw_full, sanitized_full, extracted["model_status"], int(extracted["ocr_failed"]),
                         now, now,
                     ),
                 )
@@ -1285,37 +1305,39 @@ class KnowledgeHub:
                 c_cur = self.conn.execute(
                     "INSERT INTO chunks (source_id, chunk_index, section, raw_text, sanitized_text, embedding) "
                     "VALUES (?, ?, ?, ?, ?, ?)",
-                    (source_id, idx, section, raw_chunk, san_chunk, emb),
+                    (source_id, idx, section, self.vault.encrypt_text(raw_chunk), san_chunk, emb),
                 )
+                # Zero-leak FTS5 index: only sanitized_text & safe_title touch SQLite FTS5 inverted B-trees on disk.
                 self.conn.execute(
-                    "INSERT INTO chunks_fts (rowid, title, section, raw_text, sanitized_text) VALUES (?, ?, ?, ?, ?)",
-                    (c_cur.lastrowid, extracted["title"], section, raw_chunk, san_chunk),
+                    "INSERT INTO chunks_fts (rowid, title, section, raw_text, sanitized_text) VALUES (?, ?, ?, '', ?)",
+                    (c_cur.lastrowid, safe_title, section, san_chunk),
                 )
 
-            for entity_id, _, section, surface, detector, box in resolved_mentions:
+            for entity_id, _, is_sens, section, surface, detector, box in resolved_mentions:
+                stored_surface = self.vault.encrypt_text(surface) if is_sens else surface
                 self.conn.execute(
                     "INSERT INTO entity_mentions (source_id, entity_id, section, surface, detector, box_json) "
                     "VALUES (?, ?, ?, ?, ?, ?)",
-                    (source_id, entity_id, section, surface, detector, json.dumps(box) if box else None),
+                    (source_id, entity_id, section, stored_surface, detector, json.dumps(box) if box else None),
                 )
 
             for section, f_key, f_val in facts:
                 self.conn.execute(
                     "INSERT INTO facts (source_id, section, fact_key, fact_value) VALUES (?, ?, ?, ?)",
-                    (source_id, section, f_key, f_val),
+                    (source_id, section, apply_pseudonyms(f_key, replacements), apply_pseudonyms(f_val, replacements)),
                 )
 
             for ev_date, section, raw_sum, san_sum in timeline:
                 self.conn.execute(
                     "INSERT INTO timeline_events (source_id, event_date, section, raw_summary, sanitized_summary) "
                     "VALUES (?, ?, ?, ?, ?)",
-                    (source_id, ev_date, section, raw_sum, san_sum),
+                    (source_id, ev_date, section, self.vault.encrypt_text(raw_sum), san_sum),
                 )
 
             if len(data) <= MAX_STORED_BLOB and extracted["kind"] != "video":
                 self.conn.execute(
                     "INSERT OR REPLACE INTO source_blobs (source_id, payload) VALUES (?, ?)",
-                    (source_id, sqlite3.Binary(data)),
+                    (source_id, sqlite3.Binary(self.vault.encrypt_blob(data))),
                 )
 
             self.conn.commit()
@@ -1371,7 +1393,7 @@ class KnowledgeHub:
                     ) VALUES (?, ?, ?, ?, 'zip', ?, ?, ?, '', '', 'off', 0, ?, ?)
                     """,
                     (
-                        sha, parent_id, Path(name).name, uri, len(data),
+                        sha, parent_id, Path(name).name, self.vault.encrypt_text(uri or name), len(data),
                         f"Archive {Path(name).name}", json.dumps({"entries": len(entries)}, ensure_ascii=False),
                         now, now,
                     ),
@@ -1546,7 +1568,7 @@ class KnowledgeHub:
                 "entitiesByKind": entities_by_kind,
             }
 
-    def list_sources(self, limit=100):
+    def list_sources(self, limit=100, *, sanitized=True):
         with self.lock:
             rows = self.conn.execute(
                 """
@@ -1568,7 +1590,7 @@ class KnowledgeHub:
                     "sha256": row["sha256"],
                     "parentId": row["parent_id"],
                     "name": row["name"],
-                    "uri": row["uri"],
+                    "uri": row["name"] if (sanitized or self.vault.is_locked) else self.vault.decrypt_text(row["uri"]),
                     "kind": row["kind"],
                     "bytes": row["byte_size"],
                     "title": row["title"],
@@ -1610,7 +1632,7 @@ class KnowledgeHub:
                 "sha256": row["sha256"],
                 "parentId": row["parent_id"],
                 "name": row["name"],
-                "uri": row["uri"],
+                "uri": row["name"] if (sanitized or self.vault.is_locked) else self.vault.decrypt_text(row["uri"]),
                 "kind": row["kind"],
                 "bytes": row["byte_size"],
                 "title": row["title"],
@@ -1633,7 +1655,7 @@ class KnowledgeHub:
                 "facts": [{"section": f["section"], "key": f["fact_key"], "value": f["fact_value"]} for f in facts],
             }
             if include_text:
-                payload["text"] = row["sanitized_text"] if sanitized else row["raw_text"]
+                payload["text"] = row["sanitized_text"] if sanitized else self.vault.decrypt_text(row["raw_text"])
             return payload
 
     def timeline(self, *, sanitized=True, limit=50):
@@ -1659,7 +1681,7 @@ class KnowledgeHub:
                     "sourceKind": r["source_kind"],
                     "title": r["source_title"],
                     "section": r["section"],
-                    "summary": r["summary"],
+                    "summary": r["summary"] if sanitized else self.vault.decrypt_text(r["summary"]),
                 }
                 for r in rows
             ]
@@ -1686,7 +1708,9 @@ class KnowledgeHub:
             ).fetchall()
             source_ids = sorted({m["source_id"] for m in mentions})
             aliases = sorted({
-                ent["pseudonym"] if (sanitized and ent["is_sensitive"]) else m["surface"]
+                ent["pseudonym"]
+                if (sanitized and ent["is_sensitive"])
+                else (self.vault.decrypt_text(m["surface"]) if ent["is_sensitive"] else m["surface"])
                 for m in mentions
             })
             linked = self.conn.execute(
@@ -1714,7 +1738,12 @@ class KnowledgeHub:
                     ).fetchall()
                 ]
                 events = [
-                    {"date": r["event_date"], "sourceId": r["source_id"], "section": r["section"], "summary": r["summary"]}
+                    {
+                        "date": r["event_date"],
+                        "sourceId": r["source_id"],
+                        "section": r["section"],
+                        "summary": r["summary"] if sanitized else self.vault.decrypt_text(r["summary"]),
+                    }
                     for r in self.conn.execute(
                         f"SELECT event_date, source_id, section, {time_col} AS summary FROM timeline_events "
                         f"WHERE source_id IN ({ph}) ORDER BY event_date DESC LIMIT 20",
@@ -1722,7 +1751,12 @@ class KnowledgeHub:
                     ).fetchall()
                 ]
                 excerpts = [
-                    {"sourceId": r["source_id"], "sourceName": r["name"], "section": r["section"], "text": r["body"][:500]}
+                    {
+                        "sourceId": r["source_id"],
+                        "sourceName": r["name"],
+                        "section": r["section"],
+                        "text": (r["body"] if sanitized else self.vault.decrypt_text(r["body"]))[:500],
+                    }
                     for r in self.conn.execute(
                         f"SELECT c.source_id, s.name, c.section, c.{text_col} AS body "
                         f"FROM chunks c JOIN sources s ON s.id = c.source_id "
@@ -1889,9 +1923,24 @@ class KnowledgeHub:
         limit = max(1, min(100, int(limit)))
         if not tokens:
             return []
-        fts_expr = " OR ".join(f'"{tok}"*' for tok in tokens[:16])
+        if not sanitized:
+            self.vault._require_unlocked()
         text_col = "sanitized_text" if sanitized else "raw_text"
         with self.lock:
+            fts_terms = list(tokens[:16])
+            if not sanitized:
+                q_low = (query or "").strip().casefold()
+                tok_lows = [t.casefold() for t in fts_terms if len(t) >= 2]
+                sens_rows = self.conn.execute(
+                    "SELECT display_value, pseudonym FROM canonical_entities WHERE is_sensitive = 1"
+                ).fetchall()
+                for srow in sens_rows:
+                    disp = self.vault.decrypt_text(srow["display_value"]).casefold()
+                    if (q_low and q_low in disp) or any(tl in disp for tl in tok_lows):
+                        pseudo_tok = srow["pseudonym"].strip("[]")
+                        if pseudo_tok and pseudo_tok not in fts_terms:
+                            fts_terms.append(pseudo_tok)
+            fts_expr = " OR ".join(f'"{tok}"*' for tok in fts_terms[:24])
             fts_rows = self.conn.execute(
                 f"""
                 SELECT chunks_fts.rowid AS chunk_id,
@@ -1958,7 +2007,7 @@ class KnowledgeHub:
                     "sourceKind": row["kind"],
                     "title": row["title"],
                     "section": row["section"],
-                    "text": row["body"],
+                    "text": row["body"] if sanitized else self.vault.decrypt_text(row["body"]),
                     "score": round(score, 5),
                 })
             return results
@@ -2085,7 +2134,11 @@ class KnowledgeHub:
                 ]
                 time_col = "sanitized_summary" if sanitized else "raw_summary"
                 events = [
-                    {"date": r["event_date"], "sourceId": r["source_id"], "summary": r["summary"]}
+                    {
+                        "date": r["event_date"],
+                        "sourceId": r["source_id"],
+                        "summary": r["summary"] if sanitized else self.vault.decrypt_text(r["summary"]),
+                    }
                     for r in self.conn.execute(
                         f"SELECT event_date, source_id, {time_col} AS summary FROM timeline_events "
                         f"WHERE source_id IN ({ph}) ORDER BY event_date DESC LIMIT 10",
@@ -2328,6 +2381,8 @@ class KnowledgeHub:
         return ingested
 
     def _source_replacements(self, source_id):
+        if self.vault.is_locked:
+            return {}
         rows = self.conn.execute(
             """
             SELECT m.surface, e.pseudonym, e.is_sensitive
@@ -2337,7 +2392,10 @@ class KnowledgeHub:
             """,
             (int(source_id),),
         ).fetchall()
-        return {r["surface"]: r["pseudonym"] for r in rows if r["is_sensitive"] and r["surface"]}
+        return {
+            self.vault.decrypt_text(r["surface"]): r["pseudonym"]
+            for r in rows if r["is_sensitive"] and r["surface"]
+        }
 
     def export_sanitized_source(self, source_id):
         """Export an editable or cleanly redacted declassified copy of any ingested source."""
@@ -2351,9 +2409,14 @@ class KnowledgeHub:
             ).fetchone()
             replacements = self._source_replacements(src["id"])
 
-        raw_bytes = bytes(blob_row["payload"]) if blob_row else None
-        if raw_bytes is None and Path(src["uri"]).is_file():
-            raw_bytes = Path(src["uri"]).read_bytes()
+        raw_bytes = None
+        if not self.vault.is_locked:
+            if blob_row:
+                raw_bytes = self.vault.decrypt_blob(blob_row["payload"])
+            else:
+                dec_uri = self.vault.decrypt_text(src["uri"])
+                if dec_uri and Path(dec_uri).is_file():
+                    raw_bytes = Path(dec_uri).read_bytes()
 
         kind = src["kind"]
         stem = Path(src["name"]).stem or f"source-{src['id']}"
@@ -2427,12 +2490,17 @@ class KnowledgeHub:
 
     def prepare_cloud_bridge(self, question):
         """Construct a guaranteed zero-PII prompt packet for external cloud frontier LLMs."""
-        with self.lock:
-            all_sensitive = self.conn.execute(
-                "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
-                "JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
-            ).fetchall()
-        rep = {r["surface"]: r["pseudonym"] for r in all_sensitive if r["surface"]}
+        rep = {}
+        if not self.vault.is_locked:
+            with self.lock:
+                all_sensitive = self.conn.execute(
+                    "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
+                    "JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
+                ).fetchall()
+            rep = {
+                self.vault.decrypt_text(r["surface"]): r["pseudonym"]
+                for r in all_sensitive if r["surface"]
+            }
         safe_q = apply_pseudonyms((question or "").strip(), rep)
         brief = self.ask(safe_q, sanitized=True, use_model=False)
         prompt_lines = [
@@ -2462,14 +2530,105 @@ class KnowledgeHub:
         """Locally translate [KIND_NNNN] pseudonyms back to raw values inside a CLASSIFIED session."""
         if not text:
             return text
+        self.vault._require_unlocked()
         with self.lock:
             rows = self.conn.execute(
                 "SELECT pseudonym, display_value FROM canonical_entities WHERE is_sensitive = 1"
             ).fetchall()
         out = text
         for row in rows:
-            out = out.replace(row["pseudonym"], row["display_value"])
+            out = out.replace(row["pseudonym"], self.vault.decrypt_text(row["display_value"]))
         return out
+
+    def migrate_encrypt_at_rest(self):
+        """Upgrade any legacy unencrypted rows & blobs to AES-256-GCM, scrub chunks_fts, and VACUUM SQLite."""
+        self.vault._require_unlocked()
+        migrated = {"sources": 0, "chunks": 0, "entities": 0, "mentions": 0, "blobs": 0, "objects": 0, "actions": 0}
+        with self.lock:
+            for r in self.conn.execute("SELECT id, uri, raw_text FROM sources").fetchall():
+                new_uri = self.vault.encrypt_text(r["uri"]) if r["uri"] and not r["uri"].startswith(security.TEXT_PREFIX) else r["uri"]
+                new_raw = self.vault.encrypt_text(r["raw_text"]) if r["raw_text"] and not r["raw_text"].startswith(security.TEXT_PREFIX) else r["raw_text"]
+                if new_uri != r["uri"] or new_raw != r["raw_text"]:
+                    self.conn.execute("UPDATE sources SET uri = ?, raw_text = ? WHERE id = ?", (new_uri, new_raw, r["id"]))
+                    migrated["sources"] += 1
+
+            for r in self.conn.execute("SELECT id, raw_text FROM chunks").fetchall():
+                if r["raw_text"] and not r["raw_text"].startswith(security.TEXT_PREFIX):
+                    self.conn.execute(
+                        "UPDATE chunks SET raw_text = ? WHERE id = ?",
+                        (self.vault.encrypt_text(r["raw_text"]), r["id"]),
+                    )
+                    migrated["chunks"] += 1
+
+            self.conn.execute("DELETE FROM chunks_fts")
+            self.conn.execute(
+                """
+                INSERT INTO chunks_fts (rowid, title, section, raw_text, sanitized_text)
+                SELECT c.id, s.title, c.section, '', c.sanitized_text
+                FROM chunks c JOIN sources s ON s.id = c.source_id
+                """
+            )
+
+            for r in self.conn.execute(
+                "SELECT id, kind, canonical_key, display_value FROM canonical_entities WHERE is_sensitive = 1"
+            ).fetchall():
+                new_key = r["canonical_key"] if r["canonical_key"].startswith("hmac:") else self.vault.blind_index(f"{r['kind']}:{r['canonical_key']}")
+                new_disp = r["display_value"] if r["display_value"].startswith(security.TEXT_PREFIX) else self.vault.encrypt_text(r["display_value"])
+                if new_key != r["canonical_key"] or new_disp != r["display_value"]:
+                    self.conn.execute(
+                        "UPDATE canonical_entities SET canonical_key = ?, display_value = ? WHERE id = ?",
+                        (new_key, new_disp, r["id"]),
+                    )
+                    migrated["entities"] += 1
+
+            for r in self.conn.execute(
+                "SELECT m.id, m.surface FROM entity_mentions m JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
+            ).fetchall():
+                if r["surface"] and not r["surface"].startswith(security.TEXT_PREFIX):
+                    self.conn.execute(
+                        "UPDATE entity_mentions SET surface = ? WHERE id = ?",
+                        (self.vault.encrypt_text(r["surface"]), r["id"]),
+                    )
+                    migrated["mentions"] += 1
+
+            for r in self.conn.execute("SELECT id, raw_summary FROM timeline_events").fetchall():
+                if r["raw_summary"] and not r["raw_summary"].startswith(security.TEXT_PREFIX):
+                    self.conn.execute(
+                        "UPDATE timeline_events SET raw_summary = ? WHERE id = ?",
+                        (self.vault.encrypt_text(r["raw_summary"]), r["id"]),
+                    )
+
+            for r in self.conn.execute("SELECT source_id, payload FROM source_blobs").fetchall():
+                raw_b = bytes(r["payload"])
+                if raw_b and not raw_b.startswith(security.BLOB_MAGIC):
+                    self.conn.execute(
+                        "UPDATE source_blobs SET payload = ? WHERE source_id = ?",
+                        (sqlite3.Binary(self.vault.encrypt_blob(raw_b)), r["source_id"]),
+                    )
+                    migrated["blobs"] += 1
+
+            for r in self.conn.execute("SELECT uuid, raw_props_json FROM domain_objects").fetchall():
+                if r["raw_props_json"] and not r["raw_props_json"].startswith(security.TEXT_PREFIX):
+                    self.conn.execute(
+                        "UPDATE domain_objects SET raw_props_json = ? WHERE uuid = ?",
+                        (self.vault.encrypt_text(r["raw_props_json"]), r["uuid"]),
+                    )
+                    migrated["objects"] += 1
+
+            for r in self.conn.execute("SELECT id, raw_title FROM ontology_actions").fetchall():
+                if r["raw_title"] and not r["raw_title"].startswith(security.TEXT_PREFIX):
+                    self.conn.execute(
+                        "UPDATE ontology_actions SET raw_title = ? WHERE id = ?",
+                        (self.vault.encrypt_text(r["raw_title"]), r["id"]),
+                    )
+                    migrated["actions"] += 1
+
+            self.conn.commit()
+            self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            self.conn.execute("VACUUM")
+            self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        self.foundry.log_audit("VAULT_ENCRYPT_MIGRATION", "sqlite+blobs", clearance="CLASSIFIED", details=migrated)
+        return {"migrated": migrated, "vault": self.vault.status()}
 
 
 _DEFAULT_HUB = None
