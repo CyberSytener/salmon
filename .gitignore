@@ -19,6 +19,7 @@ Autounattend.xml
 /work/models/
 /work/*.zip
 /work/knowledge.db*
+/work/norway-open-data/
 *.vault.json
 /work/windows-build/
 /outputs/Redactor Windows/runtime/

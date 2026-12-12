@@ -20,7 +20,7 @@ WORK = OUTPUTS.parent / "work"
 CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
-APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "security.py", "server.py", "model_contract.py",
+APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "norway_open_data.py", "security.py", "server.py", "model_contract.py",
              "setup_runtime.py", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py",
              "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_security.py")
 MODEL = "models/DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf"

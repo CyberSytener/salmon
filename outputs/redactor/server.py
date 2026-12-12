@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 import hub
 import media
 from model_contract import SYSTEM_PROMPT
+import norway_open_data
 import security
 
 
@@ -810,6 +811,27 @@ class Handler(BaseHTTPRequestHandler):
         elif route == ["api", "hub", "connectors"] and self.command == "GET":
             self.hub_auth("lineage:read")
             self.json({"connectors": hub.default_hub().list_connectors()})
+        elif route == ["api", "hub", "connectors", "norway"] and self.command == "POST":
+            self.hub_auth("ingest")
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные параметры коннектора норвежских госданных.")
+            raw_orgnrs = options.get("orgnrs")
+            if isinstance(raw_orgnrs, str):
+                raw_orgnrs = [x.strip() for x in raw_orgnrs.replace(";", ",").split(",") if x.strip()]
+            self.json(norway_open_data.ingest_norway_open_data(
+                hub.default_hub(),
+                company_query=str(options.get("query", "")),
+                orgnrs=raw_orgnrs if isinstance(raw_orgnrs, list) and raw_orgnrs else None,
+                municipality=str(options.get("municipality", "")),
+                nace=str(options.get("nace", "")),
+                company_limit=int(options.get("companyLimit", 10)),
+                tender_query=str(options.get("tenderQuery", "")),
+                tender_limit=int(options.get("tenderLimit", 8)),
+                doffin_api_key=str(options.get("doffinApiKey", "") or os.environ.get("DOFFIN_API_KEY", "")),
+                archive_dir=media.WORK / "norway-open-data",
+                use_model=bool(options.get("useModel", False)) and model_available(),
+            ))
         elif route == ["api", "hub", "connectors"] and self.command == "POST":
             self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))

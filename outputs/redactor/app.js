@@ -1265,6 +1265,25 @@ $("hubAddUrl").addEventListener("click", async () => {
     $("hubStats").textContent = err.error || "Ошибка загрузки URL.";
   }
 });
+$("noSyncBtn").addEventListener("click", async () => {
+  const query = $("noQuery").value.trim();
+  const municipality = $("noMuni").value.trim();
+  $("hubStats").textContent = "Загрузка открытых данных Норвегии (Brønnøysundregistrene + TED)…";
+  const res = await fetch("/api/hub/connectors/norway", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ query, municipality, companyLimit: 10, tenderLimit: 8 }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    $("hubStats").textContent =
+      `Норвегия (NLOD): компаний ${data.companiesIngested} (ролей: ${data.rolesLoaded}, отчётов årsregnskap: ${data.accountsLoaded}), ` +
+      `тендеров TED: ${data.tendersIngested} за ${data.durationSeconds} с.`;
+    await loadHubGraph(null);
+  } else {
+    $("hubStats").textContent = data.error || "Ошибка загрузки госданных Норвегии.";
+  }
+});
 $("hubResetFocus").addEventListener("click", () => void loadHubGraph(null));
 $("hubQuery").addEventListener("keydown", (e) => {
   if (e.key === "Enter") void (e.ctrlKey || e.metaKey ? runHubAsk() : runHubSearch());
