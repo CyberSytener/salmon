@@ -4,6 +4,7 @@ param(
     [switch]$Diagnose,
     [switch]$CpuOnly,
     [string]$WeightsPath,
+    [ValidatePattern('^[a-fA-F0-9]{64}$')][string]$ExpectedWeightsSha256,
     [ValidateRange(1024,65535)][int]$Port = 8770,
     [ValidateRange(1024,65535)][int]$ModelPort = 8769,
     [ValidateRange(1024,65535)][int]$EmbedPort = 8768
@@ -37,6 +38,22 @@ $embedWeights = Join-Path $workDir 'models\Qwen3-Embedding-0.6B-Q8_0.gguf'
 if ($WeightsPath) {
     $weights = (Get-Item -LiteralPath $WeightsPath -ErrorAction Stop).FullName
     if ($WithoutModel) { throw 'WeightsPath requires the model to be enabled.' }
+}
+$salmonPin = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'salmon-4b.json') -Raw | ConvertFrom-Json
+if ($portable) {
+    $portableManifest = Get-Content -LiteralPath (Join-Path $root 'portable.json') -Raw | ConvertFrom-Json
+    if (!$WeightsPath -and $portableManifest.defaultModel -eq "models/$($salmonPin.file)") {
+        $weights = $loraWeights
+    }
+}
+$isSalmon = [IO.Path]::GetFileName($weights) -eq $salmonPin.file
+if ((!$WithoutModel -or $Diagnose) -and ($ExpectedWeightsSha256 -or $isSalmon)) {
+    $actual = (Get-FileHash -LiteralPath $weights -Algorithm SHA256).Hash
+    if (($isSalmon -and $actual -ne $salmonPin.sha256) -or
+        ($ExpectedWeightsSha256 -and $actual -ne $ExpectedWeightsSha256)) {
+        throw 'GGUF SHA-256 mismatch.'
+    }
+    Write-Host "GGUF SHA-256 verified: $actual"
 }
 $address = "http://127.0.0.1:$Port"
 $modelAddress = "http://127.0.0.1:$ModelPort"
@@ -80,8 +97,8 @@ if ($Diagnose) {
     Write-Host "Resources: $workDir"
     $components = [ordered]@{
         'Python' = $python
-        'DeepSeek runtime' = $runtime
-        'DeepSeek weights' = $weights
+        'LLM runtime' = $runtime
+        'LLM weights' = $weights
         'OCR Russian' = (Join-Path $workDir 'tessdata\rus.traineddata')
         'OCR English' = (Join-Path $workDir 'tessdata\eng.traineddata')
         'OCR Norwegian' = (Join-Path $workDir 'tessdata\nor.traineddata')
@@ -127,7 +144,7 @@ if ($Diagnose) {
     exit 0
 }
 if (Test-Listener $Port) {
-    if ($WeightsPath) { throw 'The candidate requires its own free editor port.' }
+    if ($WeightsPath -or $ExpectedWeightsSha256 -or ($isSalmon -and !$WithoutModel)) { throw 'Verified model launch requires a free editor port.' }
     if ((Invoke-RestMethod "$address/api/health" -TimeoutSec 2).app -ne 'local-redactor') {
         throw "Port $Port is in use."
     }
@@ -184,7 +201,7 @@ try {
                 $env:REDACTOR_EMBED_KEY = $key
             }
         } catch {
-            if ($WeightsPath) { throw }
+            if ($WeightsPath -or $ExpectedWeightsSha256 -or $isSalmon) { throw }
             Write-Warning "Continuing without local LLM. $($_.Exception.Message)"
             if ($model -and !$model.HasExited) { Stop-Process -Id $model.Id -ErrorAction SilentlyContinue }
             if ($embed -and !$embed.HasExited) { Stop-Process -Id $embed.Id -ErrorAction SilentlyContinue }
@@ -202,7 +219,7 @@ try {
     if (!$NoBrowser) { Start-Process $address }
     while (!$app.HasExited) {
         if ($model -and $model.HasExited) {
-            Write-Warning 'DeepSeek stopped. The editor remains available.'
+            Write-Warning 'LLM stopped. The editor remains available.'
             $model = $null
         }
         Start-Sleep -Milliseconds 500

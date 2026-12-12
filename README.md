@@ -4,21 +4,19 @@
 
 ## Рабочие веса
 
-В [weights](weights) лежат три части **того самого** файла `DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf`, который использовался при проверке приложения. Размер собранного файла — 5 027 782 720 байт. Части хранит Git LFS.
+Переносимая сборка использует **Salmon LoRA 4B v4**. Репозиторий содержит её GGUF в двух частях Git LFS, исходный обучаемый адаптер PEFT, токенизатор и протокол обучения. SHA-256 GGUF — `94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3`. Сборщик проверяет GGUF и файлы адаптера, запускатель сверяет GGUF перед запуском модели. [Манифест весов](weights/salmon-4b.json) · [Адаптер](weights/salmon-4b/adapter)
 
 ```powershell
 git lfs install
 git lfs pull
-python weights/restore.py
+python weights/restore.py --model salmon-4b
 ```
 
-Скрипт проверяет SHA-256 каждой части и собранного файла, затем сохраняет GGUF в `work/models`. [Манифест](weights/manifest.json), [лицензия модели](docs/portable-build/licenses/DeepSeek.txt), [источник квантованных весов](https://huggingface.co/lmstudio-community/DeepSeek-R1-0528-Qwen3-8B-GGUF)
+Скрипт проверяет SHA-256 каждой части и итогового файла в `work/models`. Для воспроизведения предыдущего пилота с DeepSeek 8B используйте `python weights/restore.py --model deepseek`. [Манифест DeepSeek](weights/manifest.json)
 
 ## Доработка модели
 
-[Пайплайн дообучения, экспорта GGUF и офлайн-приёмки](training/README.md)
-
-В этом проекте рабочий файл GGUF применяется для инференса. Для LoRA или другого дообучения начните с [исходного чекпойнта DeepSeek в safetensors](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/tree/6e8885a6ff5c1dc5201574c8fd700323f23c25fa). В репозитории находятся реальные рабочие GGUF-веса, правила поиска, OCR и обработка масок. Исходный чекпойнт для обучения загружается по указанной зафиксированной ревизии. После обучения экспортируйте модель в GGUF и повторите проверки пилота.
+Для продолжения обучения Salmon загрузите базовый Qwen3-4B и адаптер `weights/salmon-4b/adapter`. Три SHA-256 исходных шардов записаны в протоколе. [Протокол](weights/salmon-4b/training.json) · [Обучение, экспорт и проверка в офлайн-VM](training/README.md)
 
 ## Запуск и сборка
 
@@ -29,4 +27,5 @@ python weights/restore.py
 - [Пилотный набор A/B](outputs/redactor/pilot/README.md)
 - [Сложные PDF и фото](outputs/redactor/pilot/Challenges/README.md)
 - [Автоматический прогон шести исходных файлов](outputs/pilot-offline-automatic/Отчёт.md)
-- [Последняя проверка восьми сложных исходников](outputs/pilot-ocr-challenges-label/Отчёт.md)
+- [Salmon LoRA v4, восемь автоматических экспортов и сравнение трёх моделей на 1000 документах](evaluation/results/salmon-v4/README.md)
+- [Предыдущая проверка восьми сложных исходников](outputs/pilot-ocr-challenges-label/Отчёт.md)

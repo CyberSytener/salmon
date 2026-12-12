@@ -1,0 +1,12 @@
+﻿Network adapters=0 default routes=0
+Candidate GGUF SHA256=94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3
+Candidate model ready on CPU
+{"variant":"small","kind":"pdf","mode":"auto","findings":1,"modelStatuses":["partial"],"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"pdf","mode":"auto","findings":1,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"faded","kind":"pdf","mode":"auto","findings":1,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"pdf","mode":"auto","findings":1,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"small","kind":"photo","mode":"auto","findings":2,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"skew","kind":"photo","mode":"auto","findings":1,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1,"labelPreservation":1}
+{"variant":"faded","kind":"photo","mode":"auto","findings":1,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1}
+{"variant":"mixed","kind":"photo","mode":"auto","findings":1,"modelStatuses":["ok"],"passed":true,"issues":[],"emailCoverage":1}
+FULL CHECK EXIT 0

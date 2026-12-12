@@ -6,10 +6,14 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 here = Path(__file__).resolve().parent
-manifest = json.loads((here / "manifest.json").read_text(encoding="utf-8"))
+
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--output", type=Path, default=here.parent / "work/models" / manifest["file"])
-output = parser.parse_args().output.resolve()
+parser.add_argument("--model", choices=["deepseek", "salmon-4b"], default="deepseek")
+parser.add_argument("--output", type=Path)
+args = parser.parse_args()
+manifest_file = "salmon-4b.json" if args.model == "salmon-4b" else "manifest.json"
+manifest = json.loads((here / manifest_file).read_text(encoding="utf-8"))
+output = (args.output or here.parent / "work/models" / manifest["file"]).resolve()
 
 if output.exists():
     with output.open("rb") as stream:

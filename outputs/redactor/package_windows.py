@@ -21,9 +21,11 @@ CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
 APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "norway_open_data.py", "security.py", "server.py", "model_contract.py",
-             "setup_runtime.py", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py",
-             "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_security.py")
-MODEL = "models/DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf"
+             "setup_runtime.py", "salmon-4b.json", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py",
+             "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_norway.py", "verify_security.py")
+SALMON = json.loads((APP / "salmon-4b.json").read_text(encoding="utf-8"))
+MODEL = "models/" + SALMON["file"]
+ADAPTER_ROOT = APP.parents[1] / "weights/salmon-4b"
 VC_DLLS = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 RESOURCE_FILES = (
     MODEL, "llama/llama-server.exe", "ffmpeg/ffmpeg.exe", "ffmpeg/ffprobe.exe",
@@ -32,7 +34,7 @@ RESOURCE_FILES = (
 )
 NOTICE_URLS = {
     "llama.cpp.txt": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13146/LICENSE",
-    "DeepSeek.txt": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/resolve/main/LICENSE",
+    "Qwen3.txt": "https://huggingface.co/Qwen/Qwen3-4B/resolve/main/LICENSE",
     "Tesseract-tessdata.txt": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/LICENSE",
     "YuNet.txt": ("https://raw.githubusercontent.com/opencv/opencv_zoo/"
                   "47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet/LICENSE"),
@@ -67,13 +69,25 @@ def package_runtime(bundle):
     return runtime / "python.exe"
 
 
-def package_resources(bundle):
+def package_resources(bundle, model):
     names = list(RESOURCE_FILES)
     names.extend(f"llama/{path.name}" for path in sorted((WORK / "llama").glob("*.dll")))
     for name in names:
         target = bundle / "resources" / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(WORK / name, target)
+        shutil.copy2(model if name == MODEL else WORK / name, target)
+    copied = bundle / "resources" / MODEL
+    with copied.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != SALMON["sha256"]:
+            raise ValueError("Salmon GGUF SHA-256 mismatch")
+    for relative, expected in SALMON["artifacts"].items():
+        name = f"models/salmon-4b/{relative}"
+        target = bundle / "resources" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ADAPTER_ROOT / relative, target)
+        if hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Salmon training artifact SHA-256 mismatch: {relative}")
+        names.append(name)
     return [bundle / "resources" / name for name in names]
 
 
@@ -125,7 +139,7 @@ def package_notices(bundle):
         "PyMuPDF 1.28.2: https://pypi.org/project/PyMuPDF/1.28.2/\n"
         "PyMuPDF license options: https://pymupdf.io/licensing\n"
         "llama.cpp b13146: https://github.com/ggml-org/llama.cpp/releases/tag/b13146\n"
-        "DeepSeek GGUF: https://huggingface.co/lmstudio-community/DeepSeek-R1-0528-Qwen3-8B-GGUF\n"
+        "Salmon LoRA v4: resources/models/salmon-4b/training.json; base Qwen/Qwen3-4B (Apache-2.0).\n"
         "Tesseract language files: https://github.com/tesseract-ocr/tessdata_fast\n"
         "YuNet: https://github.com/opencv/opencv_zoo/tree/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet\n"
         "YOLOX-tiny plate detector: https://huggingface.co/Dominevo/dominevo-models/tree/97525ec7338a110d4303f500e9314ded8a29fbaa/plateDetection/yolox-tiny-plate\n"
@@ -142,15 +156,21 @@ def write_manifest(bundle, binaries):
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         components[path.relative_to(bundle).as_posix()] = {"bytes": path.stat().st_size, "sha256": digest}
-    manifest = {"platform": "Windows x64", "python": "3.12.10", "components": components}
+    manifest = {"defaultModel": MODEL, "platform": "Windows x64", "python": "3.12.10", "components": components}
     (bundle / "portable.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
+    global WORK, CACHE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", default="Redactor Windows", help="New folder name under outputs")
     parser.add_argument("--vc-redist", type=Path, help="x64 Microsoft.VC143.CRT folder from Visual Studio")
+    parser.add_argument("--resources", type=Path, default=WORK, help="Installed build resources and download cache")
+    parser.add_argument("--model", type=Path, help="Exact released Salmon GGUF")
     args = parser.parse_args()
+    WORK = args.resources.resolve()
+    CACHE = WORK / "windows-build"
+    model = args.model or WORK / MODEL
     name = args.name
     if name in ("", ".", "..") or name != Path(name).name:
         parser.error("--name must be a single directory name")
@@ -166,7 +186,7 @@ def main():
     if not CACHE.resolve().is_relative_to(WORK):
         raise SystemExit(f"Build directory is outside the workspace: {CACHE.resolve()}")
     for name in RESOURCE_FILES:
-        if not (WORK / name).is_file():
+        if not (model if name == MODEL else WORK / name).is_file():
             raise SystemExit(f"Missing resource: {WORK / name}")
     CACHE.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="package-", dir=CACHE) as stage:
@@ -184,7 +204,7 @@ def main():
             shutil.copy2(pilot / "Results" / "README.txt", target / "Results")
         python = package_runtime(bundle)
         package_notices(bundle)
-        resources = package_resources(bundle)
+        resources = package_resources(bundle, model)
         crt = package_vc_runtime(bundle, vc)
         subprocess.run([str(python), "-B", "-c", "import cv2, numpy, pymupdf, server; from PIL import Image"],
                        cwd=bundle, check=True)
