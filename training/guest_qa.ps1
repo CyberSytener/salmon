@@ -50,7 +50,7 @@ try {
         }
     }
     $arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $run 'app/start.ps1') +
-        '" -CpuOnly -NoBrowser -Port 18870 -ModelPort 18869 -WeightsPath "' + $model + '"'
+        '" -CpuOnly -NoBrowser -Port 18870 -ModelPort 18869 -WeightsPath "' + $model + '" -ExpectedWeightsSha256 ' + $manifest.sha256
     $launcher = Start-Process powershell.exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
     $ready = $false
     for ($attempt = 0; $attempt -lt 100 -and !$ready; $attempt++) {

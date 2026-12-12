@@ -65,3 +65,10 @@ $vm = 'C:\path\to\windows-pilot'
 ## Проверка пайплайна
 
 Обучение, слияние и квантование проверены на миниатюрной Qwen3 с тестовыми записями и одним шагом LoRA на CPU. Для проверки сценария VM текущий рабочий GGUF прошёл весь путь от отдельного ISO до проверки выгруженных копий на хосте. Результат базовой модели — 8 из 8 без ручных правок. [Приёмка базовых весов](baseline-acceptance.json)
+
+
+## Поставка Salmon LoRA 4B v4
+
+После `git lfs pull` выполните `python weights/restore.py --model salmon-4b`. Команда восстановит точный GGUF в `work/models` и проверит каждую часть и итоговый SHA-256. В `weights/salmon-4b/adapter` находятся исходные веса PEFT и конфигурация. Для продолжения обучения передайте каталог в `PeftModel.from_pretrained(base, adapter_dir, is_trainable=True)`, загрузив Qwen/Qwen3-4B со сверкой хешей трёх шардов из `weights/salmon-4b/training.json`.
+
+Сборщик `python outputs/redactor/package_windows.py --name "Salmon Windows v4"` включает GGUF, адаптер, токенизатор и протокол обучения. Для существующего каталога ресурсов используйте `--resources`, при другом расположении GGUF — `--model`. Хеши проверяются при сборке, а GGUF также при каждом запуске модели.

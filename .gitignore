@@ -23,3 +23,5 @@ Autounattend.xml
 /work/windows-build/
 /outputs/Redactor Windows/runtime/
 /outputs/Redactor Windows/resources/
+!/weights/salmon-4b/adapter/adapter_model.safetensors
+/outputs/Salmon Windows v4/
