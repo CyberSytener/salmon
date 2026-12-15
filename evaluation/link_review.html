@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salmon · Проверка связей</title><style>__STYLE__
+td:first-child,td:nth-child(2),td{width:25%;font-weight:400}td a{font-weight:600}td{overflow-wrap:anywhere}
+td em{display:block;font-size:13px;font-style:normal;font-weight:600;margin-bottom:5px}
+.ok{color:#087654}.bad{color:#b63620}.miss{color:#905000}
+header p{color:#bde7e0;margin-bottom:0}
+</style>
+<header><main><strong>SALMON</strong>　 /　 Контрольная выборка · 13 декабря 2026
+<h1>Сопоставление организаций</h1>
+<div>__STATS__ · по 5 вариантов без номеров</div>
+<p>__METRICS__</p></main></header>
+<main><nav><input id="q" type="search" placeholder="Название, номер публикации или Org.nr" aria-label="Поиск">
+<select id="source" aria-label="Источник"><option value="">Все источники</option><option>TED</option><option>GLEIF</option></select>
+<select id="mode" aria-label="Результат"><option value="">Все задания</option><option value="bad">Ложная связь после</option>
+<option value="miss">Пропуск после</option><option value="fixed">Исправленные ошибки</option>
+<option value="lost">Потерянные совпадения</option><option value="absent">Контроль без ответа</option>
+<option value="variant">Разные написания</option></select><button id="clear">Сбросить</button>
+<a class="download" href="decisions.csv" download>CSV ↓</a></nav>
+<section><b id="count" aria-live="polite"></b><div><button id="prev">← Назад</button> <button id="next">Далее →</button></div></section>
+<article><table><thead><tr><th>Название из источника</th><th>Эталон BRREG</th><th>Salmon v4</th><th>После обучения</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p>Для теста названия приведены к нижнему регистру, пунктуация убрана. «Контроль без ответа» означает намеренное исключение эталона из вариантов. «Вне пятёрки» означает промах поиска кандидатов. Ошибочный выбор при наличии эталона учитывается как ложная связь и как пропуск. Ссылки на первоисточники работают с интернетом.</p></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id);
+let start=0,list=data;
+if (data[0]?.kind) {
+ const kinds=[...new Set(data.map(r=>r.source))];
+ el("source").replaceChildren(new Option("Все названия",""),...kinds.map(k=>new Option(k,k)));
+ el("source").setAttribute("aria-label","Тип названия");
+ el("q").placeholder="Название, LEI или Org.nr";
+ document.querySelectorAll("th")[2].textContent="Прежняя модель";
+ document.querySelector("main:last-of-type p").textContent+=" Метки у кандидатов показывают совпадение улицы и дома (S), индекса (Z), города (C), формы (F) или конфликт формы (X). Для прежних названий использован текущий адрес. Изменённые названия созданы искусственно.";
+}
+function add(cell,tag,text,cls=""){const e=document.createElement(tag);e.textContent=text;e.className=cls;cell.append(e);return e}
+function link(cell,url,text){const a=add(cell,"a",text+" ↗");a.href=url;a.target="_blank";a.rel="noreferrer"}
+function status(r,k){return r[k]?r[k]===r.gold?"ok":"bad":r.group==="absent"?"ok":"miss"}
+function render(){
+ el("count").textContent=list.length?(start+1)+"–"+Math.min(start+20,list.length)+" из "+list.length:"Нет совпадений";
+ el("prev").disabled=!start;el("next").disabled=start+20>=list.length;el("rows").replaceChildren();
+ for(const r of list.slice(start,start+20)){
+  const tr=el("rows").insertRow(),first=tr.insertCell(),ref=tr.insertCell();
+  link(first,r.url,r.source+" "+r.notice);first.append(r.name);
+  if(r.kind) add(first,"small",r.high?"Решение по правилам":"Вызов Salmon");
+  const details=add(first,"details","");add(details,"summary","Варианты");const ol=add(details,"ol","");
+  r.options.forEach(o=>add(ol,"li",o[0]+(r.kind?" ["+o[3]+"]":"")));
+  if(r.kind) {
+   add(details,"small","RapidFuzz · "+(r.raw_key||"отказ"));
+   add(details,"small","С адресом · "+(r.fields?r.options[r.fields-1][2]:"отказ"));
+  }
+  const registry="https://data.brreg.no/enhetsregisteret/api/enheter/";
+  link(ref,registry+r.key,r.key);ref.append(r.official);
+  add(ref,"small",r.group==="absent"?"Контроль без ответа":r.gold?"Вариант "+r.gold:"Вне пятёрки");
+  for(const k of ["before","after"]){
+   const cell=tr.insertCell(),state=status(r,k);
+   add(cell,"em",state==="bad"?"Ложная связь":state==="miss"?"Пропуск":r[k]?"Верно":"Верный отказ",state);
+   if(r[k]){const opt=r.options[r[k]-1];cell.append(opt[0]);link(cell,registry+opt[2],opt[2])}else cell.append("Нет связи");
+  }
+ }
+}
+function filter(){
+ const q=el("q").value.toLowerCase().trim(),m=el("mode").value;
+ list=data.filter(r=>(!el("source").value||el("source").value===r.source)&&[r.name,r.official,r.key,r.notice].join(" ").toLowerCase().includes(q)&&
+ (!m||m===r.group||m==="miss"&&r.group!=="absent"&&status(r,"after")!=="ok"||m===status(r,"after")||m==="fixed"&&status(r,"before")!=="ok"&&status(r,"after")==="ok"||m==="lost"&&status(r,"before")==="ok"&&status(r,"after")!=="ok"));
+ start=0;render();
+}
+el("q").oninput=el("mode").onchange=el("source").onchange=filter;
+el("clear").onclick=()=>{el("source").value=el("mode").value=el("q").value="";filter()};
+el("next").onclick=()=>{start+=20;render()};el("prev").onclick=()=>{start-=20;render()};render();
+</script></html>

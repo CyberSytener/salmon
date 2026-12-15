@@ -1,0 +1,8 @@
+# Install CUDA PyTorch separately, as described in the training instructions.
+numpy>=2.0,<3
+opencv-python-headless>=4.10,<6
+pillow>=11
+onnx==1.19.1
+rapidfuzz>=3.14,<4
+safetensors==0.5.3
+pyarrow==20.0.0

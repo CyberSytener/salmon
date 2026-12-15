@@ -77,6 +77,8 @@ def check():
     with TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         vault = hub.KnowledgeHub(tmp_path / "no_test.db")
+        old_work = server.media.WORK
+        server.media.WORK = tmp_path
         old_hub = hub._DEFAULT_HUB
         old_host, old_port = server.HOST, server.PORT
         httpd = server.LocalServer(("127.0.0.1", 0), server.Handler)
@@ -122,9 +124,11 @@ def check():
             obj_keys = {(o["objectType"], o["businessKey"]) for o in objs}
             assert ("Counterparty", "tax:984512345") in obj_keys, obj_keys
             assert ("Contract", "TED-2026-104512") in obj_keys, obj_keys
+            check_registry_history(vault, client, base, objs)
         finally:
             httpd.shutdown()
             httpd.server_close()
+            server.media.WORK = old_work
             server.HOST, server.PORT = old_host, old_port
             hub._DEFAULT_HUB = old_hub
             vault.close()
@@ -134,6 +138,58 @@ def check():
             norway_open_data.fetch_ted_norway_tenders = old_t
 
     print("OK: Norwegian Open Data Foundry connector (BRREG Enheter/Roller/Regnskap + TED Tenders + RBAC) passed!")
+
+
+def check_registry_history(vault, client, base, objs):
+    company = next(o for o in objs if o["businessKey"] == "tax:984512345")
+    assert {link["relation"] for link in company["links"]} == {"MANAGER", "AUDITOR"}
+    initial_id = company["links"][0]["sourceId"]
+    person = next(o for o in objs if o["objectType"] == "Person")
+    assert "Solberg" not in str(person) and "1981-05-14" not in str(person)
+
+    def risks():
+        return [a for a in vault.foundry.list_actions() if a["actionType"] == "NORWAY_REGISTRY_RISK"]
+
+    def history():
+        url = f"{base}/api/hub/objects/{company['uuid']}/history"
+        with client.open(url, timeout=5) as resp:
+            return json.load(resp)["links"]
+
+    assert len(risks()) == 1 and risks()[0]["payload"]["year"] == 2025
+    assert risks()[0]["payload"]["sourceId"] == initial_id
+    assert len(history()) == 2 and all(item["current"] for item in history())
+    notice = {**MOCK_TED_NOTICE, "publication-number": "998-2025",
+              "buyer-name": "Fjord Aqua", "buyer-identifier": "984512345",
+              "winner-name": {"nob": ["North, West AS", "South AS"]}}
+    tender = norway_open_data.format_ted_notice_md(notice, "result").replace("Avtale nr. ", "Avtale nr.: ")
+    src = vault.ingest_bytes("ted-nor-998-2025.md", tender.encode())
+    assert vault.ingest_bytes("ted-nor-998-2025.md", tender.encode())["deduplicated"]
+    tender_card = next(o for o in vault.foundry.list_domain_objects() if o["businessKey"] == "TED-998-2025")
+    buyer, = [l for l in tender_card["links"] if l["relation"] == "BUYER"]
+    assert buyer["uuid"] == company["uuid"] and buyer["title"] == company["title"]
+    assert {l["title"] for l in tender_card["links"] if l["relation"] == "WINNER"} == {"North, West AS", "South AS"}
+    assert any(item["sourceId"] == src["id"] and item["relation"] == "BUYER" for item in history())
+
+    # A missing report must not replace the evidence for the last known negative equity.
+    def snapshot(accounts):
+        text = norway_open_data.format_company_dossier_md(MOCK_ENTITY, None, accounts)
+        return vault.ingest_bytes("brreg-984512345.md", text.encode())
+
+    snapshot([])
+    assert risks()[0]["payload"]["sourceId"] == initial_id
+    newer = {"regnskapsperiode": {"tilDato": "2026-12-31"},
+             "egenkapitalGjeld": {"egenkapital": {"sumEgenkapital": 3000}}}
+    latest = snapshot([*MOCK_ACCOUNTS, newer])
+    assert not risks()
+    assert {item["relation"] for item in history() if item["current"]} == {"BUYER"}
+    assert {item["relation"] for item in history() if not item["current"]} == {"MANAGER", "AUDITOR"}
+    assert vault.search("984512345")[0]["sourceId"] == latest["id"]
+    vault.foundry.materialize_source(initial_id)
+    updated = next(o for o in vault.foundry.list_domain_objects() if o["uuid"] == company["uuid"])
+    assert {l["relation"] for l in updated["links"]} == {"BUYER"}
+    assert set(updated["properties"]["equityHistory"]) == {"2025", "2026"}
+    assert not risks() and len(history()) == 3
+    assert not vault.conn.execute("PRAGMA foreign_key_check").fetchall()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salmon · Реестр Норвегии</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#172f3a;font:15px/1.5 "Segoe UI",sans-serif}
+main{width:min(1180px,94%);margin:auto;padding:32px 0}header{background:#102f3b;color:white;border-top:5px solid coral}
+h1{font-size:clamp(24px,4vw,38px);margin:10px 0}header a{color:#a1e9df}strong{letter-spacing:.1em;color:#ff9879}
+input,select,button,a.download{font:inherit;border:1px solid #cbd7dc;border-radius:7px;padding:10px;background:white;color:inherit}
+button,a.download{cursor:pointer}button:hover,a.download:hover{background:#e3f2ef}a{color:#06695f;text-underline-offset:3px}
+nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}input{flex:2;min-width:240px}
+article{overflow:auto;background:white;border-radius:10px;border:1px solid #dde4e8}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid #e6ecee;vertical-align:top}th{background:#e2ecee;font-size:13px}
+td:first-child,td:nth-child(2){width:29%;font-weight:600}td a{display:block;font-size:13px;font-weight:400}td button{padding:2px 7px;font-size:12px;margin-top:5px}
+small{display:block;color:#48616c}section{justify-content:space-between}button:disabled{opacity:.4;cursor:default}
+</style>
+<header><main><strong>SALMON</strong>　 /　 Открытые данные Норвегии
+<h1>Организации и подразделения</h1>
+<div id="stats"></div>
+<a href="https://data.brreg.no/enhetsregisteret/api/dokumentasjon/no/index.html">Brønnøysundregistrene · Enhetsregisteret</a> · NLOD · локальный снимок 13 декабря 2026</main></header>
+<main><nav><input type="search" id="query" placeholder="Название, Org.nr, отрасль или код NACE" aria-label="Поиск">
+<select id="city" aria-label="Коммуна"><option value="">Все коммуны</option></select>
+<button id="clear">Сбросить</button><a class="download" download href="units.csv">Все данные CSV ↓</a></nav>
+<section><b id="count" aria-live="polite"></b><div><button id="prev">← Назад</button> <button id="next">Далее →</button></div></section>
+<article><table><thead><tr><th>Головная организация</th><th>Подразделение</th><th>Коммуна</th><th>Отрасль</th><th>Сотрудники</th></tr></thead><tbody id="body"></tbody></table></article>
+<p>Связь означает регистрацию подразделения за организацией. Доли владения по этим данным установить нельзя. Учитываются только подразделения с 50 сотрудниками и более. 12 записей с удалённой головной организацией исключены. Ссылки на номера открывают официальный реестр через интернет.</p></main>
+<script>
+const data=__ROWS__, el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ru-RU');
+const municipalities=[...new Set(data.map(r=>r[4]).filter(Boolean))].sort();
+for(const name of municipalities)el("city").add(new Option(name,name));
+el("stats").textContent=fmt(new Set(data.map(r=>r[1])).size)+" головных организаций · "+fmt(data.length)+" подразделений · от 50 сотрудников";
+let matches=data,start=0;
+function filter(){
+ const terms=el("query").value.toLowerCase().trim().split(/\s+/);
+ matches=data.filter(r=>(!el("city").value||r[4]===el("city").value)&&terms.every(t=>r.join(" ").toLowerCase().includes(t)));
+ start=0;render();
+}
+function render(){
+ el("body").replaceChildren();
+ el("count").textContent=matches.length?(start+1)+"–"+Math.min(start+30,matches.length)+" из "+fmt(matches.length):"Совпадений нет";
+ el("prev").disabled=start===0;el("next").disabled=start+30>=matches.length;
+ for(const r of matches.slice(start,start+30)){
+  const tr=el("body").insertRow();
+  for(const i of [0,2]){
+   const cell=tr.insertCell();cell.textContent=r[i];
+   const link=document.createElement("a");link.href="https://data.brreg.no/enhetsregisteret/api/"+(i?"underenheter":"enheter")+"/"+r[i+1];
+   link.textContent="Org.nr "+r[i+1]+" ↗";link.target="_blank";link.rel="noreferrer";cell.append(link);
+   if(!i){const btn=document.createElement("button");btn.textContent="Все подразделения";btn.onclick=()=>{el("query").value=r[1];el("city").value="";filter()};cell.append(btn)}
+  }
+  tr.insertCell().textContent=r[4];tr.insertCell().textContent=r[5]+" "+r[6];tr.insertCell().textContent=fmt(r[7]);
+ }
+}
+el("clear").onclick=()=>{el("city").value=el("query").value="";filter()};
+el("query").oninput=el("city").onchange=filter;
+el("next").onclick=()=>{start+=30;render()};el("prev").onclick=()=>{start-=30;render()};render();
+</script></html>

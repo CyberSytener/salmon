@@ -1,0 +1,278 @@
+{
+  "balanced": {
+    "epoch": 4,
+    "validation": {
+      "RU": {
+        "exact": 604,
+        "total": 1212,
+        "cer": 0.15002
+      },
+      "NO": {
+        "exact": 13,
+        "total": 762,
+        "cer": 0.24692
+      },
+      "notebook": {
+        "exact": 1738,
+        "total": 2494,
+        "cer": 0.09455
+      },
+      "modern": {
+        "exact": 291,
+        "total": 400,
+        "cer": 0.02414
+      }
+    },
+    "elapsed": 115.8,
+    "batch": [
+      40,
+      32,
+      8,
+      12,
+      4,
+      24
+    ],
+    "steps": 491,
+    "initial_sha": "7c3339b172f129907dcb68cb051e243b6629550bef8f00d758d44ad11b7a540e"
+  },
+  "scores": {
+    "baseline": {
+      "modern": {
+        "samples": 512,
+        "chars": 7564,
+        "seconds": 2.82,
+        "raw": {
+          "exact": 221,
+          "errors": 658,
+          "cer": 0.086991
+        }
+      },
+      "NO": {
+        "samples": 1793,
+        "chars": 62814,
+        "seconds": 13.77,
+        "raw": {
+          "exact": 48,
+          "errors": 18277,
+          "cer": 0.29097
+        }
+      },
+      "RU": {
+        "samples": 1544,
+        "chars": 14831,
+        "seconds": 5.19,
+        "raw": {
+          "exact": 408,
+          "errors": 3159,
+          "cer": 0.213
+        }
+      }
+    },
+    "modern": {
+      "modern": {
+        "samples": 512,
+        "chars": 7564,
+        "seconds": 4.0,
+        "raw": {
+          "exact": 310,
+          "errors": 377,
+          "cer": 0.049841
+        }
+      },
+      "NO": {
+        "samples": 1793,
+        "chars": 62814,
+        "seconds": 13.92,
+        "raw": {
+          "exact": 54,
+          "errors": 17572,
+          "cer": 0.279747
+        }
+      },
+      "RU": {
+        "samples": 1544,
+        "chars": 14831,
+        "seconds": 5.18,
+        "raw": {
+          "exact": 375,
+          "errors": 3484,
+          "cer": 0.234913
+        }
+      }
+    },
+    "graph": {
+      "documents": 2,
+      "sharedBefore": 1,
+      "sharedAfter": 0,
+      "reopened": true,
+      "bytes": 274432
+    }
+  },
+  "form-graph": {
+    "report": {
+      "afterReview": 6,
+      "correctedFields": 4,
+      "forms": 12,
+      "fields": 48,
+      "exact": 29,
+      "linked": 4,
+      "possible": 6,
+      "byKind": [
+        4,
+        8,
+        8,
+        9
+      ]
+    },
+    "rows": [
+      {
+        "pair": 0,
+        "variant": 0,
+        "style": "plain",
+        "fields": 4,
+        "exact": [
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "pair": 0,
+        "variant": 1,
+        "style": "tilt",
+        "fields": 4,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "pair": 1,
+        "variant": 0,
+        "style": "perspective",
+        "fields": 4,
+        "exact": [
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "pair": 1,
+        "variant": 1,
+        "style": "plain",
+        "fields": 4,
+        "exact": [
+          false,
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "pair": 2,
+        "variant": 0,
+        "style": "tilt",
+        "fields": 4,
+        "exact": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "pair": 2,
+        "variant": 1,
+        "style": "perspective",
+        "fields": 4,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "pair": 3,
+        "variant": 0,
+        "style": "plain",
+        "fields": 4,
+        "exact": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "pair": 3,
+        "variant": 1,
+        "style": "tilt",
+        "fields": 4,
+        "exact": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "pair": 4,
+        "variant": 0,
+        "style": "perspective",
+        "fields": 4,
+        "exact": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "pair": 4,
+        "variant": 1,
+        "style": "plain",
+        "fields": 4,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "pair": 5,
+        "variant": 0,
+        "style": "tilt",
+        "fields": 4,
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "pair": 5,
+        "variant": 1,
+        "style": "perspective",
+        "fields": 4,
+        "exact": [
+          true,
+          true,
+          false,
+          true
+        ]
+      }
+    ]
+  },
+  "hashes": {
+    "balanced.onnx": "51ef95c867b1cc90ad8543e9aaef07606de722a04ca434fa6b9df3d1944ee4a1",
+    "balanced.safetensors": "30b1e21349d1c9fd7ccf903b4b6dcd794a3ba94a66905d12d036abd645b3de70"
+  }
+}

@@ -8,10 +8,10 @@ const state = {
   token: "", sizes: [], page: 0, findings: [], selected: null,
   drawing: false, drag: null, scanning: false, exporting: false, loading: false,
   kind: "pdf", duration: 0, videoUrl: "", frameTime: null,
-  review: [], editing: null, history: [],
+  review: [], editing: null, history: [], reading: false, pickingWord: false,
 };
 const formats = { pdf: "PDF", photo: "PNG", video: "MP4" };
-const profileOptions = [...$("profileDialog").querySelectorAll('input[type="checkbox"]')];
+const profileOptions = [...$("profileDialog").querySelectorAll('.profile-options input[type="checkbox"]')];
 const allCategories = profileOptions.map((input) => input.value);
 const objectCategories = new Set([...$("objectCategories").querySelectorAll("input")].map((input) => input.value));
 const profileStorageKey = "redactor:contractor-categories";
@@ -37,12 +37,19 @@ async function refreshModelStatus() {
   try {
     const response = await fetch("/api/model");
     if (!response.ok) throw new Error();
-    const { available } = await response.json();
+    const { available, rulesOnly } = await response.json();
+    $("scanEngine").disabled = Boolean(rulesOnly);
+    if (rulesOnly) {
+      $("scanEngine").value = "local";
+      label.dataset.state = "ready";
+      label.textContent = "Правила и модули";
+      return;
+    }
     label.dataset.state = available ? "ready" : "unavailable";
-    label.textContent = available ? "DeepSeek доступен" : "DeepSeek недоступен";
+    label.textContent = available ? "Локальная LLM доступна" : "Локальная LLM недоступна";
   } catch {
     label.dataset.state = "unavailable";
-    label.textContent = "Статус DeepSeek неизвестен";
+    label.textContent = "Статус локальной LLM неизвестен";
   }
 }
 
@@ -113,10 +120,30 @@ function renderMasks() {
   paintMasks();
   const selected = state.findings.filter((item) => item.active && inProfile(item)).length;
   $("count").textContent = `${selected} выбрано`;
-  $("download").disabled = state.scanning || state.exporting || state.loading;
-  $("openProfile").disabled = state.scanning || state.exporting || state.loading;
+  $("download").disabled = state.scanning || state.exporting || state.loading || state.reading;
+  $("openProfile").disabled = state.scanning || state.exporting || state.loading || state.reading;
   $("editMask").disabled = !state.selected || state.selected.page !== state.page || !!state.editing;
-  $("undo").disabled = !state.history.length;
+  $("undo").disabled = state.reading || !state.history.length;
+  $("readFields").disabled = $("readLine").disabled = $("readPage").disabled = $("readWord").disabled =
+    state.reading || state.loading || state.exporting || state.scanning;
+  $("manualCategory").disabled = !state.selected || !!state.selected.source || state.reading || state.scanning;
+  $("manualCategory").value = state.selected?.layoutKind || "identifier";
+  $("reviewLayout").hidden = state.kind !== "pdf" || (!layoutFindings().length && !newLayoutMasks().length);
+  $("reviewLayout").disabled = state.scanning || state.reading || state.loading || state.exporting ||
+    !!state.review[state.page]?.layoutReviewed;
+  $("pdfTeach").hidden = state.kind !== "pdf";
+  $("teachLayout").disabled = state.scanning || state.reading || state.loading || state.exporting;
+  $("learnTools").hidden = state.kind === "video";
+  $("rejectModule").hidden = state.kind === "video" || !state.selected?.learnedMode ||
+    state.selected.page !== state.page || !!state.selected.active;
+  $("rejectModule").disabled = state.reading || state.scanning || state.loading || state.exporting;
+  $("learnMask").disabled = $("editMask").disabled || !state.selected?.active ||
+    state.scanning || state.reading || state.loading || state.exporting;
+  $("inkTools").hidden = state.kind === "video";
+  $("reviewFields").hidden = !state.findings.some(item => item.formField && item.page === state.page && inProfile(item));
+  $("reviewFields").disabled = $("readFields").disabled;
+  $("inkStatus").textContent = state.reading ? "Читаю почерк…" : state.review[state.page]?.inkStatus ||
+    "Слова появятся без галочек. На бланке маски включаются сразу справа от печатных подписей. Проверьте их перед экспортом.";
 }
 
 function showPage(number) {
@@ -180,6 +207,7 @@ function addFinding(item, active = true) {
     : [item.label, position].filter(Boolean).join(", "));
   checkbox.addEventListener("change", () => {
     const before = item.active;
+    if (!checkbox.checked && item.learnedMode) selectFinding(item);
     item.active = checkbox.checked;
     state.history.push(() => { checkbox.checked = item.active = before; });
     renderMasks();
@@ -193,7 +221,7 @@ function addFinding(item, active = true) {
   if (item.text) {
     const value = document.createElement("span");
     value.className = "result-value";
-    value.textContent = item.text;
+    value.textContent = item.suggestion ? `${item.text} · возможно «${item.suggestion}»` : item.text;
     value.hidden = !$("showValues").checked;
     view.append(value);
     if (inProfile(item)) $("valuesOption").hidden = false;
@@ -245,7 +273,7 @@ function updateSearch() {
   } else if (!enabled.length) {
     $("status").textContent = "Автоматические категории для этого файла выключены. Доступны ручные маски.";
   } else {
-    const found = state.findings.filter((item) => item.source && inProfile(item)).length;
+    const found = state.findings.filter((item) => item.source && !item.handwritten && inProfile(item)).length;
     const result = found ? `Найдено областей: ${found}.` : "Совпадений не найдено.";
     if (attention.length) {
       $("status").textContent = state.kind === "pdf"
@@ -289,7 +317,7 @@ async function scan(retry = false) {
     renderMasks();
     return;
   }
-  const searchesText = categories.some((kind) => !objectCategories.has(kind));
+  const searchesText = !$("scanEngine").disabled && moduleSettings.engine === "auto" && categories.some((kind) => !objectCategories.has(kind));
   const token = state.token;
   const parts = state.review.filter((part) => part.stage === (retry ? "attention" : "queued"));
   if (!parts.length) return;
@@ -306,19 +334,22 @@ async function scan(retry = false) {
       updateSearch();
       const reasons = [];
       try {
-        const response = await post(`/api/scan/${token}/${part.number}`, { model, categories });
+        const response = await post(`/api/scan/${token}/${part.number}`, { model, categories, modules: moduleSettings.fields, layouts: pdfSettings.layouts, layoutStats:Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])), templateOnly: pdfSettings.fast && !retry });
         const result = await response.json();
         if (state.token !== token) return;
+        if (result.unfamiliar) reasons.push("Возможна новая форма с номером. Проверьте поля. Обучение доступно в профиле → Шаблоны PDF.");
+        if (result.layoutTimings) trackLayoutTime(result.layoutTimings);
+        if (result.model === "template") reasons.push("Быстрый поиск по шаблону. Проверьте остальные поля.");
         if (result.ocrFailed) reasons.push("Часть текста не удалось распознать.");
         if (result.detectorFailed) reasons.push("Детекторы лиц и номеров недоступны.");
         if (result.model === "unavailable") {
-          reasons.push("DeepSeek не завершил поиск.");
+          reasons.push("Локальная LLM не завершила поиск.");
           model = false;
           void refreshModelStatus();
         } else if (result.model === "partial") {
-          reasons.push("Часть ответа DeepSeek не удалось сопоставить с текстом.");
+          reasons.push("Часть ответа модели не удалось сопоставить с текстом.");
         } else if (searchesText && !model) {
-          reasons.push("Контекстный поиск пропущен после сбоя DeepSeek.");
+          reasons.push("Контекстный поиск пропущен после сбоя модели.");
         }
         for (const item of result.findings) {
           const key = findingKey(item);
@@ -349,9 +380,23 @@ function findingKey(item) {
 
 function applyProfile() {
   if (state.scanning || state.exporting || state.loading) return;
+  let next;
+  try {
+    next = {engine: $("scanEngine").disabled ? moduleSettings.engine : $("scanEngine").value, fields: readModuleRows()};
+  } catch (error) {
+    $("moduleMessage").textContent = error.message;
+    return;
+  }
+  const templates = {layouts: draftLayouts, fast: $("fastLayout").checked, pending:draftPending.filter(row => !row.parent || draftLayouts.some(item => item.id === row.parent))};
+  const changed = JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
+    JSON.stringify(templates) !== JSON.stringify(pdfSettings);
+  pdfSettings = templates;
+  moduleSettings = next;
   const before = fileCategories().filter((kind) => profile.has(kind));
   profile = new Set(profileOptions.filter((input) => input.checked).map((input) => input.value));
   try {
+    localStorage.setItem(layoutKey, JSON.stringify(pdfSettings));
+    localStorage.setItem(moduleKey, JSON.stringify(moduleSettings));
     localStorage.setItem(profileStorageKey, JSON.stringify([...profile]));
   } catch {
     // Keep the selection in the current tab.
@@ -359,7 +404,7 @@ function applyProfile() {
   $("profileDialog").close();
   if (!state.token) return;
   const after = fileCategories().filter((kind) => profile.has(kind));
-  if (before.join() === after.join()) return;
+  if (!changed && before.join() === after.join()) return;
   for (const item of state.findings) item.row.hidden = !inProfile(item);
   $("valuesOption").hidden = !state.findings.some((item) => inProfile(item) && item.text);
   if (state.selected && !inProfile(state.selected)) {
@@ -372,7 +417,8 @@ function applyProfile() {
 }
 
 async function openFile(file) {
-  if (!file || state.loading || state.exporting) return;
+  if (!file || state.loading || state.exporting || state.reading) return;
+  $("learnStatus").textContent = "";
   if (!/\.(pdf|jpe?g|png|mp4)$/i.test(file.name)) return alertMessage("Выберите PDF, JPG, PNG или MP4.");
   const limit = /\.mp4$/i.test(file.name) ? 80 : 32;
   if (file.size > limit * 1024 * 1024) return alertMessage(`Размер файла превышает ${limit} МБ.`);
@@ -390,7 +436,7 @@ async function openFile(file) {
     if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
     Object.assign(state, {
       token: value.token, sizes: value.pages, page: 0, findings: [], selected: null,
-      scanning: false, drag: null, drawing: false,
+      scanning: false, drag: null, drawing: false, reading: false, pickingWord: false,
       kind: value.kind, duration: value.duration || 0, videoUrl: "", frameTime: null,
       review: value.pages.map((_, number) => ({ number, stage: "queued" })),
       editing: null, history: [],
@@ -449,16 +495,20 @@ function point(event) {
     clamp((event.clientY - bounds.top) / bounds.height)];
 }
 
-function setDrawing(drawing, editing = null) {
+function setDrawing(drawing, editing = null, pickingWord = false) {
   state.drawing = drawing;
+  state.pickingWord = pickingWord;
   state.editing = editing;
   state.drag = null;
   $("draw").setAttribute("aria-pressed", drawing);
-  $("draw").textContent = editing ? "Отменить разметку" : "Нарисовать маску";
+  $("draw").textContent = editing || pickingWord ? "Отменить разметку" : "Нарисовать маску";
   page.classList.toggle("drawing", drawing);
-  $("effectOption").hidden = !drawing || !!editing || state.kind === "pdf";
+  $("effectOption").hidden = !drawing || !!editing || pickingWord || state.kind === "pdf";
   $("trim").hidden = !drawing || !!editing || state.kind !== "video";
-  $("editHint").hidden = !editing;
+  $("editHint").hidden = !editing && !pickingWord;
+  if (pickingWord) $("editHint").textContent = pickingWord === "line"
+    ? "Обведите одну строку. Проверьте чтение и включите маску галочкой."
+    : "Обведите одно рукописное слово. После проверки включите маску галочкой.";
   if (editing) {
     $("editHint").textContent = state.kind === "video"
       ? "Обведите объект на текущем кадре. Остальные ключевые кадры сохранятся."
@@ -468,7 +518,7 @@ function setDrawing(drawing, editing = null) {
 }
 
 function replaceBounds(item, box, time) {
-  const before = { box: item.box, keys: item.keys, polygon: item.polygon };
+  const before = { box: item.box, keys: item.keys, polygon: item.polygon, corrected:item.corrected };
   if (state.kind === "video") {
     const keyTime = Math.max(item.start, Math.min(item.end, Math.round(time * 10000) / 10000));
     const existing = item.keys.findIndex(([value]) => Math.abs(value - keyTime) < 0.0005);
@@ -486,11 +536,13 @@ function replaceBounds(item, box, time) {
     item.keys = keys;
   } else {
     item.box = box;
+    item.corrected = true;
     delete item.polygon;
   }
   state.history.push(() => Object.assign(item, before));
   alertMessage();
   setDrawing(false);
+  if ($("autoLearn").checked) void learnSelection(item);
 }
 
 page.addEventListener("pointerdown", (event) => {
@@ -522,6 +574,10 @@ page.addEventListener("pointerup", (event) => {
   const { box, time } = state.drag;
   state.drag = null;
   if (box[2] - box[0] > 0.003 && box[3] - box[1] > 0.003) {
+    if (state.pickingWord) {
+      void readHandwriting(box, state.pickingWord);
+      return;
+    }
     if (state.editing) {
       replaceBounds(state.editing, box, time);
       return renderMasks();
@@ -539,6 +595,10 @@ page.addEventListener("pointerup", (event) => {
     }
     alertMessage();
     addFinding(item);
+    if (state.kind !== "video") {
+      selectFinding(item);
+      if ($("autoLearn").checked) void learnSelection(item);
+    }
     state.history.push(() => {
       if (state.selected === item) state.selected = null;
       item.row.remove();
@@ -556,9 +616,9 @@ async function download() {
   const masks = state.findings.filter((item) => item.active && inProfile(item)).map(({ page, box, effect, start, end, keys, polygon }) => {
     if (state.kind === "video") return { effect, start, end, keys };
     if (state.kind === "photo") return { box, effect, polygon };
-    return { page, box };
+    return { page, box, polygon };
   });
-  if (state.scanning || state.loading || state.exporting) return;
+  if (state.scanning || state.loading || state.exporting || state.reading) return;
   alertMessage();
   state.exporting = true;
   $("download").textContent = `Подготовка ${formats[state.kind]}…`;
@@ -643,8 +703,121 @@ $("undo").addEventListener("click", () => {
   renderMasks();
 });
 $("rescan").addEventListener("click", () => scan(true));
+$("readPage").addEventListener("click", () => void readHandwriting());
+$("readFields").addEventListener("click", () => void readHandwriting(undefined, "fields"));
+for (const mode of ["word", "line"]) {
+  $(mode === "word" ? "readWord" : "readLine").addEventListener("click", () => {
+    const start = state.pickingWord !== mode;
+    setDrawing(start, null, start && mode);
+  });
+}
+
+async function readHandwriting(box, mode = "page") {
+  const { token, page: number } = state;
+  if (!token || state.reading || state.kind === "video") return;
+  state.reading = true;
+  alertMessage();
+  setDrawing(false);
+  try {
+    const fields = mode === "fields";
+    const categories = fileCategories().filter((kind) => profile.has(kind));
+    const response = await post(`/api/handwriting/${token}/${number}`, { box, mode, categories });
+    const { words, truncated, ocrFailed } = await response.json();
+    if (state.token !== token) return;
+    const seen = new Set(state.findings.filter((item) => item.handwritten).map((item) => item.original));
+    for (const word of words) {
+      const item = { ...word, page: number, effect: "solid", handwritten: true, formField: fields,
+        label: fields ? word.label : word.uncertain ? "Почерк · низкая уверенность" :
+          mode === "line" ? "Рукописная строка" : "Рукописное слово",
+        source: fields ? "Бланк · проверить поле" + (word.lineCount > 1 ? " · строк " + word.lineCount : "") : "Проверить вручную" };
+      const key = findingKey(item);
+      if (!seen.has(key)) {
+        addFinding(item, fields);
+        seen.add(key);
+      }
+    }
+    state.review[number].inkStatus = fields
+      ? (ocrFailed ? "Ошибка чтения подписей. " : "") + `Найдено полей — ${words.length}. ` +
+        (truncated ? "Показаны первые 100. " : "") + "Сверьте границы и пропуски с оригиналом. Чтение значений приблизительное."
+      : words.length
+      ? `Областей для проверки — ${words.length}. ` + (truncated ? "Показаны первые 400. " : "") +
+        "Включите «Показать найденный текст», сравните с оригиналом и отметьте слова для скрытия."
+      : "Слова не выделены. Попробуйте обвести одно слово вручную.";
+  } catch (error) {
+    if (token === state.token) alertMessage(error.message);
+  } finally {
+    if (token === state.token) {
+      state.reading = false;
+      renderMasks();
+    }
+  }
+}
+$("cancelFields").onclick = () => $("fieldDialog").close();
+$("fieldDialog").onclose = () => {
+  $("fieldRows").replaceChildren();
+  $("saveFields").onclick = null;
+};
+$("reviewFields").onclick = () => {
+  const {token, page} = state;
+  const rows = [];
+  $("fieldError").textContent = "";
+  for (const item of state.findings) {
+    if (!item.formField || item.page !== page || !inProfile(item)) continue;
+    const row = document.createElement("div");
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    label.append(check, " " + item.label);
+    const input = document.createElement("input");
+    input.setAttribute("aria-label", item.label);
+    input.style.cssText = "display:block;width:100%;margin:5px 0 12px;padding:8px";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.maxLength = 200;
+    input.value = item.reviewedText ?? item.text;
+    input.oninput = () => { check.checked = false; };
+    row.append(label, input);
+    $("fieldRows").append(row);
+    rows.push({item, check, input});
+  }
+  $("saveFields").onclick = async () => {
+    const selected = rows.filter(r => r.check.checked);
+    if (!selected.length) {
+      $("fieldError").textContent = "Отметьте проверенные значения.";
+      return;
+    }
+    const fields = selected.map(r => ({kind:r.item.kind, text:r.input.value.trim(), confirmed:true}));
+    $("saveFields").disabled = $("cancelFields").disabled = true;
+    try {
+      const result = await post(`/api/hub/reviewed-form/${token}/${page}`, fields);
+      const source = await result.json();
+      selected.forEach((r,i) => { r.item.reviewedText = fields[i].text; });
+      $("fieldDialog").close();
+      if (state.token === token) {
+        state.review[page].inkStatus = `В графе сохранено сущностей — ${source.count}. Источник №${source.id}.`;
+        renderMasks();
+      }
+    } catch (error) {
+      $("fieldError").textContent = error.message;
+    } finally {
+      $("saveFields").disabled = $("cancelFields").disabled = false;
+    }
+  };
+  $("fieldDialog").showModal();
+};
+$("fieldDialog").oncancel = event => { if ($("saveFields").disabled) event.preventDefault(); };
 $("openProfile").addEventListener("click", () => {
   for (const input of profileOptions) input.checked = profile.has(input.value);
+  $("scanEngine").value = $("scanEngine").disabled ? "local" : moduleSettings.engine;
+  $("moduleMessage").textContent = "";
+  $("moduleRows").replaceChildren();
+  moduleSettings.fields.forEach(addModuleRow);
+  updateModuleCount();
+  $("discoveryReport").textContent = "";
+  draftPending = structuredClone(pdfSettings.pending || []);
+  draftLayouts = structuredClone(pdfSettings.layouts);
+  $("fastLayout").checked = pdfSettings.fast;
+  showLayouts();
   $("profileDialog").showModal();
 });
 $("closeProfile").addEventListener("click", () => $("profileDialog").close());
@@ -1265,6 +1438,167 @@ $("hubAddUrl").addEventListener("click", async () => {
     $("hubStats").textContent = err.error || "Ошибка загрузки URL.";
   }
 });
+let syncEnabled = false;
+let targetEnabled = false;
+const evidenceNotes = {
+  "invalid-lei":"Проверьте контрольную сумму LEI",
+  "dated":"Нужен источник на указанную дату",
+  "private":"Сверьте реквизиты с подтверждённым документом",
+  "need-name":"Добавьте название к адресу или укажите LEI",
+  "need-address":"Добавьте адрес к названию",
+  "need-lei":"Нужен LEI или подтверждённый номер организации",
+  "too-many":"Много совпадений. Укажите LEI",
+  conflict:"Признаки расходятся. Проверьте источник",
+  name:"Проверить название и его историю",
+  address:"Проверить адрес",
+  lei:"GLEIF · подтвердить регистрационный номер",
+  local:"Достаточно локальных сведений"
+};
+let syncRevision = 0;
+function clearSyncPanel() {
+  ++syncRevision;
+  $("syncList").replaceChildren();
+  $("syncState").textContent = "";
+  $("syncToggle").disabled = true;
+  $("targetToggle").disabled = true;
+}
+async function registryAction(action="status",id) {
+  const revision = ++syncRevision;
+  const sanitized = $("hubSanitized").checked;
+  const panel = $("syncState");
+  panel.textContent = "Проверка…";
+  $("syncList").replaceChildren();
+  $("syncToggle").disabled = true;
+  $("targetToggle").disabled = true;
+  try {
+    const response = await post("/api/hub/organizations/sync",{action,id,sanitized});
+    const result = await response.json();
+    if (revision!==syncRevision || !$("hubDialog").open) return;
+    targetEnabled = result.target.enabled;
+    $("targetToggle").disabled = false;
+    $("targetToggle").textContent = targetEnabled ? "Отключить точечный автопоиск" : "Включить точечный автопоиск";
+    syncEnabled = result.sources.BRREG.enabled;
+    $("syncToggle").textContent = syncEnabled ? "Отключить автопроверку" : "Включить автопроверку";
+    $("syncToggle").disabled = false;
+    const total = Object.values(result.counts).reduce((a,b)=>a+b,0);
+    panel.textContent = "Запросов " + total + " · кандидатов для проверки " + (result.counts.candidate || 0);
+    if (result.resources) {
+      const r = result.resources;
+      const row = document.createElement("p");
+      row.textContent = "Диспетчер · выполняется " + r.active + " · ожидает " + r.waiting +
+        " · объединено повторов за сеанс " + Object.values(r.joined).reduce((a,b)=>a+b,0);
+      panel.append(row);
+    }
+    for (const [source,info] of Object.entries(result.sources)) {
+      const row = document.createElement("p");
+      const last = info.last;
+      row.textContent = source + " · " + (!last.at ? "ещё не проверялся" :
+        new Date(last.at*1000).toLocaleString() + (last.error ? " · сбой, позиция сохранена" :
+        " · добавлено фактов " + last.added + " · проверено запросов " + last.rechecked + " · новых кандидатов " + last.recovered));
+      panel.append(row);
+    }
+    const probe = result.target.last;
+    if (probe.at) {
+      const note = document.createElement("p");
+      note.textContent = "Точечный поиск · BRREG " + probe.codes.BRREG + " · GLEIF " + probe.codes.GLEIF +
+        " · фактов " + probe.added + " · кандидатов " + probe.recovered +
+        (probe.failed.length ? " · повтор после сбоя " + probe.failed.join(", ") : "");
+      if (probe.utility) note.append(" · вторых проверок " + probe.utility.fallback +
+        " · остановлено по порогу " + probe.utility.low + " · подтверждено первым источником " + probe.utility.satisfied);
+      if (probe.waves?.length) {
+        const cpu = probe.waves.map(w=>w.cpu).filter(n=>n!=null);
+        const peak = key=>Math.max(...probe.waves.map(w=>w[key]));
+        note.append(" · параллельно до " + peak("workers") +
+          (cpu.length ? " · CPU до " + Math.max(...cpu) + "%" : "") +
+          (peak("modelMs") ? " · оценка вызова модели " + peak("modelMs") + " мс" : "") +
+          (peak("latencyMs") ? " · оценка задержки до " + peak("latencyMs") + " мс" : ""));
+      }
+      panel.append(note);
+    }
+    if (total>50) panel.append("Показано 50 запросов с приоритетом изменений.");
+    const labels = {candidate:"Сверить",ambiguous:"Неоднозначно",missing:"Нет совпадения",insufficient:"Мало данных"};
+    for (const entry of result.entries) {
+      const row = document.createElement("p");
+      row.textContent = entry.label + (entry.asof ? " · " + entry.asof : "") + " · " +
+        labels[entry.status] + (entry.org ? " · " + entry.org : "") + " · повторов " + entry.attempts + " ";
+      if (entry.needs?.length) row.append(entry.needs.map(k=>evidenceNotes[k]).join(" · ")+" ");
+      if (entry.ranking?.length && !entry.checked) row.append("Ожидаемые совпадения на кБ · " +
+        entry.ranking.map(([s,k])=>s+" "+k).join(" / ")+" ");
+      if (entry.checked==="budget") row.append("Лимит запросов исчерпан. Повтор через 15 минут. ");
+      if (entry.checked==="low") row.append("Поиск остановлен · малая ожидаемая польза. ");
+      if (entry.checked==="unavailable") row.append("Нет подтверждения в реестре. ");
+      if (entry.checked==="failed") row.append("Источник недоступен. ");
+      const remove = document.createElement("button");
+      remove.textContent = "Убрать из очереди";
+      remove.onclick = () => registryAction("forget",entry.id);
+      row.append(remove);
+      $("syncList").append(row);
+    }
+  } catch(error) {
+    if (revision===syncRevision) panel.textContent = error.message;
+  }
+}
+$("syncPanel").ontoggle = () => { if ($("syncPanel").open) void registryAction(); };
+$("syncToggle").onclick = () => registryAction(syncEnabled ? "disable" : "enable");
+$("targetToggle").onclick = () => registryAction(targetEnabled ? "target-off" : "target-on");
+$("targetNow").onclick = () => registryAction("complete");
+$("syncNow").onclick = () => registryAction("run");
+$("syncRefresh").onclick = () => registryAction();
+$("orgImport").onclick = () => $("orgFile").click();
+$("orgFile").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  const panel = $("orgResult");
+  panel.textContent = "Загрузка…";
+  try {
+    const result = await (await post("/api/hub/organizations/import",file)).json();
+    panel.textContent = "Добавлено фактов — " + result.added;
+    if ($("syncPanel").open) void registryAction();
+  } catch (error) { panel.textContent = error.message; }
+};
+$("orgKey").onchange = () => {
+  $("orgAddress").value = "";
+  $("orgAddress").hidden = $("orgKey").value !== "name";
+  $("orgQuery").value = "";
+  $("orgQuery").type = ["iban","client"].includes($("orgKey").value) ? "password" : "text";
+  $("orgDay").disabled = $("orgKey").value === "org";
+};
+$("orgLookup").onclick = async () => {
+  const kind = $("orgKey").value;
+  const value = $("orgQuery").value.trim();
+  const panel = $("orgResult");
+  if (!value) return;
+  const query = kind === "org" ? {org:value} : {fields:{[kind]:value},asof:$("orgDay").value};
+  if (kind === "name" && $("orgAddress").value.trim()) query.fields.address = $("orgAddress").value.trim();
+  query.sanitized = $("hubSanitized").checked;
+  query.track = $("orgTrack").checked && kind !== "org";
+  if (["iban","client"].includes(kind)) $("orgQuery").value = "";
+  panel.textContent = "Поиск…";
+  try {
+    const result = await (await post("/api/hub/organizations/lookup",query)).json();
+    if (!$("hubDialog").open || query.sanitized !== $("hubSanitized").checked) return;
+    if ($("syncPanel").open) void registryAction();
+    if (!result.events?.length) {
+      panel.textContent = result.status === "ambiguous" ? "Неоднозначно. Найдено организаций — " + result.candidates : "Подтверждённых записей нет.";
+      return;
+    }
+    panel.textContent = (result.review ? "Возможное совпадение · " : "") + result.org + " · вся история";
+    const labels = {...fieldNames,postcode:"Индекс",city:"Город",lei:"LEI"};
+    for (const item of result.events) {
+      const row = document.createElement("p");
+      row.textContent = [item.start || "?", item.end || "…"].join(" → ") + " · " +
+        labels[item.field] + " · " + item.value + " · " + item.source;
+      panel.append(row);
+    }
+  } catch (error) { panel.textContent = error.message; }
+};
+$("hubDialog").addEventListener("close", () => {
+  $("orgAddress").value = "";
+  $("orgQuery").value = "";
+  $("orgResult").replaceChildren();
+  clearSyncPanel();
+});
 $("noSyncBtn").addEventListener("click", async () => {
   const query = $("noQuery").value.trim();
   const municipality = $("noMuni").value.trim();
@@ -1279,7 +1613,7 @@ $("noSyncBtn").addEventListener("click", async () => {
     $("hubStats").textContent =
       `Норвегия (NLOD): компаний ${data.companiesIngested} (ролей: ${data.rolesLoaded}, отчётов årsregnskap: ${data.accountsLoaded}), ` +
       `тендеров TED: ${data.tendersIngested} за ${data.durationSeconds} с.`;
-    await loadHubGraph(null);
+    await loadHubBusiness();
   } else {
     $("hubStats").textContent = data.error || "Ошибка загрузки госданных Норвегии.";
   }
@@ -1325,6 +1659,8 @@ async function loadHubSecurity(flashMsg = "") {
 }
 
 $("secApplyToken").addEventListener("click", () => {
+  $("orgResult").replaceChildren();
+  clearSyncPanel();
   hubActiveToken = $("secActiveToken").value.trim();
   void loadHubSecurity(hubActiveToken ? "Активный RBAC-токен применён к сессии." : "Возврат к локальной сессии по умолчанию.");
 });
@@ -1355,6 +1691,8 @@ $("secMintBtn").addEventListener("click", async () => {
   }
 });
 $("secLockBtn").addEventListener("click", async () => {
+  $("orgResult").replaceChildren();
+  clearSyncPanel();
   const res = await fetch("/api/hub/security/lock", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
@@ -1404,13 +1742,57 @@ $("secMigrateBtn").addEventListener("click", async () => {
   await loadHubSecurity(res.ok ? `Миграция шифрования и VACUUM завершены: ${JSON.stringify(d.migrated)}` : (d.error || "Ошибка миграции"));
 });
 
+const registryRoles = {
+  BUYER: "Заказчик", WINNER: "Победитель", AUDITOR: "Аудитор", ACCOUNTANT: "Бухгалтер",
+  MANAGER: "Руководитель", CHAIR: "Председатель", BOARD_MEMBER: "Член совета",
+  DEPUTY: "Заместитель", REGISTERED_ORG: "Организация", REGISTERED_PERSON: "Участник",
+};
+
+function registrySourceButton(sourceId, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", () => void openSourceDetail(sourceId));
+  return button;
+}
+
+async function showRegistryHistory(obj) {
+  const panel = $("hubDossier");
+  panel.textContent = "Загрузка связей…";
+  const response = await fetch("/api/hub/objects/" + encodeURIComponent(obj.uuid) + "/history");
+  if (!response.ok) {
+    panel.textContent = "Не удалось получить историю связей.";
+    return;
+  }
+  const { links } = await response.json();
+  const heading = document.createElement("h3");
+  heading.textContent = obj.title;
+  panel.replaceChildren(heading);
+  for (const item of links) {
+    const row = document.createElement("div");
+    row.className = "hub-sec";
+    const role = registryRoles[item.relation] || item.relation;
+    const left = item.fromUuid === obj.uuid ? obj.title : item.title;
+    const right = item.fromUuid === obj.uuid ? item.title : obj.title;
+    const description = document.createElement("div");
+    description.textContent = left + " → " + role + " → " + right;
+    const date = new Date(item.ingestedAt * 1000).toLocaleDateString("ru-RU");
+    const state = item.current ? "Последняя загрузка" : "Архив";
+    const source = registrySourceButton(item.sourceId, state + " · " + date + " · №" + item.sourceId);
+    source.title = item.sourceName;
+    row.append(description, source);
+    panel.append(row);
+  }
+  if (!links.length) panel.append("В реестре пока нет связей для этой записи.");
+}
+
 async function loadHubBusiness() {
   setHubTab("business");
   await refreshHubStats();
   const san = isSanitized() ? "1" : "0";
   const [actRes, objRes, metRes] = await Promise.all([
     fetch(`/api/hub/actions?status=OPEN&sanitized=${san}`),
-    fetch(`/api/hub/objects?sanitized=${san}`),
+    fetch(`/api/hub/objects?limit=500&sanitized=${san}`),
     fetch("/api/hub/metrics"),
   ]);
   const { actions = [] } = actRes.ok ? await actRes.json() : {};
@@ -1470,6 +1852,9 @@ async function loadHubBusiness() {
         });
         await loadHubBusiness();
       });
+      if (a.actionType === "NORWAY_REGISTRY_RISK" && a.payload.sourceId) {
+        bar.append(registrySourceButton(a.payload.sourceId, "Открыть досье BRREG"));
+      }
       bar.append(execBtn, disBtn);
       li.append(tag, title, bar);
       return li;
@@ -1485,9 +1870,25 @@ async function loadHubBusiness() {
     const lnk = document.createElement("div");
     lnk.style.color = "#93a5c4";
     lnk.textContent = o.links.length
-      ? `Связи: ${o.links.map((l) => `${l.relation} → ${l.title}`).join(" · ")}`
-      : `UUID: ${o.uuid.slice(0, 12)}… · Источников: ${o.sourceCount}`;
+      ? o.links.map((link) => {
+          const role = registryRoles[link.relation] || link.relation;
+          return link.fromUuid === o.uuid ? role + " → " + link.title : link.title + " → " + role;
+        }).join(" · ")
+      : "Источников " + o.sourceCount;
     li.append(tag, title, lnk);
+    if (o.properties.equityHistory) {
+      const history = document.createElement("div");
+      history.textContent = "Капитал по годам · " + Object.entries(o.properties.equityHistory)
+        .map(([year, value]) => year + "  " + value.amount.toLocaleString("ru-RU") + " " + value.currency)
+        .join(" · ");
+      if (Object.keys(o.properties.equityHistory).length) li.append(history);
+    }
+    if (o.links.some((link) => registryRoles[link.relation]) || o.properties.equityHistory || o.properties.noticeType) {
+      const button = document.createElement("button");
+      button.textContent = "Связи и источники";
+      button.addEventListener("click", () => void showRegistryHistory(o));
+      li.append(button);
+    }
     return li;
   }, "Бизнес-объекты (Договоры, Счета, Контрагенты, Платежи) появятся автоматически при загрузке документов и таблиц.");
 }
@@ -1685,6 +2086,8 @@ $("hubSyncBtn").addEventListener("click", async () => {
   await loadHubGraph(hubFocusEntity);
 });
 $("hubSanitized").addEventListener("change", () => {
+  $("orgResult").replaceChildren();
+  clearSyncPanel();
   updateClearanceBadge();
   if (hubSelectedEntity !== null) void openObjectDossier(hubSelectedEntity);
   if (hubMode === "graph") void loadHubGraph(hubFocusEntity);
@@ -1703,3 +2106,490 @@ window.addEventListener("pagehide", (event) => {
     }).catch(() => {});
   }
 });
+
+const moduleKey = "salmon:document-fields:v1";
+const fieldKinds = [...$("textCategories").querySelectorAll("input")];
+let moduleSettings = {engine:"auto", fields:[]};
+
+function checkModules(fields) {
+  if (!Array.isArray(fields) || fields.length > 32) throw Error("Допускается до 32 полей.");
+  return fields.map((field) => {
+    if (!field || Object.keys(field).sort().join() !== "enabled,kind,label,mode"
+        || typeof field.label !== "string" || field.label.length > 64
+        || !/[\p{L}\p{N}]/u.test(field.label) || /[\p{C}\p{Zl}\p{Zp}]/u.test(field.label)
+        || !fieldKinds.some((input) => input.value === field.kind)
+        || (!["line","code"].includes(field.mode) && !(typeof field.mode === "string" && field.mode.length <= 54 && /^shape:[A9]+(?:[./-][A9]+)*$/.test(field.mode))) || typeof field.enabled !== "boolean") {
+      throw Error("Проверьте подписи полей и формат модулей.");
+    }
+    return {...field, label:field.label.trim().replace(/\s+/gu," ")};
+  });
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(moduleKey));
+  if (saved && ["local","auto"].includes(saved.engine)) {
+    moduleSettings = {engine:saved.engine, fields:checkModules(saved.fields)};
+  }
+} catch {
+  alertMessage("Не удалось восстановить модули. Проверьте профиль поиска.");
+}
+
+function updateModuleCount() {
+  $("moduleCount").textContent = "(" + $("moduleRows").childElementCount + ")";
+  $("addModule").disabled = $("moduleRows").childElementCount >= 32;
+}
+
+function addModuleRow(field) {
+  const row = document.createElement("div");
+  const enabled = document.createElement("input");
+  enabled.type = "checkbox";
+  enabled.checked = field.enabled;
+  enabled.setAttribute("aria-label","Искать поле");
+  const label = document.createElement("input");
+  label.type = "text";
+  label.placeholder = "Номер заявки";
+  label.setAttribute("aria-label","Подпись поля");
+  label.maxLength = 64;
+  label.value = field.label;
+  const kind = document.createElement("select");
+  kind.setAttribute("aria-label","Категория поля");
+  for (const input of fieldKinds) kind.add(new Option(input.parentElement.textContent.trim(),input.value));
+  kind.value = field.kind;
+  const mode = document.createElement("select");
+  mode.setAttribute("aria-label","Длина значения");
+  mode.add(new Option("Код","code"));
+  mode.add(new Option("До конца строки","line"));
+  if (field.mode.startsWith("shape:")) mode.add(new Option("Шаблон " + field.mode.slice(6),field.mode));
+  mode.value = field.mode;
+  const remove = document.createElement("button");
+  remove.textContent = "Убрать";
+  remove.onclick = () => { row.remove(); updateModuleCount(); };
+  row.append(enabled,label,remove,kind,mode);
+  $("moduleRows").append(row);
+  updateModuleCount();
+}
+
+function readModuleRows() {
+  return checkModules([...$("moduleRows").children].map(row => {
+    const [enabled,label,,kind,mode] = row.children;
+    return {label:label.value, kind:kind.value, mode:mode.value, enabled:enabled.checked};
+  }));
+}
+
+$("addModule").onclick = () => addModuleRow({label:"",kind:"identifier",mode:"code",enabled:true});
+$("importModules").onclick = () => $("moduleFile").click();
+$("moduleFile").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 32768) throw Error("Размер пакета превышает 32 КБ.");
+    const pack = JSON.parse(await file.text());
+    if (pack?.version !== 1 || !Array.isArray(pack.fields)) throw Error("Ожидается пакет Salmon версии 1.");
+    const fields = checkModules(pack.fields);
+    if (fields.length + $("moduleRows").childElementCount > 32) throw Error("В профиле помещается до 32 полей.");
+    fields.forEach(addModuleRow);
+    $("moduleMessage").textContent = "Добавлено полей — " + fields.length + ". Нажмите «Применить» для сохранения.";
+  } catch (error) {
+    $("moduleMessage").textContent = error instanceof SyntaxError ? "Файл содержит ошибку JSON." : error.message;
+  }
+};
+$("exportModules").onclick = () => {
+  try {
+    const pack = {version:1, fields:readModuleRows()};
+    const link = document.createElement("a");
+    link.download = "salmon-fields.json";
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href),1000);
+  } catch (error) {
+    $("moduleMessage").textContent = error.message;
+  }
+};
+async function learnSelection(item) {
+  if (!item?.active || state.kind === "video" || state.scanning || state.reading) return;
+  const token = state.token;
+  const box = item.box;
+  const kind = item.kind || "identifier";
+  const message = $("learnStatus");
+  if (!profile.has(kind)) {
+    message.textContent = "Включите категорию поля в профиле поиска.";
+    return;
+  }
+  state.reading = true;
+  message.textContent = "Проверяю шаблон поля…";
+  renderMasks();
+  try {
+    const response = await post(`/api/learn/${token}/${item.page}`, {box, kind});
+    const {field, tests} = await response.json();
+    if (state.token !== token || !state.findings.includes(item) || !item.active || item.box !== box) {
+      message.textContent = "Маска изменилась. Повторите обучение.";
+      return;
+    }
+    const same = f => f.label.toLowerCase() === field.label.toLowerCase() && f.mode === field.mode;
+    const old = moduleSettings.fields.find(same);
+    if (old) {
+      message.textContent = old.enabled ? "Такой шаблон уже подключён." : "Этот шаблон выключен в профиле поиска.";
+      return;
+    }
+    const fields = checkModules([...moduleSettings.fields,field]);
+    const next = {...moduleSettings,fields};
+    localStorage.setItem(moduleKey, JSON.stringify(next));
+    moduleSettings = next;
+    message.textContent = "Подключён модуль «" + field.label + "». Пройдено проверок — " + tests + ".";
+    for (const part of state.review) {
+      if (state.token !== token) break;
+      const scanResult = await post(`/api/scan/${token}/${part.number}`, {
+        model:false, categories:[kind], modules:[field],
+      });
+      const result = await scanResult.json();
+      for (const candidate of result.findings) {
+        if (candidate.source !== "Модуль · " + field.label) continue;
+        const [x0,y0,x1,y1] = candidate.box;
+        const inSelection = part.number === item.page &&
+          box[0] <= (x0+x1)/2 && (x0+x1)/2 <= box[2] &&
+          box[1] <= (y0+y1)/2 && (y0+y1)/2 <= box[3];
+        if (!inSelection && !state.findings.some(existing => existing.original === findingKey(candidate))) {
+          addFinding(candidate);
+        }
+      }
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    state.reading = false;
+    renderMasks();
+  }
+}
+$("learnMask").onclick = () => learnSelection(state.selected);
+
+$("rejectModule").onclick = () => {
+  const item = state.selected;
+  if (!item?.learnedMode || item.active) return;
+  const fields = moduleSettings.fields.map(field =>
+    field.mode === item.learnedMode && field.kind === item.kind && item.source === "Модуль · " + field.label
+      ? {...field, enabled:false} : field);
+  const next = {...moduleSettings, fields};
+  try {
+    localStorage.setItem(moduleKey,JSON.stringify(next));
+    moduleSettings = next;
+    $("learnStatus").textContent = "Шаблон отключён. Остальные маски на странице можно проверить вручную.";
+    $("rejectModule").hidden = true;
+  } catch {
+    $("learnStatus").textContent = "Не удалось сохранить изменение.";
+  }
+};
+for (const input of fieldKinds) {
+  $("manualCategory").add(new Option(input.parentElement.textContent.trim(),input.value));
+}
+$("manualCategory").onchange = () => {
+  if (state.selected && !state.selected.source) state.selected.layoutKind = $("manualCategory").value;
+};
+const layoutKey = "salmon:pdf-layouts:v2";
+let pdfSettings = {fast:false,layouts:[]};
+let draftLayouts = [];
+let draftPending = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(layoutKey));
+  if (Array.isArray(saved?.layouts)) pdfSettings = saved;
+} catch {
+  alertMessage("Проверьте сохранённые шаблоны PDF.");
+}
+
+let layoutRevision = 0;
+async function showGroups(revision) {
+  if (!draftLayouts.length) return;
+  try {
+    const response = await post("/api/check-layout",draftLayouts);
+    const {groups} = await response.json();
+    if (revision !== layoutRevision || !groups) return;
+    $("layoutCount").textContent += " · групп " + groups.length;
+    for (const label of $("layoutList").querySelectorAll("[data-layout-id]")) {
+      const index = groups.findIndex(ids => ids.includes(label.dataset.layoutId));
+      if (index >= 0 && groups[index].length > 1) label.append(" · группа " + (index+1));
+    }
+  } catch {
+    // Group labels are optional while editing an offline profile.
+  }
+}
+
+function showLayouts() {
+  $("layoutCount").textContent = "(" + draftLayouts.length + ")";
+  $("layoutList").replaceChildren();
+  draftLayouts.forEach((layout,index) => {
+    const row = document.createElement("div");
+    row.className = "range-controls";
+    const enabled = document.createElement("input");
+    enabled.type = "checkbox";
+    enabled.checked = layout.enabled;
+    enabled.onchange = () => {layout.enabled = enabled.checked; showLayouts();};
+    const label = document.createElement("label");
+    label.dataset.layoutId = layout.id;
+    const columns = layout.rules.filter(rule => rule.column).length;
+    label.append(enabled, " " + (fieldNames[layout.rules[0].field] || layout.id.slice(0,6)) + " · полей " + layout.rules.length + " · столбцов " + columns);
+    const remove = document.createElement("button");
+    remove.textContent = "Убрать";
+    remove.onclick = () => {draftLayouts.splice(index,1);showLayouts();};
+    row.append(label,remove);
+    const record = layoutStats[layout.id];
+    if (record) {
+      const summary = document.createElement("small");
+      const checked = record.good + record.bad;
+      summary.textContent = "Принято " + record.good + " из " + checked +
+        " · " + record.ms.toFixed(3) + " мс · запусков " + record.runs;
+      row.append(summary);
+    }
+    $("layoutList").append(row);
+  });
+  for (const item of draftPending) {
+    const row = document.createElement("div");
+    row.className = "range-controls";
+    const remove = document.createElement("button");
+    remove.textContent = "Убрать";
+    remove.onclick = () => {draftPending = draftPending.filter(p => p !== item); showLayouts();};
+    row.append("Проверка " + item.layout.id.slice(0,6) + " · " + (item.docs.length-1) + " из 2",remove);
+    $("layoutList").append(row);
+  }
+  $("linkReport").replaceChildren();
+  showGroups(++layoutRevision);
+}
+
+async function mergeLayouts(current, additions) {
+  const merged = new Map(current.map(layout => [layout.id,layout]));
+  for (const layout of additions) {
+    const existing = merged.get(layout.id);
+    if (!existing) merged.set(layout.id,layout);
+    else if (JSON.stringify([existing.rules,existing.anchors]) !== JSON.stringify([layout.rules,layout.anchors])) {
+      throw Error("Один идентификатор присвоен разным шаблонам.");
+    }
+  }
+  const response = await post("/api/check-layout", [...merged.values()]);
+  return (await response.json()).layouts;
+}
+
+const fieldNames = {history:"История организации",name:"Имя или организация",address:"Адрес",date:"Дата",amount:"Сумма",iban:"IBAN",client:"Код клиента"};
+$("linkLayouts").onclick = () => $("linkFiles").click();
+$("linkFiles").onchange = async event => {
+  const files = Array.from(event.target.files);
+  event.target.value = "";
+  if (!files.length) return;
+  const report = $("linkReport");
+  const revision = layoutRevision;
+  try {
+    if (files.length < 2 || files.length > 40) throw Error("Выберите от 2 до 40 PDF.");
+    const layouts = draftLayouts.filter(l => l.enabled && l.rules[0].field);
+    const fields = layouts.map(l => l.rules[0].field);
+    if (!fields.includes("name") || !fields.some(f => ["client","address","iban"].includes(f)))
+      throw Error("Включите модуль имени и хотя бы один модуль адреса, кода клиента или IBAN.");
+    if ($("trackOrgDocs").checked && !$("useOrgHistory").checked)
+      throw Error("Для повторной проверки включите историю организаций.");
+    const header = new TextEncoder().encode(JSON.stringify({layouts,sizes:files.map(f => f.size),track:$("trackOrgDocs").checked,labels:$("trackOrgDocs").checked ? files.map(f=>f.name) : undefined}));
+    const prefix = new DataView(new ArrayBuffer(4));
+    prefix.setUint32(0,header.length);
+    const batch = new File([prefix,header,...files],"batch.bin");
+    if (batch.size > 32*1024*1024) throw Error("Общий размер пакета больше 32 МБ.");
+    report.textContent = "Сравниваю документы…";
+    $("linkLayouts").disabled = true;
+    const response = await post($("useOrgHistory").checked ? "/api/hub/organizations/compare" : "/api/link-layouts",batch);
+    const {links} = await response.json();
+    if (revision !== layoutRevision) return;
+    report.textContent = "Возможных связей — " + links.length;
+    for (const link of links) {
+      const row = document.createElement("p");
+      row.textContent = files[link.left].name + " ↔ " + files[link.right].name + " · " +
+        link.evidence.map(f => fieldNames[f]).join(", ") + (link.review ? " · сверьте реквизиты" : "");
+      report.append(row);
+    }
+  } catch (error) {
+    report.textContent = error.message;
+  } finally {
+    $("linkLayouts").disabled = false;
+  }
+};
+
+$("discoverLayouts").onclick = () => $("discoveryFile").click();
+$("discoveryFile").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  const revision = layoutRevision;
+  const report = $("discoveryReport");
+  const button = $("discoverLayouts");
+  button.disabled = true;
+  report.textContent = "Определяю типы форм и проверяю модули…";
+  try {
+    const response = await post("/api/discover-layouts",file);
+    const {layouts,reports} = await response.json();
+    const merged = await mergeLayouts(draftLayouts,layouts);
+    if (revision !== layoutRevision) throw Error("Профиль изменился. Повторите проверку.");
+    const count = merged.length - draftLayouts.length;
+    draftLayouts = merged;
+    showLayouts();
+    report.textContent = reports.map(r => (fieldNames[r.format] || r.format) + " · " + (r.passed ? "прошёл" : "отклонён") +
+      " · обучение " + r.train + " · проверка " + (r.positive+r.negative) + " · ошибок " + r.errors).join(". ") +
+      ". Новых модулей в профиле — " + count + (count ? ". Нажмите «Применить»." : ".");
+  } catch (error) {
+    report.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+$("loadLayouts").onclick = () => $("layoutFile").click();
+$("layoutFile").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size>163840) throw Error("Пакет превышает 160 КБ.");
+    const pack = JSON.parse(await file.text());
+    if (pack.version !== 2 || !Array.isArray(pack.layouts)) throw Error("Нужен пакет шаблонов PDF версии 2.");
+    const merged = await mergeLayouts(draftLayouts,pack.layouts);
+    if (!$("profileDialog").open) return;
+    draftLayouts = merged;
+    showLayouts();
+    $("moduleMessage").textContent = "Для сохранения нажмите «Применить».";
+  } catch(error) {
+    $("moduleMessage").textContent = error.message;
+  }
+};
+$("saveLayouts").onclick = () => {
+  const link = document.createElement("a");
+  link.download = "salmon-layouts.json";
+  const data = JSON.stringify({version:2,layouts:draftLayouts});
+  link.href = URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
+
+$("teachLayout").onclick = async () => {
+  const masks = state.findings.filter(item => item.active && inProfile(item) && (!item.source || item.corrected))
+    .map(item => ({box:item.box, page:item.page, kind:item.layoutKind || item.kind || "identifier"}));
+  const status = $("learnStatus");
+  if (!masks.length) {
+    status.textContent = "Добавьте маски или уточните границы найденных полей.";
+    return;
+  }
+  state.reading = true;
+  renderMasks();
+  status.textContent = "Проверяю маски на страницах образца…";
+  try {
+    const response = await post("/api/learn-layout/"+state.token,masks);
+    const {layouts} = await response.json();
+    const merged = await mergeLayouts(pdfSettings.layouts,layouts);
+    const next = {...pdfSettings,layouts:merged};
+    localStorage.setItem(layoutKey,JSON.stringify(next));
+    pdfSettings = next;
+    status.textContent = "Проверено шаблонов страниц — " + layouts.length + ". Настройки доступны в профиле поиска.";
+    state.review.forEach(part => {part.stage="queued";});
+    await scan();
+  } catch(error) {
+    status.textContent = error.message;
+  } finally {
+    state.reading = false;
+    renderMasks();
+  }
+};
+const statisticsKey = "salmon:layout-performance:v1";
+let layoutStats = {};
+try {
+  const stored = JSON.parse(localStorage.getItem(statisticsKey));
+  if (stored && typeof stored === "object" && !Array.isArray(stored)) layoutStats = stored;
+} catch {
+  alertMessage("Не удалось загрузить статистику шаблонов.");
+}
+
+function trackLayoutTime(samples) {
+  for (const [id,elapsed] of Object.entries(samples)) {
+    const record = layoutStats[id] ??= {good:0,bad:0,runs:0,ms:0};
+    record.ms += (elapsed-record.ms)/++record.runs;
+  }
+  try {
+    localStorage.setItem(statisticsKey,JSON.stringify(layoutStats));
+  } catch {
+    $("learnStatus").textContent = "Статистика доступна только до закрытия вкладки.";
+  }
+}
+
+function newLayoutMasks() {
+  return state.findings.filter(item => item.page === state.page && item.active && !item.source &&
+    !item.layoutReviewed && inProfile(item));
+}
+
+function layoutFindings() {
+  return state.findings.filter(item => item.page === state.page && item.layoutId && inProfile(item)
+    && pdfSettings.layouts.some(layout => layout.enabled && layout.id === item.layoutId));
+}
+
+$("reviewLayout").onclick = async () => {
+  const page = state.page;
+  const review = state.review[page];
+  if (!review || review.layoutReviewed || state.reading || state.scanning) return;
+  const items = layoutFindings();
+  const additions = newLayoutMasks();
+  if (!items.length && !additions.length) return;
+  const status = $("learnStatus");
+  state.reading = true;
+  renderMasks();
+  try {
+    const stats = structuredClone(layoutStats);
+    const revisions = new Set();
+    for (const item of items) {
+      const record = stats[item.layoutId] ??= {good:0,bad:0,runs:0,ms:0};
+      if (item.active && !item.corrected) record.good++;
+      else record.bad++;
+      if (item.corrected && item.active) revisions.add(item.layoutId);
+    }
+    let layouts = structuredClone(pdfSettings.layouts);
+    let pending = structuredClone(pdfSettings.pending || []);
+    let updates = 0;
+    let failed = 0;
+    if (additions.length) revisions.add(null);
+    for (const id of revisions) {
+      const selected = id ? items.filter(item => item.layoutId === id && item.active) : additions;
+      const masks = selected.map(item => ({page,box:item.box,kind:item.layoutKind || item.kind || "identifier"}));
+      try {
+        const queue = pending.filter(row => row.parent === id);
+        const response = await post("/api/learn-layout/"+state.token,{masks,pending:queue.map(row => row.layout)});
+        const {candidate,document:doc,content,checked} = await response.json();
+        if (candidate && candidate.id !== id && !layouts.some(layout => layout.id === candidate.id)) {
+          if (pending.length >= 12) throw Error("Очередь заполнена");
+          pending.push({parent:id,layout:candidate,docs:[doc],pages:[content]});
+        }
+        for (const row of queue) {
+          const key = row.layout.id;
+          if (!(key in checked) || row.docs.includes(doc) || row.pages.includes(content)) continue;
+          if (!checked[key]) {
+            pending = pending.filter(item => item !== row);
+            failed++;
+            continue;
+          }
+          row.docs.push(doc);
+          row.pages.push(content);
+          if (row.docs.length < 3) continue;
+          layouts = await mergeLayouts(layouts,[row.layout]);
+          if (id) layouts.find(layout => layout.id === id).enabled = false;
+          pending = pending.filter(item => item !== row);
+          updates++;
+        }
+      } catch {
+        failed++;
+      }
+    }
+    const next = {...pdfSettings,layouts,pending};
+    localStorage.setItem(layoutKey,JSON.stringify(next));
+    pdfSettings = next;
+    layoutStats = stats;
+    review.layoutReviewed = true;
+    for (const item of additions) item.layoutReviewed = true;
+    localStorage.setItem(statisticsKey,JSON.stringify(stats));
+    status.textContent = "Проверено масок — " + (items.length + additions.length) + ". Подключено — " + updates +
+      ". На проверке — " + pending.length + (pending.length ? ". Подтверждайте такие же поля в других PDF. Прогресс в профиле" : "") +
+      (failed ? ". Не удалось обновить — " + failed + ". Сохранены прежние версии." : ".");
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    state.reading = false;
+    renderMasks();
+  }
+};

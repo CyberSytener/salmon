@@ -1,0 +1,2764 @@
+{
+  "preparation": {
+    "NO-test": {
+      "kept": 1793,
+      "skipped": {}
+    },
+    "NO-validation": {
+      "kept": 2286,
+      "skipped": {}
+    },
+    "NO-train": {
+      "kept": 19649,
+      "skipped": {
+        "length": 4
+      }
+    },
+    "RU-test": {
+      "kept": 1544,
+      "skipped": {}
+    },
+    "RU-validation": {
+      "kept": 3635,
+      "skipped": {
+        "duplicate": 2,
+        "length": 2
+      }
+    },
+    "RU-train": {
+      "kept": 67634,
+      "skipped": {
+        "duplicate": 1004,
+        "length": 9
+      }
+    },
+    "synthetic": 10000
+  },
+  "lines": {
+    "epoch": 4,
+    "validation": {
+      "RU": {
+        "exact": 494,
+        "total": 1212,
+        "cer": 0.19663
+      },
+      "NO": {
+        "exact": 1,
+        "total": 762,
+        "cer": 0.45742
+      },
+      "notebook": {
+        "exact": 1512,
+        "total": 2494,
+        "cer": 0.12329
+      }
+    },
+    "elapsed": 124.2,
+    "samples": [
+      67634,
+      19649,
+      20000,
+      60000,
+      14127
+    ],
+    "initial_sha": "f22c9e615b359ef297f32a34e773d70c13080fd57cc0c13b2046207507bd3d5d"
+  },
+  "balanced": {
+    "epoch": 5,
+    "validation": {
+      "RU": {
+        "exact": 622,
+        "total": 1212,
+        "cer": 0.14255
+      },
+      "NO": {
+        "exact": 10,
+        "total": 762,
+        "cer": 0.25749
+      },
+      "notebook": {
+        "exact": 1706,
+        "total": 2494,
+        "cer": 0.09812
+      }
+    },
+    "elapsed": 333.0,
+    "batch": [
+      32,
+      56,
+      16,
+      12,
+      4
+    ],
+    "steps": 1207,
+    "initial_sha": "942ac1bff8b5d5ca40f6c28e0638cacfafed2160d665a9cdc449a0d5b21ebc8c"
+  },
+  "suggestions-test": {
+    "notebook": {
+      "samples": 25046,
+      "chars": 132267,
+      "seconds": 22.44,
+      "raw": {
+        "exact": 15482,
+        "errors": 18141,
+        "cer": 0.137154
+      },
+      "suggested": 2434,
+      "fixed": 1941,
+      "spoiled": 106,
+      "if_accepted": {
+        "exact": 17317,
+        "errors": 16328,
+        "cer": 0.123447
+      }
+    }
+  },
+  "suggestions-validation": {
+    "notebook": {
+      "samples": 24936,
+      "chars": 132895,
+      "seconds": 21.93,
+      "raw": {
+        "exact": 18720,
+        "errors": 9744,
+        "cer": 0.073321
+      },
+      "suggested": 1975,
+      "fixed": 1588,
+      "spoiled": 136,
+      "if_accepted": {
+        "exact": 20172,
+        "errors": 8288,
+        "cer": 0.062365
+      }
+    }
+  },
+  "pages": {
+    "EN": {
+      "pages": 10,
+      "words": 1903,
+      "proposed": 2014,
+      "localized": 1838,
+      "exactAndLocalized": 1443,
+      "truncatedPages": 0,
+      "suggestedOnMatched": 0,
+      "fixed": 0,
+      "spoiled": 0,
+      "ifAccepted": 1443
+    },
+    "RU": {
+      "pages": 150,
+      "words": 25046,
+      "proposed": 26022,
+      "localized": 23287,
+      "exactAndLocalized": 13495,
+      "truncatedPages": 1,
+      "suggestedOnMatched": 2293,
+      "fixed": 1816,
+      "spoiled": 90,
+      "ifAccepted": 15221
+    }
+  },
+  "transcription-test": {
+    "RU": {
+      "samples": 1544,
+      "chars": 14831,
+      "seconds": 2.14,
+      "raw": {
+        "exact": 408,
+        "errors": 3159,
+        "cer": 0.213
+      }
+    },
+    "NO": {
+      "samples": 1793,
+      "chars": 62814,
+      "seconds": 6.35,
+      "raw": {
+        "exact": 48,
+        "errors": 18277,
+        "cer": 0.29097
+      }
+    }
+  },
+  "forms-initial": [
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 2,
+      "chars": 25,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 2,
+      "chars": 25,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 3,
+      "correct": 3,
+      "hidden": [
+        0.11101321585903083,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": false,
+      "errors": 18,
+      "chars": 35,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 3,
+      "correct": 3,
+      "hidden": [
+        0.11101321585903083,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": false,
+      "errors": 18,
+      "chars": 35,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 5,
+      "chars": 43,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 5,
+      "chars": 43,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 3,
+      "chars": 51,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 3,
+      "chars": 51,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 18,
+      "chars": 51,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 18,
+      "chars": 51,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 10,
+      "chars": 36,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 10,
+      "chars": 36,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 34,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 34,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 37,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 37,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 15,
+      "chars": 46,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 15,
+      "chars": 46,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 35,
+      "chars": 81,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 35,
+      "chars": 81,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 78,
+      "chars": 149,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 78,
+      "chars": 149,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 99,
+      "chars": 151,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 99,
+      "chars": 151,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 68,
+      "chars": 143,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 68,
+      "chars": 143,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 147,
+      "chars": 191,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 147,
+      "chars": 191,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 149,
+      "chars": 195,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 149,
+      "chars": 195,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 96,
+      "chars": 176,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 96,
+      "chars": 176,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 3,
+      "correct": 3,
+      "hidden": [
+        1.0,
+        1.0,
+        0.04885590599876314,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": false,
+      "errors": 122,
+      "chars": 175,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 3,
+      "correct": 3,
+      "hidden": [
+        1.0,
+        1.0,
+        0.04885590599876314,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": false,
+      "errors": 122,
+      "chars": 175,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 161,
+      "chars": 232,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 161,
+      "chars": 232,
+      "exact": 0
+    }
+  ],
+  "forms-validation-geometry": [
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 0,
+      "chars": 0,
+      "exact": 0
+    }
+  ],
+  "forms-test": [
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 4,
+      "chars": 25,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 4,
+      "chars": 25,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 2,
+      "chars": 35,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 2,
+      "chars": 35,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 43,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 43,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 5,
+      "chars": 51,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 5,
+      "chars": 51,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 4,
+      "chars": 51,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 4,
+      "chars": 51,
+      "exact": 2
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 36,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 36,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 9,
+      "chars": 34,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 9,
+      "chars": 34,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 6,
+      "chars": 37,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 6,
+      "chars": 37,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 12,
+      "chars": 46,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 12,
+      "chars": 46,
+      "exact": 1
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 21,
+      "chars": 81,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 21,
+      "chars": 81,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 59,
+      "chars": 149,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 59,
+      "chars": 149,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 37,
+      "chars": 151,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 37,
+      "chars": 151,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 39,
+      "chars": 143,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 39,
+      "chars": 143,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 91,
+      "chars": 191,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 91,
+      "chars": 191,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 112,
+      "chars": 195,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 112,
+      "chars": 195,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 67,
+      "chars": 176,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 67,
+      "chars": 176,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 66,
+      "chars": 175,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 66,
+      "chars": 175,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 110,
+      "chars": 232,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 110,
+      "chars": 232,
+      "exact": 0
+    }
+  ],
+  "forms-test-36": [
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 11,
+      "chars": 51,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 11,
+      "chars": 51,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 14,
+      "chars": 43,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 14,
+      "chars": 43,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 8,
+      "chars": 36,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 0,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 8,
+      "chars": 36,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 11,
+      "chars": 44,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 11,
+      "chars": 44,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 18,
+      "chars": 48,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 18,
+      "chars": 48,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 6,
+      "chars": 36,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 1,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 6,
+      "chars": 36,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 9,
+      "chars": 26,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 9,
+      "chars": 26,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 43,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 7,
+      "chars": 43,
+      "exact": 1
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 9,
+      "chars": 37,
+      "exact": 0
+    },
+    {
+      "lang": "RU",
+      "template": 2,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 9,
+      "chars": 37,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 72,
+      "chars": 184,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 72,
+      "chars": 184,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 65,
+      "chars": 193,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 65,
+      "chars": 193,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 61,
+      "chars": 191,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 0,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 61,
+      "chars": 191,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 56,
+      "chars": 161,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 56,
+      "chars": 161,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 33,
+      "chars": 67,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 33,
+      "chars": 67,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 46,
+      "chars": 99,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 1,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 46,
+      "chars": 99,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 48,
+      "chars": 159,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "plain",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 48,
+      "chars": 159,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 88,
+      "chars": 192,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "tilt",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 88,
+      "chars": 192,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "photo",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 57,
+      "chars": 149,
+      "exact": 0
+    },
+    {
+      "lang": "NO",
+      "template": 2,
+      "style": "perspective",
+      "kind": "pdf",
+      "fields": 4,
+      "correct": 4,
+      "hidden": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "control": 1.0,
+      "passed": true,
+      "errors": 57,
+      "chars": 149,
+      "exact": 0
+    }
+  ],
+  "printed": [
+    {
+      "kind": "photo",
+      "style": "skew",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "skew",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "skew-faded",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew-faded",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "skew-faded",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew-faded",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "perspective",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "perspective",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "perspective-faded",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "perspective-faded",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    }
+  ],
+  "pilot/result": [
+    {
+      "name": "faded.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "faded.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "mixed.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "mixed.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "skew.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "skew.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "labelPreservation": 1.0
+    },
+    {
+      "name": "small.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "small.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    }
+  ],
+  "sha256": {
+    "balanced.safetensors": "7c3339b172f129907dcb68cb051e243b6629550bef8f00d758d44ad11b7a540e",
+    "balanced.onnx": "0d3c07d30bc7f9c9ed264430a2af01c34adabc52557da62b457a8effcd794a96",
+    "Salmon Windows/app/russian_words.json": "915af299eb4ea1ba8e8156185186150ebd7189ed9293e9f358ccbe068bacaaf4"
+  }
+}

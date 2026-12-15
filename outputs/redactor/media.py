@@ -1,6 +1,8 @@
 """Local object detection and redacted media exports."""
 
 import io
+from hashlib import sha256
+from resource_dispatch import POOL
 import json
 import math
 import os
@@ -124,12 +126,49 @@ def email_after_colon(image, box, fraction):
     return None
 
 
+def flatten_sheet(image):
+    """Rectify a prominent bright sheet surrounded by a darker background."""
+    preview = image.convert("L")
+    preview.thumbnail((1000, 1000))
+    gray = np.asarray(preview)
+    h, w = gray.shape
+    if min(w, h) < 100:
+        return None
+    _, binary = cv2.threshold(cv2.GaussianBlur(gray, (9, 9), 0), 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return None
+    largest = max(contours, key=cv2.contourArea)
+    quad = cv2.approxPolyDP(largest, .018 * cv2.arcLength(largest, True), True)
+    if len(quad) != 4 or not cv2.isContourConvex(quad) or not .34 < cv2.contourArea(quad)/(w*h) < .96:
+        return None
+    points = quad.reshape(4, 2)
+    if np.any(points < 2) or np.any(points >= (w-2, h-2)):
+        return None
+    # Order as top left, top right, bottom right, bottom left.
+    points = points[np.argsort(points[:, 1])]
+    tl, tr = sorted(points[:2], key=lambda v: v[0])
+    bl, br = sorted(points[2:], key=lambda v: v[0])
+    ordered = np.float32([tl, tr, br, bl]) * np.float32([image.width/w, image.height/h])
+    if not cv2.isContourConvex(ordered):
+        return None
+    sides = np.linalg.norm(ordered - np.roll(ordered, -1, axis=0), axis=1)
+    width, height = int(max(sides[::2])), int(max(sides[1::2]))
+    if min(sides) < 70 or min(sides/np.roll(sides, 2)) < .45:
+        return None
+    corners = np.float32([[0, 0], [width-1, 0], [width-1, height-1], [0, height-1]])
+    matrix = cv2.getPerspectiveTransform(ordered, corners)
+    corrected = cv2.warpPerspective(np.asarray(image.convert("L")), matrix, (width, height))
+    return Image.fromarray(corrected), cv2.getPerspectiveTransform(corners, ordered)
+
+
 def project_box(box, aligned_size, source_size, transform):
     width, height = aligned_size
     x0, y0, x1, y1 = box
     corners = np.array([[(x0 * width, y0 * height), (x1 * width, y0 * height),
                          (x1 * width, y1 * height), (x0 * width, y1 * height)]], dtype=np.float64)
-    points = cv2.transform(corners, transform)[0] / source_size
+    project = cv2.perspectiveTransform if transform.shape == (3, 3) else cv2.transform
+    points = project(corners, transform)[0] / source_size
     left, top = np.clip(points.min(axis=0), 0, 1)
     right, bottom = np.clip(points.max(axis=0), 0, 1)
     return (float(left), float(top), float(right), float(bottom)), points.tolist()
@@ -315,7 +354,12 @@ def connect_tracks(tracks, points, moment):
 def video_findings(data, info, categories=OBJECT_CATEGORIES):
     if not categories:
         return []
-    with MEDIA_JOB, clip_on_disk(data) as source:
+    token = (sha256(data).digest(),json.dumps(info,sort_keys=True),frozenset(categories))
+    return POOL.once("video",token,lambda:_video_findings(data,info,categories))
+
+
+def _video_findings(data,info,categories):
+    with MEDIA_JOB, POOL.slot("video"), clip_on_disk(data) as source:
         size = max(info["width"], info["height"])
         scale = min(1.0, 800 / size)
         width = max(2, round(info["width"] * scale / 2) * 2)
@@ -424,7 +468,7 @@ def export_video(data, info, items, preserve_audio):
     masks = checked_masks(items, info["duration"])
     w, h, fps = info["width"], info["height"], info["fps"]
     rate = float(Fraction(fps))
-    with MEDIA_JOB, clip_on_disk(data) as source:
+    with MEDIA_JOB, POOL.slot("video"), clip_on_disk(data) as source:
         output = source.with_name("redacted.mp4")
         command = [
             str(FFMPEG), "-hide_banner", "-loglevel", "error", "-f", "rawvideo",

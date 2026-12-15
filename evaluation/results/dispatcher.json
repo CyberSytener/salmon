@@ -1,0 +1,62 @@
+{
+  "unique": {
+    "old": {
+      "seconds": 6.7036,
+      "cpu": 19.3906,
+      "modelCpu": 1.9062,
+      "peakMiB": 217.7,
+      "runs": [
+        6.845,
+        6.7036,
+        6.5483
+      ]
+    },
+    "new": {
+      "seconds": 6.6142,
+      "cpu": 18.9688,
+      "modelCpu": 2.0469,
+      "peakMiB": 213.8,
+      "runs": [
+        6.6142,
+        6.8139,
+        6.5727
+      ]
+    },
+    "identical": true,
+    "savingsPercent": {
+      "seconds": 1.33,
+      "cpu": 2.18,
+      "peakMiB": 1.79
+    }
+  },
+  "overlap": {
+    "old": {
+      "seconds": 12.8034,
+      "cpu": 37.5156,
+      "modelCpu": 3.6094,
+      "peakMiB": 252.8,
+      "runs": [
+        13.0733,
+        12.5792,
+        12.8034
+      ]
+    },
+    "new": {
+      "seconds": 6.6309,
+      "cpu": 19.1875,
+      "modelCpu": 2.0312,
+      "peakMiB": 249.5,
+      "runs": [
+        7.2149,
+        6.6028,
+        6.6309
+      ]
+    },
+    "identical": true,
+    "savingsPercent": {
+      "seconds": 48.21,
+      "cpu": 48.85,
+      "peakMiB": 1.31
+    }
+  }
+}

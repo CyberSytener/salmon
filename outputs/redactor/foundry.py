@@ -17,6 +17,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 import uuid
 
+import norway_graph
+
 
 NAMESPACE_SALMON = uuid.UUID("7d444840-9dc0-11d1-b245-5ffdce74fad2")
 SAFE_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,48}$")
@@ -280,14 +282,53 @@ class FoundryEngine:
         self.hub = hub_instance
         with self.hub.lock:
             init_foundry_schema(self.hub.conn)
+            norway_graph.init_schema(self.hub.conn)
+        self.upgrade_norway_records()
 
-    def log_audit(self, operation, target, *, actor="local-operator", clearance="DECLASSIFIED", details=None):
+    def upgrade_norway_records(self):
+        """Backfill only connector sources that predate structured materialization."""
+        if self.hub.vault.is_locked:
+            return
+        db = self.hub.conn
+        with self.hub.lock, db:
+            pending = db.execute("""
+                SELECT s.* FROM sources s LEFT JOIN norway_records n ON n.source_id=s.id
+                WHERE n.source_id IS NULL AND (s.name LIKE 'brreg-%.md' OR s.name LIKE 'ted-nor-%.md')
+                ORDER BY s.id
+            """).fetchall()
+            touched = set()
+            for src in pending:
+                text = self.hub.vault.decrypt_text(src["raw_text"])
+                record = norway_graph.parse_record(src["name"], text)
+                if not record:
+                    continue
+                sid = src["id"]
+                # The old free-text parser assigned the first organization to the whole tender.
+                db.execute("""DELETE FROM domain_links WHERE source_id=?
+                              AND relation IN ('PARTY_TO_CONTRACT','HAS_OBLIGATION')
+                              AND NOT EXISTS (SELECT 1 FROM domain_objects o
+                                  WHERE o.uuid IN (from_uuid, to_uuid) AND o.quality_status!='AUTO')""", (sid,))
+                build_id = db.execute(
+                    "INSERT INTO builds(build_kind,trigger_ref,status,health_json,metrics_json,created_at) "
+                    "VALUES ('NORWAY_UPGRADE',?,'SUCCEEDED','[]','{}',?)",
+                    (f"source:{sid}:{src['name']}", time.time()),
+                ).lastrowid
+                ids = norway_graph.materialize(self, src, text, record, self.hub._source_replacements(sid), build_id)
+                touched.update(ids)
+                db.execute("UPDATE builds SET metrics_json=? WHERE id=?",
+                           (json.dumps({"sourceId": sid, "objectsTouched": len(set(ids))}), build_id))
+            if touched:
+                norway_graph.retire_legacy_objects(db)
+                self._evaluate_rules_locked()
+
+    def log_audit(self, operation, target, *, actor="local-operator", clearance="DECLASSIFIED", details=None, _batch=False):
         with self.hub.lock:
             self.hub.conn.execute(
                 "INSERT INTO audit_log (ts, actor, operation, clearance, target, details_json) VALUES (?, ?, ?, ?, ?, ?)",
                 (time.time(), actor, operation, clearance, str(target), json.dumps(details or {}, ensure_ascii=False)),
             )
-            self.hub.conn.commit()
+            if not _batch:
+                self.hub.conn.commit()
 
     def _upsert_domain_object(self, object_type, business_key, title, *, status="active", amount=None,
                               currency="", ref_date=None, due_date=None, props=None, replacements=None,
@@ -304,7 +345,12 @@ class FoundryEngine:
         if existing:
             merged_props = json.loads(self.hub.vault.decrypt_text(existing["raw_props_json"]) or "{}")
             for k, v in props.items():
-                if v not in (None, "", []):
+                if k == "equityHistory":
+                    merged_props[k] = {**merged_props.get(k, {}), **v}
+                elif k == "taxIds" and "equityHistory" in props:
+                    # The old parser also attached the auditor's number to the registry subject.
+                    merged_props[k] = v
+                elif v not in (None, "", []):
                     if isinstance(v, list) and isinstance(merged_props.get(k), list):
                         merged_props[k] = sorted(set(merged_props[k]) | set(v))
                     else:
@@ -338,12 +384,18 @@ class FoundryEngine:
                 due_date = COALESCE(excluded.due_date, domain_objects.due_date),
                 raw_props_json = excluded.raw_props_json,
                 sanitized_props_json = excluded.sanitized_props_json,
+                quality_status = CASE WHEN domain_objects.quality_status='SUPERSEDED'
+                                      THEN 'AUTO' ELSE domain_objects.quality_status END,
                 build_id = excluded.build_id,
                 updated_at = excluded.updated_at
             """,
             (obj_uuid, object_type, business_key, safe_title, status, amount, currency,
              ref_date, due_date, enc_raw_json, san_json, build_id, now),
         )
+        self._record_object_source(obj_uuid, source_id, build_id)
+        return obj_uuid
+
+    def _record_object_source(self, obj_uuid, source_id, build_id):
         if source_id is not None:
             self.hub.conn.execute(
                 "INSERT OR IGNORE INTO domain_object_sources (object_uuid, source_id) VALUES (?, ?)",
@@ -353,9 +405,8 @@ class FoundryEngine:
                 self.hub.conn.execute(
                     "INSERT INTO lineage_edges (build_id, upstream_ref, downstream_ref, transform, created_at) "
                     "VALUES (?, ?, ?, 'ontology_materialize', ?)",
-                    (int(build_id), f"source:{source_id}", f"object:{obj_uuid}", now),
+                    (int(build_id), f"source:{source_id}", f"object:{obj_uuid}", time.time()),
                 )
-        return obj_uuid
 
     def _link_objects(self, from_uuid, to_uuid, relation, source_id=None):
         if not from_uuid or not to_uuid or from_uuid == to_uuid:
@@ -365,11 +416,12 @@ class FoundryEngine:
             (from_uuid, to_uuid, relation, source_id),
         )
 
-    def materialize_source(self, source_id, *, trigger="INGEST"):
+    def materialize_source(self, source_id, *, trigger="INGEST", _batch=False):
         """Run an incremental Foundry Build for an ingested source: Health Checks -> Domain Objects -> Rules."""
         t0 = time.perf_counter()
         now = time.time()
-        with self.hub.lock:
+        from contextlib import nullcontext
+        with self.hub.lock, (nullcontext() if _batch else self.hub.conn):
             src = self.hub.conn.execute("SELECT * FROM sources WHERE id = ?", (int(source_id),)).fetchone()
             if not src:
                 raise ValueError("Источник не найден для сборки Foundry.")
@@ -397,231 +449,11 @@ class FoundryEngine:
             )
             build_id = cur.lastrowid
 
-            created_uuids = []
-            # 2. Extract MDM Counterparty (Контрагент) by Tax ID (ИНН / Org.nr / VAT) or Legal Entity Name.
-            inns = RE_INN.findall(raw_text)
-            orgnrs = [re.sub(r"\s+", "", x) for x in RE_ORGNR.findall(raw_text)]
-            vats = RE_VAT.findall(raw_text)
-            tax_ids = inns + orgnrs + vats
-
-            legal_names = []
-            for m in RE_LEGAL_ORG.finditer(raw_text):
-                nm = (m.group(1) or m.group(2) or "").strip()
-                if nm and len(nm) >= 2:
-                    legal_names.append(m.group(0).strip())
-
-            # Also check structured facts for counterparty names.
-            fact_rows = self.hub.conn.execute(
-                "SELECT fact_key, fact_value FROM facts WHERE source_id = ?", (src["id"],)
-            ).fetchall()
-            for fr in fact_rows:
-                fk = fr["fact_key"].casefold()
-                if any(w in fk for w in ("контрагент", "поставщик", "заказчик", "клиент", "плательщик", "counterparty", "vendor", "customer", "kunde")):
-                    cleaned_cp = re.split(r"(?i)[,;(\s]+(?:ИНН|INN|org\.?\s*nr|VAT)\b", fr["fact_value"])[0].strip()
-                    if cleaned_cp and clean_org_key(cleaned_cp) not in {clean_org_key(x) for x in legal_names}:
-                        legal_names.append(cleaned_cp)
-
-            fin_mentions = [
-                self.hub.vault.decrypt_text(r["display_value"])
-                for r in self.hub.conn.execute(
-                    "SELECT DISTINCT e.display_value FROM entity_mentions m "
-                    "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'financial'",
-                    (src["id"],),
-                ).fetchall()
-            ]
-            contact_mentions = [
-                self.hub.vault.decrypt_text(r["display_value"])
-                for r in self.hub.conn.execute(
-                    "SELECT DISTINCT e.display_value FROM entity_mentions m "
-                    "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'contact'",
-                    (src["id"],),
-                ).fetchall()
-            ]
-
-            primary_cp_uuid = None
-            for cp_name in (legal_names or ([f"Контрагент {tax_ids[0]}"] if tax_ids else [])):
-                if tax_ids and cp_name == (legal_names[0] if legal_names else f"Контрагент {tax_ids[0]}"):
-                    cp_key = f"tax:{tax_ids[0]}"
-                else:
-                    norm_target = clean_org_key(cp_name)
-                    matched_key = None
-                    for row in self.hub.conn.execute(
-                        "SELECT business_key, title FROM domain_objects WHERE object_type = 'Counterparty'"
-                    ).fetchall():
-                        if norm_target and clean_org_key(row["title"]) == norm_target:
-                            matched_key = row["business_key"]
-                            break
-                    cp_key = matched_key or f"name:{norm_target or cp_name.casefold()}"
-                cp_uuid = self._upsert_domain_object(
-                    "Counterparty", cp_key, cp_name, status="active",
-                    props={"name": cp_name, "taxIds": tax_ids if cp_key.startswith("tax:") else [], "accounts": fin_mentions, "contacts": contact_mentions},
-                    replacements=replacements, source_id=src["id"], build_id=build_id,
-                )
-                if primary_cp_uuid is None:
-                    primary_cp_uuid = cp_uuid
-                created_uuids.append(cp_uuid)
-
-            # 3. Parse Structured Rows (XLSX / CSV / JSON tables) for bulk Contracts, Invoices, Payments.
-            row_handled = 0
-            for line in raw_text.splitlines():
-                kv = _parse_kv_row(line)
-                if len(kv) < 2:
-                    continue
-                keys_joined = " ".join(kv.keys())
-                row_cp_uuid = primary_cp_uuid
-                row_cp_name = next((v for k, v in kv.items() if any(w in k for w in ("контрагент", "поставщик", "заказчик", "vendor", "customer", "counterparty", "client"))), None)
-                row_inn = next((v for k, v in kv.items() if k in ("инн", "inn", "orgnr", "vat")), None)
-                if row_cp_name or row_inn:
-                    rk = f"tax:{re.sub(r'\\s+', '', row_inn)}" if row_inn else f"name:{clean_org_key(row_cp_name) or row_cp_name.casefold()}"
-                    row_cp_uuid = self._upsert_domain_object(
-                        "Counterparty", rk, row_cp_name or f"Контрагент {row_inn}",
-                        props={"name": row_cp_name or "", "taxIds": [row_inn] if row_inn else []},
-                        replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    created_uuids.append(row_cp_uuid)
-
-                amt_str = next((v for k, v in kv.items() if any(w in k for w in ("сумм", "amount", "total", "стоимост", "beløp"))), "")
-                cur_str = next((v for k, v in kv.items() if k in ("валюта", "currency", "valuta")), "")
-                amt_val, amt_cur = parse_money(amt_str, cur_str)
-                dt_val = norm_date(next((v for k, v in kv.items() if k in ("дата", "date", "dato")), ""))
-                due_val = norm_date(next((v for k, v in kv.items() if any(w in k for w in ("срок", "due", "forfall"))), ""))
-                st_raw = next((v for k, v in kv.items() if any(w in k for w in ("статус", "status"))), "").casefold()
-
-                inv_no = next((v for k, v in kv.items() if any(w in k for w in ("счет", "счёт", "invoice", "faktura"))), None)
-                pay_no = next((v for k, v in kv.items() if any(w in k for w in ("платеж", "платёж", "оплата", "payment"))), None)
-                con_no = next((v for k, v in kv.items() if any(w in k for w in ("договор", "контракт", "contract", "avtale"))), None)
-
-                con_uuid = None
-                if con_no and not inv_no and not pay_no:
-                    con_uuid = self._upsert_domain_object(
-                        "Contract", con_no, f"Договор №{con_no}", status="active",
-                        amount=amt_val, currency=amt_cur, ref_date=dt_val, due_date=due_val,
-                        props=kv, replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    created_uuids.append(con_uuid)
-                    if row_cp_uuid:
-                        self._link_objects(con_uuid, row_cp_uuid, "PARTY_TO_CONTRACT", src["id"])
-                    ob_uuid = self._upsert_domain_object(
-                        "Obligation", f"contract:{con_no}", f"Обязательство по договору №{con_no}",
-                        status="active", amount=amt_val, currency=amt_cur, due_date=due_val,
-                        props={"contract": con_no}, replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    self._link_objects(con_uuid, ob_uuid, "HAS_OBLIGATION", src["id"])
-                    row_handled += 1
-                elif pay_no:
-                    p_uuid = self._upsert_domain_object(
-                        "Payment", pay_no, f"Платёж №{pay_no}", status="completed",
-                        amount=amt_val, currency=amt_cur, ref_date=dt_val,
-                        props=kv, replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    created_uuids.append(p_uuid)
-                    if inv_no:
-                        target_inv = deterministic_uuid("Invoice", inv_no)
-                        inv_exists = self.hub.conn.execute("SELECT 1 FROM domain_objects WHERE uuid = ?", (target_inv,)).fetchone()
-                        if inv_exists:
-                            self._link_objects(p_uuid, target_inv, "SETTLES_INVOICE", src["id"])
-                    if row_cp_uuid:
-                        self._link_objects(p_uuid, row_cp_uuid, "PAID_BY", src["id"])
-                    row_handled += 1
-                elif inv_no:
-                    inv_status = "paid" if any(w in st_raw for w in ("оплачен", "paid", "betalt")) and "не" not in st_raw and "unpaid" not in st_raw else "unpaid"
-                    i_uuid = self._upsert_domain_object(
-                        "Invoice", inv_no, f"Счёт №{inv_no}", status=inv_status,
-                        amount=amt_val, currency=amt_cur, ref_date=dt_val, due_date=due_val,
-                        props=kv, replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    created_uuids.append(i_uuid)
-                    if row_cp_uuid:
-                        self._link_objects(i_uuid, row_cp_uuid, "BILLED_TO", src["id"])
-                    if con_no:
-                        c_uuid = self._upsert_domain_object(
-                            "Contract", con_no, f"Договор №{con_no}", status="active",
-                            props={"contract_no": con_no}, replacements=replacements, source_id=src["id"], build_id=build_id,
-                        )
-                        self._link_objects(i_uuid, c_uuid, "BILLED_UNDER", src["id"])
-                    row_handled += 1
-
-            # 4. Unstructured Prose Document Extraction (PDF / DOCX / EML / HTML / TXT).
-            if row_handled == 0 and raw_text:
-                amt_m = RE_AMOUNT.search(raw_text)
-                doc_amt, doc_cur = parse_money(amt_m.group(1), amt_m.group(2)) if amt_m else (None, "")
-                due_m = RE_DUE_DATE.search(raw_text)
-                doc_due = norm_date(due_m.group(1)) if due_m else None
-                any_d = RE_ANY_DATE.search(raw_text)
-                doc_date = norm_date(any_d.group(1)) if any_d else None
-
-                contracts_found = list(dict.fromkeys(RE_CONTRACT.findall(raw_text)))
-                invoices_found = list(dict.fromkeys(RE_INVOICE.findall(raw_text)))
-                payments_found = list(dict.fromkeys(RE_PAYMENT.findall(raw_text)))
-
-                con_uuids = []
-                for c_no in contracts_found[:5]:
-                    c_amt = doc_amt if not invoices_found and not payments_found else None
-                    c_uuid = self._upsert_domain_object(
-                        "Contract", c_no, f"Договор №{c_no}", status="active",
-                        amount=c_amt, currency=doc_cur if c_amt else "", ref_date=doc_date,
-                        props={"source": src["name"], "contractNo": c_no},
-                        replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    con_uuids.append(c_uuid)
-                    created_uuids.append(c_uuid)
-                    if primary_cp_uuid:
-                        self._link_objects(c_uuid, primary_cp_uuid, "PARTY_TO_CONTRACT", src["id"])
-                    ob_uuid = self._upsert_domain_object(
-                        "Obligation", f"contract:{c_no}", f"Обязательство по договору №{c_no}",
-                        status="active", amount=c_amt, currency=doc_cur if c_amt else "", due_date=doc_due,
-                        props={"contractNo": c_no}, replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    self._link_objects(c_uuid, ob_uuid, "HAS_OBLIGATION", src["id"])
-
-                inv_uuids = []
-                for i_no in invoices_found[:5]:
-                    i_amt = doc_amt if not payments_found else None
-                    is_paid = bool(re.search(r"(?i)\b(?:статус\s*[:—-]\s*оплачен|status\s*[:—-]\s*paid)\b", raw_text))
-                    i_uuid = self._upsert_domain_object(
-                        "Invoice", i_no, f"Счёт №{i_no}", status="paid" if is_paid else "unpaid",
-                        amount=i_amt, currency=doc_cur if i_amt else "", ref_date=doc_date, due_date=doc_due,
-                        props={"source": src["name"], "invoiceNo": i_no, "contracts": contracts_found},
-                        replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    inv_uuids.append(i_uuid)
-                    created_uuids.append(i_uuid)
-                    if primary_cp_uuid:
-                        self._link_objects(i_uuid, primary_cp_uuid, "BILLED_TO", src["id"])
-                    for c_uuid in con_uuids:
-                        self._link_objects(i_uuid, c_uuid, "BILLED_UNDER", src["id"])
-
-                for p_no in payments_found[:5]:
-                    p_uuid = self._upsert_domain_object(
-                        "Payment", p_no, f"Платёж №{p_no}", status="completed",
-                        amount=doc_amt, currency=doc_cur, ref_date=doc_date,
-                        props={"source": src["name"], "paymentNo": p_no, "invoices": invoices_found},
-                        replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    created_uuids.append(p_uuid)
-                    if primary_cp_uuid:
-                        self._link_objects(p_uuid, primary_cp_uuid, "PAID_BY", src["id"])
-                    for i_uuid in inv_uuids:
-                        self._link_objects(p_uuid, i_uuid, "SETTLES_INVOICE", src["id"])
-
-            # 5. Operational Asset Incident Detection.
-            if RE_CRITICAL.search(raw_text):
-                assets = [
-                    r["display_value"]
-                    for r in self.hub.conn.execute(
-                        "SELECT DISTINCT e.display_value FROM entity_mentions m "
-                        "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'asset'",
-                        (src["id"],),
-                    ).fetchall()
-                ]
-                for asset_code in assets[:5]:
-                    inc_uuid = self._upsert_domain_object(
-                        "Incident", f"{asset_code}:{src['id']}", f"Технический инцидент {asset_code}",
-                        status="critical", ref_date=norm_date((RE_ANY_DATE.search(raw_text) or [None, ""])[1]),
-                        props={"asset": asset_code, "source": src["name"]},
-                        replacements=replacements, source_id=src["id"], build_id=build_id,
-                    )
-                    created_uuids.append(inc_uuid)
+            record = norway_graph.parse_record(src["name"], raw_text)
+            if record:
+                created_uuids = norway_graph.materialize(self, src, raw_text, record, replacements, build_id)
+            else:
+                created_uuids = self._materialize_generic(src, raw_text, replacements, build_id)
 
             actions_triggered = self._evaluate_rules_locked(build_id=build_id)
             metrics = {
@@ -634,9 +466,238 @@ class FoundryEngine:
                 "UPDATE builds SET metrics_json = ? WHERE id = ?",
                 (json.dumps(metrics, ensure_ascii=False), build_id),
             )
-            self.hub.conn.commit()
-        self.log_audit("FOUNDRY_BUILD", f"build:{build_id}", details=metrics)
+        self.log_audit("FOUNDRY_BUILD", f"build:{build_id}", details=metrics, _batch=_batch)
         return {"buildId": build_id, "status": build_status, **metrics}
+
+    def _materialize_generic(self, src, raw_text, replacements, build_id):
+        created_uuids = []
+        # 2. Extract MDM Counterparty (Контрагент) by Tax ID (ИНН / Org.nr / VAT) or Legal Entity Name.
+        inns = RE_INN.findall(raw_text)
+        orgnrs = [re.sub(r"\s+", "", x) for x in RE_ORGNR.findall(raw_text)]
+        vats = RE_VAT.findall(raw_text)
+        tax_ids = inns + orgnrs + vats
+
+        legal_names = []
+        for m in RE_LEGAL_ORG.finditer(raw_text):
+            nm = (m.group(1) or m.group(2) or "").strip()
+            if nm and len(nm) >= 2:
+                legal_names.append(m.group(0).strip())
+
+        # Also check structured facts for counterparty names.
+        fact_rows = self.hub.conn.execute(
+            "SELECT fact_key, fact_value FROM facts WHERE source_id = ?", (src["id"],)
+        ).fetchall()
+        for fr in fact_rows:
+            fk = fr["fact_key"].casefold()
+            if any(w in fk for w in ("контрагент", "поставщик", "заказчик", "клиент", "плательщик", "counterparty", "vendor", "customer", "kunde")):
+                cleaned_cp = re.split(r"(?i)[,;(\s]+(?:ИНН|INN|org\.?\s*nr|VAT)\b", fr["fact_value"])[0].strip()
+                if cleaned_cp and clean_org_key(cleaned_cp) not in {clean_org_key(x) for x in legal_names}:
+                    legal_names.append(cleaned_cp)
+
+        fin_mentions = [
+            self.hub.vault.decrypt_text(r["display_value"])
+            for r in self.hub.conn.execute(
+                "SELECT DISTINCT e.display_value FROM entity_mentions m "
+                "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'financial'",
+                (src["id"],),
+            ).fetchall()
+        ]
+        contact_mentions = [
+            self.hub.vault.decrypt_text(r["display_value"])
+            for r in self.hub.conn.execute(
+                "SELECT DISTINCT e.display_value FROM entity_mentions m "
+                "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'contact'",
+                (src["id"],),
+            ).fetchall()
+        ]
+
+        primary_cp_uuid = None
+        for cp_name in (legal_names or ([f"Контрагент {tax_ids[0]}"] if tax_ids else [])):
+            if tax_ids and cp_name == (legal_names[0] if legal_names else f"Контрагент {tax_ids[0]}"):
+                cp_key = f"tax:{tax_ids[0]}"
+            else:
+                norm_target = clean_org_key(cp_name)
+                matched_key = None
+                for row in self.hub.conn.execute(
+                "SELECT business_key, title FROM domain_objects WHERE object_type = 'Counterparty' "
+                "AND quality_status!='SUPERSEDED'"
+                ).fetchall():
+                    if norm_target and clean_org_key(row["title"]) == norm_target:
+                        matched_key = row["business_key"]
+                        break
+                cp_key = matched_key or f"name:{norm_target or cp_name.casefold()}"
+            cp_uuid = self._upsert_domain_object(
+                "Counterparty", cp_key, cp_name, status="active",
+                props={"name": cp_name, "taxIds": tax_ids if cp_key.startswith("tax:") else [], "accounts": fin_mentions, "contacts": contact_mentions},
+                replacements=replacements, source_id=src["id"], build_id=build_id,
+            )
+            if primary_cp_uuid is None:
+                primary_cp_uuid = cp_uuid
+            created_uuids.append(cp_uuid)
+
+        # 3. Parse Structured Rows (XLSX / CSV / JSON tables) for bulk Contracts, Invoices, Payments.
+        row_handled = 0
+        for line in raw_text.splitlines():
+            kv = _parse_kv_row(line)
+            if len(kv) < 2:
+                continue
+            keys_joined = " ".join(kv.keys())
+            row_cp_uuid = primary_cp_uuid
+            row_cp_name = next((v for k, v in kv.items() if any(w in k for w in ("контрагент", "поставщик", "заказчик", "vendor", "customer", "counterparty", "client"))), None)
+            row_inn = next((v for k, v in kv.items() if k in ("инн", "inn", "orgnr", "vat")), None)
+            if row_cp_name or row_inn:
+                rk = f"tax:{re.sub(r'\\s+', '', row_inn)}" if row_inn else f"name:{clean_org_key(row_cp_name) or row_cp_name.casefold()}"
+                row_cp_uuid = self._upsert_domain_object(
+                    "Counterparty", rk, row_cp_name or f"Контрагент {row_inn}",
+                    props={"name": row_cp_name or "", "taxIds": [row_inn] if row_inn else []},
+                    replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                created_uuids.append(row_cp_uuid)
+
+            amt_str = next((v for k, v in kv.items() if any(w in k for w in ("сумм", "amount", "total", "стоимост", "beløp"))), "")
+            cur_str = next((v for k, v in kv.items() if k in ("валюта", "currency", "valuta")), "")
+            amt_val, amt_cur = parse_money(amt_str, cur_str)
+            dt_val = norm_date(next((v for k, v in kv.items() if k in ("дата", "date", "dato")), ""))
+            due_val = norm_date(next((v for k, v in kv.items() if any(w in k for w in ("срок", "due", "forfall"))), ""))
+            st_raw = next((v for k, v in kv.items() if any(w in k for w in ("статус", "status"))), "").casefold()
+
+            inv_no = next((v for k, v in kv.items() if any(w in k for w in ("счет", "счёт", "invoice", "faktura"))), None)
+            pay_no = next((v for k, v in kv.items() if any(w in k for w in ("платеж", "платёж", "оплата", "payment"))), None)
+            con_no = next((v for k, v in kv.items() if any(w in k for w in ("договор", "контракт", "contract", "avtale"))), None)
+
+            con_uuid = None
+            if con_no and not inv_no and not pay_no:
+                con_uuid = self._upsert_domain_object(
+                    "Contract", con_no, f"Договор №{con_no}", status="active",
+                    amount=amt_val, currency=amt_cur, ref_date=dt_val, due_date=due_val,
+                    props=kv, replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                created_uuids.append(con_uuid)
+                if row_cp_uuid:
+                    self._link_objects(con_uuid, row_cp_uuid, "PARTY_TO_CONTRACT", src["id"])
+                ob_uuid = self._upsert_domain_object(
+                    "Obligation", f"contract:{con_no}", f"Обязательство по договору №{con_no}",
+                    status="active", amount=amt_val, currency=amt_cur, due_date=due_val,
+                    props={"contract": con_no}, replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                self._link_objects(con_uuid, ob_uuid, "HAS_OBLIGATION", src["id"])
+                row_handled += 1
+            elif pay_no:
+                p_uuid = self._upsert_domain_object(
+                    "Payment", pay_no, f"Платёж №{pay_no}", status="completed",
+                    amount=amt_val, currency=amt_cur, ref_date=dt_val,
+                    props=kv, replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                created_uuids.append(p_uuid)
+                if inv_no:
+                    target_inv = deterministic_uuid("Invoice", inv_no)
+                    inv_exists = self.hub.conn.execute("SELECT 1 FROM domain_objects WHERE uuid = ?", (target_inv,)).fetchone()
+                    if inv_exists:
+                        self._link_objects(p_uuid, target_inv, "SETTLES_INVOICE", src["id"])
+                if row_cp_uuid:
+                    self._link_objects(p_uuid, row_cp_uuid, "PAID_BY", src["id"])
+                row_handled += 1
+            elif inv_no:
+                inv_status = "paid" if any(w in st_raw for w in ("оплачен", "paid", "betalt")) and "не" not in st_raw and "unpaid" not in st_raw else "unpaid"
+                i_uuid = self._upsert_domain_object(
+                    "Invoice", inv_no, f"Счёт №{inv_no}", status=inv_status,
+                    amount=amt_val, currency=amt_cur, ref_date=dt_val, due_date=due_val,
+                    props=kv, replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                created_uuids.append(i_uuid)
+                if row_cp_uuid:
+                    self._link_objects(i_uuid, row_cp_uuid, "BILLED_TO", src["id"])
+                if con_no:
+                    c_uuid = self._upsert_domain_object(
+                        "Contract", con_no, f"Договор №{con_no}", status="active",
+                        props={"contract_no": con_no}, replacements=replacements, source_id=src["id"], build_id=build_id,
+                    )
+                    self._link_objects(i_uuid, c_uuid, "BILLED_UNDER", src["id"])
+                row_handled += 1
+
+        # 4. Unstructured Prose Document Extraction (PDF / DOCX / EML / HTML / TXT).
+        if row_handled == 0 and raw_text:
+            amt_m = RE_AMOUNT.search(raw_text)
+            doc_amt, doc_cur = parse_money(amt_m.group(1), amt_m.group(2)) if amt_m else (None, "")
+            due_m = RE_DUE_DATE.search(raw_text)
+            doc_due = norm_date(due_m.group(1)) if due_m else None
+            any_d = RE_ANY_DATE.search(raw_text)
+            doc_date = norm_date(any_d.group(1)) if any_d else None
+
+            contracts_found = list(dict.fromkeys(RE_CONTRACT.findall(raw_text)))
+            invoices_found = list(dict.fromkeys(RE_INVOICE.findall(raw_text)))
+            payments_found = list(dict.fromkeys(RE_PAYMENT.findall(raw_text)))
+
+            con_uuids = []
+            for c_no in contracts_found[:5]:
+                c_amt = doc_amt if not invoices_found and not payments_found else None
+                c_uuid = self._upsert_domain_object(
+                    "Contract", c_no, f"Договор №{c_no}", status="active",
+                    amount=c_amt, currency=doc_cur if c_amt else "", ref_date=doc_date,
+                    props={"source": src["name"], "contractNo": c_no},
+                    replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                con_uuids.append(c_uuid)
+                created_uuids.append(c_uuid)
+                if primary_cp_uuid:
+                    self._link_objects(c_uuid, primary_cp_uuid, "PARTY_TO_CONTRACT", src["id"])
+                ob_uuid = self._upsert_domain_object(
+                    "Obligation", f"contract:{c_no}", f"Обязательство по договору №{c_no}",
+                    status="active", amount=c_amt, currency=doc_cur if c_amt else "", due_date=doc_due,
+                    props={"contractNo": c_no}, replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                self._link_objects(c_uuid, ob_uuid, "HAS_OBLIGATION", src["id"])
+
+            inv_uuids = []
+            for i_no in invoices_found[:5]:
+                i_amt = doc_amt if not payments_found else None
+                is_paid = bool(re.search(r"(?i)\b(?:статус\s*[:—-]\s*оплачен|status\s*[:—-]\s*paid)\b", raw_text))
+                i_uuid = self._upsert_domain_object(
+                    "Invoice", i_no, f"Счёт №{i_no}", status="paid" if is_paid else "unpaid",
+                    amount=i_amt, currency=doc_cur if i_amt else "", ref_date=doc_date, due_date=doc_due,
+                    props={"source": src["name"], "invoiceNo": i_no, "contracts": contracts_found},
+                    replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                inv_uuids.append(i_uuid)
+                created_uuids.append(i_uuid)
+                if primary_cp_uuid:
+                    self._link_objects(i_uuid, primary_cp_uuid, "BILLED_TO", src["id"])
+                for c_uuid in con_uuids:
+                    self._link_objects(i_uuid, c_uuid, "BILLED_UNDER", src["id"])
+
+            for p_no in payments_found[:5]:
+                p_uuid = self._upsert_domain_object(
+                    "Payment", p_no, f"Платёж №{p_no}", status="completed",
+                    amount=doc_amt, currency=doc_cur, ref_date=doc_date,
+                    props={"source": src["name"], "paymentNo": p_no, "invoices": invoices_found},
+                    replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                created_uuids.append(p_uuid)
+                if primary_cp_uuid:
+                    self._link_objects(p_uuid, primary_cp_uuid, "PAID_BY", src["id"])
+                for i_uuid in inv_uuids:
+                    self._link_objects(p_uuid, i_uuid, "SETTLES_INVOICE", src["id"])
+
+        # 5. Operational Asset Incident Detection.
+        if RE_CRITICAL.search(raw_text):
+            assets = [
+                r["display_value"]
+                for r in self.hub.conn.execute(
+                    "SELECT DISTINCT e.display_value FROM entity_mentions m "
+                    "JOIN canonical_entities e ON e.id = m.entity_id WHERE m.source_id = ? AND e.kind = 'asset'",
+                    (src["id"],),
+                ).fetchall()
+            ]
+            for asset_code in assets[:5]:
+                inc_uuid = self._upsert_domain_object(
+                    "Incident", f"{asset_code}:{src['id']}", f"Технический инцидент {asset_code}",
+                    status="critical", ref_date=norm_date((RE_ANY_DATE.search(raw_text) or [None, ""])[1]),
+                    props={"asset": asset_code, "source": src["name"]},
+                    replacements=replacements, source_id=src["id"], build_id=build_id,
+                )
+                created_uuids.append(inc_uuid)
+
+        return created_uuids
 
     def _upsert_action_on_conn(self, conn, action_key, action_type, severity, target_uuid,
                                raw_title, san_title, payload, build_id=None):
@@ -780,14 +841,27 @@ class FoundryEngine:
 
         # Rule 4: MDM Counterparty Fuzzy Deduplication Candidates.
         cps = db.execute(
-            "SELECT uuid, business_key, title FROM domain_objects WHERE object_type = 'Counterparty' ORDER BY updated_at ASC"
+            "SELECT uuid, business_key, title, build_id FROM domain_objects WHERE object_type = 'Counterparty' "
+            "AND quality_status!='SUPERSEDED' ORDER BY updated_at ASC"
         ).fetchall()
-        for i in range(len(cps)):
-            k1 = clean_org_key(cps[i]["title"])
+        registry_ids = {r[0] for r in db.execute(
+            "SELECT object_uuid FROM norway_records UNION SELECT to_uuid FROM norway_link_history")}
+        keys = [clean_org_key(cp["title"]) for cp in cps]
+        for i, cp in enumerate(cps):
+            if cp["uuid"] in registry_ids or (build_id and cp["build_id"] != build_id):
+                continue
+            k1 = keys[i]
             if len(k1) < 3:
                 continue
-            for j in range(i + 1, len(cps)):
-                k2 = clean_org_key(cps[j]["title"])
+            for j, other in enumerate(cps):
+                if j <= i and (not build_id or other["build_id"] == build_id):
+                    continue
+                # The generic merge deletes the secondary UUID, which would orphan registry history.
+                if cp["uuid"] in registry_ids or other["uuid"] in registry_ids:
+                    continue
+                if cp["business_key"].startswith("tax:") and other["business_key"].startswith("tax:"):
+                    continue
+                k2 = keys[j]
                 if len(k2) < 3:
                     continue
                 ratio = SequenceMatcher(None, k1, k2).ratio()
@@ -805,18 +879,35 @@ class FoundryEngine:
         custom = db.execute("SELECT * FROM custom_rules WHERE enabled = 1").fetchall()
         for rule in custom:
             try:
-                hits = db.execute(f"SELECT * FROM ({rule['sql_query']}) LIMIT 100").fetchall()
+                if rule["sql_query"] == norway_graph.RULE_SQL:
+                    hits = db.execute(norway_graph.RULE_SQL).fetchall()
+                    db.execute(
+                        "UPDATE ontology_actions SET status='DISMISSED' WHERE status='OPEN' "
+                        "AND action_key LIKE ? AND target_uuid NOT IN (SELECT uuid FROM ("
+                        + norway_graph.RULE_SQL + "))", (f"custom:{rule['id']}:%",))
+                else:
+                    hits = db.execute(f"SELECT * FROM ({rule['sql_query']}) LIMIT 100").fetchall()
             except sqlite3.Error:
                 continue
             for idx, h in enumerate(hits):
                 if len(h) < 2:
                     continue
                 t_ref, raw_msg = str(h[0] or idx), str(h[1] or rule["name"])
+                payload = {"rule": rule["name"], "target": t_ref}
+                action_key = f"custom:{rule['id']}:{t_ref}"
+                if rule["sql_query"] == norway_graph.RULE_SQL:
+                    payload.update(sourceId=h["source_id"], year=h["year"])
+                    existing = db.execute("SELECT payload_json, status FROM ontology_actions WHERE action_key=?",
+                                          (action_key,)).fetchone()
+                    if existing and json.loads(existing["payload_json"]) == payload:
+                        continue
+                    if existing and existing["status"] == "DISMISSED":
+                        db.execute("UPDATE ontology_actions SET status='OPEN', executed_at=NULL, executed_by=NULL "
+                                   "WHERE action_key=? AND executed_at IS NULL", (action_key,))
                 self._upsert_action_on_conn(
-                    db, f"custom:{rule['id']}:{t_ref}", rule["action_type"], rule["severity"],
+                    db, action_key, rule["action_type"], rule["severity"],
                     t_ref if len(t_ref) == 36 else None,
-                    raw_msg, apply_pseudonyms(raw_msg, all_sensitive),
-                    {"rule": rule["name"], "target": t_ref}, build_id=build_id,
+                    raw_msg, apply_pseudonyms(raw_msg, all_sensitive), payload, build_id=build_id,
                 )
 
         return db.execute(
@@ -825,9 +916,9 @@ class FoundryEngine:
 
     def list_domain_objects(self, *, object_type=None, sanitized=True, limit=100):
         params = []
-        where = ""
+        where = "WHERE o.quality_status!='SUPERSEDED'"
         if object_type:
-            where = "WHERE o.object_type = ?"
+            where += " AND o.object_type = ?"
             params.append(object_type)
         params.append(max(1, min(500, int(limit))))
         props_col = "sanitized_props_json" if sanitized else "raw_props_json"
@@ -848,9 +939,11 @@ class FoundryEngine:
             for r in rows:
                 links = self.hub.conn.execute(
                     """
-                    SELECT l.relation, d.uuid, d.object_type, d.title, d.status
+                    SELECT l.relation, d.uuid, d.object_type, d.title, d.status, l.source_id AS sourceId,
+                           s.name AS sourceName, l.from_uuid AS fromUuid
                     FROM domain_links l
                     JOIN domain_objects d ON d.uuid = CASE WHEN l.from_uuid = ? THEN l.to_uuid ELSE l.from_uuid END
+                    LEFT JOIN sources s ON s.id = l.source_id
                     WHERE l.from_uuid = ? OR l.to_uuid = ?
                     """,
                     (r["uuid"], r["uuid"], r["uuid"]),
@@ -874,6 +967,22 @@ class FoundryEngine:
                     "links": [dict(lnk) for lnk in links],
                 })
             return out
+
+    def norway_history(self, object_uuid):
+        with self.hub.lock:
+            rows = self.hub.conn.execute("""
+                SELECT h.relation, h.from_uuid AS fromUuid, o.title, s.name AS sourceName,
+                       s.id AS sourceId, s.ingested_at AS ingestedAt,
+                       n.source_id = (SELECT MAX(r.source_id) FROM norway_records r
+                                      WHERE r.public_id=n.public_id) AS current
+                FROM norway_link_history h
+                JOIN norway_records n ON h.source_id=n.source_id
+                JOIN sources s ON s.id=n.source_id
+                JOIN domain_objects o ON o.uuid=CASE WHEN h.from_uuid=? THEN h.to_uuid ELSE h.from_uuid END
+                WHERE h.from_uuid=? OR h.to_uuid=?
+                ORDER BY s.id DESC, h.relation, o.title
+            """, (object_uuid, object_uuid, object_uuid)).fetchall()
+            return [dict(row) for row in rows]
 
     def list_actions(self, *, status="OPEN", sanitized=True, limit=100):
         title_col = "sanitized_title" if sanitized else "raw_title"
@@ -925,6 +1034,11 @@ class FoundryEngine:
             if decision == "EXECUTED" and act["action_type"] == "RESOLVE_MDM_DUPLICATE":
                 p_uuid, s_uuid = payload.get("primaryUuid"), payload.get("secondaryUuid")
                 if p_uuid and s_uuid and p_uuid != s_uuid:
+                    if self.hub.conn.execute(
+                        "SELECT 1 FROM norway_records WHERE object_uuid=? UNION ALL "
+                        "SELECT 1 FROM norway_link_history WHERE to_uuid=? LIMIT 1", (s_uuid, s_uuid)
+                    ).fetchone():
+                        raise ValueError("Нельзя удалить участника из истории реестра при слиянии.")
                     self.hub.conn.execute(
                         "UPDATE OR IGNORE domain_links SET from_uuid = ? WHERE from_uuid = ?", (p_uuid, s_uuid)
                     )
@@ -1065,7 +1179,7 @@ class FoundryEngine:
             obj_counts = {
                 r["object_type"]: r["n"]
                 for r in self.hub.conn.execute(
-                    "SELECT object_type, COUNT(*) AS n FROM domain_objects GROUP BY object_type"
+                "SELECT object_type, COUNT(*) AS n FROM domain_objects WHERE quality_status!='SUPERSEDED' GROUP BY object_type"
                 ).fetchall()
             }
             unpaid_row = self.hub.conn.execute(
@@ -1279,7 +1393,7 @@ class FoundryEngine:
             "domain_objects": (
                 "SELECT uuid, object_type, business_key, title, status, amount, currency, ref_date, due_date, "
                 + ("sanitized_props_json" if sanitized else "raw_props_json") + " AS properties, quality_status "
-                "FROM domain_objects ORDER BY object_type, updated_at DESC"
+                "FROM domain_objects WHERE quality_status!='SUPERSEDED' ORDER BY object_type, updated_at DESC"
             ),
             "contracts": "SELECT uuid, business_key AS contract_no, title, status, amount, currency, ref_date, due_date, quality_status FROM domain_objects WHERE object_type = 'Contract'",
             "invoices": "SELECT uuid, business_key AS invoice_no, title, status, amount, currency, ref_date, due_date, quality_status FROM domain_objects WHERE object_type = 'Invoice'",
@@ -1287,7 +1401,7 @@ class FoundryEngine:
             "counterparties": (
                 "SELECT uuid, business_key, title, status, "
                 + ("sanitized_props_json" if sanitized else "raw_props_json") + " AS properties "
-                "FROM domain_objects WHERE object_type = 'Counterparty'"
+                "FROM domain_objects WHERE object_type = 'Counterparty' AND quality_status!='SUPERSEDED'"
             ),
             "actions": (
                 "SELECT id, action_type, severity, status, target_uuid, "
@@ -1662,7 +1776,7 @@ class FoundryEngine:
         """Compute exact SQL aggregates over Domain Objects and Actions so AIP never hallucinates totals."""
         res = self.execute_readonly_sql(
             "SELECT object_type, status, COUNT(*) AS cnt, COALESCE(ROUND(SUM(amount), 2), 0) AS total_amount, currency "
-            "FROM domain_objects GROUP BY object_type, status, currency ORDER BY object_type, cnt DESC",
+            "FROM domain_objects WHERE quality_status!='SUPERSEDED' GROUP BY object_type, status, currency ORDER BY object_type, cnt DESC",
             sanitized=sanitized, limit=50,
         )
         if not res["rows"]:

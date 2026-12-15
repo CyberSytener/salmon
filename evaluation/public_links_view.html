@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salmon · Закупки Норвегии</title><style>__STYLE__
+td:first-child{width:42%;font-weight:400}td{width:29%;vertical-align:top;overflow-wrap:anywhere}
+td a{font-weight:600}td small{margin-top:6px}h1{margin-bottom:12px}
+header p{color:#c4d9df;margin-bottom:0}a.download{font-size:14px}
+</style>
+<header><main><strong>SALMON</strong>　 /　 Норвегия　 /　 TED × BRREG
+<h1>Заказчики и победители закупок</h1>
+<div id="stats"></div><p>Снимок от 13 декабря 2026 · Показаны связи по регистрационному номеру. Прогнозы ИИ доступны отдельно.</p>
+</main></header>
+<main><nav><input type="search" id="q" aria-label="Поиск" placeholder="Название, Org.nr или номер TED">
+<select id="mode" aria-label="Статус связи"><option value="all">Все публикации</option><option value="both">Обе стороны</option>
+<option value="one">Одна сторона</option><option value="none">Без связи</option></select>
+<button id="clear">Сбросить</button><a class="download" href="notices.csv" download>Закупки CSV ↓</a>
+<a class="download" href="decisions.csv" download>Прогнозы ИИ CSV ↓</a></nav>
+<section><b id="count" aria-live="polite"></b><div><button id="prev">← Назад</button> <button id="next">Далее →</button></div></section>
+<article><table><thead><tr><th>Публикация TED</th><th>Заказчик</th><th>Победитель</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p>Отсутствие связи означает, что пару не удалось подтвердить однозначно. Возможны несколько участников или отсутствующий номер. Официальные источники открываются через интернет.</p></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('ru-RU');
+el("stats").textContent=fmt(data.length)+" публикация · "+fmt(data.filter(r=>r.buyer&&r.winner).length)+" с обеими сторонами";
+let start=0, list=data;
+function link(c,url,text){
+ const a=document.createElement("a");a.textContent=text;a.href=url;a.target="_blank";a.rel="noreferrer";c.append(a);
+}
+function render(){
+ el("count").textContent=list.length?(start+1)+"–"+Math.min(start+25,list.length)+" из "+fmt(list.length):"Нет совпадений";
+ el("prev").disabled=!start;el("next").disabled=start+25>=list.length;
+ el("rows").replaceChildren();
+ for(const r of list.slice(start,start+25)){
+  const tr=el("rows").insertRow(), first=tr.insertCell();
+  link(first,"https://ted.europa.eu/en/notice/-/detail/"+r.id,r.date+" · TED "+r.id+" ↗");
+  first.append(r.title);
+  for(const party of [r.buyer,r.winner]){
+   const cell=tr.insertCell();if(!party){cell.textContent="Не подтверждено";continue;}
+   const [id,name,official,type]=party;
+   cell.append(official);link(cell,"https://data.brreg.no/enhetsregisteret/api/"+type+"/"+id,"Org.nr "+id+" ↗");
+   if(name.toUpperCase()!==official.toUpperCase()){const note=document.createElement("small");note.textContent="В TED — "+name;cell.append(note)}
+   const b=document.createElement("button");b.textContent="Все публикации";b.onclick=()=>{el("q").value=id;el("mode").value="all";filter()};cell.append(b);
+  }
+ }
+}
+function filter(){
+ const terms=el("q").value.trim().toLowerCase().split(/\s+/),m=el("mode").value;
+ list=data.filter(r=>(m==="all"||m===(r.buyer&&r.winner?"both":r.buyer||r.winner?"one":"none"))&&
+ terms.every(t=>/^[0-9]+-[0-9]{4}$/.test(t) ? r.id===t :
+  /^[0-9]{9}$/.test(t) ? r.buyer?.[0]===t||r.winner?.[0]===t :
+  [r.id,r.title,r.date,...(r.buyer||[]),...(r.winner||[])].join(" ").toLowerCase().includes(t)));
+ start=0;render();
+}
+el("q").oninput=el("mode").onchange=filter;
+el("clear").onclick=()=>{el("q").value="";el("mode").value="all";filter()};
+el("next").onclick=()=>{start+=25;render()};el("prev").onclick=()=>{start-=25;render()};render();
+</script></html>

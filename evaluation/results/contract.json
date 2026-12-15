@@ -1,0 +1,146 @@
+{
+  "median": {
+    "previous": {
+      "records": 500,
+      "insertSec": 4.87023,
+      "replaySec": 0.37921,
+      "listMs": 361.61,
+      "readMs": 0.61,
+      "searchMs": 0.32,
+      "dbBytes": 12251136
+    },
+    "current": {
+      "records": 500,
+      "insertSec": 3.95395,
+      "replaySec": 0.02733,
+      "listMs": 0.84,
+      "readMs": 0.06,
+      "searchMs": 0.32,
+      "contextMs": 0.37,
+      "dbBytes": 11431936
+    }
+  },
+  "runs": {
+    "previous": [
+      {
+        "records": 500,
+        "insertSec": 4.90035,
+        "replaySec": 0.4064,
+        "listMs": 361.61,
+        "readMs": 0.61,
+        "searchMs": 0.32,
+        "counts": {
+          "sources": 500,
+          "chunks": 1027,
+          "facts": 19377,
+          "entity_mentions": 120,
+          "timeline_events": 3814,
+          "builds": 500,
+          "audit_log": 500
+        },
+        "searchDigest": "1c4052c1ea1e2ead89ffb2aae55f970f3c990dbf569a70a0b0839fc8ed341e77",
+        "dbBytes": 12251136
+      },
+      {
+        "records": 500,
+        "insertSec": 4.87023,
+        "replaySec": 0.37921,
+        "listMs": 362.04,
+        "readMs": 0.61,
+        "searchMs": 0.32,
+        "counts": {
+          "sources": 500,
+          "chunks": 1027,
+          "facts": 19377,
+          "entity_mentions": 120,
+          "timeline_events": 3814,
+          "builds": 500,
+          "audit_log": 500
+        },
+        "searchDigest": "1c4052c1ea1e2ead89ffb2aae55f970f3c990dbf569a70a0b0839fc8ed341e77",
+        "dbBytes": 12251136
+      },
+      {
+        "records": 500,
+        "insertSec": 4.86121,
+        "replaySec": 0.37897,
+        "listMs": 361.07,
+        "readMs": 0.62,
+        "searchMs": 0.32,
+        "counts": {
+          "sources": 500,
+          "chunks": 1027,
+          "facts": 19377,
+          "entity_mentions": 120,
+          "timeline_events": 3814,
+          "builds": 500,
+          "audit_log": 500
+        },
+        "searchDigest": "1c4052c1ea1e2ead89ffb2aae55f970f3c990dbf569a70a0b0839fc8ed341e77",
+        "dbBytes": 12251136
+      }
+    ],
+    "current": [
+      {
+        "records": 500,
+        "insertSec": 3.95767,
+        "replaySec": 0.02752,
+        "listMs": 0.84,
+        "readMs": 0.06,
+        "searchMs": 0.32,
+        "contextMs": 0.37,
+        "counts": {
+          "sources": 500,
+          "chunks": 1027,
+          "facts": 19377,
+          "entity_mentions": 120,
+          "timeline_events": 3814,
+          "builds": 500,
+          "audit_log": 500
+        },
+        "searchDigest": "1c4052c1ea1e2ead89ffb2aae55f970f3c990dbf569a70a0b0839fc8ed341e77",
+        "dbBytes": 11436032
+      },
+      {
+        "records": 500,
+        "insertSec": 3.95395,
+        "replaySec": 0.02733,
+        "listMs": 0.85,
+        "readMs": 0.07,
+        "searchMs": 0.33,
+        "contextMs": 0.38,
+        "counts": {
+          "sources": 500,
+          "chunks": 1027,
+          "facts": 19377,
+          "entity_mentions": 120,
+          "timeline_events": 3814,
+          "builds": 500,
+          "audit_log": 500
+        },
+        "searchDigest": "1c4052c1ea1e2ead89ffb2aae55f970f3c990dbf569a70a0b0839fc8ed341e77",
+        "dbBytes": 11431936
+      },
+      {
+        "records": 500,
+        "insertSec": 3.94854,
+        "replaySec": 0.02724,
+        "listMs": 0.84,
+        "readMs": 0.06,
+        "searchMs": 0.32,
+        "contextMs": 0.37,
+        "counts": {
+          "sources": 500,
+          "chunks": 1027,
+          "facts": 19377,
+          "entity_mentions": 120,
+          "timeline_events": 3814,
+          "builds": 500,
+          "audit_log": 500
+        },
+        "searchDigest": "1c4052c1ea1e2ead89ffb2aae55f970f3c990dbf569a70a0b0839fc8ed341e77",
+        "dbBytes": 11431936
+      }
+    ]
+  }
+}

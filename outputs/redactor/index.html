@@ -104,6 +104,11 @@
     dialog p{margin:10px 0 18px;line-height:1.5}
     .dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
     .profile-group{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+    #moduleRows>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+    #moduleRows select,#moduleRows input[type=text],#scanEngine{min-width:0;width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;background:white;color:inherit}
+    #moduleRows select:first-of-type{grid-column:1/3}
+    #moduleRows button,#moduleTools button{font-size:.82rem;padding:6px}
+    #moduleTools{display:flex;flex-wrap:wrap;gap:6px}
     .profile-group legend{padding:0 5px;color:var(--muted);font-size:.84rem;font-weight:600}
     .profile-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
     .profile-options label{display:flex;align-items:flex-start;gap:8px;font-size:.88rem}
@@ -235,6 +240,33 @@
             <progress id="scanProgress" aria-label="Ход поиска"></progress>
             <ul id="issues" class="issues" aria-label="Участки для ручной проверки" hidden></ul>
             <button class="fill" id="rescan" hidden>Повторить поиск на этих участках</button>
+            <div id="learnTools" hidden>
+              <label class="show-values"><input type="checkbox" id="autoLearn"> Учиться на новых масках кодов</label>
+              <button class="fill" id="learnMask" disabled>Создать модуль по маске</button>
+              <button class="fill" id="rejectModule" hidden>Отключить ошибочный шаблон</button>
+              <details id="pdfTeach">
+                <summary style="cursor:pointer;margin:10px 0">Шаблон всего PDF</summary>
+                <p class="status">Обведите значения на страницах образца. Для столбца отметьте первые две ячейки одинакового формата. Ручное подключение сразу активирует шаблон без независимой проверки.</p>
+                <label>Категория выбранной ручной маски
+                  <select id="manualCategory" style="width:100%;padding:6px;margin-bottom:8px"></select>
+                </label>
+                <button class="fill" id="teachLayout">Подключить вручную</button>
+              </details>
+              <button id="reviewLayout" class="fill" hidden>Подтвердить разметку страницы</button>
+              <p id="learnStatus" class="status" role="status"></p>
+            </div>
+            <div id="inkTools" hidden>
+              <div class="range-controls" style="margin-top:12px">
+                <button id="readPage">Распознать почерк</button>
+                <button id="readFields" title="Скрыть значения справа от печатных подписей на этой странице">Скрыть поля бланка</button>
+              </div>
+              <div class="range-controls">
+                <button id="readWord">Выделить слово</button>
+                <button id="readLine">Выделить строку</button>
+              </div>
+              <p id="inkStatus" class="status" role="status"></p>
+              <button id="reviewFields" hidden>Проверить поля для графа</button>
+            </div>
           </section>
           <div class="panel-head">
             <div class="panel-title">
@@ -250,6 +282,16 @@
         </aside>
       </div>
     </section>
+    <dialog id="fieldDialog" aria-labelledby="fieldTitle">
+      <h2 id="fieldTitle">Поля для графа</h2>
+      <p>Сверьте значения с оригиналом. Отметьте только проверенные. Сохранение заменит предыдущий набор полей этой страницы в локальной базе. Маски на документе останутся без изменений.</p>
+      <div id="fieldRows"></div>
+      <p id="fieldError" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="cancelFields">Отмена</button>
+        <button id="saveFields" class="primary">Сохранить отмеченные</button>
+      </div>
+    </dialog>
     <dialog id="profileDialog" aria-labelledby="profileTitle">
       <h2 id="profileTitle">Передача подрядчику</h2>
       <p>Выберите, какие данные искать автоматически.</p>
@@ -271,6 +313,45 @@
           <label><input type="checkbox" value="face"> Лица</label>
           <label><input type="checkbox" value="plate"> Автомобильные номера</label>
         </div>
+      </fieldset>
+      <fieldset class="profile-group">
+        <legend>Обработка текста</legend>
+        <select id="scanEngine" aria-label="Обработка текста">
+          <option value="auto">Правила, модули и локальная LLM</option>
+          <option value="local">Только правила и модули</option>
+        </select>
+        <details id="modulePanel">
+          <summary style="margin:10px 0;cursor:pointer">Модули документов <span id="moduleCount"></span></summary>
+          <p class="profile-note">Укажите подпись поля без двоеточия. Поиск выделит значение справа, если включена его категория.</p>
+          <div id="moduleRows"></div>
+          <div id="moduleTools">
+            <button id="addModule">Добавить поле</button>
+            <button id="importModules">Импорт JSON</button>
+            <button id="exportModules">Экспорт JSON</button>
+            <input type="file" accept=".json" hidden id="moduleFile">
+          </div>
+        </details>
+        <details id="layoutPanel">
+          <summary style="cursor:pointer;margin:10px 0">Шаблоны PDF <span id="layoutCount"></span></summary>
+          <p class="profile-note">После проверки снимите лишние маски, поправьте границы и подтвердите страницу. Новый шаблон из исправлений подключится после двух точных совпадений с вашей разметкой в других PDF. До этого прежняя версия остаётся активной.</p>
+          <div id="layoutList"></div>
+          <p class="profile-note">Номера, имена, адреса, даты, суммы, коды клиентов и IBAN. Загрузите ZIP с PDF и index.json из реестра. Для каждого поля нужны минимум 3 образца, 3 независимых проверки и 2 проверки на других формах. В профиль попадут только проверенные модули. Даты относятся к категории «Другие чувствительные данные», суммы и IBAN — к категории «Реквизиты и карты».</p>
+          <button type="button" id="discoverLayouts">Проверить новые формы</button>
+          <input hidden id="discoveryFile" type="file" accept=".zip">
+          <label><input type="checkbox" id="useOrgHistory"> Учитывать историю организаций при сравнении</label>
+          <label><input type="checkbox" id="trackOrgDocs"> Сохранить имена и поля несвязанных PDF для повторной проверки</label>
+          <button type="button" id="linkLayouts">Сравнить документы</button>
+          <input hidden id="linkFiles" type="file" accept=".pdf" multiple>
+          <p class="profile-note">Сравниваются первые страницы 2–40 PDF по включённым полям. Совпадения требуют проверки. Файлы остаются раздельными.</p>
+          <div id="linkReport" style="max-height:180px;overflow:auto" class="profile-note" role="status"></div>
+          <div id="discoveryReport" class="profile-note" role="status"></div>
+          <label><input id="fastLayout" type="checkbox"> Пропускать LLM на совпавших страницах</label>
+          <p class="profile-note">В быстром режиме новые данные вне шаблона могут остаться видимыми. На остальных страницах действует выбранный режим поиска.</p>
+          <button id="loadLayouts">Импорт шаблонов</button>
+          <button id="saveLayouts">Экспорт</button>
+          <input hidden id="layoutFile" type="file" accept=".json">
+        </details>
+        <div id="moduleMessage" role="status"></div>
       </fieldset>
       <p class="profile-note">Ручные маски доступны при любом наборе категорий.</p>
       <div class="dialog-actions">
@@ -328,6 +409,37 @@
             <strong style="color:#93c5fd">Web / URL Инжест</strong>
             <input type="text" id="hubUrlInput" placeholder="https://example.org/doc.html">
             <button id="hubAddUrl">Загрузить по URL</button>
+          </div>
+          <div class="hub-conn">
+            <strong>История организаций</strong>
+            <select id="orgKey" aria-label="Поле поиска организации">
+              <option value="name">Название, включая прежнее</option>
+              <option value="org">Номер организации</option>
+              <option value="address">Улица и дом</option>
+              <option value="client">Код клиента</option>
+              <option value="lei">LEI</option>
+              <option value="iban">IBAN</option>
+            </select>
+            <input id="orgQuery" autocomplete="off" placeholder="Точное значение">
+            <input id="orgAddress" autocomplete="off" placeholder="Адрес для уточнения имени">
+            <label>Искать на дату <input type="date" id="orgDay"></label>
+            <label><input id="orgTrack" type="checkbox" checked> Повторять поиск при изменениях в истории</label>
+            <button id="orgLookup">Показать историю</button>
+            <button id="orgImport">Добавить подтверждённые записи</button>
+            <input id="orgFile" type="file" accept=".json" hidden>
+            <div id="orgResult" role="status" style="overflow-wrap:anywhere"></div>
+            <details id="syncPanel">
+              <summary>Обновления и очередь сверки</summary>
+              <p>При открытом Salmon каждые 15 минут проверяются лента BRREG и очередные 50 LEI в GLEIF. В реестры отправляются только публичные номера организаций и LEI.</p>
+              <button type="button" id="syncToggle" disabled>Автопроверка</button>
+              <button type="button" id="syncNow">Проверить сейчас</button>
+              <p>Точечный поиск работает отдельно от общей синхронизации. Salmon проверяет только подходящие публичные номера. Адреса и имена остаются на устройстве. Salmon выбирает источник по числу ожидаемых точных совпадений на кБ. При оценке ниже 0,06 поиск останавливается.</p>
+              <button type="button" id="targetToggle" disabled>Автопоиск по очереди</button>
+              <button type="button" id="targetNow">Запросить недостающие сведения</button>
+              <button type="button" id="syncRefresh">Показать очередь</button>
+              <div id="syncState" role="status"></div>
+              <div id="syncList" style="overflow-wrap:anywhere"></div>
+            </details>
           </div>
           <div class="hub-conn">
             <strong style="color:#6ee7b7">Норвегия · Госданные (BRREG + TED)</strong>

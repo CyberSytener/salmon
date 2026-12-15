@@ -1,4 +1,5 @@
 import io
+from hashlib import sha256
 import json
 import math
 import os
@@ -17,6 +18,14 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 import hub
+from resource_dispatch import LOAD, POOL
+import handwriting
+import form_fields
+import document_modules
+import layout_modules
+import discovery
+import form_learning
+import org_memory
 import media
 from model_contract import SYSTEM_PROMPT
 import norway_open_data
@@ -52,6 +61,12 @@ TEXT_CATEGORIES = frozenset(LABELS)
 SCAN_CATEGORIES = TEXT_CATEGORIES | media.OBJECT_CATEGORIES
 EMAIL = re.compile(r"(?<![\w.])[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 EMAIL_LABEL = re.compile(r"e-?mail:", re.IGNORECASE)
+SPACED_EMAIL = re.compile(
+    r"(?<![\w.])[\w.+-]{1,64}[ \t]{0,3}(?:[@＠]|\[at\]|\(at\))[ \t]{0,3}"
+    r"[\w-]{1,63}(?:[ \t]{0,2}[.．][ \t]{0,2}[\w-]{1,63}){1,5}\b", re.I)
+OCR_PHONE = re.compile(
+    r"(?i)(?<!\w)(?:тел(?:ефон)?\.?|phone|mobile|telefon|tlf\.?)\s*[:=]?\s*"
+    r"(\+?[0-9OoОоIl][0-9OoОоIl ().-]{6,20}[0-9OoОоIl])(?!\w)")
 STREET_PREFIX = re.compile(r"(?i)(?:^|(?<=\s))(?:ул\.|улица|пер\.|переулок|пр-?т\.?|проспект|ш\.|шоссе|наб\.|б-р)\s+$")
 
 
@@ -75,12 +90,7 @@ def valid_luhn(text):
 
 
 def valid_iban(text):
-    compact = re.sub(r"[\s-]+", "", text).upper()
-    if not (15 <= len(compact) <= 34 and compact[:2].isalpha() and compact[2:4].isdigit() and compact.isalnum()):
-        return False
-    rearranged = compact[4:] + compact[:4]
-    numeric = "".join(str(ord(ch) - 55) if ch.isalpha() else ch for ch in rearranged)
-    return int(numeric) % 97 == 1
+    return layout_modules.valid_value("iban",text)
 
 
 def valid_snils(text):
@@ -189,11 +199,35 @@ def needs_ocr(page, words):
     return not words or bool(page.get_image_info()) or page.first_annot or page.first_widget
 
 
+def join_email_fragments(lines):
+    """Rejoin an OCR-split domain suffix only on the same baseline, preserving original boxes."""
+    merged = {}
+    for text, spans in lines.values():
+        if merged and spans:
+            previous, boxes = merged[len(merged)]
+            left, right = boxes[-1][2], spans[0][2]
+            overlap = min(left[3], right[3]) - max(left[1], right[1])
+            together = previous + " " + text
+            if (0 <= right[0]-left[2] < .055 and overlap > 0
+                    and any(m.start() < len(previous) < m.end() for m in SPACED_EMAIL.finditer(together))):
+                offset = len(previous) + 1
+                merged[len(merged)] = together, boxes + [(a+offset, b+offset, box) for a, b, box in spans]
+                continue
+        merged[len(merged)+1] = text, spans
+    return merged
+
+
 def page_lines(page, *, words=None, language=None):
     if words is None:
         words = page.get_text("words")
+    ocr = language is not None or needs_ocr(page, words)
+    with POOL.slot("ocr" if ocr else "document"):
+        return _page_lines(page,words,language,ocr)
+
+
+def _page_lines(page,words,language,ocr):
     ocr_failure = False
-    if language is not None or needs_ocr(page, words):
+    if ocr:
         rotation = page.rotation
         try:
             # Partial OCR otherwise returns boxes in the rotated coordinates of its temporary page.
@@ -211,13 +245,24 @@ def page_lines(page, *, words=None, language=None):
                 page.set_rotation(rotation)
     w, h = page.rect.width, page.rect.height
     grouped = {}
+    split_budget = 8
     for x0, y0, x1, y1, word, block, line, _ in words:
         rect = pymupdf.Rect(x0, y0, x1, y1) * page.rotation_matrix
         rect &= page.rect
         if not rect.is_empty:
-            grouped.setdefault((block, line), []).append(
-                (word, (rect.x0 / w, rect.y0 / h, rect.x1 / w, rect.y1 / h))
-            )
+            parts = [(word,rect)]
+            # Split fused labels only when the PDF supplies exact glyph positions.
+            fused = re.fullmatch(r"([A-Za-z]{1,12}:)([0-9]{1,12}[-/.][0-9]{1,12})",word)
+            if fused and not page.rotation and len(grouped)<90 and split_budget:
+                split_budget -= 1
+                clip = pymupdf.Rect(x0-1,y0-1,x1+1,y1+1)
+                value = page.search_for(fused[2],clip=clip)
+                if len(value)==1 and x0<value[0].x0<x1:
+                    parts = [(fused[1],pymupdf.Rect(x0,y0,value[0].x0,y1)),(fused[2],value[0])]
+            for part,box in parts:
+                grouped.setdefault((block, line), []).append(
+                    (part, (box.x0 / w, box.y0 / h, box.x1 / w, box.y1 / h))
+                )
     result = {}
     for group in grouped.values():
         text, spans = "", []
@@ -231,7 +276,7 @@ def page_lines(page, *, words=None, language=None):
             text += word
             spans.append((start, len(text), box))
         result[len(result) + 1] = (text, spans)
-    return result, ocr_failure
+    return join_email_fragments(result) if ocr else result, ocr_failure
 
 
 def normalize_email_hyphens(text):
@@ -277,7 +322,12 @@ def model_chunks(lines):
         yield chunk
 
 
+RULES_ONLY = os.environ.get("REDACTOR_RULES_ONLY") == "1"
+
+
 def model_available():
+    if RULES_ONLY:
+        return False
     if not MODEL_KEY:
         return False
     request = Request(f"{MODEL_URL}/models", headers={"Authorization": f"Bearer {MODEL_KEY}"})
@@ -289,8 +339,13 @@ def model_available():
 
 
 def ask_model(chunk):
+    digest = sha256(json.dumps(chunk,ensure_ascii=False).encode()).digest()
+    return POOL.once("model",digest,lambda:_ask_model(chunk))
+
+
+def _ask_model(chunk):
     if not MODEL_KEY:
-        raise ConnectionError("DeepSeek was not started by the launcher")
+        raise ConnectionError("The local LLM was not started by the launcher")
     request = {
         "model": "deepseek-r1",
         "temperature": 0,
@@ -305,7 +360,7 @@ def ask_model(chunk):
     body = json.dumps(request, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {MODEL_KEY}"}
     url = f"{MODEL_URL}/chat/completions"
-    with LOCAL_HTTP.open(Request(url, body, headers), timeout=MODEL_TIMEOUT) as response:
+    with POOL.slot("model"), LOAD.inference(), LOCAL_HTTP.open(Request(url, body, headers), timeout=MODEL_TIMEOUT) as response:
         answer = json.load(response)["choices"][0]["message"]["content"]
     matches = json.loads(answer)["matches"]
     if not isinstance(matches, list):
@@ -314,7 +369,7 @@ def ask_model(chunk):
 
 
 def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
-              ocr_emails=(), page_aspect=None):
+              ocr_emails=(), page_aspect=None, alternate=None, projection=None, modules=()):
     found, unique = [], set()
     email_findings = []
     lines = {number: (normalize_soft_hyphens(text, categories), spans) for number, (text, spans) in lines.items()}
@@ -331,13 +386,14 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
         if box in unique:
             return
         unique.add(box)
-        if email and page_aspect is not None:
+        if kind == "contact" and page_aspect is not None:
             # OCR word rectangles can clip ascenders and descenders.
             x0, y0, x1, y1 = box
-            dy = (y1 - y0) * 0.22
-            dx = dy * page_aspect
+            dy = (y1 - y0) * (0.27 if projection else 0.22 if email else 0.14)
+            # Perspective resampling can move the outer strokes of a word by several pixels.
+            dx = (y1-y0) * .48 * page_aspect if projection and email else dy * page_aspect
             box = (max(0, x0 - dx), max(0, y0 - dy), min(1, x1 + dx), min(1, y1 + dy))
-            previous = next((item for item in email_findings if media.overlap(item["box"], box) >= 0.65), None)
+            previous = next((item for item in email_findings if email and media.overlap(item["box"], box) >= 0.65), None)
             if previous is not None:
                 left, top, right, bottom = previous["box"]
                 previous["box"] = (min(left, box[0]), min(top, box[1]), max(right, box[2]), max(bottom, box[3]))
@@ -355,9 +411,25 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
         for line in (*lines.values(), *extra):
             for match in EMAIL.finditer(line[0]):
                 add(line, *match.span(), "contact", "Правило", email=True)
+            for match in SPACED_EMAIL.finditer(line[0]):
+                if not EMAIL.fullmatch(match.group()):
+                    add(line, *match.span(), "contact", "Email с помехами", email=True)
+        for line in lines.values():
+            for match in OCR_PHONE.finditer(line[0]):
+                value = match[1]
+                if 8 <= sum(c.isalnum() for c in value) <= 15 and sum(c.isdecimal() for c in value) >= 6:
+                    add(line, *match.span(1), "contact", "Телефон с подписью")
 
-    for line in lines.values():
-        text, _ = line
+    covered = set()
+    for number, line in lines.items():
+        text, spans = line
+        for start, stop, kind, source, mode in document_modules.detect(text, modules, categories):
+            previous_count = len(found)
+            add(line, start, stop, kind, source)
+            if mode.startswith("shape:") and len(found) > previous_count:
+                found[-1]["learnedMode"] = mode
+                if any(a == start and b == stop for a,b,_ in spans):
+                    covered.add(number)
         for rule in RULES:
             kind, pattern = rule[0], rule[1]
             validator = rule[2] if len(rule) > 2 else None
@@ -371,9 +443,11 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                 add(line, start, stop, kind, "Правило")
 
     status = "off"
-    if use_model and categories:
+    if use_model and categories and len(covered) == len(lines) and lines:
+        status = "modules"
+    elif use_model and categories:
         status = "ok"
-        for chunk in model_chunks(lines):
+        for chunk in model_chunks({k:v for k,v in lines.items() if k not in covered}):
             try:
                 matches = ask_model(chunk)
             except (OSError, URLError, ValueError, KeyError, IndexError, TypeError):
@@ -409,11 +483,52 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                         prefix_match = STREET_PREFIX.search(target_line[0][:start])
                         if prefix_match:
                             start = prefix_match.start()
-                    add(target_line, start, stop, kind, "DeepSeek")
+                    add(target_line, start, stop, kind, "Локальная LLM")
+    if projection:
+        # Grow the mask in the rectified plane, then map all four corners back to the page.
+        for item in found:
+            item["box"], item["polygon"] = media.project_box(item["box"], *projection)
+        found = [item for item in found if item["box"][2] > item["box"][0] and item["box"][3] > item["box"][1]]
+    if alternate:
+        original, original_extra, original_aspect = alternate
+        additional, _ = scan_page(page_number, original, False, categories, page_aspect=original_aspect,
+                                   ocr_emails=original_extra.values(), modules=modules)
+        for item in additional:
+            if not any(old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
+                       for old in found):
+                found.append(item)
     return found, status
 
 
-def scan_text_inputs(page, categories):
+def scan_layout(number, lines, use_model, text, modules, options, layouts, fast, failed, stats=None):
+    extra, timings, complete = [], {}, False
+    if layouts and not failed and not options.get("projection"):
+        extra,timings,complete = layout_modules.route(lines,layouts,text,number,LABELS,stats)
+    skip = complete and fast
+    findings,status = scan_page(number,lines,use_model and not skip,text,modules=modules,**options)
+    seen = {tuple(item["box"]) for item in findings}
+    findings.extend(item for item in extra if tuple(item["box"]) not in seen)
+    return dict(findings=findings,model="template" if skip else status,ocrFailed=failed,
+                templateHits=len(extra),layoutTimings=timings)
+
+
+def form_ocr(image):
+    with LOCK, pymupdf.open() as pdf:
+        page = pdf.new_page(width=image.width/2, height=image.height/2)
+        page.insert_image(page.rect, stream=media.as_png(image))
+        return page_lines(page)
+
+
+def restored_lines(image, aligned):
+    corrected, transform = aligned
+    with pymupdf.open() as pdf:
+        page = pdf.new_page(width=corrected.width / 2, height=corrected.height / 2)
+        page.insert_image(page.rect, stream=media.as_png(corrected))
+        lines, _ = page_lines(page)
+    return lines, (corrected.size, image.size, transform)
+
+
+def scan_text_inputs(page, categories, *, photo=None):
     words = page.get_text("words")
     lines, failed = page_lines(page, words=words)
     extra, aspect = {}, None
@@ -422,7 +537,22 @@ def scan_text_inputs(page, categories):
         extra, email_failed = page_lines(page, words=words, language="eng")
         failed |= email_failed
         aspect = page.rect.height / page.rect.width
-    return lines, failed, {"ocr_emails": extra.values(), "page_aspect": aspect}
+    alternate = projection = None
+    if categories and not words:
+        image = photo if photo is not None else page_image(page, 2400)
+        try:
+            aligned = media.flatten_sheet(image) or media.deskew_text(image)
+            if aligned:
+                restored, mapping = restored_lines(image, aligned)
+                if restored:
+                    alternate = (lines, extra, aspect)
+                    projection = mapping
+                    lines, extra = restored, {}
+                    aspect = aligned[0].height / aligned[0].width
+        except media.cv2.error:
+            failed = True
+    return lines, failed, {"ocr_emails": extra.values(), "page_aspect": aspect,
+                           "alternate": alternate, "projection": projection}
 
 
 def scan_deskewed_emails(image):
@@ -457,7 +587,27 @@ def scan_deskewed_emails(image):
     return [item for item in found if item["box"][0] < item["box"][2] and item["box"][1] < item["box"][3]], failed
 
 
-def scan_photo(data, use_model, categories=SCAN_CATEGORIES):
+def photo_inputs(image,text):
+    with LOCK, pymupdf.open() as pdf:
+        page = pdf.new_page(width=image.width / 2, height=image.height / 2)
+        page.insert_image(page.rect, stream=media.as_png(image))
+        lines,failed,options = scan_text_inputs(page,text,photo=image)
+        return lines,failed,options
+
+
+def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, modules=()):
+    if modules:
+        return _scan_photo(data,use_model,categories,extracted,modules)
+    def process():
+        text = []
+        return _scan_photo(data,use_model,categories,text,()),text
+    result,lines = POOL.once("ocr",(sha256(data).digest(),frozenset(categories),bool(use_model)),process)
+    if extracted is not None:
+        extracted.extend(lines)
+    return result
+
+
+def _scan_photo(data,use_model,categories,extracted,modules):
     image = media.picture(data)
     detected, detector_failed = [], False
     objects = categories & media.OBJECT_CATEGORIES
@@ -470,14 +620,13 @@ def scan_photo(data, use_model, categories=SCAN_CATEGORIES):
     text = categories & TEXT_CATEGORIES
     if text:
         image.thumbnail((2400, 2400))
-        with LOCK, pymupdf.open() as pdf:
-            page = pdf.new_page(width=image.width / 2, height=image.height / 2)
-            page.insert_image(page.rect, stream=media.as_png(image))
-            lines, ocr_failure, email_options = scan_text_inputs(page, text)
-        found, model = scan_page(0, lines, use_model, text, **email_options)
+        lines,ocr_failure,email_options = photo_inputs(image,text)
+        if extracted is not None:
+            extracted.extend(txt for txt, _ in lines.values() if txt.strip())
+        found, model = scan_page(0, lines, use_model, text, modules=modules, **email_options)
         if "contact" in text:
             try:
-                emails, failed = scan_deskewed_emails(image)
+                emails,failed = scan_deskewed_emails(image)
                 ocr_failure |= failed
             except media.cv2.error:
                 emails, ocr_failure = [], True
@@ -498,7 +647,7 @@ def scan_photo(data, use_model, categories=SCAN_CATEGORIES):
                                  and media.overlap(item["box"], box) >= 0.65), None)
                 if previous is None:
                     found.append(email)
-                else:
+                elif "polygon" not in previous:
                     left, top, right, bottom = previous["box"]
                     email["box"] = (min(left, box[0]), min(top, box[1]), max(right, box[2]), max(bottom, box[3]))
                     previous.update(email)
@@ -536,18 +685,24 @@ def masks_by_page(items, total):
                 or any(type(v) not in (int, float) or not 0 <= v <= 1 for v in box)
                 or not (box[0] < box[2] and box[1] < box[3])):
             raise ValueError("Маска выходит за пределы страницы.")
-        grouped.setdefault(number, []).append(box)
+        polygon = item.get("polygon")
+        if polygon is not None:
+            media.checked_masks([{"effect": "solid", "box": box, "polygon": polygon}])
+        grouped.setdefault(number, []).append((box, polygon))
     return grouped
 
 
 def export_pdf(data, items):
-    with LOCK, pymupdf.open(stream=data, filetype="pdf") as original, pymupdf.open() as cleaned:
+    with LOCK, POOL.slot("document"), pymupdf.open(stream=data, filetype="pdf") as original, pymupdf.open() as cleaned:
         masks = masks_by_page(items, len(original))
         for number, page in enumerate(original):
             image = page_image(page, 2400)
             width, height = image.size
             paint = ImageDraw.Draw(image)
-            for x0, y0, x1, y1 in masks.get(number, []):
+            for (x0, y0, x1, y1), polygon in masks.get(number, []):
+                if polygon:
+                    paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black")
+                    continue
                 paint.rectangle(
                     (math.floor(x0 * width) - 2, math.floor(y0 * height) - 2,
                      math.ceil(x1 * width) + 2, math.ceil(y1 * height) + 2),
@@ -635,7 +790,7 @@ class Handler(BaseHTTPRequestHandler):
         except (pymupdf.FileDataError, ValueError, IndexError, OverflowError) as error:
             message = str(error) if type(error) is ValueError else "Не удалось прочитать файл."
             self.json({"error": message}, 400)
-        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
             pass
         except Exception:
             self.json({"error": "Обработка прервалась. Попробуйте снова."}, 500)
@@ -644,7 +799,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET" and route == ["api", "health"]:
             self.json({"app": "local-redactor"})
         elif self.command == "GET" and route == ["api", "model"]:
-            self.json({"available": model_available()})
+            self.json({"available": model_available(), "rulesOnly": RULES_ONLY})
         elif self.command == "GET" and route == [""]:
             self.send((HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif self.command == "GET" and route == ["app.js"]:
@@ -662,28 +817,213 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK, pymupdf.open(stream=data, filetype="pdf") as pdf:
                     image = page_image(pdf[number], 1350)
             self.send(media.as_png(image), "image/png")
-        elif len(route) == 4 and route[:2] == ["api", "scan"] and self.command == "POST":
+        elif len(route) == 4 and route[:2] == ["api", "handwriting"] and self.command == "POST":
             (data, info), number = get_document(route[2]), int(route[3])
             options = json.loads(self.body(1024))
+            if not isinstance(options, dict) or not 0 <= number < len(info["pages"]) or info["kind"] == "video":
+                raise ValueError("Выберите страницу PDF или фото.")
+            selection = media.checked_box(options["box"]) if "box" in options else None
+            if info["kind"] == "photo":
+                image = media.picture(data)
+                image.thumbnail((2600, 2600))
+            else:
+                with LOCK, pymupdf.open(stream=data, filetype="pdf") as pdf:
+                    image = page_image(pdf[number], 2600)
+            if options.get("mode") == "fields":
+                response = form_fields.read(image, form_ocr, scan_categories(options) & TEXT_CATEGORIES)
+                for word in response["words"]:
+                    word["label"] = LABELS[word["kind"]]
+                self.json(response)
+            else:
+                self.json(handwriting.recognize(image, selection, line=options.get("mode")=="line"))
+        elif route==["api","hub","organizations","sync"] and self.command=="POST":
+            options = json.loads(self.body(4096))
+            action = options.get("action") if isinstance(options,dict) else None
+            if action not in ("status","enable","disable","run","forget","complete","target-on","target-off"):
+                raise ValueError("Проверьте действие.")
+            permission = "read:classified" if action=="status" else "ingest" if action=="forget" else "vault:manage"
+            principal = self.hub_auth(permission,wants_classified=True)
+            vault = hub.default_hub()
+            sync = vault.registry
+            if action=="forget":
+                with vault.lock,vault.conn:
+                    vault.conn.execute("DELETE FROM org_pending WHERE id=?",(str(options.get("id","")),))
+            if action in ("enable","disable"):
+                sync.enable(action=="enable")
+            if action=="run":
+                sync.run(manual=True)
+            if action=="complete":
+                sync.complete()
+            if action in ("target-on","target-off"):
+                sync.planner.enable(action=="target-on")
+            if action!="status":
+                vault.foundry.log_audit("ORG_SYNC",action,actor=principal["actor"],clearance="CLASSIFIED")
+            pending = sync.mem.pending(options.get("sanitized") is not False)
+            sync.planner.annotate(pending["entries"])
+            self.json(dict(sources=sync.status(),target=sync.planner.state(),resources=POOL.status(),**pending))
+        elif route==["api","hub","organizations","import"] and self.command=="POST":
+            principal = self.hub_auth("ingest",wants_classified=True)
+            rows = json.loads(self.body(8*1024*1024))
+            if not isinstance(rows,list) or len(rows)>20000:
+                raise ValueError("Нужен массив до 20 000 записей.")
+            vault = hub.default_hub()
+            added = org_memory.Memory(vault).save(rows)
+            vault.foundry.log_audit("ORG_HISTORY_IMPORT","confirmed",actor=principal["actor"],
+                                    details={"added":added},clearance="CLASSIFIED")
+            self.json({"added":added})
+        elif route==["api","hub","organizations","lookup"] and self.command=="POST":
+            self.hub_auth("read:classified",wants_classified=True)
+            options = json.loads(self.body(8192))
+            if not isinstance(options,dict):
+                raise ValueError("Проверьте запрос.")
+            memory = org_memory.Memory(hub.default_hub())
+            if options.get("org"):
+                result = dict(org=options["org"],status="direct")
+            else:
+                lookup = memory.resolve
+                if options.get("track") is True:
+                    self.hub_auth("ingest",wants_classified=True)
+                    lookup = memory.track
+                result = lookup(options.get("fields"),asof=options.get("asof"))
+            if result.get("org"):
+                result["events"] = memory.history(result["org"])
+                if options.get("sanitized") is not False:
+                    result["org"] = "ORG-" + memory.idx("key",result["org"])[5:15]
+                    for event in result["events"]:
+                        event.pop("org",None)
+                        event["value"] = "REF-" + memory.idx(event["field"],event["value"])[5:15]
+                        event["source"] = "SRC-" + memory.idx("source",event["source"])[5:15]
+            self.json(result)
+        elif route in (["api","discover-layouts"],["api","link-layouts"],["api","hub","organizations","compare"]) and self.command=="POST":
+            memory = None
+            if route[1]=="hub":
+                self.hub_auth("read:classified",wants_classified=True)
+                memory = org_memory.Memory(hub.default_hub())
+            def extract(data):
+                with LOCK,pymupdf.open(stream=data,filetype="pdf") as pdf:
+                    if not len(pdf) or pdf.needs_pass:
+                        raise ValueError("Нужен доступный PDF с текстовым слоем.")
+                    lines,failed = page_lines(pdf[0],words=pdf[0].get_text("words"))
+                    if failed or not lines:
+                        raise ValueError("Не удалось прочитать первую страницу PDF.")
+                    return lines
+            data = self.body(MAX_BYTES)
+            if route[1]=="discover-layouts":
+                samples = discovery.read_pack(data,extract)
+                self.json(discovery.discover(samples,TEXT_CATEGORIES))
+            else:
+                # A length-prefixed JSON header followed by the unmodified PDFs.
+                size = int.from_bytes(data[:4],"big")
+                if not 0<size<=163840:
+                    raise ValueError("Проверьте заголовок пакета.")
+                header = json.loads(data[4:4+size])
+                sizes = header.get("sizes") if isinstance(header,dict) else None
+                if (not isinstance(sizes,list) or not 2<=len(sizes)<=40 or
+                        not all(type(n)==int and n>0 for n in sizes) or sum(sizes)+size+4!=len(data)):
+                    raise ValueError("Выберите от 2 до 40 PDF общей величиной до 32 МБ.")
+                layouts = layout_modules.validate(header.get("layouts"),TEXT_CATEGORIES)
+                offset = size+4
+                pages = []
+                for n in sizes:
+                    pages.append(extract(data[offset:offset+n]))
+                    offset += n
+                track = memory is not None and header.get("track") is True
+                labels = header.get("labels")
+                if track:
+                    self.hub_auth("ingest",wants_classified=True)
+                    if (not isinstance(labels,list) or len(labels)!=len(pages)
+                            or not all(isinstance(v,str) and 1<=len(v)<=255 for v in labels)):
+                        raise ValueError("Проверьте названия документов.")
+                self.json({"links":form_learning.relationships(pages,layouts,memory=memory,track=track,labels=labels)})
+        elif route == ["api","check-layout"] and self.command=="POST":
+            layouts = layout_modules.validate(json.loads(self.body(163840)),TEXT_CATEGORIES)
+            self.json({"layouts":layouts,"groups":layout_modules.library_groups(layouts)})
+        elif route[:2] == ["api","learn-layout"] and len(route)==3 and self.command=="POST":
+            (data,info) = get_document(route[2])
+            examples = json.loads(self.body(196608))
+            pending = []
+            reviewing = isinstance(examples,dict)
+            if reviewing:
+                pending = layout_modules.validate(examples.get("pending"),TEXT_CATEGORIES)
+                examples = examples.get("masks")
+            if info["kind"]!="pdf" or not isinstance(examples,list) or not 1<=len(examples)<=128:
+                raise ValueError("Выберите от 1 до 128 масок в PDF.")
+            grouped = {}
+            for row in examples:
+                if (not isinstance(row,dict) or type(row.get("page")) is not int
+                        or not 0<=row["page"]<len(info["pages"]) or not isinstance(row.get("kind"),str)
+                        or "box" not in row):
+                    raise ValueError("Проверьте разметку страницы.")
+                grouped.setdefault(row["page"],[]).append((media.checked_box(row["box"]),row["kind"]))
+            if reviewing and len(grouped)!=1:
+                raise ValueError("Проверяйте одну страницу за раз.")
+            if len(grouped)>12:
+                raise ValueError("Выберите до 12 разных образцов страниц.")
+            generated = {}
+            with LOCK,pymupdf.open(stream=data,filetype="pdf") as pdf:
+                for number,masks in grouped.items():
+                    lines,failed = page_lines(pdf[number])
+                    if failed:
+                        raise ValueError("Ошибка OCR на странице "+str(number+1))
+                    if reviewing:
+                        proof = discovery.review(lines,masks,pending)
+                        proof["document"] = sha256(data).hexdigest()
+                        if proof["checked"]:
+                            self.json(proof)
+                            return
+                    layout,_ = layout_modules.learn(lines,masks,TEXT_CATEGORIES)
+                    generated[layout["id"]] = layout
+            if reviewing:
+                proof["candidate"] = layout
+                self.json(proof)
+            else:
+                self.json({"layouts":list(generated.values())})
+        elif len(route) == 4 and route[:2] == ["api", "learn"] and self.command == "POST":
+            (data, info), number = get_document(route[2]), int(route[3])
+            options = json.loads(self.body(1024))
+            if (not isinstance(options, dict) or not isinstance(options.get("kind"), str)
+                    or options["kind"] not in TEXT_CATEGORIES or "box" not in options
+                    or not 0 <= number < len(info["pages"]) or info["kind"] == "video"):
+                raise ValueError("Выберите поле на странице PDF или фото.")
+            box = media.checked_box(options["box"])
+            if info["kind"] == "photo":
+                image = media.picture(data)
+                image.thumbnail((2400, 2400))
+                lines, failed = form_ocr(image)
+            else:
+                with LOCK, pymupdf.open(stream=data, filetype="pdf") as pdf:
+                    lines, failed = page_lines(pdf[number])
+            if failed:
+                raise ValueError("Не удалось прочитать подпись поля.")
+            self.json(document_modules.learn(lines, box, options["kind"], TEXT_CATEGORIES))
+        elif len(route) == 4 and route[:2] == ["api", "scan"] and self.command == "POST":
+            (data, info), number = get_document(route[2]), int(route[3])
+            options = json.loads(self.body(196608))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные настройки поиска.")
             if not 0 <= number < len(info["pages"]):
                 raise ValueError("Страница недоступна.")
-            use_model = options.get("model") is True
+            modules = document_modules.compile_modules(options.get("modules", []), TEXT_CATEGORIES)
+            layouts = layout_modules.validate(options.get("layouts",[]),TEXT_CATEGORIES)
+            use_model = not RULES_ONLY and options.get("model") is True
             categories = scan_categories(options)
             text = categories & TEXT_CATEGORIES
             if info["kind"] == "video":
                 objects = categories & media.OBJECT_CATEGORIES
                 self.json({"findings": media.video_findings(data, info, objects), "model": "off"})
             elif info["kind"] == "photo":
-                self.json(scan_photo(data, use_model, categories))
+                self.json(scan_photo(data, use_model, categories, modules=modules))
             elif not text:
                 self.json({"findings": [], "model": "off", "ocrFailed": False})
             else:
                 with LOCK, pymupdf.open(stream=data, filetype="pdf") as pdf:
                     lines, ocr_failure, email_options = scan_text_inputs(pdf[number], text)
-                findings, status = scan_page(number, lines, use_model, text, **email_options)
-                self.json({"findings": findings, "model": status, "ocrFailed": ocr_failure})
+                result = scan_layout(number,lines,use_model,text,modules,email_options,layouts,
+                                     options.get("templateOnly") is True,ocr_failure,options.get("layoutStats"))
+                if ("identifier" in text and not ocr_failure and not result["templateHits"]
+                        and not email_options.get("projection")):
+                    result["unfamiliar"] = discovery.unfamiliar(lines,layouts)
+                self.json(result)
         elif len(route) == 3 and route[:2] == ["api", "export"] and self.command == "POST":
             data, info = get_document(route[2])
             options = json.loads(self.body(3 * 1024 * 1024))
@@ -747,6 +1087,7 @@ class Handler(BaseHTTPRequestHandler):
             options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
             pw = str(options.get("passphrase", "")) if isinstance(options, dict) else ""
             st = hub.default_hub().vault.unlock(pw)
+            hub.default_hub().foundry.upgrade_norway_records()
             hub.default_hub().foundry.log_audit("VAULT_UNLOCK", st["keyMode"], actor=principal["actor"], clearance="CLASSIFIED")
             self.json({"vault": st})
         elif route == ["api", "hub", "security", "mode"] and self.command == "POST":
@@ -851,6 +1192,24 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры слияния объектов.")
             self.json(hub.default_hub().merge_entities(options.get("primaryId"), options.get("secondaryId")))
+        elif route == ["api","hub","v1","records"] and self.command=="POST":
+            self.hub_auth("ingest")
+            def unique_fields(pairs):
+                result = dict(pairs)
+                if len(result)!=len(pairs):
+                    raise ValueError("Повторяющиеся ключи JSON.")
+                return result
+            try:
+                payload = json.loads(self.body(4*1024*1024),object_pairs_hook=unique_fields)
+            except RecursionError:
+                raise ValueError("Слишком глубокая структура JSON.") from None
+            self.json(hub.default_hub().ingest_records(payload))
+        elif route == ["api","hub","v1","context"] and self.command=="POST":
+            self.hub_auth("read:declassified")
+            options = json.loads(self.body(16384))
+            if not isinstance(options,dict) or set(options)-{"query","limit","budget"} or "query" not in options:
+                raise ValueError("Нужен запрос к обезличенным данным.")
+            self.json(hub.default_hub().evidence_context(**options))
         elif route == ["api", "hub", "ask"] and self.command == "POST":
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
@@ -907,7 +1266,12 @@ class Handler(BaseHTTPRequestHandler):
             otype = query.get("type", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
             self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"objects": hub.default_hub().foundry.list_domain_objects(object_type=otype, sanitized=sanitized)})
+            limit = int(query.get("limit", ["100"])[0])
+            self.json({"objects": hub.default_hub().foundry.list_domain_objects(
+                object_type=otype, sanitized=sanitized, limit=limit)})
+        elif len(route) == 5 and route[:3] == ["api", "hub", "objects"] and route[4] == "history" and self.command == "GET":
+            self.hub_auth("read:declassified")
+            self.json({"links": hub.default_hub().foundry.norway_history(route[3])})
         elif route == ["api", "hub", "actions"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             status = query.get("status", ["OPEN"])[0]
@@ -1036,6 +1400,15 @@ class Handler(BaseHTTPRequestHandler):
                 options,
                 sanitized=sanitized,
             ))
+        elif len(route)==5 and route[:3]==["api","hub","reviewed-form"] and self.command=="POST":
+            self.hub_auth("ingest")
+            data, info = get_document(route[3])
+            page = int(route[4])
+            if info["kind"] not in ("photo","pdf") or not 0 <= page < len(info["pages"]):
+                raise ValueError("Выберите страницу бланка.")
+            fields = json.loads(self.body(128*1024))
+            source = hub.default_hub().ingest_reviewed_form(data,page,fields)
+            self.json({"id":source["id"],"count":source["entityCount"]})
         elif route == ["api", "hub", "ingest"] and self.command == "POST":
             self.hub_auth("ingest")
             query = parse_qs(urlsplit(self.path).query)

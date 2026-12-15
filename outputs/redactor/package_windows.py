@@ -20,9 +20,10 @@ WORK = OUTPUTS.parent / "work"
 CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
-APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "norway_open_data.py", "security.py", "server.py", "model_contract.py",
+APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "norway_open_data.py", "norway_graph.py", "registry_snapshot.py", "registry_index.py", "public_links.py", "gleif_snapshot.py", "security.py", "server.py", "document_modules.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "resource_dispatch.py", "model_contract.py",
              "setup_runtime.py", "salmon-4b.json", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py",
-             "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_norway.py", "verify_security.py")
+             "handwriting.py", "locate.onnx", "reading.onnx", "form_fields.py", "lines.onnx", "norwegian.onnx", "word_hints.py",
+             "russian_words.json", "verify_reading.py", "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_norway.py", "verify_security.py")
 SALMON = json.loads((APP / "salmon-4b.json").read_text(encoding="utf-8"))
 MODEL = "models/" + SALMON["file"]
 ADAPTER_ROOT = APP.parents[1] / "weights/salmon-4b"
@@ -211,10 +212,13 @@ def main():
         write_manifest(bundle, [python, *resources, *crt])
         for name, launcher_args, closing in (
             ("Start.cmd", "%*", 'if not "%REDACTOR_EXIT%"=="0" pause'),
+            ("Rules.cmd", "-WithoutModel -Port 8871 %*", 'if not "%REDACTOR_EXIT%"=="0" pause'),
             ("Diagnostics.cmd", "-Diagnose %*", "pause"),
         ):
             (bundle / name).write_text(
-                '@echo off\nsetlocal\npowershell.exe -NoProfile -ExecutionPolicy Bypass '
+                '@echo off\nsetlocal\n'
+                'set "PSModulePath=%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\Modules;%PSModulePath%"\n'
+                'powershell.exe -NoProfile -ExecutionPolicy Bypass '
                 f'-File "%~dp0app\\start.ps1" {launcher_args}\n'
                 f'set "REDACTOR_EXIT=%ERRORLEVEL%"\n{closing}\nexit /b %REDACTOR_EXIT%\n',
                 encoding="ascii",

@@ -113,6 +113,10 @@ def tokenize(row, tokenizer, max_length):
         {"role": "user", "content": json.dumps(row["lines"], ensure_ascii=False)},
     ]
     answer_text = json.dumps({"matches": row["matches"]}, ensure_ascii=False)
+    return completion_tokens(prompt,answer_text,tokenizer,max_length)
+
+
+def completion_tokens(prompt,answer_text,tokenizer,max_length):
     answer = {"role": "assistant", "content": answer_text}
     prefix = apply_template(tokenizer, prompt, add_generation_prompt=True)
     full = apply_template(tokenizer, [*prompt, answer], add_generation_prompt=False)
@@ -129,14 +133,25 @@ def tokenize(row, tokenizer, max_length):
 
 
 def train(args):
-    train_rows, train_ids = read_examples(args.train_data)
-    val_rows, val_ids = read_examples(args.validation_data)
+    reader,encoder=read_examples,tokenize
+    if getattr(args,"link_task",False):
+        from link_examples import read, messages
+        reader=read
+        def encoder(row,tokenizer,max_length):
+            tokens=completion_tokens(messages(row),str(row["gold"]),tokenizer,max_length)
+            # The constrained decoder predicts exactly one digit.
+            pos=next(i for i,x in enumerate(tokens["labels"]) if x!=-100)
+            if tokenizer.decode([tokens["labels"][pos]])!=str(row["gold"]):
+                raise ValueError("Assistant digit does not align with prompt")
+            return {k:v[:pos+1] for k,v in tokens.items()}
+    train_rows, train_ids = reader(args.train_data)
+    val_rows, val_ids = reader(args.validation_data)
     if train_ids & val_ids:
         raise ValueError("An input occurs in both training and validation")
     if args.output.exists():
         raise FileExistsError(args.output)
     import torch
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig,
                               DataCollatorForSeq2Seq, Trainer, TrainingArguments, set_seed)
 
@@ -147,9 +162,17 @@ def train(args):
     tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
-    training = [tokenize(row, tokenizer, args.max_length) for row in train_rows]
-    validation = [tokenize(row, tokenizer, args.max_length) for row in val_rows]
+    training = [encoder(row, tokenizer, args.max_length) for row in train_rows]
+    validation = [encoder(row, tokenizer, args.max_length) for row in val_rows]
     hashes = checkpoint_hashes(args.base)
+    initializer = None
+    if args.init_run:
+        prior = json.loads((args.init_run / "training.json").read_text(encoding="utf-8"))
+        if prior["base_files"] != hashes:
+            raise ValueError("Initial adapter uses a different base checkpoint")
+        adapter = args.init_run / "adapter"
+        initializer = {"adapter_sha256": sha256(adapter / "adapter_model.safetensors"),
+                       "config_sha256": sha256(adapter / "adapter_config.json")}
     options = {"use_safetensors": True, "local_files_only": True, "attn_implementation": "sdpa"}
     dtype = torch.bfloat16 if cuda and torch.cuda.is_bf16_supported() else torch.float16
     if cuda:
@@ -162,16 +185,19 @@ def train(args):
         # Keep frozen embeddings and the output head in the load dtype on small GPUs.
         model.requires_grad_(False)
     model.config.use_cache = False
-    model = get_peft_model(model, LoraConfig(
-        r=args.lora_r, lora_alpha=args.lora_r * 2, lora_dropout=0.05,
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"], task_type="CAUSAL_LM",
-    ))
+    if args.init_run:
+        model = PeftModel.from_pretrained(model, adapter, is_trainable=True)
+    else:
+        model = get_peft_model(model, LoraConfig(
+            r=args.lora_r, lora_alpha=args.lora_r * 2, lora_dropout=0.05,
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj"], task_type="CAUSAL_LM",
+        ))
     args.output.mkdir(parents=True)
     trainer = Trainer(model=model, train_dataset=training, eval_dataset=validation,
                       data_collator=DataCollatorForSeq2Seq(tokenizer, pad_to_multiple_of=8),
                       args=TrainingArguments(
                           output_dir=str(args.output / "trainer"), num_train_epochs=args.epochs,
-                          max_steps=args.max_steps, per_device_train_batch_size=1,
+                          max_steps=args.max_steps, per_device_train_batch_size=getattr(args,"batch_size",1),
                           per_device_eval_batch_size=1, gradient_accumulation_steps=args.accumulate,
                           learning_rate=args.learning_rate, eval_strategy="no", save_strategy="no",
                           gradient_checkpointing=cuda, gradient_checkpointing_kwargs={"use_reentrant": False},
@@ -187,6 +213,9 @@ def train(args):
     tokenizer.save_pretrained(args.output / "adapter")
     source = args.base / "salmon-base.json"
     write_json(args.output / "training.json", {
+        "task":"link" if getattr(args,"link_task",False) else "redaction",
+        "batch_size":getattr(args,"batch_size",1),
+        "initial_adapter": initializer,
         "base_files": hashes, "base_source": json.loads(source.read_text()) if source.exists() else None,
         "train_sha256": sha256(args.train_data), "validation_sha256": sha256(args.validation_data),
         "train_examples": len(training), "validation_examples": len(validation), "device": args.device,
@@ -246,18 +275,21 @@ if __name__ == "__main__":
         command.add_argument("--" + option, required=True, type=Path)
     command.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     command.add_argument("--max-length", default=1024, type=int)
+    command.add_argument("--init-run", type=Path, help="Continue an adapter from a previous run on the same base")
     command.add_argument("--lora-r", default=16, type=int)
     command.add_argument("--epochs", default=1, type=int)
     command.add_argument("--max-steps", default=-1, type=int)
     command.add_argument("--accumulate", default=8, type=int)
     command.add_argument("--learning-rate", default=2e-4, type=float)
+    command.add_argument("--link-task",action="store_true")
+    command.add_argument("--batch-size",type=int,default=1)
     command.set_defaults(run_command=train)
     command = commands.add_parser("export")
     for option in ("base", "run", "llama-cpp", "quantizer", "output"):
         command.add_argument("--" + option, required=True, type=Path)
     command.set_defaults(run_command=export)
     args = parser.parse_args()
-    if args.run_command is train and (min(args.max_length, args.epochs, args.accumulate) < 1
+    if args.run_command is train and (min(args.max_length, args.epochs, args.accumulate,args.batch_size) < 1
                                       or not math.isfinite(args.learning_rate) or args.learning_rate <= 0
                                       or args.max_steps < -1 or args.max_steps == 0):
         parser.error("training lengths and batch settings must be positive")

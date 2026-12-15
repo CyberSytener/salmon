@@ -1,0 +1,630 @@
+{
+  "reading-test": {
+    "RU": {
+      "pages": 150,
+      "original": {
+        "words": 25046,
+        "exact": 15482,
+        "charErrors": 18141,
+        "characters": 132267,
+        "exactRate": 0.61814,
+        "cer": 0.13715,
+        "highScore": 10541,
+        "highScoreCorrect": 9914,
+        "seconds": 53.61
+      },
+      "stress": {
+        "words": 25046,
+        "exact": 11273,
+        "charErrors": 37876,
+        "characters": 132267,
+        "exactRate": 0.45009,
+        "cer": 0.28636,
+        "highScore": 7305,
+        "highScoreCorrect": 6854,
+        "seconds": 54.47
+      }
+    },
+    "EN": {
+      "pages": 10,
+      "original": {
+        "words": 1903,
+        "exact": 1542,
+        "charErrors": 552,
+        "characters": 8945,
+        "exactRate": 0.8103,
+        "cer": 0.06171,
+        "highScore": 1276,
+        "highScoreCorrect": 1209,
+        "seconds": 4.09
+      },
+      "stress": {
+        "words": 1903,
+        "exact": 1041,
+        "charErrors": 2092,
+        "characters": 8945,
+        "exactRate": 0.54703,
+        "cer": 0.23387,
+        "highScore": 782,
+        "highScoreCorrect": 708,
+        "seconds": 4.37
+      }
+    }
+  },
+  "initial-words": {
+    "RU": {
+      "pages": 150,
+      "original": {
+        "words": 25046,
+        "exact": 15553,
+        "charErrors": 17941,
+        "characters": 132267,
+        "exactRate": 0.62098,
+        "cer": 0.13564,
+        "highScore": 10462,
+        "highScoreCorrect": 9864,
+        "seconds": 51.05
+      },
+      "stress": {
+        "words": 25046,
+        "exact": 11048,
+        "charErrors": 38488,
+        "characters": 132267,
+        "exactRate": 0.44111,
+        "cer": 0.29099,
+        "highScore": 7028,
+        "highScoreCorrect": 6584,
+        "seconds": 47.01
+      }
+    },
+    "EN": {
+      "pages": 10,
+      "original": {
+        "words": 1903,
+        "exact": 1537,
+        "charErrors": 559,
+        "characters": 8945,
+        "exactRate": 0.80767,
+        "cer": 0.06249,
+        "highScore": 1245,
+        "highScoreCorrect": 1183,
+        "seconds": 2.98
+      },
+      "stress": {
+        "words": 1903,
+        "exact": 916,
+        "charErrors": 2799,
+        "characters": 8945,
+        "exactRate": 0.48135,
+        "cer": 0.31291,
+        "highScore": 664,
+        "highScoreCorrect": 592,
+        "seconds": 3.0
+      }
+    }
+  },
+  "pages-test-0": {
+    "EN": {
+      "pages": 10,
+      "words": 1903,
+      "proposed": 2014,
+      "localized": 1838,
+      "exactAndLocalized": 1443,
+      "truncatedPages": 0
+    },
+    "RU": {
+      "pages": 150,
+      "words": 25046,
+      "proposed": 26022,
+      "localized": 23287,
+      "exactAndLocalized": 13492,
+      "truncatedPages": 1
+    }
+  },
+  "initial-pages": {
+    "EN": {
+      "pages": 10,
+      "words": 1903,
+      "proposed": 2094,
+      "localized": 1201,
+      "exactAndLocalized": 886,
+      "truncatedPages": 1
+    },
+    "RU": {
+      "pages": 150,
+      "words": 25046,
+      "proposed": 17719,
+      "localized": 8276,
+      "exactAndLocalized": 4530,
+      "truncatedPages": 7
+    }
+  },
+  "printed": [
+    {
+      "kind": "photo",
+      "style": "skew",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "skew",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "skew-faded",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew-faded",
+      "index": 0,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "skew-faded",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "skew-faded",
+      "index": 1,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "perspective",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "perspective",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "photo",
+      "style": "perspective-faded",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    },
+    {
+      "kind": "pdf",
+      "style": "perspective-faded",
+      "index": 2,
+      "masks": 2,
+      "coverage": 1.0,
+      "control": 1.0,
+      "labels": 1.0,
+      "passed": true
+    }
+  ],
+  "field-results": {
+    "results": [
+      {
+        "model": "Norway LoRA",
+        "gpuLayers": 99,
+        "examples": 48,
+        "validJsonRate": 1.0,
+        "tp": 38,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.9048,
+        "f1": 0.95,
+        "byKind": {
+          "address": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "f1": 0.9091
+          },
+          "contact": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "financial": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "identifier": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 2,
+            "f1": 0.8
+          },
+          "name": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "secret": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "f1": 0.9091
+          }
+        },
+        "totalSeconds": 18.75,
+        "msPerExample": 390.5
+      },
+      {
+        "model": "Reading LoRA",
+        "gpuLayers": 99,
+        "examples": 48,
+        "validJsonRate": 1.0,
+        "tp": 40,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.9756,
+        "recall": 0.9524,
+        "f1": 0.9639,
+        "byKind": {
+          "address": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "contact": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "financial": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "identifier": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1,
+            "f1": 0.8333
+          },
+          "name": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          },
+          "secret": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "f1": 0.9091
+          }
+        },
+        "totalSeconds": 31.52,
+        "msPerExample": 656.7
+      }
+    ]
+  },
+  "regression-results": {
+    "results": [
+      {
+        "model": "Norway LoRA",
+        "gpuLayers": 99,
+        "examples": 64,
+        "validJsonRate": 1.0,
+        "tp": 97,
+        "fp": 11,
+        "fn": 10,
+        "precision": 0.8981,
+        "recall": 0.9065,
+        "f1": 0.9023,
+        "byKind": {
+          "address": {
+            "tp": 21,
+            "fp": 2,
+            "fn": 2,
+            "f1": 0.913
+          },
+          "contact": {
+            "tp": 31,
+            "fp": 6,
+            "fn": 2,
+            "f1": 0.8857
+          },
+          "financial": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "f1": 0.9091
+          },
+          "identifier": {
+            "tp": 19,
+            "fp": 3,
+            "fn": 4,
+            "f1": 0.8444
+          },
+          "name": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 1,
+            "f1": 0.9677
+          },
+          "secret": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          }
+        },
+        "totalSeconds": 59.52,
+        "msPerExample": 930.0
+      },
+      {
+        "model": "Reading LoRA",
+        "gpuLayers": 99,
+        "examples": 64,
+        "validJsonRate": 1.0,
+        "tp": 91,
+        "fp": 3,
+        "fn": 16,
+        "precision": 0.9681,
+        "recall": 0.8505,
+        "f1": 0.9055,
+        "byKind": {
+          "address": {
+            "tp": 20,
+            "fp": 0,
+            "fn": 3,
+            "f1": 0.9302
+          },
+          "contact": {
+            "tp": 32,
+            "fp": 3,
+            "fn": 1,
+            "f1": 0.9412
+          },
+          "financial": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1,
+            "f1": 0.9091
+          },
+          "identifier": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 8,
+            "f1": 0.7895
+          },
+          "name": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 3,
+            "f1": 0.8966
+          },
+          "secret": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "f1": 1.0
+          }
+        },
+        "totalSeconds": 41.28,
+        "msPerExample": 645.0
+      }
+    ]
+  },
+  "pilot/result": [
+    {
+      "name": "faded.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "faded.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "mixed.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "mixed.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "skew.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "skew.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "labelPreservation": 1.0
+    },
+    {
+      "name": "small.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "small.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    }
+  ],
+  "pilot-llm/result": [
+    {
+      "name": "faded.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "faded.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "mixed.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "mixed.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "skew.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "skew.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0,
+      "labelPreservation": 1.0
+    },
+    {
+      "name": "small.pdf",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    },
+    {
+      "name": "small.png",
+      "passed": true,
+      "issues": [],
+      "emailCoverage": 1.0
+    }
+  ],
+  "run/training": {
+    "initial_adapter": {
+      "adapter_sha256": "2f08ce335562e9f45766b9719d5f2c74b1b75367910e3fc8ee1c020bbbf8ea45",
+      "config_sha256": "b294eed5c6c36fa34ee05cbb3fe2cc1b14caf74027766d66e06a7af506abb3f9"
+    },
+    "base_files": {
+      "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+      "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+      "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+    },
+    "base_source": {
+      "repo": "Qwen/Qwen3-4B",
+      "revision": "main",
+      "preset": "qwen3-4b"
+    },
+    "train_sha256": "6c4d720a59d4097594b7272480af5fb5e917e520c700ce4d0473c442f08b73ac",
+    "validation_sha256": "6a33aa02734214c93c7e0e620d20554168fff64c14fbce72ba87c29f25ceb5d8",
+    "train_examples": 192,
+    "validation_examples": 24,
+    "device": "cuda",
+    "learning_rate": 5e-05,
+    "accumulate": 4,
+    "steps": 48,
+    "eval_loss": 0.019032200798392296,
+    "max_length": 1536,
+    "seed": 42
+  },
+  "robust/reading": {
+    "RU": {
+      "cer": 0.06989,
+      "exact": 0.75529
+    },
+    "EN": {
+      "cer": 0.07742,
+      "exact": 0.74636
+    },
+    "epoch": 3,
+    "seconds": 108.76,
+    "peak_mib": 408
+  },
+  "sha256": {
+    "run/export/candidate.gguf": "acbc5c3c5c428078411943d034abb9702a45e5bd2edaec26f1a2694fef0120e8",
+    "run/adapter/adapter_model.safetensors": "f31d525c77f8e56c86b4b79100371a74fe2de44b7f238befe6af204b70c247f1",
+    "robust/reading.safetensors": "f22c9e615b359ef297f32a34e773d70c13080fd57cc0c13b2046207507bd3d5d",
+    "robust/reading.onnx": "f44261f3fe066addedb7c11ed4ad480a732f4a1efdeffdb7ff2c7690357216bf",
+    "locate.safetensors": "9bdff18d740957e1579006dffb9219aeb4488aa87ea4568b736925363492b70a",
+    "locate.onnx": "e5c03fa8238264373a2cc4fac122bb0bf4bdb794fe6d18a1d21a07f8f2477982"
+  }
+}

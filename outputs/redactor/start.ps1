@@ -58,17 +58,28 @@ if ((!$WithoutModel -or $Diagnose) -and ($ExpectedWeightsSha256 -or $isSalmon)) 
 $address = "http://127.0.0.1:$Port"
 $modelAddress = "http://127.0.0.1:$ModelPort"
 $embedAddress = "http://127.0.0.1:$EmbedPort"
-$useCpu = [bool]$CpuOnly
-if (!$useCpu) {
+function Get-AvailableVram {
     try {
-        $freeVram = [int]((& nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>$null | Select-Object -First 1).Trim())
-        if ($freeVram -gt 0 -and $freeVram -lt 3200) {
-            Write-Warning "Free GPU VRAM is ${freeVram} MiB (< 3200 MiB). Auto-switching LLM to CPU to prevent PCIe VRAM paging."
-            $useCpu = $true
-        }
+        $value = @(& nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>$null)[0]
+        if ($LASTEXITCODE -eq 0 -and $value -match '^\s*\d+\s*$') { return [int]$value }
     } catch {}
+    return 0
 }
-$gpuLayers = if ($useCpu) { '0' } else { '99' }
+
+function Get-InferencePlan([int]$FreeMiB, [int]$ModelMiB, [bool]$Salmon) {
+    # Reserve headroom for the desktop and KV cache. Partial offload uses one slot.
+    if ($FreeMiB -ge ($ModelMiB + 1536)) { return 99 }
+    if ($Salmon -and $FreeMiB -ge 2048) {
+        return [Math]::Min(30, [int][Math]::Floor(($FreeMiB - 1280) / 85))
+    }
+    return 0
+}
+
+$freeVram = if ($CpuOnly -or $WithoutModel) { 0 } else { Get-AvailableVram }
+$modelMiB = if (Test-Path -LiteralPath $weights) { [int][Math]::Ceiling((Get-Item -LiteralPath $weights).Length / 1MB) } else { 0 }
+$gpuLayers = Get-InferencePlan $freeVram $modelMiB $isSalmon
+$useCpu = $gpuLayers -eq 0
+if (!$WithoutModel) { Write-Host "GPU free MiB: $freeVram, local model layers on GPU: $gpuLayers (99 = all)" }
 if ($Port -eq $ModelPort -or $Port -eq $EmbedPort -or $ModelPort -eq $EmbedPort) {
     throw 'The application, LLM, and embedding server require distinct ports.'
 }
@@ -158,10 +169,11 @@ if (!$python -or !(Test-Path -LiteralPath $python -PathType Leaf)) {
 if ($LASTEXITCODE) { throw 'Install the dependencies from requirements.txt.' }
 
 Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY,Env:REDACTOR_EMBED_URL,Env:REDACTOR_EMBED_KEY -ErrorAction SilentlyContinue
+$env:REDACTOR_RULES_ONLY = if ($WithoutModel) { '1' } else { '0' }
 $env:REDACTOR_RESOURCES = $workDir
 $env:REDACTOR_PORT = [string]$Port
 $env:REDACTOR_MODEL_PORT = [string]$ModelPort
-$env:REDACTOR_MODEL_TIMEOUT = if ($useCpu) { '180' } else { '45' }
+$env:REDACTOR_MODEL_TIMEOUT = if ($gpuLayers -lt 99) { '180' } else { '45' }
 $model = $null
 $embed = $null
 $app = $null
@@ -177,19 +189,34 @@ try {
             $env:LLAMA_API_KEY = $key
             $modelName = [IO.Path]::GetFileName($weights)
             Write-Host "Loading local LLM ($modelName)..."
-            $llmArgs = @(
-                '--model', ('"' + $weights + '"'), '--host', '127.0.0.1', '--port', [string]$ModelPort,
-                '--ctx-size', $(if ($useCpu) { '4096' } else { '8192' }), '--n-gpu-layers', $gpuLayers,
-                '--parallel', $(if ($useCpu) { '1' } else { '4' }), '--no-ui',
-                '--reasoning', 'off', '--no-warmup', '--offline', '--log-disable'
-            )
-            $model = Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList $llmArgs
-            Wait-Ready "$modelAddress/health" $model 60
+            while ($true) {
+                try {
+                    $llmArgs = @(
+                        '--model', ('"' + $weights + '"'), '--host', '127.0.0.1', '--port', [string]$ModelPort,
+                        '--ctx-size', $(if ($gpuLayers -lt 99) { '4096' } else { '8192' }), '--n-gpu-layers', $gpuLayers,
+                        '--parallel', $(if ($gpuLayers -lt 99) { '1' } else { '4' }), '--no-ui',
+                        '--reasoning', 'off', '--no-warmup', '--offline', '--log-disable'
+                    )
+                    $model = Start-Process -FilePath $runtime -WindowStyle Hidden -PassThru -ArgumentList $llmArgs
+                    Wait-Ready "$modelAddress/health" $model 60
+                    break
+                } catch {
+                    if ($gpuLayers -eq 0) { throw }
+                    if ($model -and !$model.HasExited) {
+                        $model.Kill()
+                        $model.WaitForExit()
+                    }
+                    Write-Warning "GPU startup failed. Retrying the same verified weights on CPU."
+                    $gpuLayers = 0
+                    $useCpu = $true
+                    $env:REDACTOR_MODEL_TIMEOUT = '180'
+                }
+            }
             $env:REDACTOR_MODEL_KEY = $key
 
             if ((Test-Path -LiteralPath $embedWeights -PathType Leaf) -and !(Test-Listener $EmbedPort)) {
                 Write-Host 'Loading local Qwen3-Embedding-0.6B vector server...'
-                $embLayers = if ($useCpu) { '0' } else { '99' }
+                $embLayers = if (!$useCpu -and (Get-AvailableVram) -ge 2048) { '99' } else { '0' }
                 $embArgs = @(
                     '--model', ('"' + $embedWeights + '"'), '--host', '127.0.0.1', '--port', [string]$EmbedPort,
                     '--embedding', '--pooling', 'last', '--ctx-size', '4096', '--ubatch-size', '1024',

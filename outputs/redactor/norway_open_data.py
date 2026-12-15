@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 import hub
+import org_memory
 import media
 
 
@@ -146,11 +147,15 @@ def _pick_localized(val) -> str:
     return ""
 
 
+def period_end(account):
+    return (account.get("regnskapsperiode") or {}).get("tilDato") or ""
+
+
 def format_company_dossier_md(entity: dict, roles: dict | None, accounts: list[dict]) -> str:
     """Render a Norwegian company's public registry, roles, and annual accounts into a clean Foundry document."""
     orgnr = entity.get("organisasjonsnummer", "")
     name = entity.get("navn", f"Org {orgnr}")
-    orgform = (entity.get("orgform") or {}).get("beskrivelse", "")
+    orgform = (entity.get("organisasjonsform") or entity.get("orgform") or {}).get("beskrivelse", "")
     nace = entity.get("naeringskode1") or {}
     addr = entity.get("forretningsadresse") or entity.get("postadresse") or {}
     addr_lines = [*(addr.get("adresse") or []), f"{addr.get('postnummer', '')} {addr.get('poststed', '')}".strip()]
@@ -197,7 +202,7 @@ def format_company_dossier_md(entity: dict, roles: dict | None, accounts: list[d
     if accounts:
         lines.append("")
         lines.append("## Offentlig årsregnskap (Regnskapsregisteret)")
-        for acc in accounts[:3]:
+        for acc in sorted(accounts, key=period_end, reverse=True)[:3]:
             period = acc.get("regnskapsperiode") or {}
             p_from = period.get("fraDato", "")
             p_to = period.get("tilDato", "")
@@ -227,12 +232,31 @@ def format_company_dossier_md(entity: dict, roles: dict | None, accounts: list[d
     return "\n".join(ln for ln in lines if ln != "") + "\n"
 
 
+def party_lines(notice, role, label):
+    names = notice.get(role + "-name")
+    if isinstance(names, dict):
+        names = next((names[k] for k in ("nob", "nor", "nno", "eng") if names.get(k)),
+                     next(iter(names.values()), None))
+    entries = names if isinstance(names, list) else [names]
+    lines = []
+    for entry in entries:
+        name = _pick_localized(entry)
+        if not name:
+            continue
+        # Only attach an explicit identifier when there is no ambiguity over the party.
+        number = _pick_localized(notice.get(role + "-identifier"))
+        if len(entries) == 1 and len(number) == 9 and number.isdecimal():
+            name += f" (Org.nr: {number})"
+        lines.append(f"{label}: {name}")
+    return lines
+
+
 def format_ted_notice_md(notice: dict, notice_type: str) -> str:
     """Render a Norwegian TED public procurement notice into a Foundry contract/tender document."""
     pub_no = str(notice.get("publication-number") or "TED-NO")
     title = _pick_localized(notice.get("notice-title")) or f"Offentlig anskaffelse {pub_no}"
-    buyer = _pick_localized(notice.get("buyer-name")) or "Norsk offentlig oppdragsgiver"
-    winner = _pick_localized(notice.get("winner-name"))
+    buyers = party_lines(notice, "buyer", "Oppdragsgiver")
+    winners = party_lines(notice, "winner", "Leverandør (vinner)")
     pub_date = str(notice.get("publication-date") or "")[:10]
     deadline = _pick_localized(notice.get("deadline-receipt-tender-date-lot"))[:10]
     cpv = _pick_localized(notice.get("classification-cpv"))
@@ -245,11 +269,11 @@ def format_ted_notice_md(notice: dict, notice_type: str) -> str:
         f"# Offentlig anbud / kontrakt: {title}",
         f"Avtale nr. TED-{pub_no}",
         f"Type: {notice_type.upper()} (Norge / EØS)",
-        f"Oppdragsgiver: {buyer}",
+        *buyers,
         f"Publiseringsdato: {pub_date}" if pub_date else "",
         f"Tilbudsfrist: {deadline}" if deadline else "",
         f"CPV-kode: {cpv}" if cpv else "",
-        f"Leverandør (vinner): {winner}" if winner else "",
+        *winners,
         f"Total: {est_val} {cur}" if est_val is not None else "",
         f"Kilde-URL: https://ted.europa.eu/en/notice/-/detail/{pub_no}",
     ]
@@ -289,6 +313,7 @@ def ingest_norway_open_data(
         )
 
     ingested_companies = []
+    memory = org_memory.Memory(vault)
     accounts_loaded = 0
     roles_loaded = 0
     negative_equity_companies = []
@@ -303,10 +328,11 @@ def ingest_norway_open_data(
         accounts = fetch_brreg_accounts(orgnr)
         if accounts:
             accounts_loaded += 1
-            for acc in accounts[:1]:
-                ek = ((acc.get("egenkapitalGjeld") or {}).get("egenkapital") or {}).get("sumEgenkapital")
-                if isinstance(ek, (int, float)) and ek < 0:
-                    negative_equity_companies.append({"orgnr": orgnr, "name": ent.get("navn", ""), "equity": ek})
+            latest = max(accounts, key=period_end)
+            ek = ((latest.get("egenkapitalGjeld") or {}).get("egenkapital") or {}).get("sumEgenkapital")
+            if isinstance(ek, (int, float)) and ek < 0:
+                negative_equity_companies.append({"orgnr": orgnr, "name": ent.get("navn", ""),
+                                                  "equity": ek, "periodEnd": period_end(latest)})
 
         md_text = format_company_dossier_md(ent, roles, accounts)
         fname = f"brreg-{orgnr}.md"
@@ -322,7 +348,9 @@ def ingest_norway_open_data(
             uri=f"https://data.brreg.no/enhetsregisteret/api/enheter/{orgnr}",
             use_model=use_model,
         )
+        changes = memory.save(org_memory.brreg(ent))
         ingested_companies.append({
+            "historyAdded": changes,
             "orgnr": orgnr,
             "name": ent.get("navn", ""),
             "sourceId": src["id"],
@@ -368,18 +396,6 @@ def ingest_norway_open_data(
                     (archive_dir / fname).write_bytes(raw_bytes)
                 src = vault.ingest_bytes(fname, raw_bytes, uri=f"https://doffin.no/notices/{did}", use_model=use_model)
                 ingested_tenders.append({"publicationNumber": did, "type": "doffin", "sourceId": src["id"]})
-
-    # Register a Foundry custom SQL risk rule for Norwegian companies with negative equity or bankruptcy flags.
-    try:
-        vault.foundry.save_custom_rule(
-            "NO_BRREG_FINANCIAL_RISK",
-            "SELECT uuid, 'Норвежский госреестр (риск): ' || title FROM domain_objects "
-            "WHERE object_type = 'Counterparty' AND (sanitized_props_json LIKE '%konkurs%' OR sanitized_props_json LIKE '%Negativ egenkapital%')",
-            action_type="NORWAY_REGISTRY_RISK",
-            severity="HIGH",
-        )
-    except ValueError:
-        pass
 
     summary = {
         "companiesIngested": len(ingested_companies),
