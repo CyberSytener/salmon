@@ -375,6 +375,13 @@
           <p class="hub-stats" id="hubStats">Загрузка телеметрии онтологии…</p>
         </div>
         <div class="range-controls">
+          <label style="font-size:.79rem;color:#93a5c4;display:flex;align-items:center;gap:6px">
+            NDA-дело:
+            <select id="hubWorkspaceSelect" aria-label="Активное NDA-пространство" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px;font-size:.82rem">
+              <option value="default">default · STANDARD_PII</option>
+            </select>
+          </label>
+          <button id="hubNewWorkspaceBtn" title="Создать изолированное NDA-пространство">+ NDA Дело</button>
           <input type="file" id="hubFiles" multiple
             accept=".pdf,.docx,.xlsx,.csv,.tsv,.eml,.html,.htm,.md,.txt,.log,.json,.jsonl,.xml,.yaml,.yml,.zip,.jpg,.jpeg,.png,.mp4,.wav,.mp3,.m4a,.ogg,.flac" hidden>
           <button class="primary" id="hubUpload">+ Инжест файлов / ZIP</button>
@@ -390,6 +397,7 @@
         <aside class="hub-side">
           <div class="hub-nav">
             <button id="hubTabGraph" aria-pressed="true">Граф связей (Gotham)</button>
+            <button id="hubTabGateway" aria-pressed="false" style="border-color:#246c54;color:#6ee7b7">NDA Шлюз · Внешний ИИ</button>
             <button id="hubTabBusiness" aria-pressed="false">Бизнес & Действия</button>
             <button id="hubTabEntities" aria-pressed="false">Объекты онтологии</button>
             <button id="hubTabTimeline" aria-pressed="false">Хронология событий</button>
@@ -554,6 +562,91 @@
                 <button class="primary" id="secMintBtn">+ Выпустить RBAC-токен</button>
               </div>
               <div id="secOut" class="hub-snippet" style="margin-top:8px;max-height:190px;overflow:auto">Токены хранятся в БД только в виде SHA-256 хешей.</div>
+            </div>
+          </div>
+          <div id="hubGatewayWrap" hidden style="padding:12px 14px;display:none;flex-direction:column;gap:12px;overflow:auto;flex:1">
+            <div style="border:1px solid #246c54;border-radius:8px;padding:10px;background:#0e1b18">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="color:#6ee7b7">1. Контур NDA и Политика пространства</strong>
+                <span id="gwPolicyBadge" class="hub-badge">STRICT_NDA</span>
+              </div>
+              <div class="range-controls" style="margin-top:8px">
+                <label style="font-size:.8rem">Режим:
+                  <select id="gwPolicyMode" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                    <option value="STRICT_NDA">STRICT_NDA (ПДн + компании + договоры)</option>
+                    <option value="STANDARD_PII">STANDARD_PII (только ПДн)</option>
+                    <option value="LOCAL_ONLY">LOCAL_ONLY (запрет облака)</option>
+                  </select>
+                </label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwMaskOrgs" checked> Компании [ORG]</label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwMaskContracts" checked> Договоры/коды [CONTRACT]</label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwMaskAmounts"> Суммы [AMOUNT]</label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwRequireApproval" checked> Требовать подтверждение SHA-256</label>
+                <button id="gwSavePolicyBtn">Сохранить политику</button>
+              </div>
+              <div class="range-controls" style="margin-top:8px">
+                <input type="text" id="gwNewTerm" placeholder="Добавить NDA-термин (кодовое имя проекта, клиент, секрет)" style="flex:1;min-width:220px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <select id="gwNewTermKind" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
+                  <option value="nda">NDA-термин [NDA]</option>
+                  <option value="org">Компания [ORG]</option>
+                  <option value="contract">Договор/проект [CONTRACT]</option>
+                  <option value="name">ФИО [PERSON]</option>
+                </select>
+                <button id="gwAddTermBtn">+ В словарь NDA</button>
+              </div>
+              <div id="gwTermsList" style="margin-top:6px;font-size:.77rem;color:#93a5c4">Загрузка зашифрованного словаря NDA…</div>
+              <details style="margin-top:8px;font-size:.8rem;color:#cbd5e1">
+                <summary style="cursor:pointer;color:#93c5fd">Настройка внешнего LLM-провайдера и OpenAI-прокси (/v1/chat/completions)</summary>
+                <div class="range-controls" style="margin-top:7px">
+                  <input type="text" id="gwProvUrl" placeholder="https://api.openai.com/v1" style="flex:1;min-width:190px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <input type="text" id="gwProvModel" placeholder="gpt-4o-mini" style="width:130px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <input type="text" id="gwProvHosts" placeholder="api.openai.com" style="width:150px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <input type="password" id="gwProvKey" placeholder="API key (AES-256-GCM)" style="width:165px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <button id="gwSaveProvBtn">Сохранить провайдер</button>
+                </div>
+                <div id="gwProxyHint" class="hub-snippet" style="margin-top:6px">OpenAI SDK base_url: http://127.0.0.1/v1 · Authorization: Bearer slmn_...</div>
+              </details>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="color:#93c5fd">2. Инспектор исходящего пакета (до отправки внешнему ИИ)</strong>
+                <span id="gwDecisionBadge" class="hub-tag">IDLE</span>
+              </div>
+              <textarea id="gwQuestion" rows="2" placeholder="Задайте вопрос по документам NDA-пространства (всё лишнее будет найдено правилами и локальным ИИ)…"
+                style="width:100%;margin-top:7px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:7px 9px;font:inherit;font-size:.84rem"></textarea>
+              <div class="range-controls" style="margin-top:7px">
+                <label style="font-size:.8rem">Провайдер:
+                  <select id="gwProviderSelect" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                    <option value="mock">mock (offline тест)</option>
+                    <option value="local">local (llama.cpp)</option>
+                    <option value="openai_compatible">openai_compatible (HTTPS allowlist)</option>
+                  </select>
+                </label>
+                <button class="primary" id="gwPrepareBtn">1. Проверить и собрать NDA-пакет</button>
+                <button id="gwExecuteBtn" disabled>2. Подтвердить SHA-256 и отправить</button>
+                <button id="gwCopyPayloadBtn" disabled>Копировать JSON</button>
+              </div>
+              <div id="gwHashInfo" style="margin-top:6px;font-size:.77rem;color:#93a5c4;font-family:Consolas,monospace"></div>
+              <div id="gwPayloadPreview" class="hub-snippet" style="margin-top:6px;max-height:175px;overflow:auto">Нажмите «1. Проверить и собрать NDA-пакет», чтобы увидеть точный сериализованный JSON, который получит внешний провайдер.</div>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#c4b5fd">3. Ответ ИИ, локальная расшифровка псевдонимов и аудит</strong>
+              <div id="gwAnswerMeta" style="margin-top:5px;font-size:.78rem;color:#93a5c4"></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px">
+                <div>
+                  <div style="font-size:.75rem;color:#6ee7b7;margin-bottom:4px">Расшифровано локально (CLASSIFIED)</div>
+                  <div id="gwAnswerRehydrated" class="hub-snippet" style="min-height:90px;max-height:180px;overflow:auto">—</div>
+                </div>
+                <div>
+                  <div style="font-size:.75rem;color:#93c5fd;margin-bottom:4px">Сырой ответ провайдера (DECLASSIFIED)</div>
+                  <div id="gwAnswerDeclassified" class="hub-snippet" style="min-height:90px;max-height:180px;overflow:auto">—</div>
+                </div>
+              </div>
+              <div class="range-controls" style="margin-top:8px">
+                <input type="text" id="gwManualRehydrateInput" placeholder="Вставьте ответ внешнего ИИ с [ORG_001] для локальной расшифровки…" style="flex:1;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                <button id="gwManualRehydrateBtn">Расшифровать</button>
+              </div>
+              <div id="gwAuditOut" class="hub-snippet" style="margin-top:8px;max-height:130px;overflow:auto">Цепочка аудита SHA-256 загружается…</div>
             </div>
           </div>
           <ul class="hub-list" id="hubList" hidden></ul>

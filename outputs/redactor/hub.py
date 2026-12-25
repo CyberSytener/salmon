@@ -887,6 +887,8 @@ class KnowledgeHub:
         self.rbac = security.RBACManager(self)
         from registry_sync import RegistrySync
         self.registry = RegistrySync(self)
+        import nda_gateway
+        self.gateway = nda_gateway.NDAGateway(self)
 
     def close(self):
         self.stop_auto_watch()
@@ -1243,8 +1245,9 @@ class KnowledgeHub:
             return self.ingest_bytes(name,payload,uri=f"form:{key}:{page}",reprocess=True,_review=record)
 
     def ingest_bytes(self, name, data, *, uri=None, parent_id=None, use_model=False, categories=None, reprocess=False,
-                     _review=None, _registry_build=None, _record=None):
+                     workspace_id="default", _review=None, _registry_build=None, _record=None):
         srv = _server()
+        ws_id = (workspace_id or "default").strip().lower()
         if not data:
             raise ValueError("Файл пуст.")
         if categories is None:
@@ -1252,9 +1255,16 @@ class KnowledgeHub:
         kind = "text" if _review else detect_kind(name, data)
         if kind == "zip":
             return self._ingest_zip(name, data, uri=uri or name, parent_id=parent_id,
-                                    use_model=use_model, categories=categories, reprocess=reprocess)
+                                    use_model=use_model, categories=categories, reprocess=reprocess,
+                                    workspace_id=ws_id)
 
-        sha = _record or hashlib.sha256(b"\xff\x00reviewed-form\x00"+uri.encode() if _review else data).hexdigest()
+        raw_sha_input = b"\xff\x00reviewed-form\x00"+uri.encode() if _review else data
+        if _record:
+            sha = _record
+        elif ws_id == "default":
+            sha = hashlib.sha256(raw_sha_input).hexdigest()
+        else:
+            sha = hashlib.sha256(f"ws:{ws_id}:".encode("utf-8") + raw_sha_input).hexdigest()
         now = time.time()
         with self.lock:
             existing = self.conn.execute("SELECT id FROM sources WHERE sha256 = ?", (sha,)).fetchone()
@@ -1269,7 +1279,28 @@ class KnowledgeHub:
 
         extracted = _review or self._extract_single(name, data, use_model, categories)
         sections = extracted["sections"]
-        findings = extracted["findings"]
+        findings = list(extracted["findings"])
+
+        # Apply encrypted custom NDA dictionary for this workspace at ingest time (zero plaintext in FTS5/facts/sanitized_text).
+        if not _review and not self.vault.is_locked:
+            with self.lock:
+                term_rows = self.conn.execute(
+                    "SELECT kind, encrypted_term FROM nda_custom_terms WHERE workspace_id = ?",
+                    (ws_id,),
+                ).fetchall()
+            if term_rows:
+                custom_terms = [
+                    (r["kind"], self.vault.decrypt_text(r["encrypted_term"]))
+                    for r in term_rows if r["encrypted_term"]
+                ]
+                for sec_name, sec_lines in sections:
+                    joined_sec = "\n".join(sec_lines)
+                    low_sec = joined_sec.casefold()
+                    for t_kind, t_val in custom_terms:
+                        if t_val and len(t_val) >= 2 and t_val.casefold() in low_sec:
+                            # Use 'other' so canonical_entities marks is_sensitive=1 and encrypts value/surface at rest.
+                            mapped_kind = t_kind if t_kind in srv.TEXT_CATEGORIES else "other"
+                            findings.append((sec_name, mapped_kind, t_val, "NDA словарь", None))
 
         with self.lock:
             replacements = {}
@@ -1318,14 +1349,14 @@ class KnowledgeHub:
                     UPDATE sources
                     SET parent_id = COALESCE(?, parent_id), name = ?, uri = ?, kind = ?, byte_size = ?,
                         title = ?, metadata_json = ?, raw_text = ?, sanitized_text = ?,
-                        model_status = ?, ocr_failed = ?, updated_at = ?
+                        model_status = ?, ocr_failed = ?, updated_at = ?, workspace_id = ?
                     WHERE id = ?
                     """,
                     (
                         parent_id, Path(name).name, enc_uri, extracted["kind"], len(data),
                         safe_title, safe_meta_json,
                         enc_raw_full, sanitized_full, extracted["model_status"], int(extracted["ocr_failed"]),
-                        now, source_id,
+                        now, ws_id, source_id,
                     ),
                 )
             else:
@@ -1333,14 +1364,14 @@ class KnowledgeHub:
                     """
                     INSERT INTO sources (
                         sha256, parent_id, name, uri, kind, byte_size, title, metadata_json,
-                        raw_text, sanitized_text, model_status, ocr_failed, ingested_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        raw_text, sanitized_text, model_status, ocr_failed, ingested_at, updated_at, workspace_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         sha, parent_id, Path(name).name, enc_uri, extracted["kind"], len(data),
                         safe_title, safe_meta_json,
                         enc_raw_full, sanitized_full, extracted["model_status"], int(extracted["ocr_failed"]),
-                        now, now,
+                        now, now, ws_id,
                     ),
                 )
                 source_id = cur.lastrowid
@@ -1406,6 +1437,7 @@ class KnowledgeHub:
                     self.ingest_bytes(
                         child_name, child_bytes, uri=f"{uri or name}::{child_name}",
                         parent_id=source_id, use_model=use_model, categories=categories, reprocess=reprocess,
+                        workspace_id=ws_id,
                     )
                 )
             except ValueError:
@@ -1418,8 +1450,9 @@ class KnowledgeHub:
             result["children"] = child_results
         return result
 
-    def _ingest_zip(self, name, data, *, uri, parent_id, use_model, categories, reprocess):
-        sha = hashlib.sha256(data).hexdigest()
+    def _ingest_zip(self, name, data, *, uri, parent_id, use_model, categories, reprocess, workspace_id="default"):
+        ws_id = (workspace_id or "default").strip().lower()
+        sha = hashlib.sha256(data).hexdigest() if ws_id == "default" else hashlib.sha256(f"ws:{ws_id}:".encode("utf-8") + data).hexdigest()
         now = time.time()
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             infos = [info for info in zf.infolist() if not info.is_dir()]
@@ -1444,13 +1477,13 @@ class KnowledgeHub:
                     """
                     INSERT INTO sources (
                         sha256, parent_id, name, uri, kind, byte_size, title, metadata_json,
-                        raw_text, sanitized_text, model_status, ocr_failed, ingested_at, updated_at
-                    ) VALUES (?, ?, ?, ?, 'zip', ?, ?, ?, '', '', 'off', 0, ?, ?)
+                        raw_text, sanitized_text, model_status, ocr_failed, ingested_at, updated_at, workspace_id
+                    ) VALUES (?, ?, ?, ?, 'zip', ?, ?, ?, '', '', 'off', 0, ?, ?, ?)
                     """,
                     (
                         sha, parent_id, Path(name).name, self.vault.encrypt_text(uri or name), len(data),
                         f"Archive {Path(name).name}", json.dumps({"entries": len(entries)}, ensure_ascii=False),
-                        now, now,
+                        now, now, ws_id,
                     ),
                 )
                 archive_id = cur.lastrowid
@@ -1465,6 +1498,7 @@ class KnowledgeHub:
                     self.ingest_bytes(
                         short_name, payload, uri=f"{uri}::{member_path}", parent_id=archive_id,
                         use_model=use_model, categories=categories, reprocess=reprocess,
+                        workspace_id=ws_id,
                     )
                 )
             except ValueError:
@@ -1623,27 +1657,35 @@ class KnowledgeHub:
                 "entitiesByKind": entities_by_kind,
             }
 
-    def list_sources(self, limit=100, *, sanitized=True):
+    def list_sources(self, limit=100, *, sanitized=True, workspace_id=None):
+        params = []
+        where = ""
+        if workspace_id is not None:
+            where = "WHERE s.workspace_id = ?"
+            params.append(workspace_id)
+        params.append(max(1, min(500, int(limit))))
         with self.lock:
             rows = self.conn.execute(
-                """
+                f"""
                 SELECT s.id, s.sha256, s.parent_id, s.name, s.uri, s.kind, s.byte_size, s.title,
                        s.metadata_json, s.model_status, s.ocr_failed, s.quality_status, s.quality_note,
-                       s.ingested_at, s.updated_at,
+                       s.ingested_at, s.updated_at, s.workspace_id,
                        (SELECT COUNT(DISTINCT entity_id) FROM entity_mentions m WHERE m.source_id = s.id) AS entity_count,
                        (SELECT COUNT(*) FROM facts f WHERE f.source_id = s.id) AS fact_count,
                        (SELECT COUNT(*) FROM chunks c WHERE c.source_id = s.id) AS chunk_count
                 FROM sources s
+                {where}
                 ORDER BY s.updated_at DESC, s.id DESC
                 LIMIT ?
                 """,
-                (max(1, min(500, int(limit))),),
+                params,
             ).fetchall()
             return [
                 {
                     "id": row["id"],
                     "sha256": row["sha256"],
                     "parentId": row["parent_id"],
+                    "workspaceId": row["workspace_id"],
                     "name": row["name"],
                     "uri": row["name"] if (sanitized or self.vault.is_locked) else self.vault.decrypt_text(row["uri"]),
                     "kind": row["kind"],
@@ -1686,6 +1728,7 @@ class KnowledgeHub:
                 "id": row["id"],
                 "sha256": row["sha256"],
                 "parentId": row["parent_id"],
+                "workspaceId": row["workspace_id"] if "workspace_id" in row.keys() else "default",
                 "name": row["name"],
                 "uri": row["name"] if (sanitized or self.vault.is_locked) else self.vault.decrypt_text(row["uri"]),
                 "kind": row["kind"],
@@ -1713,8 +1756,14 @@ class KnowledgeHub:
                 payload["text"] = row["sanitized_text"] if sanitized else self.vault.decrypt_text(row["raw_text"])
             return payload
 
-    def timeline(self, *, sanitized=True, limit=50):
+    def timeline(self, *, sanitized=True, limit=50, workspace_id=None):
         col = "sanitized_summary" if sanitized else "raw_summary"
+        params = []
+        where = ""
+        if workspace_id is not None:
+            where = "WHERE s.workspace_id = ?"
+            params.append(workspace_id)
+        params.append(max(1, min(200, int(limit))))
         with self.lock:
             rows = self.conn.execute(
                 f"""
@@ -1722,10 +1771,11 @@ class KnowledgeHub:
                        s.name AS source_name, s.kind AS source_kind, s.title AS source_title
                 FROM timeline_events t
                 JOIN sources s ON s.id = t.source_id
+                {where}
                 ORDER BY t.event_date DESC, t.id DESC
                 LIMIT ?
                 """,
-                (max(1, min(200, int(limit))),),
+                params,
             ).fetchall()
             return [
                 {
@@ -1858,40 +1908,51 @@ class KnowledgeHub:
                 "excerpts": excerpts,
             }
 
-    def graph(self, *, focus_entity_id=None, sanitized=True, max_entities=45):
+    def graph(self, *, focus_entity_id=None, sanitized=True, max_entities=45, workspace_id=None):
         """Return Gotham-style Link-Analysis Graph {nodes, edges} across Ontology Objects and Evidence Sources."""
         max_entities = max(5, min(150, int(max_entities)))
         with self.lock:
+            ws_join = "JOIN sources s_ws ON s_ws.id = m.source_id" if workspace_id is not None else ""
+            ws_and = "AND s_ws.workspace_id = ?" if workspace_id is not None else ""
+            ws_where = "WHERE s_ws.workspace_id = ?" if workspace_id is not None else ""
             if focus_entity_id is not None:
                 fid = int(focus_entity_id)
+                params = [fid, fid]
+                if workspace_id is not None:
+                    params.append(workspace_id)
+                params.append(max_entities)
                 ent_rows = self.conn.execute(
-                    """
+                    f"""
                     SELECT e.*, COUNT(m.id) AS mentions, COUNT(DISTINCT m.source_id) AS source_count
                     FROM canonical_entities e
                     JOIN entity_mentions m ON m.entity_id = e.id
-                    WHERE e.id = ? OR e.id IN (
+                    {ws_join}
+                    WHERE (e.id = ? OR e.id IN (
                         SELECT DISTINCT m2.entity_id
                         FROM entity_mentions m1
                         JOIN entity_mentions m2 ON m1.source_id = m2.source_id
                         WHERE m1.entity_id = ?
-                    )
+                    )) {ws_and}
                     GROUP BY e.id
                     ORDER BY source_count DESC, mentions DESC
                     LIMIT ?
                     """,
-                    (fid, fid, max_entities),
+                    params,
                 ).fetchall()
             else:
+                params = [workspace_id, max_entities] if workspace_id is not None else [max_entities]
                 ent_rows = self.conn.execute(
-                    """
+                    f"""
                     SELECT e.*, COUNT(m.id) AS mentions, COUNT(DISTINCT m.source_id) AS source_count
                     FROM canonical_entities e
                     JOIN entity_mentions m ON m.entity_id = e.id
+                    {ws_join}
+                    {ws_where}
                     GROUP BY e.id
                     ORDER BY source_count DESC, e.is_sensitive ASC, mentions DESC
                     LIMIT ?
                     """,
-                    (max_entities,),
+                    params,
                 ).fetchall()
 
             ent_ids = [r["id"] for r in ent_rows]
@@ -1912,16 +1973,21 @@ class KnowledgeHub:
             edges = []
             if ent_ids:
                 ph = ",".join("?" for _ in ent_ids)
+                mlink_params = list(ent_ids)
+                mlink_ws = ""
+                if workspace_id is not None:
+                    mlink_ws = "AND s.workspace_id = ?"
+                    mlink_params.append(workspace_id)
                 mention_links = self.conn.execute(
                     f"""
                     SELECT m.entity_id, m.source_id, COUNT(*) AS weight,
                            s.name, s.kind, s.title, s.parent_id
                     FROM entity_mentions m
                     JOIN sources s ON s.id = m.source_id
-                    WHERE m.entity_id IN ({ph})
+                    WHERE m.entity_id IN ({ph}) {mlink_ws}
                     GROUP BY m.entity_id, m.source_id
                     """,
-                    ent_ids,
+                    mlink_params,
                 ).fetchall()
                 seen_sources = {}
                 for link in mention_links:
@@ -1973,7 +2039,7 @@ class KnowledgeHub:
                     })
             return {"nodes": nodes, "edges": edges}
 
-    def ingest_records(self, payload):
+    def ingest_records(self, payload, *, workspace_id="default"):
         """Independent connector events. Keep external identifiers out of the search index."""
         if (not isinstance(payload,dict) or set(payload)!={"version","connector","records"}
                 or type(payload["version"]) is not int or payload["version"]!=1
@@ -2003,23 +2069,27 @@ class KnowledgeHub:
             uri = "record://"+payload["connector"]+"/"+quote(item["key"],safe="")
             prepared.append((uri,data))
 
+        ws_id = (workspace_id or "default").strip().lower()
         receipts = []
         with self.lock,self.conn:
             self.vault._require_unlocked()
             for uri,data in prepared:
                 origin = self.vault.blind_index(uri)[5:]
-                version = hashlib.sha256(b"salmon.record.v1\0"+origin.encode()+b"\0"+data).hexdigest()
-                result = self.ingest_bytes("record-"+origin+".json",data,uri=uri,_record=version)
+                seed = b"salmon.record.v1\0"+origin.encode()+b"\0"+data
+                if ws_id != "default":
+                    seed = f"ws:{ws_id}:".encode("utf-8") + seed
+                version = hashlib.sha256(seed).hexdigest()
+                result = self.ingest_bytes("record-"+origin+".json",data,uri=uri,workspace_id=ws_id,_record=version)
                 receipts.append(dict(result,recordId=origin,revision=version))
         return dict(version=1,records=receipts)
 
-    def evidence_context(self,query,*,sanitized=True,limit=8,budget=4800):
+    def evidence_context(self,query,*,sanitized=True,limit=8,budget=4800,workspace_id=None):
         """Versioned projection of existing chunks for local models and external adapters."""
         if (not isinstance(query,str) or not 1<=len(query.strip())<=2048 or type(limit) is not int
                 or not 1<=limit<=32 or type(budget) is not int or not 1<=budget<=32768):
             raise ValueError("Проверьте запрос, число фрагментов и лимит текста.")
         with self.lock:
-            hits = self.search(query,sanitized=sanitized,limit=limit)
+            hits = self.search(query,sanitized=sanitized,limit=limit,workspace_id=workspace_id)
             return self._project_evidence(hits,sanitized,budget)
 
     def _project_evidence(self,hits,sanitized,budget):
@@ -2046,7 +2116,7 @@ class KnowledgeHub:
                                   modelStatus=row["model_status"]))
         return dict(version=1,clearance="DECLASSIFIED" if sanitized else "CLASSIFIED",items=items)
 
-    def search(self, query, *, sanitized=True, limit=20):
+    def search(self, query, *, sanitized=True, limit=20, workspace_id=None):
         tokens = FTS_TOKEN.findall(query or "")
         limit = max(1, min(100, int(limit)))
         if not tokens:
@@ -2054,14 +2124,24 @@ class KnowledgeHub:
         if not sanitized:
             self.vault._require_unlocked()
         text_col = "sanitized_text" if sanitized else "raw_text"
+        pool_limit = limit * 6 if workspace_id is not None else limit * 3
         with self.lock:
             fts_terms = list(tokens[:16])
             if not sanitized:
                 q_low = (query or "").strip().casefold()
                 tok_lows = [t.casefold() for t in fts_terms if len(t) >= 2]
-                sens_rows = self.conn.execute(
-                    "SELECT display_value, pseudonym FROM canonical_entities WHERE is_sensitive = 1"
-                ).fetchall()
+                if workspace_id is not None:
+                    sens_rows = self.conn.execute(
+                        "SELECT DISTINCT e.display_value, e.pseudonym FROM canonical_entities e "
+                        "JOIN entity_mentions m ON m.entity_id = e.id "
+                        "JOIN sources s ON s.id = m.source_id "
+                        "WHERE e.is_sensitive = 1 AND s.workspace_id = ?",
+                        (workspace_id,),
+                    ).fetchall()
+                else:
+                    sens_rows = self.conn.execute(
+                        "SELECT display_value, pseudonym FROM canonical_entities WHERE is_sensitive = 1"
+                    ).fetchall()
                 for srow in sens_rows:
                     disp = self.vault.decrypt_text(srow["display_value"]).casefold()
                     if (q_low and q_low in disp) or any(tl in disp for tl in tok_lows):
@@ -2078,21 +2158,28 @@ class KnowledgeHub:
                 ORDER BY rank ASC
                 LIMIT ?
                 """,
-                (fts_expr, limit * 3),
+                (fts_expr, pool_limit),
             ).fetchall()
             fts_ranks = {row["chunk_id"]: idx for idx, row in enumerate(fts_rows)}
 
             vec_ranks = {}
             q_emb = embed_texts([query], is_query=True)[0]
             if q_emb:
-                emb_rows = self.conn.execute(
-                    "SELECT id, embedding FROM chunks WHERE embedding IS NOT NULL"
-                ).fetchall()
+                if workspace_id is not None:
+                    emb_rows = self.conn.execute(
+                        "SELECT c.id, c.embedding FROM chunks c JOIN sources s ON s.id = c.source_id "
+                        "WHERE c.embedding IS NOT NULL AND s.workspace_id = ?",
+                        (workspace_id,),
+                    ).fetchall()
+                else:
+                    emb_rows = self.conn.execute(
+                        "SELECT id, embedding FROM chunks WHERE embedding IS NOT NULL"
+                    ).fetchall()
                 scored = sorted(
                     ((row["id"], cosine_packed(q_emb, row["embedding"])) for row in emb_rows),
                     key=lambda pair: pair[1],
                     reverse=True,
-                )[: limit * 3]
+                )[: pool_limit]
                 vec_ranks = {cid: idx for idx, (cid, sim) in enumerate(scored) if sim > 0.15}
 
             # Only exact, public connector IDs can promote a result. The excerpt stays sanitized.
@@ -2102,7 +2189,7 @@ class KnowledgeHub:
                 public_hits = {r[0]: idx for idx, r in enumerate(self.conn.execute(
                     "SELECT c.id FROM norway_records n JOIN chunks c ON c.source_id=n.source_id "
                     "WHERE n.public_id=? AND c.chunk_index=0 ORDER BY n.source_id DESC LIMIT ?",
-                    (public_id, limit)))}
+                    (public_id, pool_limit)))}
             candidate_ids = set(fts_ranks) | set(vec_ranks) | set(public_hits)
             if not candidate_ids:
                 return []
@@ -2118,8 +2205,10 @@ class KnowledgeHub:
                     score += 1.0 / (60 + vec_ranks[cid] + 1)
                 fused.append((cid, score))
             fused.sort(key=lambda pair: pair[1], reverse=True)
-            top_ids = [cid for cid, _ in fused[:limit]]
-            placeholders = ",".join("?" for _ in top_ids)
+            all_ids = [cid for cid, _ in fused]
+            placeholders = ",".join("?" for _ in all_ids)
+            ws_sql = "AND s.workspace_id = ?" if workspace_id is not None else ""
+            map_params = [*all_ids, workspace_id] if workspace_id is not None else all_ids
             chunk_map = {
                 row["id"]: row
                 for row in self.conn.execute(
@@ -2128,13 +2217,13 @@ class KnowledgeHub:
                            s.name, s.kind, s.title
                     FROM chunks c
                     JOIN sources s ON s.id = c.source_id
-                    WHERE c.id IN ({placeholders})
+                    WHERE c.id IN ({placeholders}) {ws_sql}
                     """,
-                    top_ids,
+                    map_params,
                 ).fetchall()
             }
             results = []
-            for cid, score in fused[:limit]:
+            for cid, score in fused:
                 row = chunk_map.get(cid)
                 if not row:
                     continue
@@ -2148,16 +2237,23 @@ class KnowledgeHub:
                     "text": row["body"] if sanitized else self.vault.decrypt_text(row["body"]),
                     "score": round(score, 5),
                 })
+                if len(results) >= limit:
+                    break
             return results
 
-    def entities(self, *, kind=None, min_sources=1, sanitized=False, limit=100):
+    def entities(self, *, kind=None, min_sources=1, sanitized=False, limit=100, workspace_id=None):
         limit = max(1, min(500, int(limit)))
         min_sources = max(1, int(min_sources))
         params = []
-        where = ""
+        clauses = []
+        if workspace_id is not None:
+            clauses.append("s_ws.workspace_id = ?")
+            params.append(workspace_id)
         if kind:
-            where = "WHERE e.kind = ?"
+            clauses.append("e.kind = ?")
             params.append(kind)
+        ws_join = "JOIN sources s_ws ON s_ws.id = m.source_id" if workspace_id is not None else ""
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         params.extend([min_sources, limit])
         with self.lock:
             rows = self.conn.execute(
@@ -2167,6 +2263,7 @@ class KnowledgeHub:
                        COUNT(DISTINCT m.source_id) AS source_count
                 FROM canonical_entities e
                 JOIN entity_mentions m ON m.entity_id = e.id
+                {ws_join}
                 {where}
                 GROUP BY e.id
                 HAVING COUNT(DISTINCT m.source_id) >= ?
@@ -2177,29 +2274,35 @@ class KnowledgeHub:
             ).fetchall()
             result = []
             for row in rows:
+                src_ws = "AND s.workspace_id = ?" if workspace_id is not None else ""
+                src_params = [row["id"], workspace_id] if workspace_id is not None else [row["id"]]
                 sources = self.conn.execute(
-                    """
+                    f"""
                     SELECT DISTINCT s.id, s.name, s.kind, s.title
                     FROM entity_mentions m
                     JOIN sources s ON s.id = m.source_id
-                    WHERE m.entity_id = ?
+                    WHERE m.entity_id = ? {src_ws}
                     ORDER BY s.id DESC
                     """,
-                    (row["id"],),
+                    src_params,
                 ).fetchall()
+                co_join = "JOIN sources s_co ON s_co.id = m1.source_id" if workspace_id is not None else ""
+                co_ws = "AND s_co.workspace_id = ?" if workspace_id is not None else ""
+                co_params = [row["id"], workspace_id] if workspace_id is not None else [row["id"]]
                 cooccurring = self.conn.execute(
-                    """
+                    f"""
                     SELECT e2.id, e2.kind, e2.pseudonym, e2.display_value, e2.is_sensitive,
                            COUNT(DISTINCT m2.source_id) AS shared_sources
                     FROM entity_mentions m1
+                    {co_join}
                     JOIN entity_mentions m2 ON m1.source_id = m2.source_id AND m2.entity_id != m1.entity_id
                     JOIN canonical_entities e2 ON e2.id = m2.entity_id
-                    WHERE m1.entity_id = ?
+                    WHERE m1.entity_id = ? {co_ws}
                     GROUP BY e2.id
                     ORDER BY shared_sources DESC, e2.is_sensitive ASC, e2.id ASC
                     LIMIT 8
                     """,
-                    (row["id"],),
+                    co_params,
                 ).fetchall()
                 result.append({
                     "id": row["id"],
@@ -2224,14 +2327,14 @@ class KnowledgeHub:
                 })
             return result
 
-    def ask(self, question, *, sanitized=True, use_model=True):
+    def ask(self, question, *, sanitized=True, use_model=True, workspace_id=None):
         """Palantir AIP-style grounded analyst over Ontology Objects, Facts, Timeline, and Hybrid Search."""
         srv = _server()
         q = " ".join((question or "").split())
         if not q:
             raise ValueError("Введите аналитический запрос.")
         with self.lock:
-            hits = self.search(q, sanitized=sanitized, limit=8)
+            hits = self.search(q, sanitized=sanitized, limit=8, workspace_id=workspace_id)
             context = self._project_evidence(hits,sanitized,4800)
         source_ids = sorted({h["sourceId"] for h in hits})
 
@@ -2286,9 +2389,9 @@ class KnowledgeHub:
                     ).fetchall()
                 ]
 
-        domain_objs = self.foundry.list_domain_objects(sanitized=sanitized, limit=12)
-        open_actions = self.foundry.list_actions(status="OPEN", sanitized=sanitized, limit=10)
-        sql_agg = self.foundry.aip_quantitative_summary(sanitized=sanitized)
+        domain_objs = self.foundry.list_domain_objects(sanitized=sanitized, limit=12, workspace_id=workspace_id)
+        open_actions = self.foundry.list_actions(status="OPEN", sanitized=sanitized, limit=10, workspace_id=workspace_id)
+        sql_agg = self.foundry.aip_quantitative_summary(sanitized=sanitized) if workspace_id is None else ""
 
         context_parts = []
         if sql_agg:
@@ -2630,21 +2733,33 @@ class KnowledgeHub:
             zf.writestr("MANIFEST.json", (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
         return buf.getvalue()
 
-    def prepare_cloud_bridge(self, question):
-        """Construct a guaranteed zero-PII prompt packet for external cloud frontier LLMs."""
-        rep = {}
-        if not self.vault.is_locked:
-            with self.lock:
-                all_sensitive = self.conn.execute(
-                    "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
-                    "JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
-                ).fetchall()
-            rep = {
-                self.vault.decrypt_text(r["surface"]): r["pseudonym"]
-                for r in all_sensitive if r["surface"]
-            }
-        safe_q = apply_pseudonyms((question or "").strip(), rep)
-        brief = self.ask(safe_q, sanitized=True, use_model=False)
+    def prepare_cloud_bridge(self, question, *, workspace_id="default"):
+        """Construct a fail-closed DECLASSIFIED prompt packet for external cloud frontier LLMs."""
+        self.vault._require_unlocked()
+        ws = self.gateway.get_workspace(workspace_id)
+        ws_id = ws["id"]
+        with self.lock:
+            all_sensitive = self.conn.execute(
+                "SELECT DISTINCT m.surface, e.pseudonym, e.kind FROM entity_mentions m "
+                "JOIN sources s ON s.id = m.source_id "
+                "JOIN canonical_entities e ON e.id = m.entity_id "
+                "WHERE e.is_sensitive = 1 AND s.workspace_id = ?",
+                (ws_id,),
+            ).fetchall()
+        rep = {
+            self.vault.decrypt_text(r["surface"]): r["pseudonym"]
+            for r in all_sensitive if r["surface"]
+        }
+        q_raw = (question or "").strip()
+        # Also scan question for brand-new unseen PII / NDA entities not yet in canonical_entities.
+        detected, _ = self.gateway._detect_nda_spans_in_text(q_raw, ws, use_local_model=False)
+        temp_idx = 0
+        for kind, raw_val in detected:
+            if raw_val not in rep and len(raw_val) >= 2:
+                temp_idx += 1
+                rep[raw_val] = f"[{kind.upper()}_TMP{temp_idx:03d}]"
+        safe_q = apply_pseudonyms(q_raw, rep)
+        brief = self.ask(safe_q, sanitized=True, use_model=False, workspace_id=ws_id)
         prompt_lines = [
             "SYSTEM: Analyze the following DECLASSIFIED intelligence packet. Keep all [KIND_NNNN] tokens verbatim.",
             f"QUESTION: {safe_q}",
@@ -2659,27 +2774,35 @@ class KnowledgeHub:
             *(f"- {e['date']} [Source #{e['sourceId']}]: {e['summary']}" for e in brief["timeline"]),
             "",
             "DECLASSIFIED EVIDENCE:",
-            *(f"[Source #{c['sourceId']} | {c['sourceName']} | {c['section']}]\n{c['text'][:600]}" for c in brief["citations"][:6]),
+            *(f"[Source #{c['sourceId']} | {c['kind'] if 'kind' in c else c['sourceKind']} | {c['section']}]\n{c['text'][:600]}" for c in brief["citations"][:6]),
         ]
         return {
+            "workspaceId": ws_id,
             "safeQuestion": safe_q,
             "safePrompt": "\n".join(prompt_lines),
             "citations": len(brief["citations"]),
             "objects": len(brief["matchedObjects"]),
         }
 
-    def rehydrate_pseudonyms(self, text):
+    def rehydrate_pseudonyms(self, text, *, workspace_id="default"):
         """Locally translate [KIND_NNNN] pseudonyms back to raw values inside a CLASSIFIED session."""
         if not text:
             return text
         self.vault._require_unlocked()
+        ws_id = (workspace_id or "default").strip().lower()
         with self.lock:
             rows = self.conn.execute(
-                "SELECT pseudonym, display_value FROM canonical_entities WHERE is_sensitive = 1"
+                "SELECT DISTINCT e.pseudonym, e.display_value FROM canonical_entities e "
+                "JOIN entity_mentions m ON m.entity_id = e.id "
+                "JOIN sources s ON s.id = m.source_id "
+                "WHERE e.is_sensitive = 1 AND s.workspace_id = ?",
+                (ws_id,),
             ).fetchall()
         out = text
         for row in rows:
             out = out.replace(row["pseudonym"], self.vault.decrypt_text(row["display_value"]))
+        # Also apply workspace-scoped gateway aliases if present.
+        out = self.gateway.rehydrate_scoped(ws_id, out)["text"]
         return out
 
     def migrate_encrypt_at_rest(self):

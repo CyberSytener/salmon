@@ -67,6 +67,12 @@ SENSITIVE_SQL_COLUMNS = {
     ("ontology_actions", "raw_title"),
     ("source_blobs", "payload"),
     ("rbac_tokens", "token_hash"),
+    ("nda_workspaces", "workspace_secret"),
+    ("nda_custom_terms", "encrypted_term"),
+    ("nda_custom_terms", "term_hmac"),
+    ("gateway_alias_map", "encrypted_value"),
+    ("gateway_alias_map", "value_hmac"),
+    ("gateway_providers", "encrypted_api_key"),
 }
 
 
@@ -332,10 +338,12 @@ class FoundryEngine:
 
     def _upsert_domain_object(self, object_type, business_key, title, *, status="active", amount=None,
                               currency="", ref_date=None, due_date=None, props=None, replacements=None,
-                              source_id=None, build_id=None):
+                              source_id=None, build_id=None, workspace_id=None):
         from hub import apply_pseudonyms
 
-        obj_uuid = deterministic_uuid(object_type, business_key)
+        ws_id = workspace_id or getattr(self, "_active_workspace_id", "default") or "default"
+        scoped_key = business_key if ws_id == "default" else f"{ws_id}::{business_key}"
+        obj_uuid = deterministic_uuid(object_type, scoped_key)
         now = time.time()
         props = dict(props or {})
         existing = self.hub.conn.execute(
@@ -365,16 +373,34 @@ class FoundryEngine:
             if existing["status"] == "paid" and status in ("unpaid", "active"):
                 status = "paid"
 
+        merged_replacements = dict(replacements or {})
+        if existing and not self.hub.vault.is_locked:
+            prior_sens = self.hub.conn.execute(
+                """
+                SELECT DISTINCT m.surface, e.display_value, e.pseudonym
+                FROM domain_object_sources ds
+                JOIN entity_mentions m ON m.source_id = ds.source_id
+                JOIN canonical_entities e ON e.id = m.entity_id
+                WHERE ds.object_uuid = ? AND e.is_sensitive = 1
+                """,
+                (obj_uuid,),
+            ).fetchall()
+            for ps in prior_sens:
+                if ps["surface"]:
+                    merged_replacements[self.hub.vault.decrypt_text(ps["surface"])] = ps["pseudonym"]
+                if ps["display_value"]:
+                    merged_replacements[self.hub.vault.decrypt_text(ps["display_value"])] = ps["pseudonym"]
+
         raw_json = json.dumps(props, ensure_ascii=False)
-        san_json = apply_pseudonyms(raw_json, replacements or {})
+        san_json = apply_pseudonyms(raw_json, merged_replacements)
         enc_raw_json = self.hub.vault.encrypt_text(raw_json) if not self.hub.vault.is_locked else san_json
-        safe_title = apply_pseudonyms(title, replacements or {})
+        safe_title = apply_pseudonyms(title, merged_replacements)
         self.hub.conn.execute(
             """
             INSERT INTO domain_objects (
                 uuid, object_type, business_key, title, status, amount, currency,
-                ref_date, due_date, raw_props_json, sanitized_props_json, build_id, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ref_date, due_date, raw_props_json, sanitized_props_json, build_id, updated_at, workspace_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(object_type, business_key) DO UPDATE SET
                 title = excluded.title,
                 status = excluded.status,
@@ -387,10 +413,11 @@ class FoundryEngine:
                 quality_status = CASE WHEN domain_objects.quality_status='SUPERSEDED'
                                       THEN 'AUTO' ELSE domain_objects.quality_status END,
                 build_id = excluded.build_id,
-                updated_at = excluded.updated_at
+                updated_at = excluded.updated_at,
+                workspace_id = excluded.workspace_id
             """,
-            (obj_uuid, object_type, business_key, safe_title, status, amount, currency,
-             ref_date, due_date, enc_raw_json, san_json, build_id, now),
+            (obj_uuid, object_type, scoped_key, safe_title, status, amount, currency,
+             ref_date, due_date, enc_raw_json, san_json, build_id, now, ws_id),
         )
         self._record_object_source(obj_uuid, source_id, build_id)
         return obj_uuid
@@ -450,10 +477,15 @@ class FoundryEngine:
             build_id = cur.lastrowid
 
             record = norway_graph.parse_record(src["name"], raw_text)
-            if record:
-                created_uuids = norway_graph.materialize(self, src, raw_text, record, replacements, build_id)
-            else:
-                created_uuids = self._materialize_generic(src, raw_text, replacements, build_id)
+            prev_ws = getattr(self, "_active_workspace_id", "default")
+            self._active_workspace_id = src["workspace_id"] if "workspace_id" in src.keys() and src["workspace_id"] else "default"
+            try:
+                if record:
+                    created_uuids = norway_graph.materialize(self, src, raw_text, record, replacements, build_id)
+                else:
+                    created_uuids = self._materialize_generic(src, raw_text, replacements, build_id)
+            finally:
+                self._active_workspace_id = prev_ws
 
             actions_triggered = self._evaluate_rules_locked(build_id=build_id)
             metrics = {
@@ -590,7 +622,9 @@ class FoundryEngine:
                 )
                 created_uuids.append(p_uuid)
                 if inv_no:
-                    target_inv = deterministic_uuid("Invoice", inv_no)
+                    ws_id = getattr(self, "_active_workspace_id", "default") or "default"
+                    scoped_inv = inv_no if ws_id == "default" else f"{ws_id}::{inv_no}"
+                    target_inv = deterministic_uuid("Invoice", scoped_inv)
                     inv_exists = self.hub.conn.execute("SELECT 1 FROM domain_objects WHERE uuid = ?", (target_inv,)).fetchone()
                     if inv_exists:
                         self._link_objects(p_uuid, target_inv, "SETTLES_INVOICE", src["id"])
@@ -700,25 +734,32 @@ class FoundryEngine:
         return created_uuids
 
     def _upsert_action_on_conn(self, conn, action_key, action_type, severity, target_uuid,
-                               raw_title, san_title, payload, build_id=None):
+                               raw_title, san_title, payload, build_id=None, workspace_id=None):
         now = time.time()
+        ws_id = workspace_id
+        if not ws_id and target_uuid:
+            trow = conn.execute("SELECT workspace_id FROM domain_objects WHERE uuid = ?", (target_uuid,)).fetchone()
+            ws_id = trow["workspace_id"] if trow and trow["workspace_id"] else "default"
+        ws_id = ws_id or getattr(self, "_active_workspace_id", "default") or "default"
+        scoped_action_key = action_key if ws_id == "default" else f"{ws_id}::{action_key}"
         enc_raw_title = self.hub.vault.encrypt_text(raw_title) if not self.hub.vault.is_locked else san_title
         conn.execute(
             """
             INSERT INTO ontology_actions (
-                action_key, action_type, severity, status, target_uuid, raw_title, sanitized_title, payload_json, created_at
-            ) VALUES (?, ?, ?, 'OPEN', ?, ?, ?, ?, ?)
+                action_key, action_type, severity, status, target_uuid, raw_title, sanitized_title, payload_json, created_at, workspace_id
+            ) VALUES (?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?)
             ON CONFLICT(action_key) DO UPDATE SET
                 severity = excluded.severity,
                 raw_title = excluded.raw_title,
                 sanitized_title = excluded.sanitized_title,
-                payload_json = excluded.payload_json
+                payload_json = excluded.payload_json,
+                workspace_id = excluded.workspace_id
             """,
-            (action_key, action_type, severity, target_uuid, enc_raw_title, san_title,
-             json.dumps(payload, ensure_ascii=False), now),
+            (scoped_action_key, action_type, severity, target_uuid, enc_raw_title, san_title,
+             json.dumps(payload, ensure_ascii=False), now, ws_id),
         )
         act_row = conn.execute(
-            "SELECT id, status FROM ontology_actions WHERE action_key = ?", (action_key,)
+            "SELECT id, status FROM ontology_actions WHERE action_key = ?", (scoped_action_key,)
         ).fetchone()
         if build_id and target_uuid and act_row:
             conn.execute(
@@ -914,9 +955,12 @@ class FoundryEngine:
             "SELECT COUNT(*) AS n FROM ontology_actions WHERE status = 'OPEN'"
         ).fetchone()["n"]
 
-    def list_domain_objects(self, *, object_type=None, sanitized=True, limit=100):
+    def list_domain_objects(self, *, object_type=None, sanitized=True, limit=100, workspace_id=None):
         params = []
         where = "WHERE o.quality_status!='SUPERSEDED'"
+        if workspace_id is not None:
+            where += " AND o.workspace_id = ?"
+            params.append(workspace_id)
         if object_type:
             where += " AND o.object_type = ?"
             params.append(object_type)
@@ -984,13 +1028,17 @@ class FoundryEngine:
             """, (object_uuid, object_uuid, object_uuid)).fetchall()
             return [dict(row) for row in rows]
 
-    def list_actions(self, *, status="OPEN", sanitized=True, limit=100):
+    def list_actions(self, *, status="OPEN", sanitized=True, limit=100, workspace_id=None):
         title_col = "sanitized_title" if sanitized else "raw_title"
         params = []
-        where = ""
+        clauses = []
+        if workspace_id is not None:
+            clauses.append("workspace_id = ?")
+            params.append(workspace_id)
         if status and status != "ALL":
-            where = "WHERE status = ?"
+            clauses.append("status = ?")
             params.append(status)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         params.append(max(1, min(300, int(limit))))
         with self.hub.lock:
             rows = self.hub.conn.execute(

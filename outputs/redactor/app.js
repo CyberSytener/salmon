@@ -876,11 +876,13 @@ let hubMode = "graph";
 let hubFocusEntity = null;
 let hubSelectedEntity = null;
 let hubActiveToken = "";
+let hubActiveWorkspace = "default";
+let gwPrepared = null;
 
 const _nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init = {}) => {
   const url = typeof input === "string" ? input : input?.url || "";
-  if (hubActiveToken && url.startsWith("/api/hub/")) {
+  if (hubActiveToken && (url.startsWith("/api/hub/") || url.startsWith("/api/gateway/") || url.startsWith("/v1/"))) {
     const headers = new Headers(init.headers || {});
     if (!headers.has("X-Redactor-Token")) headers.set("X-Redactor-Token", hubActiveToken);
     return _nativeFetch(input, { ...init, headers });
@@ -911,21 +913,23 @@ function updateClearanceBadge() {
 function setHubTab(mode) {
   hubMode = mode;
   const tabs = {
-    graph: "hubTabGraph", business: "hubTabBusiness", entities: "hubTabEntities",
-    timeline: "hubTabTimeline", lineage: "hubTabLineage", studio: "hubTabStudio",
-    mmdp: "hubTabMmdp", sources: "hubTabSources", security: "hubTabSecurity",
+    graph: "hubTabGraph", gateway: "hubTabGateway", business: "hubTabBusiness",
+    entities: "hubTabEntities", timeline: "hubTabTimeline", lineage: "hubTabLineage",
+    studio: "hubTabStudio", mmdp: "hubTabMmdp", sources: "hubTabSources", security: "hubTabSecurity",
   };
   for (const [key, id] of Object.entries(tabs)) {
     $(id).setAttribute("aria-pressed", String(key === mode));
   }
   $("hubGraphWrap").hidden = mode !== "graph";
+  $("hubGatewayWrap").hidden = mode !== "gateway";
+  $("hubGatewayWrap").style.display = mode === "gateway" ? "flex" : "none";
   $("hubMmdpWrap").hidden = mode !== "mmdp";
   $("hubMmdpWrap").style.display = mode === "mmdp" ? "flex" : "none";
   $("hubStudioWrap").hidden = mode !== "studio";
   $("hubStudioWrap").style.display = mode === "studio" ? "flex" : "none";
   $("hubSecurityWrap").hidden = mode !== "security";
   $("hubSecurityWrap").style.display = mode === "security" ? "flex" : "none";
-  $("hubList").hidden = mode === "graph" || mode === "mmdp" || mode === "studio" || mode === "security";
+  $("hubList").hidden = mode === "graph" || mode === "gateway" || mode === "mmdp" || mode === "studio" || mode === "security";
 }
 
 async function refreshHubStats() {
@@ -991,7 +995,8 @@ async function loadHubGraph(focusId = hubFocusEntity) {
   await refreshHubStats();
   const san = isSanitized() ? "1" : "0";
   const focusParam = focusId !== null ? `&focus=${focusId}` : "";
-  const res = await fetch(`/api/hub/graph?sanitized=${san}${focusParam}`);
+  const wsParam = `&workspace=${encodeURIComponent(hubActiveWorkspace)}`;
+  const res = await fetch(`/api/hub/graph?sanitized=${san}${focusParam}${wsParam}`);
   const { nodes = [], edges = [] } = res.ok ? await res.json() : {};
   const svg = $("hubGraphSvg");
   svg.replaceChildren();
@@ -1262,7 +1267,7 @@ async function openObjectDossier(entityId) {
 async function loadHubSources() {
   setHubTab("sources");
   await refreshHubStats();
-  const res = await fetch("/api/hub/sources");
+  const res = await fetch(`/api/hub/sources?workspace=${encodeURIComponent(hubActiveWorkspace)}`);
   const { sources = [] } = res.ok ? await res.json() : {};
   renderHubItems(sources, (src) => {
     const li = document.createElement("li");
@@ -1284,7 +1289,7 @@ async function loadHubEntities() {
   setHubTab("entities");
   await refreshHubStats();
   const sanitized = isSanitized() ? "1" : "0";
-  const res = await fetch(`/api/hub/entities?sanitized=${sanitized}`);
+  const res = await fetch(`/api/hub/entities?sanitized=${sanitized}&workspace=${encodeURIComponent(hubActiveWorkspace)}`);
   const { entities = [] } = res.ok ? await res.json() : {};
   renderHubItems(entities, (ent) => {
     const li = document.createElement("li");
@@ -1306,7 +1311,7 @@ async function loadHubTimeline() {
   setHubTab("timeline");
   await refreshHubStats();
   const sanitized = isSanitized() ? "1" : "0";
-  const res = await fetch(`/api/hub/timeline?sanitized=${sanitized}`);
+  const res = await fetch(`/api/hub/timeline?sanitized=${sanitized}&workspace=${encodeURIComponent(hubActiveWorkspace)}`);
   const { events = [] } = res.ok ? await res.json() : {};
   renderHubItems(events, (ev) => {
     const li = document.createElement("li");
@@ -1333,7 +1338,7 @@ async function runHubSearch() {
   const res = await fetch("/api/hub/search", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ query, sanitized: isSanitized(), limit: 25 }),
+    body: JSON.stringify({ query, sanitized: isSanitized(), limit: 25, workspaceId: hubActiveWorkspace }),
   });
   const { results = [] } = res.ok ? await res.json() : {};
   renderHubItems(results, (hit) => {
@@ -1361,7 +1366,7 @@ async function runHubAsk() {
   const res = await fetch("/api/hub/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ question, sanitized: isSanitized(), model: true }),
+    body: JSON.stringify({ question, sanitized: isSanitized(), model: true, workspaceId: hubActiveWorkspace }),
   });
   if (!res.ok) {
     box.textContent = "Не удалось выполнить аналитический запрос.";
@@ -1374,23 +1379,25 @@ async function runHubAsk() {
 async function ingestHubFiles(files) {
   const items = [...(files || [])];
   if (!items.length) return;
-  $("hubStats").textContent = `Инжест в онтологию (0 / ${items.length})…`;
+  $("hubStats").textContent = `Инжест в онтологию (${hubActiveWorkspace}, 0 / ${items.length})…`;
   let done = 0;
   for (const file of items) {
-    await fetch("/api/hub/ingest", {
+    await fetch(`/api/hub/ingest?workspace=${encodeURIComponent(hubActiveWorkspace)}`, {
       method: "POST",
       headers: { "X-Redactor": "local", "X-Filename": encodeURIComponent(file.name) },
       body: file,
     });
     done += 1;
-    $("hubStats").textContent = `Инжест в онтологию (${done} / ${items.length})…`;
+    $("hubStats").textContent = `Инжест в онтологию (${hubActiveWorkspace}, ${done} / ${items.length})…`;
   }
   $("hubFiles").value = "";
+  await refreshWorkspaces();
   await loadHubGraph(hubFocusEntity);
 }
 
 $("openHub").addEventListener("click", () => {
   $("hubDialog").showModal();
+  void refreshWorkspaces();
   void refreshConnectors();
   void loadHubGraph(null);
 });
@@ -1404,22 +1411,10 @@ $("hubPacketBtn").addEventListener("click", () => {
   window.open(withHubTokenUrl(`/api/hub/packet${focus}`), "_blank");
 });
 $("hubCloudBtn").addEventListener("click", async () => {
-  const question = $("hubQuery").value.trim() || "Сделай аналитическую сводку по найденным объектам и рискам";
-  const box = $("hubAipBox");
-  box.hidden = false;
-  box.textContent = "Формирование DECLASSIFIED-промпта (0% ПДн) для внешнего ИИ…";
-  const res = await fetch("/api/hub/cloud-bridge", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ question }),
-  });
-  if (!res.ok) {
-    box.textContent = "Не удалось подготовить Cloud Bridge промпт.";
-    return;
-  }
-  const data = await res.json();
-  try { await navigator.clipboard.writeText(data.safePrompt); } catch {}
-  box.textContent = `[SAFE CLOUD BRIDGE · СКОПИРОВАНО В БУФЕР · Цитат: ${data.citations}]\n${data.safePrompt}`;
+  const question = $("hubQuery").value.trim() || "Какие счета просрочены, какие платежи связаны и какие условия оплаты в договорах?";
+  $("gwQuestion").value = question;
+  await loadHubGateway();
+  await prepareGatewayPacket();
 });
 $("hubAddUrl").addEventListener("click", async () => {
   const u = $("hubUrlInput").value.trim();
@@ -1623,6 +1618,7 @@ $("hubQuery").addEventListener("keydown", (e) => {
   if (e.key === "Enter") void (e.ctrlKey || e.metaKey ? runHubAsk() : runHubSearch());
 });
 $("hubTabGraph").addEventListener("click", () => void loadHubGraph(hubFocusEntity));
+$("hubTabGateway").addEventListener("click", () => void loadHubGateway());
 $("hubTabBusiness").addEventListener("click", () => void loadHubBusiness());
 $("hubTabEntities").addEventListener("click", () => void loadHubEntities());
 $("hubTabTimeline").addEventListener("click", () => void loadHubTimeline());
@@ -1631,6 +1627,259 @@ $("hubTabStudio").addEventListener("click", () => void loadHubStudio());
 $("hubTabMmdp").addEventListener("click", () => void loadHubMmdp());
 $("hubTabSources").addEventListener("click", () => void loadHubSources());
 $("hubTabSecurity").addEventListener("click", () => void loadHubSecurity());
+
+async function refreshWorkspaces() {
+  const res = await fetch("/api/gateway/workspaces");
+  if (!res.ok) return [];
+  const { workspaces = [] } = await res.json();
+  const sel = $("hubWorkspaceSelect");
+  sel.replaceChildren();
+  for (const ws of workspaces) {
+    const opt = document.createElement("option");
+    opt.value = ws.id;
+    opt.textContent = `${ws.id} · ${ws.policyMode} (${ws.sourceCount || 0} док.)`;
+    sel.append(opt);
+  }
+  if (!workspaces.some((w) => w.id === hubActiveWorkspace) && workspaces.length) {
+    hubActiveWorkspace = workspaces[0].id;
+  }
+  sel.value = hubActiveWorkspace;
+  return workspaces;
+}
+
+$("hubWorkspaceSelect").addEventListener("change", async () => {
+  hubActiveWorkspace = $("hubWorkspaceSelect").value || "default";
+  gwPrepared = null;
+  if (hubMode === "gateway") await loadHubGateway();
+  else if (hubMode === "sources") await loadHubSources();
+  else if (hubMode === "entities") await loadHubEntities();
+  else if (hubMode === "timeline") await loadHubTimeline();
+  else await loadHubGraph(null);
+});
+
+$("hubNewWorkspaceBtn").addEventListener("click", async () => {
+  const rawId = window.prompt("Код нового NDA-дела (латиница, цифры, '-', например: client-nordic):");
+  if (!rawId) return;
+  const name = window.prompt("Название пространства:", rawId) || rawId;
+  const res = await fetch("/api/gateway/workspaces", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ id: rawId.trim().toLowerCase(), name: name.trim(), policyMode: "STRICT_NDA" }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    hubActiveWorkspace = data.id;
+    await refreshWorkspaces();
+    await loadHubGateway();
+  } else {
+    window.alert(data.error || "Не удалось создать NDA-пространство.");
+  }
+});
+
+async function refreshGatewayAudit() {
+  const res = await fetch(`/api/gateway/audit?workspace=${encodeURIComponent(hubActiveWorkspace)}&limit=12`);
+  const box = $("gwAuditOut");
+  if (!res.ok) {
+    box.textContent = "Журнал аудита доступен для ролей AUDITOR / ANALYST / ADMIN.";
+    return;
+  }
+  const { entries = [], chain = {} } = await res.json();
+  const status = chain.valid ? `ЦЕПОЧКА ЦЕЛА (записей: ${chain.entries})` : `НАРУШЕНА ЦЕЛОСТНОСТЬ НА #${chain.brokenAtId}`;
+  const lines = entries.map(
+    (e) => `${new Date(e.ts * 1000).toLocaleTimeString()} | ${e.eventType} | ${e.decision} | ${e.provider} | ${e.payloadSha256.slice(0, 10)}… | chain:${e.entryHash.slice(0, 8)}`
+  );
+  box.textContent = `[AUDIT CHAIN · ${status}]\n` + (lines.length ? lines.join("\n") : "Событий пока нет.");
+}
+
+async function loadHubGateway() {
+  setHubTab("gateway");
+  await refreshHubStats();
+  const workspaces = await refreshWorkspaces();
+  const ws = workspaces.find((w) => w.id === hubActiveWorkspace) || {
+    id: hubActiveWorkspace, policyMode: "STRICT_NDA", maskOrgs: true, maskContracts: true,
+    maskAmounts: false, requireApproval: true, allowedProviders: ["local", "mock"],
+  };
+  $("gwPolicyBadge").textContent = `${ws.id} · ${ws.policyMode}`;
+  $("gwPolicyMode").value = ws.policyMode;
+  $("gwMaskOrgs").checked = Boolean(ws.maskOrgs);
+  $("gwMaskContracts").checked = Boolean(ws.maskContracts);
+  $("gwMaskAmounts").checked = Boolean(ws.maskAmounts);
+  $("gwRequireApproval").checked = Boolean(ws.requireApproval);
+  $("gwProxyHint").textContent =
+    `OpenAI SDK base_url: ${window.location.origin}/v1 · model: "salmon-rag/${ws.id}" · Authorization: Bearer slmn_...`;
+
+  const termsRes = await fetch(`/api/gateway/workspaces/${encodeURIComponent(ws.id)}/terms`);
+  if (termsRes.ok) {
+    const { terms = [] } = await termsRes.json();
+    $("gwTermsList").textContent = terms.length
+      ? "Словарь NDA (AES-256-GCM): " + terms.map((t) => `[${t.aliasPrefix}] ${t.term || "(зашифровано)"}`).join(" · ")
+      : "Индивидуальный словарь NDA пока пуст (работают встроенные детекторы ПДн, компаний, ИНН/Org.nr и договоров).";
+  }
+
+  const provRes = await fetch("/api/gateway/providers");
+  if (provRes.ok) {
+    const { providers = [] } = await provRes.json();
+    const ext = providers.find((p) => p.name === "openai_compatible");
+    if (ext) {
+      $("gwProvUrl").value = ext.baseUrl || "";
+      $("gwProvModel").value = ext.modelName || "";
+      $("gwProvHosts").value = (ext.allowedHosts || []).join(", ");
+    }
+  }
+  await refreshGatewayAudit();
+}
+
+async function saveGatewayPolicy() {
+  const mode = $("gwPolicyMode").value;
+  const res = await fetch("/api/gateway/workspaces", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      id: hubActiveWorkspace,
+      name: hubActiveWorkspace,
+      policyMode: mode,
+      maskOrgs: $("gwMaskOrgs").checked,
+      maskContracts: $("gwMaskContracts").checked,
+      maskAmounts: $("gwMaskAmounts").checked,
+      requireApproval: $("gwRequireApproval").checked,
+      allowedProviders: mode === "LOCAL_ONLY" ? ["local"] : ["local", "mock", "openai_compatible"],
+    }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) await loadHubGateway();
+  else $("gwHashInfo").textContent = d.error || "Ошибка сохранения политики.";
+}
+
+async function addGatewayTerm() {
+  const term = $("gwNewTerm").value.trim();
+  if (!term) return;
+  const res = await fetch(`/api/gateway/workspaces/${encodeURIComponent(hubActiveWorkspace)}/terms`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ term, kind: $("gwNewTermKind").value }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) {
+    $("gwNewTerm").value = "";
+    await loadHubGateway();
+  } else {
+    $("gwTermsList").textContent = d.error || "Не удалось добавить NDA-термин.";
+  }
+}
+
+async function saveGatewayProvider() {
+  const hosts = $("gwProvHosts").value.split(",").map((s) => s.trim()).filter(Boolean);
+  const body = {
+    name: "openai_compatible",
+    baseUrl: $("gwProvUrl").value.trim(),
+    modelName: $("gwProvModel").value.trim() || "gpt-4o-mini",
+    allowedHosts: hosts,
+    enabled: Boolean($("gwProvUrl").value.trim() && hosts.length),
+  };
+  if ($("gwProvKey").value.trim()) body.apiKey = $("gwProvKey").value.trim();
+  const res = await fetch("/api/gateway/providers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify(body),
+  });
+  const d = await res.json().catch(() => ({}));
+  $("gwProvKey").value = "";
+  $("gwProxyHint").textContent = res.ok
+    ? `Провайдер openai_compatible сохранён (${d.enabled ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН"}, ключ: ${d.hasApiKey ? "AES-256-GCM" : "не задан"}).`
+    : (d.error || "Ошибка настройки провайдера.");
+}
+
+async function prepareGatewayPacket() {
+  const question = $("gwQuestion").value.trim();
+  if (!question) {
+    $("gwPayloadPreview").textContent = "Введите вопрос для проверки и подготовки NDA-пакета.";
+    return;
+  }
+  gwPrepared = null;
+  $("gwExecuteBtn").disabled = true;
+  $("gwCopyPayloadBtn").disabled = true;
+  $("gwDecisionBadge").textContent = "SCANNING…";
+  const res = await fetch("/api/gateway/prepare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      workspaceId: hubActiveWorkspace,
+      question,
+      provider: $("gwProviderSelect").value,
+      includeRag: true,
+      useLocalModel: true,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("gwDecisionBadge").textContent = "BLOCKED";
+    $("gwPayloadPreview").textContent = data.error || "Подготовка пакета заблокирована.";
+    return;
+  }
+  gwPrepared = data;
+  $("gwDecisionBadge").textContent = `${data.decision} · ${data.maskedCount} замен`;
+  $("gwHashInfo").textContent =
+    `SHA-256: ${data.payloadSha256} · Источников: ${data.citations.length} · 2nd-pass проверка: ${data.inspection.passed ? "PASS" : "LEAK DETECTED"}`;
+  $("gwPayloadPreview").textContent = JSON.stringify(data.outboundPayload, null, 2);
+  const canSend = data.decision !== "DENY" && !(data.decision === "LOCAL_ONLY" && data.provider !== "local");
+  $("gwExecuteBtn").disabled = !canSend;
+  $("gwCopyPayloadBtn").disabled = false;
+  await refreshGatewayAudit();
+}
+
+async function executeGatewayPacket() {
+  if (!gwPrepared) return;
+  $("gwAnswerMeta").textContent = "Отправка утверждённого пакета через контролируемый egress-шлюз…";
+  const res = await fetch("/api/gateway/execute", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      requestId: gwPrepared.requestId,
+      approvedPayloadHash: gwPrepared.payloadSha256,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("gwAnswerMeta").textContent = data.error || "Отправка отклонена шлюзом.";
+    return;
+  }
+  const g = data.grounding || {};
+  $("gwAnswerMeta").textContent =
+    `Провайдер: ${data.provider} (${data.model}) · Расшифровано псевдонимов: ${data.rehydratedCount} · ` +
+    `Проверенные источники: ${(g.verifiedCitations || []).map((id) => `#${id}`).join(", ") || "нет"}` +
+    ((g.invalidCitations || []).length ? ` · ВНИМАНИЕ неподтверждённые: ${g.invalidCitations.join(", ")}` : "");
+  $("gwAnswerDeclassified").textContent = data.declassifiedAnswer || "—";
+  $("gwAnswerRehydrated").textContent = data.rehydratedAnswer !== null ? data.rehydratedAnswer : "(требуется допуск CLASSIFIED)";
+  await refreshGatewayAudit();
+}
+
+async function manualRehydrateGateway() {
+  const text = $("gwManualRehydrateInput").value;
+  if (!text) return;
+  const res = await fetch("/api/gateway/rehydrate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ workspaceId: hubActiveWorkspace, text }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) {
+    $("gwAnswerRehydrated").textContent = d.text;
+    $("gwAnswerMeta").textContent = `Ручная локальная расшифровка: заменено ${d.rehydratedCount}, отклонено чужих токенов: ${(d.rejectedTokens || []).length}`;
+  } else {
+    $("gwAnswerMeta").textContent = d.error || "Расшифровка запрещена.";
+  }
+}
+
+$("gwSavePolicyBtn").addEventListener("click", () => void saveGatewayPolicy());
+$("gwAddTermBtn").addEventListener("click", () => void addGatewayTerm());
+$("gwSaveProvBtn").addEventListener("click", () => void saveGatewayProvider());
+$("gwPrepareBtn").addEventListener("click", () => void prepareGatewayPacket());
+$("gwExecuteBtn").addEventListener("click", () => void executeGatewayPacket());
+$("gwCopyPayloadBtn").addEventListener("click", async () => {
+  if (!gwPrepared) return;
+  try { await navigator.clipboard.writeText(JSON.stringify(gwPrepared.outboundPayload, null, 2)); } catch {}
+});
+$("gwManualRehydrateBtn").addEventListener("click", () => void manualRehydrateGateway());
 
 async function loadHubSecurity(flashMsg = "") {
   setHubTab("security");

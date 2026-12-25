@@ -744,11 +744,19 @@ class Handler(BaseHTTPRequestHandler):
         self.send(json.dumps(value, ensure_ascii=False).encode(), "application/json; charset=utf-8", status)
 
     def parse(self):
-        if self.headers.get("Host") != f"{HOST}:{PORT}":
+        route = urlsplit(self.path).path.strip("/").split("/")
+        host_hdr = (self.headers.get("Host") or "").strip().lower()
+        is_v1 = route[:1] == ["v1"]
+        allowed_hosts = {f"{HOST}:{PORT}".lower()}
+        if is_v1 and HOST == "127.0.0.1":
+            allowed_hosts.add(f"localhost:{PORT}")
+        if host_hdr not in allowed_hosts:
             raise PermissionError()
         if self.command == "POST" and self.headers.get("X-Redactor") != "local":
+            if is_v1 and (self.headers.get("Authorization") or "").lower().startswith("bearer "):
+                return route
             raise PermissionError()
-        return urlsplit(self.path).path.strip("/").split("/")
+        return route
 
     def body(self, maximum):
         size = int(self.headers.get("Content-Length", "0"))
@@ -772,19 +780,34 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(urlsplit(self.path).query)
         return (query.get("token", [""])[0] or "").strip()
 
-    def hub_auth(self, permission, *, wants_classified=False, target=""):
+    def hub_auth(self, permission, *, wants_classified=False, target="", require_token=False):
+        tok = self.extract_token()
+        if require_token and not tok:
+            raise security.AuthError("Для внешнего OpenAI-прокси /v1/* требуется заголовок Authorization: Bearer slmn_...")
         return hub.default_hub().rbac.authorize(
-            self.extract_token(),
+            tok,
             permission,
             wants_classified=wants_classified,
             target=target or urlsplit(self.path).path,
         )
 
+    def hub_ws_auth(self, permission, workspace_id, *, wants_classified=False, target="", require_token=False):
+        principal = self.hub_auth(permission, wants_classified=wants_classified, target=target, require_token=require_token)
+        ws = hub.default_hub().gateway.authorize_workspace(principal, workspace_id)
+        return principal, ws
+
     def route(self):
         try:
             self.dispatch(self.parse())
         except security.SecurityError as sec_error:
-            self.json({"error": str(sec_error)}, sec_error.status)
+            msg = str(sec_error)
+            if msg.startswith("{"):
+                try:
+                    self.json(json.loads(msg), sec_error.status)
+                    return
+                except ValueError:
+                    pass
+            self.json({"error": msg}, sec_error.status)
         except PermissionError:
             self.json({"error": "Доступ разрешён только из локального приложения."}, 403)
         except (pymupdf.FileDataError, ValueError, IndexError, OverflowError) as error:
@@ -1109,13 +1132,16 @@ class Handler(BaseHTTPRequestHandler):
         elif route == ["api", "hub", "sources"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"sources": hub.default_hub().list_sources(sanitized=sanitized)})
+            ws_id = query.get("workspace", ["default"])[0]
+            self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            self.json({"sources": hub.default_hub().list_sources(sanitized=sanitized, workspace_id=ws_id)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "source"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json(hub.default_hub().get_source(int(route[3]), sanitized=sanitized))
+            principal = self.hub_auth("read:declassified", wants_classified=not sanitized)
+            src_data = hub.default_hub().get_source(int(route[3]), sanitized=sanitized)
+            hub.default_hub().gateway.authorize_workspace(principal, src_data.get("workspaceId", "default"))
+            self.json(src_data)
         elif route == ["api", "hub", "entities"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             kind = query.get("kind", [None])[0]
@@ -1123,22 +1149,35 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Некорректная категория сущности.")
             min_sources = int(query.get("min_sources", ["1"])[0])
             sanitized = query.get("sanitized", ["0"])[0] == "1"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"entities": hub.default_hub().entities(kind=kind, min_sources=min_sources, sanitized=sanitized)})
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
+            self.json({"entities": hub.default_hub().entities(kind=kind, min_sources=min_sources, sanitized=sanitized, workspace_id=ws_id)})
         elif route == ["api", "hub", "graph"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             focus = query.get("focus", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json(hub.default_hub().graph(
                 focus_entity_id=int(focus) if focus else None,
                 sanitized=sanitized,
+                workspace_id=ws_id,
             ))
         elif route == ["api", "hub", "timeline"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"events": hub.default_hub().timeline(sanitized=sanitized)})
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
+            self.json({"events": hub.default_hub().timeline(sanitized=sanitized, workspace_id=ws_id)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "dossier"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
@@ -1215,22 +1254,25 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(options, dict):
                 raise ValueError("Некорректный аналитический запрос.")
             sanitized = options.get("sanitized", True) is not False
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = str(options.get("workspaceId") or "default")
+            self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
             self.json(hub.default_hub().ask(
                 str(options.get("question", "")),
                 sanitized=sanitized,
                 use_model=options.get("model", True) is not False,
+                workspace_id=ws_id,
             ))
         elif route == ["api", "hub", "cloud-bridge"] and self.command == "POST":
             options = json.loads(self.body(32 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный запрос Cloud Bridge.")
+            ws_id = str(options.get("workspaceId") or "default")
             if "rehydrate" in options:
-                self.hub_auth("read:classified", wants_classified=True)
-                self.json({"text": hub.default_hub().rehydrate_pseudonyms(str(options.get("rehydrate", "")))})
+                self.hub_ws_auth("read:classified", ws_id, wants_classified=True)
+                self.json({"text": hub.default_hub().rehydrate_pseudonyms(str(options.get("rehydrate", "")), workspace_id=ws_id)})
             else:
-                self.hub_auth("read:declassified")
-                self.json(hub.default_hub().prepare_cloud_bridge(str(options.get("question", ""))))
+                self.hub_ws_auth("read:declassified", ws_id)
+                self.json(hub.default_hub().prepare_cloud_bridge(str(options.get("question", "")), workspace_id=ws_id))
         elif route == ["api", "hub", "ingest-url"] and self.command == "POST":
             self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))
@@ -1265,10 +1307,14 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(urlsplit(self.path).query)
             otype = query.get("type", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
             limit = int(query.get("limit", ["100"])[0])
             self.json({"objects": hub.default_hub().foundry.list_domain_objects(
-                object_type=otype, sanitized=sanitized, limit=limit)})
+                object_type=otype, sanitized=sanitized, limit=limit, workspace_id=ws_id)})
         elif len(route) == 5 and route[:3] == ["api", "hub", "objects"] and route[4] == "history" and self.command == "GET":
             self.hub_auth("read:declassified")
             self.json({"links": hub.default_hub().foundry.norway_history(route[3])})
@@ -1276,8 +1322,12 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(urlsplit(self.path).query)
             status = query.get("status", ["OPEN"])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"actions": hub.default_hub().foundry.list_actions(status=status, sanitized=sanitized)})
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
+            self.json({"actions": hub.default_hub().foundry.list_actions(status=status, sanitized=sanitized, workspace_id=ws_id)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "actions"] and self.command == "POST":
             principal = self.hub_auth("actions:execute")
             options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
@@ -1410,27 +1460,213 @@ class Handler(BaseHTTPRequestHandler):
             source = hub.default_hub().ingest_reviewed_form(data,page,fields)
             self.json({"id":source["id"],"count":source["entityCount"]})
         elif route == ["api", "hub", "ingest"] and self.command == "POST":
-            self.hub_auth("ingest")
             query = parse_qs(urlsplit(self.path).query)
+            ws_id = query.get("workspace", ["default"])[0]
+            self.hub_ws_auth("ingest", ws_id)
             raw_name = unquote(self.headers.get("X-Filename", "document.txt"))
             use_model = query.get("model", ["1"])[0] == "1" and model_available()
             reprocess = query.get("reprocess", ["0"])[0] == "1"
             payload = self.body(media.VIDEO_LIMIT)
             self.json(hub.default_hub().ingest_bytes(
-                raw_name, payload, use_model=use_model, categories=SCAN_CATEGORIES, reprocess=reprocess,
+                raw_name, payload, use_model=use_model, categories=SCAN_CATEGORIES,
+                reprocess=reprocess, workspace_id=ws_id,
             ))
         elif route == ["api", "hub", "search"] and self.command == "POST":
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный поисковый запрос.")
             sanitized = options.get("sanitized", True) is not False
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = options.get("workspaceId")
+            if ws_id is not None:
+                ws_id = str(ws_id)
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
             results = hub.default_hub().search(
                 str(options.get("query", "")),
                 sanitized=sanitized,
                 limit=int(options.get("limit", 20)),
+                workspace_id=ws_id,
             )
             self.json({"results": results})
+        # --- NDA Space & AI Privacy Gateway API (/api/gateway/*) ---
+        elif route == ["api", "gateway", "workspaces"] and self.command == "GET":
+            principal = self.hub_auth("read:declassified")
+            self.json({"workspaces": hub.default_hub().gateway.list_workspaces(principal=principal)})
+        elif route == ["api", "gateway", "workspaces"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict) or not str(options.get("id", "")).strip():
+                raise ValueError("Укажите id NDA-пространства.")
+            ws = hub.default_hub().gateway.create_or_update_workspace(
+                str(options["id"]),
+                str(options.get("name") or options["id"]),
+                description=str(options.get("description", "")),
+                policy_mode=str(options.get("policyMode", "STRICT_NDA")),
+                mask_orgs=options.get("maskOrgs"),
+                mask_contracts=options.get("maskContracts"),
+                mask_amounts=bool(options.get("maskAmounts", False)),
+                require_model_verified=bool(options.get("requireModelVerified", False)),
+                require_approval=bool(options.get("requireApproval", True)),
+                allowed_providers=options.get("allowedProviders"),
+                actor=principal["actor"],
+            )
+            self.json(ws)
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "terms" and self.command == "GET":
+            principal, ws = self.hub_ws_auth("read:declassified", route[3])
+            include_vals = "read:classified" in principal.get("permissions", ()) and not hub.default_hub().vault.is_locked
+            self.json({"terms": hub.default_hub().gateway.list_custom_terms(ws["id"], include_values=include_vals)})
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "terms" and self.command == "POST":
+            _, ws = self.hub_ws_auth("ingest", route[3])
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict) or not str(options.get("term", "")).strip():
+                raise ValueError("Укажите NDA-термин для шифрования и маскирования.")
+            self.json(hub.default_hub().gateway.add_custom_term(
+                ws["id"], str(options["term"]), kind=str(options.get("kind", "nda"))
+            ))
+        elif len(route) == 6 and route[:3] == ["api", "gateway", "workspaces"] and route[4:] == ["terms", "delete"] and self.command == "POST":
+            _, ws = self.hub_ws_auth("ingest", route[3])
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict) or options.get("id") is None:
+                raise ValueError("Укажите id NDA-термина.")
+            self.json(hub.default_hub().gateway.delete_custom_term(ws["id"], int(options["id"])))
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "grants" and self.command == "GET":
+            self.hub_auth("rbac:manage")
+            self.json({"grants": [g for g in hub.default_hub().gateway.list_workspace_grants() if g["workspaceId"] == route[3]]})
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "grants" and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict) or options.get("tokenId") is None:
+                raise ValueError("Укажите tokenId для назначения доступа.")
+            if options.get("revoke") is True:
+                res = hub.default_hub().gateway.revoke_workspace_access(int(options["tokenId"]), route[3], actor=principal["actor"])
+            else:
+                res = hub.default_hub().gateway.grant_workspace_access(int(options["tokenId"]), route[3], actor=principal["actor"])
+            self.json(res)
+        elif route == ["api", "gateway", "providers"] and self.command == "GET":
+            self.hub_auth("read:declassified")
+            self.json({"providers": hub.default_hub().gateway.list_providers()})
+        elif route == ["api", "gateway", "providers"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict) or not str(options.get("name", "")).strip():
+                raise ValueError("Укажите имя провайдера.")
+            self.json(hub.default_hub().gateway.configure_provider(
+                str(options["name"]),
+                base_url=options.get("baseUrl"),
+                model_name=options.get("modelName"),
+                api_key=options.get("apiKey"),
+                allowed_hosts=options.get("allowedHosts"),
+                timeout_sec=options.get("timeoutSec"),
+                max_payload_bytes=options.get("maxPayloadBytes"),
+                enabled=options.get("enabled"),
+                actor=principal["actor"],
+            ))
+        elif route == ["api", "gateway", "prepare"] and self.command == "POST":
+            options = json.loads(self.body(64 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный запрос к NDA-шлюзу.")
+            ws_id = str(options.get("workspaceId") or "default")
+            principal, _ = self.hub_ws_auth("read:declassified", ws_id)
+            self.json(hub.default_hub().gateway.prepare_request(
+                principal,
+                str(options.get("question", "")),
+                workspace_id=ws_id,
+                provider=options.get("provider"),
+                messages=options.get("messages"),
+                include_rag=options.get("includeRag", True) is not False,
+                use_local_model=options.get("useLocalModel", True) is not False,
+                reference_date=options.get("referenceDate"),
+            ))
+        elif route == ["api", "gateway", "execute"] and self.command == "POST":
+            options = json.loads(self.body(64 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный запрос отправки в LLM.")
+            req_id = str(options.get("requestId") or "").strip()
+            approved = options.get("approvedPayloadHash")
+            if not req_id:
+                ws_id = str(options.get("workspaceId") or "default")
+                principal, _ = self.hub_ws_auth("read:declassified", ws_id)
+                prep = hub.default_hub().gateway.prepare_request(
+                    principal,
+                    str(options.get("question", "")),
+                    workspace_id=ws_id,
+                    provider=options.get("provider"),
+                    messages=options.get("messages"),
+                    include_rag=options.get("includeRag", True) is not False,
+                    use_local_model=options.get("useLocalModel", True) is not False,
+                )
+                req_id = prep["requestId"]
+                if approved is None and prep["decision"] in ("ALLOW", "MASK"):
+                    approved = prep["payloadSha256"]
+            else:
+                principal = self.hub_auth("read:declassified")
+            self.json(hub.default_hub().gateway.execute_request(
+                principal, req_id, approved_payload_hash=approved
+            ))
+        elif route == ["api", "gateway", "rehydrate"] and self.command == "POST":
+            options = json.loads(self.body(64 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректный запрос расшифровки псевдонимов.")
+            ws_id = str(options.get("workspaceId") or "default")
+            principal, _ = self.hub_ws_auth("read:classified", ws_id, wants_classified=True)
+            self.json(hub.default_hub().gateway.rehydrate_scoped(
+                ws_id,
+                str(options.get("text", "")),
+                request_id=options.get("requestId"),
+                principal=principal,
+            ))
+        elif route == ["api", "gateway", "audit"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            ws_id = query.get("workspace", [None])[0]
+            self.hub_auth("lineage:read")
+            self.json(hub.default_hub().gateway.list_audit(workspace_id=ws_id, limit=int(query.get("limit", ["100"])[0])))
+        # --- OpenAI-compatible Local NDA Proxy (/v1/models, /v1/chat/completions) ---
+        elif route == ["v1", "models"] and self.command == "GET":
+            principal = self.hub_auth("read:declassified", require_token=True)
+            workspaces = hub.default_hub().gateway.list_workspaces(principal=principal)
+            now_ts = int(time.time())
+            models = []
+            for ws in workspaces:
+                models.append({"id": f"salmon-nda/{ws['id']}", "object": "model", "created": now_ts, "owned_by": "salmon-nda-gateway"})
+                models.append({"id": f"salmon-rag/{ws['id']}", "object": "model", "created": now_ts, "owned_by": "salmon-nda-gateway"})
+            self.json({"object": "list", "data": models})
+        elif route == ["v1", "chat", "completions"] and self.command == "POST":
+            require_tok = self.headers.get("X-Redactor") != "local"
+            principal = self.hub_auth("read:declassified", require_token=require_tok)
+            options = json.loads(self.body(256 * 1024))
+            ws_hdr = (self.headers.get("X-Salmon-Workspace") or "").strip() or None
+            prov_hdr = (self.headers.get("X-Salmon-Provider") or "").strip() or None
+            rag_hdr = (self.headers.get("X-Salmon-RAG") or "").strip() == "1"
+            approve_hdr = (self.headers.get("X-Salmon-Approve-Hash") or "").strip() or None
+            completion = hub.default_hub().gateway.handle_openai_chat(
+                principal, options, workspace_id=ws_hdr, provider=prov_hdr,
+                include_rag=rag_hdr, approve_hash=approve_hdr,
+            )
+            if isinstance(options, dict) and options.get("stream") is True:
+                content = completion["choices"][0]["message"]["content"]
+                chunk = {
+                    "id": completion["id"],
+                    "object": "chat.completion.chunk",
+                    "created": completion["created"],
+                    "model": completion["model"],
+                    "choices": [{"index": 0, "delta": {"role": "assistant", "content": content}, "finish_reason": None}],
+                }
+                end_chunk = {
+                    "id": completion["id"],
+                    "object": "chat.completion.chunk",
+                    "created": completion["created"],
+                    "model": completion["model"],
+                    "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                }
+                sse = (
+                    f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
+                    f"data: {json.dumps(end_chunk, ensure_ascii=False)}\n\n"
+                    "data: [DONE]\n\n"
+                ).encode("utf-8")
+                self.send(sse, "text/event-stream; charset=utf-8")
+            else:
+                self.json(completion)
         else:
             self.json({"error": HTTPStatus.NOT_FOUND.phrase}, 404)
 
