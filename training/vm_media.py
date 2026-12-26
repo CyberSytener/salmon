@@ -35,7 +35,7 @@ def write_media(model, iso_path):
                 archive.write(WORK / "pilot-kit" / name, f"pilot-kit/{name}")
             for file in (WORK / "pilot-kit/ocr-truth").iterdir():
                 archive.write(file, f"pilot-kit/ocr-truth/{file.name}")
-            for name in ("server.py", "document_modules.py", "phrase_index.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "resource_dispatch.py", "foundry.py", "hub.py", "media.py", "handwriting.py", "locate.onnx", "reading.onnx",
+            for name in ("server.py", "document_modules.py", "phrase_index.py", "indirect.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "resource_dispatch.py", "foundry.py", "hub.py", "media.py", "handwriting.py", "locate.onnx", "reading.onnx",
                          "form_fields.py", "word_hints.py", "russian_words.json", "lines.onnx", "norwegian.onnx", "norway_open_data.py",
                          "norway_graph.py", "security.py", "salmon-4b.json", "start.ps1", "index.html", "app.js", "model_contract.py"):
                 archive.write(ROOT / "outputs/redactor" / name, f"app/{name}")

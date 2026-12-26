@@ -228,6 +228,7 @@ function addFinding(item, active = true) {
   }
   const meta = document.createElement("small");
   const details = [position, item.source];
+  if (item.reviewOnly) details.push("Проверьте и остальные признаки. Даже без возраста они могут указать на человека.");
   meta.textContent = details.filter(Boolean).join(" · ");
   if (meta.textContent) view.append(meta);
   view.addEventListener("click", () => selectFinding(item));
@@ -335,7 +336,7 @@ async function scan(retry = false) {
       const reasons = [];
       try {
         const response = await post(`/api/scan/${token}/${part.number}`, {
-          model, categories, modules: moduleSettings.fields,
+          model, categories, modules: moduleSettings.fields, reviewIndirect: categories.includes("other"),
           dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
           layouts: pdfSettings.layouts,
           layoutStats: Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])),
@@ -361,7 +362,7 @@ async function scan(retry = false) {
           const key = findingKey(item);
           if (seen.has(key)) continue;
           seen.add(key);
-          addFinding(item);
+          addFinding(item, !item.reviewOnly);
         }
       } catch {
         if (state.token !== token) return;
@@ -381,7 +382,7 @@ async function scan(retry = false) {
 }
 
 function findingKey(item) {
-  return JSON.stringify([item.page, item.kind, item.box, item.keys?.[0]]);
+  return JSON.stringify([item.page, item.kind, item.box, item.keys?.[0], Boolean(item.reviewOnly)]);
 }
 
 function applyProfile() {
@@ -846,8 +847,10 @@ $("showValues").addEventListener("change", () => {
 $("download").addEventListener("click", () => {
   const pending = state.review.some((part) => part.stage === "attention");
   const empty = !state.findings.some((item) => item.active && inProfile(item));
-  if (!pending && !empty) return void download();
+  const indirect = state.findings.filter(item => item.reviewOnly && !item.active && inProfile(item)).length;
+  if (!pending && !empty && !indirect) return void download();
   const summary = [];
+  if (indirect) summary.push("Невыбранные подсказки о косвенных признаках — " + indirect + ". Проверьте, можно ли узнать человека по сочетанию полей.");
   if (pending) summary.push("В файле есть участки, где автоматический поиск завершился частично.");
   if (empty) summary.push("Выбранных масок нет. Содержимое останется видимым.");
   $("exportSummary").textContent = summary.join(" ");
@@ -855,7 +858,13 @@ $("download").addEventListener("click", () => {
 });
 $("backToReview").addEventListener("click", () => {
   $("exportReview").close();
-  $("issues").querySelector("button")?.focus();
+  const suggestion = state.findings.find(item => item.reviewOnly && !item.active && inProfile(item));
+  if (suggestion) {
+    selectFinding(suggestion);
+    suggestion.row.querySelector("input").focus();
+  } else {
+    $("issues").querySelector("button")?.focus();
+  }
 });
 $("confirmExport").addEventListener("click", () => {
   $("exportReview").close();

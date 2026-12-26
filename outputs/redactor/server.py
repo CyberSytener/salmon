@@ -23,6 +23,7 @@ import handwriting
 import form_fields
 import document_modules
 import phrase_index
+import indirect
 import layout_modules
 import discovery
 import form_learning
@@ -370,7 +371,7 @@ def _ask_model(chunk):
 
 
 def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
-              ocr_emails=(), table_lines=None, page_aspect=None, alternate=None, projection=None, modules=()):
+              review_indirect=False, norwegian_review=None, ocr_emails=(), table_lines=None, page_aspect=None, alternate=None, projection=None, modules=()):
     found, unique = [], set()
     email_findings = []
     lines = {number: (normalize_soft_hyphens(text, categories), spans) for number, (text, spans) in lines.items()}
@@ -500,6 +501,22 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                 for start, stop in index.spans(line[0]):
                     add(line, start, stop, kind, "Словарь")
 
+    if review_indirect and "other" in categories:
+        for source in (lines, norwegian_review):
+            if not source:
+                continue
+            for line, start, stop, reason in indirect.suggestions(source):
+                before = len(found)
+                add(line, start, stop, "other", reason)
+                if len(found) == before:
+                    continue
+                if source is not lines:
+                    if any(media.overlap(old["box"], found[-1]["box"]) > .5 for old in found[:-1]):
+                        found.pop()
+                        continue
+                    reason += " · OCR NO"
+                found[-1].update(reviewOnly=True, source=reason, label="Косвенные признаки · проверить")
+
     if projection:
         # Grow the mask in the rectified plane, then map all four corners back to the page.
         for item in found:
@@ -510,7 +527,7 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
         additional, _ = scan_page(page_number, original, False, categories, page_aspect=original_aspect,
                                    ocr_emails=original_extra.values(), modules=modules)
         for item in additional:
-            if not any(old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
+            if not any(not old.get("reviewOnly") and old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
                        for old in found):
                 found.append(item)
     return found, status
@@ -522,8 +539,11 @@ def scan_layout(number, lines, use_model, text, modules, options, layouts, fast,
         extra,timings,complete = layout_modules.route(lines,layouts,text,number,LABELS,stats)
     skip = complete and fast
     findings,status = scan_page(number,lines,use_model and not skip,text,modules=modules,**options)
-    seen = {tuple(item["box"]) for item in findings}
+    seen = {tuple(item["box"]) for item in findings if not item.get("reviewOnly")}
     findings.extend(item for item in extra if tuple(item["box"]) not in seen)
+    if options.get("review_indirect"):
+        required = {tuple(item["box"]) for item in findings if not item.get("reviewOnly")}
+        findings = [item for item in findings if not item.get("reviewOnly") or tuple(item["box"]) not in required]
     return dict(findings=findings,model="template" if skip else status,ocrFailed=failed,
                 templateHits=len(extra),layoutTimings=timings)
 
@@ -561,7 +581,7 @@ def table_ocr(image):
     return form_ocr(Image.fromarray(gray).convert("RGB"))
 
 
-def scan_text_inputs(page, categories, *, photo=None):
+def scan_text_inputs(page, categories, *, photo=None, review_indirect=False):
     words = page.get_text("words")
     lines, failed = page_lines(page, words=words)
     extra, aspect = {}, None
@@ -587,7 +607,11 @@ def scan_text_inputs(page, categories, *, photo=None):
                 failed |= table_failed
         except media.cv2.error:
             failed = True
-    return lines, failed, {"table_lines": table_lines, "ocr_emails": extra.values(), "page_aspect": aspect,
+    norwegian_review = None
+    if review_indirect and "other" in categories and not words and not projection and indirect.retry_norwegian(lines):
+        norwegian_review, retry_failed = page_lines(page, words=words, language="nor")
+        failed |= retry_failed
+    return lines, failed, {"norwegian_review": norwegian_review, "table_lines": table_lines, "ocr_emails": extra.values(), "page_aspect": aspect,
                            "alternate": alternate, "projection": projection}
 
 
@@ -623,17 +647,17 @@ def scan_deskewed_emails(image):
     return [item for item in found if item["box"][0] < item["box"][2] and item["box"][1] < item["box"][3]], failed
 
 
-def photo_inputs(image,text):
+def photo_inputs(image,text,review_indirect=False):
     with LOCK, pymupdf.open() as pdf:
         page = pdf.new_page(width=image.width / 2, height=image.height / 2)
         page.insert_image(page.rect, stream=media.as_png(image))
-        lines,failed,options = scan_text_inputs(page,text,photo=image)
+        lines,failed,options = scan_text_inputs(page,text,photo=image,review_indirect=review_indirect)
         return lines,failed,options
 
 
-def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, modules=()):
-    if modules:
-        return _scan_photo(data,use_model,categories,extracted,modules)
+def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, modules=(), review_indirect=False):
+    if modules or review_indirect:
+        return _scan_photo(data,use_model,categories,extracted,modules,review_indirect)
     def process():
         text = []
         return _scan_photo(data,use_model,categories,text,()),text
@@ -643,7 +667,7 @@ def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, m
     return result
 
 
-def _scan_photo(data,use_model,categories,extracted,modules):
+def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=False):
     image = media.picture(data)
     detected, detector_failed = [], False
     objects = categories & media.OBJECT_CATEGORIES
@@ -656,10 +680,10 @@ def _scan_photo(data,use_model,categories,extracted,modules):
     text = categories & TEXT_CATEGORIES
     if text:
         image.thumbnail((2400, 2400))
-        lines,ocr_failure,email_options = photo_inputs(image,text)
+        lines,ocr_failure,email_options = photo_inputs(image,text,review_indirect)
         if extracted is not None:
             extracted.extend(txt for txt, _ in lines.values() if txt.strip())
-        found, model = scan_page(0, lines, use_model, text, modules=modules, **email_options)
+        found, model = scan_page(0, lines, use_model, text, modules=modules, review_indirect=review_indirect, **email_options)
         if "contact" in text:
             try:
                 emails,failed = scan_deskewed_emails(image)
@@ -1045,16 +1069,18 @@ class Handler(BaseHTTPRequestHandler):
             use_model = not RULES_ONLY and options.get("model") is True
             categories = scan_categories(options)
             text = categories & TEXT_CATEGORIES
+            review = options.get("reviewIndirect") is True and "other" in text
             if info["kind"] == "video":
                 objects = categories & media.OBJECT_CATEGORIES
                 self.json({"findings": media.video_findings(data, info, objects), "model": "off"})
             elif info["kind"] == "photo":
-                self.json(scan_photo(data, use_model, categories, modules=modules))
+                self.json(scan_photo(data, use_model, categories, modules=modules, review_indirect=review))
             elif not text:
                 self.json({"findings": [], "model": "off", "ocrFailed": False})
             else:
                 with LOCK, pymupdf.open(stream=data, filetype="pdf") as pdf:
-                    lines, ocr_failure, email_options = scan_text_inputs(pdf[number], text)
+                    lines, ocr_failure, email_options = scan_text_inputs(pdf[number], text, review_indirect=review)
+                email_options["review_indirect"] = review
                 result = scan_layout(number,lines,use_model,text,modules,email_options,layouts,
                                      options.get("templateOnly") is True,ocr_failure,options.get("layoutStats"))
                 if ("identifier" in text and not ocr_failure and not result["templateHits"]
