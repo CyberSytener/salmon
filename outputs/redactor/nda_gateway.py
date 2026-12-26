@@ -28,7 +28,7 @@ import security
 
 WORKSPACE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 POLICY_MODES = ("STRICT_NDA", "STANDARD_PII", "LOCAL_ONLY")
-PROVIDER_NAMES = ("local", "mock", "openai_compatible")
+PROVIDER_NAMES = ("local", "mock", "openai_compatible", "gemini_openai", "anthropic")
 ALIAS_TOKEN_RE = re.compile(r"\[([A-Z]{2,12}_[0-9]{3,4})\]")
 CITATION_RE = re.compile(r"\[(?:Source|Doc)\s*#(\d+)\]", re.IGNORECASE)
 
@@ -306,8 +306,25 @@ def init_gateway_schema(conn, vault) -> None:
         CREATE INDEX IF NOT EXISTS idx_gw_terms_ws ON nda_custom_terms(workspace_id);
         CREATE INDEX IF NOT EXISTS idx_gw_req_ws ON gateway_requests(workspace_id, created_at);
         CREATE INDEX IF NOT EXISTS idx_gw_audit_req ON gateway_audit_log(request_id);
+
+        CREATE TABLE IF NOT EXISTS nda_policy_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            workspace_id TEXT NOT NULL,
+            policy_version INTEGER NOT NULL,
+            policy_hash TEXT NOT NULL,
+            policy_json TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_gw_policy_ws ON nda_policy_history(workspace_id, policy_version);
         """
     )
+
+    ws_cols = {row["name"] for row in conn.execute("PRAGMA table_info(nda_workspaces)")}
+    if "policy_version" not in ws_cols:
+        conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_version INTEGER NOT NULL DEFAULT 1")
+    if "policy_hash" not in ws_cols:
+        conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_hash TEXT NOT NULL DEFAULT ''")
 
     now = time.time()
     # Seed 'default' workspace with STANDARD_PII so legacy Cloud Bridge / verify_hub tests stay 100% compatible.
@@ -317,13 +334,13 @@ def init_gateway_schema(conn, vault) -> None:
         INSERT OR IGNORE INTO nda_workspaces (
             id, name, description, policy_mode, mask_orgs, mask_contracts, mask_amounts,
             require_model_verified, require_approval, allowed_providers_json,
-            workspace_secret, created_at, updated_at
-        ) VALUES (?, ?, ?, 'STANDARD_PII', 0, 0, 0, 0, 1, '["local","mock"]', ?, ?, ?)
+            workspace_secret, created_at, updated_at, policy_version, policy_hash
+        ) VALUES (?, ?, ?, 'STANDARD_PII', 0, 0, 0, 0, 1, '["local","mock"]', ?, ?, ?, 1, '')
         """,
         ("default", "Общее пространство (Default)", "Базовое рабочее пространство (режим STANDARD_PII)", ws_secret, now, now),
     )
 
-    # Seed providers. External openai_compatible starts disabled until explicitly configured.
+    # Seed providers. External providers start disabled until explicitly configured with allowlist + HTTPS URL.
     import server as srv
     conn.execute(
         """
@@ -343,15 +360,16 @@ def init_gateway_schema(conn, vault) -> None:
         """,
         (now,),
     )
-    conn.execute(
-        """
-        INSERT OR IGNORE INTO gateway_providers (
-            name, base_url, model_name, encrypted_api_key, allowed_hosts_json,
-            timeout_sec, max_payload_bytes, enabled, updated_at
-        ) VALUES ('openai_compatible', '', '', '', '[]', 30.0, 65536, 0, ?)
-        """,
-        (now,),
-    )
+    for ext_name in ("openai_compatible", "gemini_openai", "anthropic"):
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO gateway_providers (
+                name, base_url, model_name, encrypted_api_key, allowed_hosts_json,
+                timeout_sec, max_payload_bytes, enabled, updated_at
+            ) VALUES (?, '', '', '', '[]', 30.0, 65536, 0, ?)
+            """,
+            (ext_name, now),
+        )
     conn.commit()
 
 
@@ -405,11 +423,12 @@ class ProviderRouter:
         if name == "local":
             return self._dispatch_local(provider_row, payload_bytes)
 
-        if name == "openai_compatible":
+        if name in ("openai_compatible", "gemini_openai"):
             if not provider_row["enabled"]:
-                raise security.AccessDeniedError("Внешний провайдер openai_compatible отключён.")
+                raise security.AccessDeniedError(f"Внешний провайдер {name} отключён.")
             allowed_hosts = json.loads(provider_row["allowed_hosts_json"] or "[]")
             endpoint = self._validate_external_url(provider_row["base_url"], allowed_hosts)
+            self.gateway.hub.rbac.check_external_egress(f"llm:{name}", endpoint)
             api_key = ""
             if provider_row["encrypted_api_key"]:
                 api_key = self.gateway.hub.vault.decrypt_text(provider_row["encrypted_api_key"])
@@ -425,14 +444,75 @@ class ProviderRouter:
             except security.AccessDeniedError:
                 raise
             except HTTPError as err:
-                raise RuntimeError(f"Внешний LLM-провайдер вернул HTTP {err.code}.") from None
+                raise RuntimeError(f"Внешний LLM-провайдер ({name}) вернул HTTP {err.code}.") from None
             except (URLError, OSError, ValueError) as err:
-                raise RuntimeError(f"Ошибка обращения к внешнему LLM-провайдеру: {type(err).__name__}.") from None
+                raise RuntimeError(f"Ошибка обращения к внешнему LLM-провайдеру ({name}): {type(err).__name__}.") from None
             content = self._extract_content(body)
             return {
                 "content": content,
                 "model": body.get("model") or provider_row["model_name"],
                 "usage": body.get("usage") or {},
+            }
+
+        if name == "anthropic":
+            if not provider_row["enabled"]:
+                raise security.AccessDeniedError("Внешний провайдер anthropic отключён.")
+            allowed_hosts = json.loads(provider_row["allowed_hosts_json"] or "[]")
+            raw_url = (provider_row["base_url"] or "").strip().rstrip("/")
+            if not raw_url:
+                raise ValueError("URL провайдера anthropic не настроен.")
+            parts = urlsplit(raw_url)
+            host = (parts.hostname or "").lower()
+            allow = {h.strip().lower() for h in allowed_hosts if h and h.strip()}
+            if host not in allow:
+                raise security.AccessDeniedError(f"Хост '{host}' отсутствует в allowlist разрешённых направлений egress.")
+            if parts.scheme == "http" and not _is_loopback_host(host):
+                raise security.AccessDeniedError("Незашифрованный HTTP запрещён для внешних LLM-провайдеров (требуется HTTPS).")
+            if parts.scheme not in ("https", "http"):
+                raise security.AccessDeniedError(f"Недопустимая схема egress: {parts.scheme}")
+            endpoint = raw_url if raw_url.endswith("/messages") else (f"{raw_url}/messages" if raw_url.endswith("/v1") else f"{raw_url}/v1/messages")
+            self.gateway.hub.rbac.check_external_egress("llm:anthropic", endpoint)
+            sys_parts = [str(m.get("content", "")) for m in payload.get("messages", []) if m.get("role") == "system"]
+            conv_msgs = [
+                {"role": str(m["role"]), "content": str(m.get("content", ""))}
+                for m in payload.get("messages", []) if m.get("role") in ("user", "assistant")
+            ]
+            anth_body = {
+                "model": provider_row["model_name"] or "claude-3-5-sonnet-latest",
+                "max_tokens": 1024,
+                "messages": conv_msgs or [{"role": "user", "content": ""}],
+            }
+            if sys_parts:
+                anth_body["system"] = "\n\n".join(sys_parts)
+            api_key = self.gateway.hub.vault.decrypt_text(provider_row["encrypted_api_key"]) if provider_row["encrypted_api_key"] else ""
+            headers = {"Content-Type": "application/json", "anthropic-version": "2023-06-01"}
+            if api_key:
+                headers["x-api-key"] = api_key
+            req = Request(endpoint, data=json.dumps(anth_body, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
+            opener = build_opener(ProxyHandler({}), NoRedirectHandler())
+            timeout = max(1.0, min(120.0, float(provider_row["timeout_sec"] or 30.0)))
+            try:
+                with opener.open(req, timeout=timeout) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+            except security.AccessDeniedError:
+                raise
+            except HTTPError as err:
+                raise RuntimeError(f"Провайдер anthropic вернул HTTP {err.code}.") from None
+            except (URLError, OSError, ValueError) as err:
+                raise RuntimeError(f"Ошибка обращения к anthropic: {type(err).__name__}.") from None
+            blocks = body.get("content") or []
+            text = "\n".join(str(b.get("text", "")) for b in blocks if isinstance(b, dict) and b.get("type") == "text").strip()
+            if not text:
+                raise ValueError("Некорректный формат ответа anthropic.")
+            usage = body.get("usage") or {}
+            return {
+                "content": text,
+                "model": body.get("model") or provider_row["model_name"],
+                "usage": {
+                    "prompt_tokens": usage.get("input_tokens", 0),
+                    "completion_tokens": usage.get("output_tokens", 0),
+                    "total_tokens": usage.get("input_tokens", 0) + usage.get("output_tokens", 0),
+                },
             }
 
         raise ValueError(f"Неизвестный провайдер: {name}")
@@ -592,11 +672,14 @@ class NDAGateway:
     # --- Workspace management & ACL ---
 
     def _serialize_workspace(self, row) -> dict:
+        keys = row.keys()
         return {
             "id": row["id"],
             "name": row["name"],
             "description": row["description"],
             "policyMode": row["policy_mode"],
+            "policyVersion": int(row["policy_version"]) if "policy_version" in keys else 1,
+            "policyHash": row["policy_hash"] if "policy_hash" in keys else "",
             "maskOrgs": bool(row["mask_orgs"]),
             "maskContracts": bool(row["mask_contracts"]),
             "maskAmounts": bool(row["mask_amounts"]),
@@ -654,10 +737,22 @@ class NDAGateway:
         if mode == "LOCAL_ONLY":
             providers = ["local"]
         now = time.time()
+        policy_doc = {
+            "policyMode": mode,
+            "maskOrgs": bool(mask_orgs),
+            "maskContracts": bool(mask_contracts),
+            "maskAmounts": bool(mask_amounts),
+            "requireModelVerified": bool(require_model_verified),
+            "requireApproval": bool(require_approval),
+            "allowedProviders": sorted(providers),
+        }
+        policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
+        policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
         with self.hub.lock:
             existing = self.hub.conn.execute(
-                "SELECT workspace_secret FROM nda_workspaces WHERE id = ?", (ws_id,)
+                "SELECT workspace_secret, policy_version FROM nda_workspaces WHERE id = ?", (ws_id,)
             ).fetchone()
+            new_version = (int(existing["policy_version"]) + 1) if existing else 1
             secret_enc = (
                 existing["workspace_secret"]
                 if existing and existing["workspace_secret"]
@@ -668,8 +763,8 @@ class NDAGateway:
                 INSERT INTO nda_workspaces (
                     id, name, description, policy_mode, mask_orgs, mask_contracts, mask_amounts,
                     require_model_verified, require_approval, allowed_providers_json,
-                    workspace_secret, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    workspace_secret, created_at, updated_at, policy_version, policy_hash
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     name = excluded.name,
                     description = excluded.description,
@@ -681,21 +776,28 @@ class NDAGateway:
                     require_approval = excluded.require_approval,
                     allowed_providers_json = excluded.allowed_providers_json,
                     workspace_secret = COALESCE(NULLIF(nda_workspaces.workspace_secret, ''), excluded.workspace_secret),
-                    updated_at = excluded.updated_at
+                    updated_at = excluded.updated_at,
+                    policy_version = excluded.policy_version,
+                    policy_hash = excluded.policy_hash
                 """,
                 (
                     ws_id, clean_name, (description or "")[:300], mode,
                     int(bool(mask_orgs)), int(bool(mask_contracts)), int(bool(mask_amounts)),
                     int(bool(require_model_verified)), int(bool(require_approval)),
-                    json.dumps(providers), secret_enc, now, now,
+                    json.dumps(providers), secret_enc, now, now, new_version, policy_hash,
                 ),
+            )
+            self.hub.conn.execute(
+                """
+                INSERT INTO nda_policy_history (workspace_id, policy_version, policy_hash, policy_json, actor, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (ws_id, new_version, policy_hash, policy_json, actor, now),
             )
             self.hub.conn.commit()
         self._log_audit(
-            "ws-config", actor, "ADMIN", ws_id, "WORKSPACE_UPSERT", mode, "-", "",
-            {"maskOrgs": bool(mask_orgs), "maskContracts": bool(mask_contracts),
-             "maskAmounts": bool(mask_amounts), "allowedProviders": providers,
-             "requireApproval": bool(require_approval)},
+            "ws-config", actor, "ADMIN", ws_id, "WORKSPACE_UPSERT", mode, "-", policy_hash,
+            {**policy_doc, "policyVersion": new_version},
         )
         return self.get_workspace(ws_id)
 
@@ -919,8 +1021,15 @@ class NDAGateway:
             if not _is_loopback_host(urlsplit(new_url).hostname or ""):
                 raise security.AccessDeniedError("Провайдер 'local' может указывать только на loopback-адрес.")
         new_enabled = bool(cur["enabled"]) if enabled is None else bool(enabled)
-        if clean == "openai_compatible" and new_enabled:
+        if clean in ("openai_compatible", "gemini_openai") and new_enabled:
             self.router._validate_external_url(new_url, new_hosts)
+        elif clean == "anthropic" and new_enabled:
+            parts = urlsplit((new_url or "").strip())
+            host = (parts.hostname or "").lower()
+            if not host or host not in set(new_hosts):
+                raise security.AccessDeniedError(f"Хост '{host}' отсутствует в allowlist разрешённых направлений egress.")
+            if parts.scheme == "http" and not _is_loopback_host(host):
+                raise security.AccessDeniedError("Незашифрованный HTTP запрещён для внешних LLM-провайдеров (требуется HTTPS).")
         enc_key = cur["encrypted_api_key"]
         if api_key is not None:
             if api_key == "":
@@ -951,7 +1060,7 @@ class NDAGateway:
 
     # --- Workspace-scoped opaque alias map ---
 
-    def _get_or_create_alias(self, ws_id: str, kind: str, raw_value: str) -> str:
+    def _get_or_create_alias(self, ws_id: str, kind: str, raw_value: str, *, _commit: bool = True) -> str:
         clean_val = " ".join((raw_value or "").replace("\u00ad", "-").split()).strip()
         if len(clean_val) < 2:
             return clean_val
@@ -983,7 +1092,8 @@ class NDAGateway:
                 """,
                 (ws_id, (kind or "nda").lower(), val_hmac, alias, self.hub.vault.encrypt_text(clean_val), time.time()),
             )
-            self.hub.conn.commit()
+            if _commit:
+                self.hub.conn.commit()
             return alias
 
     def _workspace_alias_dict(self, ws_id: str) -> dict[str, str]:
@@ -1118,9 +1228,19 @@ class NDAGateway:
             if len(clean) < 2 or ALIAS_TOKEN_RE.fullmatch(clean):
                 return
             if clean not in replacements:
-                replacements[clean] = self._get_or_create_alias(ws_id, kind, clean)
+                replacements[clean] = self._get_or_create_alias(ws_id, kind, clean, _commit=False)
 
-        with self.hub.lock:
+        with self.hub.lock, self.hub.conn:
+            # Preload previously created aliases first so register() skips redundant SELECT/HMAC/commit
+            existing_aliases = self.hub.conn.execute(
+                "SELECT encrypted_value, alias_token FROM gateway_alias_map WHERE workspace_id = ?",
+                (ws_id,),
+            ).fetchall()
+            for r in existing_aliases:
+                raw_v = self.hub.vault.decrypt_text(r["encrypted_value"])
+                if raw_v and raw_v not in replacements:
+                    replacements[raw_v] = r["alias_token"]
+
             # All sensitive entities from sources in this workspace
             sens_rows = self.hub.conn.execute(
                 """
@@ -1199,41 +1319,32 @@ class NDAGateway:
             for r in term_rows:
                 register(r["kind"], self.hub.vault.decrypt_text(r["encrypted_term"]))
 
-            # Also include previously created aliases in this workspace for consistency across turns
-            existing_aliases = self.hub.conn.execute(
-                "SELECT encrypted_value, alias_token FROM gateway_alias_map WHERE workspace_id = ?",
-                (ws_id,),
-            ).fetchall()
-            for r in existing_aliases:
-                raw_v = self.hub.vault.decrypt_text(r["encrypted_value"])
-                if raw_v and raw_v not in replacements:
-                    replacements[raw_v] = r["alias_token"]
-
         # Layer 4: Live scan of prompt/messages/snippets
-        for txt in texts_to_scan:
-            if not txt:
-                continue
-            found, notes = self._detect_nda_spans_in_text(txt, ws, use_local_model=use_local_model)
-            inspector_notes.update(notes)
-            for kind, raw_val in found:
-                register(kind, raw_val)
-
-        # Also catch bare organization names inside quoted legal forms (e.g., "СеверМаш" without "ООО")
-        if ws["maskOrgs"]:
-            extra_quoted: list[tuple[str, str]] = []
+        with self.hub.lock, self.hub.conn:
             for txt in texts_to_scan:
-                for m in RE_LEGAL_ORG_QUOTED.finditer((txt or "").replace("\u00ad", "-")):
-                    inner = m.group(1).strip()
-                    if len(inner) >= 3:
-                        extra_quoted.append(("org", inner))
-            for kind, inner in extra_quoted:
-                if inner not in replacements:
-                    # Reuse alias of full legal name if available
-                    matched_alias = next(
-                        (tok for rv, tok in replacements.items() if inner.casefold() in rv.casefold() and tok.startswith("[ORG_")),
-                        None,
-                    )
-                    replacements[inner] = matched_alias or self._get_or_create_alias(ws_id, kind, inner)
+                if not txt:
+                    continue
+                found, notes = self._detect_nda_spans_in_text(txt, ws, use_local_model=use_local_model)
+                inspector_notes.update(notes)
+                for kind, raw_val in found:
+                    register(kind, raw_val)
+
+            # Also catch bare organization names inside quoted legal forms (e.g., "СеверМаш" without "ООО")
+            if ws["maskOrgs"]:
+                extra_quoted: list[tuple[str, str]] = []
+                for txt in texts_to_scan:
+                    for m in RE_LEGAL_ORG_QUOTED.finditer((txt or "").replace("\u00ad", "-")):
+                        inner = m.group(1).strip()
+                        if len(inner) >= 3:
+                            extra_quoted.append(("org", inner))
+                for kind, inner in extra_quoted:
+                    if inner not in replacements:
+                        # Reuse alias of full legal name if available
+                        matched_alias = next(
+                            (tok for rv, tok in replacements.items() if inner.casefold() in rv.casefold() and tok.startswith("[ORG_")),
+                            None,
+                        )
+                        replacements[inner] = matched_alias or self._get_or_create_alias(ws_id, kind, inner, _commit=False)
 
         return replacements, sorted(inspector_notes), apply_pseudonyms
 
@@ -1570,7 +1681,7 @@ class NDAGateway:
                 # Fallback: if user queried with raw sensitive/NDA entity, search raw encrypted chunks inside workspace
                 rag_hits = self.hub.search(question, sanitized=False, limit=8, workspace_id=ws_id)
             if not rag_hits:
-                # Fallback: cross-language analytical query — fetch up to 6 recent chunks strictly inside ws_id
+                # Fallback: cross-language analytical query — fetch up to 6 recent current chunks strictly inside ws_id
                 with self.hub.lock:
                     fb_rows = self.hub.conn.execute(
                         """
@@ -1578,7 +1689,7 @@ class NDAGateway:
                                s.name AS sourceName, s.kind AS sourceKind, s.title
                         FROM chunks c
                         JOIN sources s ON s.id = c.source_id
-                        WHERE s.workspace_id = ?
+                        WHERE s.workspace_id = ? AND s.is_current = 1
                         ORDER BY s.updated_at DESC, c.chunk_index ASC
                         LIMIT 6
                         """,
@@ -1588,10 +1699,11 @@ class NDAGateway:
             with self.hub.lock:
                 for h in rag_hits:
                     srow = self.hub.conn.execute(
-                        "SELECT id, kind, sha256, ocr_failed, model_status, quality_status FROM sources WHERE id = ? AND workspace_id = ?",
+                        "SELECT id, kind, sha256, ocr_failed, model_status, quality_status, is_current, revision_num "
+                        "FROM sources WHERE id = ? AND workspace_id = ?",
                         (h["sourceId"], ws_id),
                     ).fetchone()
-                    if not srow:
+                    if not srow or not srow["is_current"]:
                         continue
                     raw_chunk_row = self.hub.conn.execute(
                         "SELECT raw_text FROM chunks WHERE id = ?", (h["chunkId"],)
@@ -1609,6 +1721,7 @@ class NDAGateway:
                         "section": h["section"],
                         "kind": srow["kind"],
                         "revision": srow["sha256"],
+                        "revisionNum": int(srow["revision_num"] or 1),
                         "ocrFailed": bool(srow["ocr_failed"]),
                         "modelStatus": srow["model_status"],
                         "_rawChunk": raw_chunk,
@@ -1725,13 +1838,16 @@ class NDAGateway:
             request_id, principal["actor"], principal["role"], ws_id,
             "PREPARE", decision, target_provider, payload_sha256,
             {"maskedAliasesCount": len(issued_aliases), "sourceCount": len(clean_refs),
-             "inspectionPassed": inspection["passed"], "reasons": reasons},
+             "inspectionPassed": inspection["passed"], "reasons": reasons,
+             "policyVersion": ws.get("policyVersion", 1), "policyHash": ws.get("policyHash", "")},
         )
 
         result = {
             "requestId": request_id,
             "workspaceId": ws_id,
             "policyMode": ws["policyMode"],
+            "policyVersion": ws.get("policyVersion", 1),
+            "policyHash": ws.get("policyHash", ""),
             "provider": target_provider,
             "decision": decision,
             "reasons": reasons,
@@ -1741,6 +1857,7 @@ class NDAGateway:
             "issuedAliases": issued_aliases,
             "inspection": inspection,
             "financialSummary": fin,
+            "conflicts": self.hub.foundry.detect_conflicts(workspace_id=ws_id),
             "citations": clean_refs,
             "auditEntryHash": audit_hash,
         }
@@ -1808,6 +1925,7 @@ class NDAGateway:
             request_id, principal["actor"], principal["role"], ws["id"],
             "EXECUTE_SENT", "SENT", provider_name, payload_sha256,
             {"model": llm_resp["model"], "rehydratedCount": rehydrated_count,
+             "policyVersion": ws.get("policyVersion", 1),
              "citationCheckPassed": grounding["citationCheckPassed"],
              "invalidCitations": grounding["invalidCitations"],
              "promptInjectionFlagged": grounding["promptInjectionFlagged"]},
@@ -1828,6 +1946,76 @@ class NDAGateway:
             "citations": source_refs,
             "auditEntryHash": audit_hash,
         }
+
+    def compare_providers(self, principal: dict, request_id: str, providers: list[str],
+                          *, approved_payload_hash: str | None = None) -> dict:
+        """Dispatch the exact same SHA-256-approved declassified payload to 2-4 providers and compare quality/latency/cost."""
+        if not isinstance(providers, list) or not 1 <= len(providers) <= 4:
+            raise ValueError("Укажите от 1 до 4 провайдеров для сравнения.")
+        with self.hub.lock:
+            row = self.hub.conn.execute(
+                "SELECT * FROM gateway_requests WHERE request_id = ?", (request_id,)
+            ).fetchone()
+        if not row:
+            raise ValueError("Подготовленный пакет не найден.")
+        ws = self.authorize_workspace(principal, row["workspace_id"])
+        self.hub.vault._require_unlocked()
+        if row["decision"] == "DENY":
+            raise security.AccessDeniedError("Сравнение заблокировано политикой безопасности (DECISION=DENY).")
+        payload_sha256 = row["payload_sha256"]
+        if row["decision"] == "REVIEW":
+            if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
+                err = security.SecurityError(
+                    f"Требуется подтверждение SHA-256 пакета ({payload_sha256[:16]}…) для сравнения провайдеров."
+                )
+                err.status = 409
+                raise err
+        payload_bytes = row["payload_json"].encode("utf-8")
+        source_refs = json.loads(row["source_refs_json"] or "[]")
+        auth_source_ids = [int(r["sourceId"]) for r in source_refs]
+        can_classify = "read:classified" in principal.get("permissions", ())
+
+        results = []
+        for pname in providers:
+            clean = str(pname).strip().lower()
+            if clean not in ws["allowedProviders"]:
+                results.append({"provider": clean, "status": "BLOCKED", "error": "provider_not_allowed_by_workspace"})
+                continue
+            if ws["policyMode"] == "LOCAL_ONLY" and clean != "local":
+                results.append({"provider": clean, "status": "BLOCKED", "error": "workspace_policy_local_only"})
+                continue
+            t0 = time.perf_counter()
+            try:
+                prov_row = self._get_provider_row(clean)
+                llm_resp = self.router.dispatch(prov_row, payload_bytes, payload_sha256)
+                ms = round((time.perf_counter() - t0) * 1000, 2)
+                decl = llm_resp["content"]
+                grounding = self.verify_grounded_response(decl, auth_source_ids)
+                reh = self.rehydrate_scoped(ws["id"], decl, request_id=request_id, principal=principal)["text"] if can_classify else None
+                results.append({
+                    "provider": clean,
+                    "status": "OK",
+                    "model": llm_resp["model"],
+                    "durationMs": ms,
+                    "usage": llm_resp.get("usage") or {},
+                    "grounding": grounding,
+                    "declassifiedAnswer": decl,
+                    "rehydratedAnswer": reh,
+                })
+            except Exception as err:
+                results.append({
+                    "provider": clean,
+                    "status": "ERROR",
+                    "durationMs": round((time.perf_counter() - t0) * 1000, 2),
+                    "error": str(err)[:200],
+                })
+        audit_hash = self._log_audit(
+            request_id, principal["actor"], principal["role"], ws["id"],
+            "COMPARE_PROVIDERS", "COMPARED", ",".join(str(p) for p in providers), payload_sha256,
+            {"providers": [r["provider"] for r in results], "okCount": sum(1 for r in results if r["status"] == "OK")},
+        )
+        return {"requestId": request_id, "workspaceId": ws["id"], "payloadSha256": payload_sha256,
+                "results": results, "auditEntryHash": audit_hash}
 
     # --- OpenAI-compatible proxy helper (/v1/chat/completions) ---
 

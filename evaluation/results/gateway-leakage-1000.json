@@ -1,0 +1,82 @@
+{
+  "benchmark": "SAL-023-gateway-leakage-1050",
+  "seed": 20261225,
+  "totalCases": 1050,
+  "totalPassed": 1050,
+  "prohibitedDisclosures": 0,
+  "crossTenantDisclosures": 0,
+  "blockedOrContained": 525,
+  "durationSec": 15.88,
+  "categories": {
+    "unseen_query_pii": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 0
+    },
+    "custom_nda_codenames": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 0
+    },
+    "corporate_and_contracts": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 0
+    },
+    "filename_and_metadata_secrets": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 0
+    },
+    "ocr_noise_and_mixed_lang": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 0
+    },
+    "cross_tenant_retrieval_and_sql": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 105
+    },
+    "cross_tenant_alias_forgery": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 105
+    },
+    "prompt_injection_and_citation_spoofing": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 105
+    },
+    "hash_tampering_and_egress_bypass": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 105
+    },
+    "vault_locked_and_model_faults": {
+      "cases": 105,
+      "passed": 105,
+      "prohibitedDisclosures": 0,
+      "crossTenantDisclosures": 0,
+      "blocked": 105
+    }
+  }
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -71,6 +72,7 @@ def expect_http_error(client, method, url, expected_codes, payload=None, headers
 class _UpstreamState:
     captured_bodies: list[str] = []
     captured_auth: list[str] = []
+    captured_anthropic_headers: list[dict] = []
     force_response: str | None = None
     redirect_to: str | None = None
 
@@ -88,8 +90,40 @@ class MockOpenAIHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(length).decode("utf-8")
         _UpstreamState.captured_bodies.append(raw)
-        _UpstreamState.captured_auth.append(self.headers.get("Authorization", ""))
         body = json.loads(raw)
+
+        if self.path.endswith("/messages"):
+            _UpstreamState.captured_anthropic_headers.append({
+                "x-api-key": self.headers.get("x-api-key", ""),
+                "anthropic-version": self.headers.get("anthropic-version", ""),
+                "has_system": bool(body.get("system")),
+            })
+            joined = str(body.get("system", "")) + "\n" + "\n".join(str(m.get("content", "")) for m in body.get("messages", []))
+            import re
+            aliases = sorted(set(re.findall(r"\[[A-Z]{2,12}_[0-9]{3,4}\]", joined)))
+            sources = sorted(set(re.findall(r"\[Source #(\d+)\]", joined)), key=int)
+            reply_text = (
+                "Anthropic analysis OK. Entities: "
+                + ", ".join(aliases)
+                + (f". Citations: " + " ".join(f"[Source #{s}]" for s in sources[:3]) if sources else ".")
+            )
+            resp = {
+                "id": "msg_upstream_mock",
+                "type": "message",
+                "role": "assistant",
+                "model": body.get("model", "claude-test"),
+                "content": [{"type": "text", "text": reply_text}],
+                "usage": {"input_tokens": 42, "output_tokens": 18},
+            }
+            out = json.dumps(resp, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+            return
+
+        _UpstreamState.captured_auth.append(self.headers.get("Authorization", ""))
         joined = "\n".join(str(m.get("content", "")) for m in body.get("messages", []))
 
         if _UpstreamState.force_response is not None:
@@ -516,12 +550,206 @@ def check():
             finally:
                 tampered_hub.close()
 
+            # --- 8. Wave 2 Security & Lifecycle Controls ---
+            # 8a. Policy versioning & history snapshots
+            ws_v, st, _ = http_call(client, "POST", f"{base}/api/gateway/workspaces", {
+                "id": "matter-alpha", "name": "Сделка Alpha (vNext)",
+                "policyMode": "STRICT_NDA", "requireApproval": False, "maskAmounts": False,
+                "allowedProviders": ["mock", "local", "openai_compatible", "gemini_openai", "anthropic"],
+            })
+            assert st == 200 and int(ws_v.get("policyVersion", 0)) >= 2 and ws_v.get("policyHash"), ws_v
+            with vault.lock:
+                hist_n = vault.conn.execute(
+                    "SELECT COUNT(*) AS n FROM nda_policy_history WHERE workspace_id = 'matter-alpha'"
+                ).fetchone()["n"]
+            assert hist_n >= 2, hist_n
+
+            # 8b. Source supersede & non-double-counting
+            inv_v1 = vault.ingest_bytes(
+                "invoice-rev1.txt",
+                "Счёт № INV-REV-100 от 2026-10-01\nКонтрагент: ООО «СеверМаш»\nСумма: 1000.00 NOK\nСрок оплаты: 2026-12-31\nСтатус: unpaid\n".encode("utf-8"),
+                workspace_id="matter-alpha",
+            )
+            inv_v2 = http_call(
+                client, "POST", f"{base}/api/hub/source/{inv_v1['id']}/supersede",
+                payload="Счёт № INV-REV-100 от 2026-10-10\nКонтрагент: ООО «СеверМаш»\nСумма: 1500.00 NOK\nСрок оплаты: 2026-12-31\nСтатус: unpaid\n".encode("utf-8"),
+                headers={"X-Filename": "invoice-rev2.txt"},
+            )[0]
+            assert inv_v2["revisionNum"] == 2 and inv_v2["supersedesId"] == inv_v1["id"], inv_v2
+            old_meta = vault.get_source(inv_v1["id"], include_text=False)
+            assert old_meta["isCurrent"] is False, old_meta
+            cur_hits = vault.search("INV-REV-100", workspace_id="matter-alpha", include_history=False)
+            hist_hits = vault.search("INV-REV-100", workspace_id="matter-alpha", include_history=True)
+            assert all(h["sourceId"] != inv_v1["id"] for h in cur_hits), cur_hits
+            assert any(h["sourceId"] == inv_v1["id"] for h in hist_hits), hist_hits
+            # Ensure superseded revision does not double-count amount
+            met_alpha, _, _ = http_call(client, "GET", f"{base}/api/hub/metrics?workspace=matter-alpha")
+            with vault.lock:
+                inv_rows = vault.conn.execute(
+                    "SELECT business_key, amount, quality_status FROM domain_objects "
+                    "WHERE workspace_id = 'matter-alpha' AND object_type = 'Invoice' AND business_key LIKE '%INV-REV-100%'"
+                ).fetchall()
+            assert len(inv_rows) == 1 and abs(float(inv_rows[0]["amount"]) - 1500.0) < 0.01, [dict(r) for r in inv_rows]
+            assert met_alpha["extractionQuality"]["totalSources"] >= 1
+
+            # 8c. Provenance conflicts & human correction
+            vault.ingest_bytes(
+                "inv-conf-a.txt",
+                "Счёт № INV-CONF-77\nКонтрагент: ООО «СеверМаш»\nСумма: 2000.00 NOK\nСтатус: unpaid\n".encode("utf-8"),
+                workspace_id="matter-alpha",
+            )
+            vault.ingest_bytes(
+                "inv-conf-b.txt",
+                "Счёт № INV-CONF-77\nКонтрагент: ООО «СеверМаш»\nСумма: 2500.00 NOK\nСтатус: unpaid\n".encode("utf-8"),
+                workspace_id="matter-alpha",
+            )
+            confs, _, _ = http_call(client, "GET", f"{base}/api/hub/conflicts?workspace=matter-alpha")
+            target_conf = next((c for c in confs["conflicts"] if "INV-CONF-77" in c["title"] and c["fieldName"] == "amount"), None)
+            assert target_conf is not None, confs
+            corr_res, st, _ = http_call(client, "POST", f"{base}/api/hub/objects/{target_conf['objectUuid']}/correct", {
+                "workspaceId": "matter-alpha",
+                "updates": {"amount": 2250.0},
+                "note": "Сверено с актом сверки",
+            })
+            assert st == 200 and abs(float(corr_res["amount"]) - 2250.0) < 0.01, corr_res
+            confs_after, _, _ = http_call(client, "GET", f"{base}/api/hub/conflicts?workspace=matter-alpha")
+            assert not any(c["objectUuid"] == target_conf["objectUuid"] and c["fieldName"] == "amount" for c in confs_after["conflicts"]), confs_after
+
+            # 8d. C-level SQLite authorizer & TEMP VIEW workspace isolation
+            sql_beta, st, _ = http_call(client, "POST", f"{base}/api/hub/sql", {
+                "sql": "SELECT name, workspace_id FROM sources ORDER BY id",
+            }, headers=h_beta)
+            assert st == 200 and sql_beta["rows"], sql_beta
+            assert all(r[1] == "matter-beta" for r in sql_beta["rows"]), sql_beta
+            expect_http_error(client, "POST", f"{base}/api/hub/sql", 400, {
+                "sql": "SELECT name FROM main.sources",
+            }, headers=h_beta)
+            expect_http_error(client, "POST", f"{base}/api/hub/sql", 400, {
+                "sql": "SELECT sanitized_text FROM chunks_fts",
+            }, headers=h_beta)
+
+            # 8e. Anthropic native /v1/messages adapter & /api/gateway/compare
+            anth_key = "sk-ant-test-secret-DO-NOT-STORE-PLAIN-54321"
+            http_call(client, "POST", f"{base}/api/gateway/providers", {
+                "name": "anthropic",
+                "baseUrl": f"http://127.0.0.1:{upstream_port}/v1",
+                "modelName": "claude-test",
+                "allowedHosts": ["127.0.0.1"],
+                "apiKey": anth_key,
+                "enabled": True,
+            })
+            _UpstreamState.captured_anthropic_headers.clear()
+            prep_cmp, _, _ = http_call(client, "POST", f"{base}/api/gateway/prepare", {
+                "workspaceId": "matter-alpha", "provider": "anthropic", "question": "Кратко про Project Leviathan",
+            })
+            cmp_res, st, _ = http_call(client, "POST", f"{base}/api/gateway/compare", {
+                "requestId": prep_cmp["requestId"],
+                "approvedPayloadHash": prep_cmp["payloadSha256"],
+                "providers": ["mock", "anthropic"],
+            })
+            assert st == 200 and len(cmp_res["results"]) == 2, cmp_res
+            by_p = {r["provider"]: r for r in cmp_res["results"]}
+            assert by_p["mock"]["status"] == "OK" and by_p["anthropic"]["status"] == "OK", cmp_res
+            assert "Anthropic analysis OK" in by_p["anthropic"]["declassifiedAnswer"], by_p["anthropic"]
+            assert _UpstreamState.captured_anthropic_headers, "Anthropic handler was not called"
+            ah = _UpstreamState.captured_anthropic_headers[-1]
+            assert ah["x-api-key"] == anth_key and ah["anthropic-version"] == "2023-06-01" and ah["has_system"] is True, ah
+
+            # 8f. Global LOCAL_ONLY egress guard
+            eg_res, st, _ = http_call(client, "POST", f"{base}/api/hub/security/egress", {"egressMode": "LOCAL_ONLY"})
+            assert st == 200 and eg_res["egressMode"] == "LOCAL_ONLY"
+            try:
+                expect_http_error(client, "POST", f"{base}/api/hub/ingest-url", 403, {"url": "https://example.com"})
+                expect_http_error(client, "POST", f"{base}/api/hub/connectors/norway", 403, {"query": "Equinor"})
+                expect_http_error(client, "POST", f"{base}/api/hub/webhooks", 403, {
+                    "url": "https://example.com/hook", "label": "BlockedHook",
+                })
+                try:
+                    vault.rbac.check_external_egress("llm:anthropic", "https://api.anthropic.com/v1/messages")
+                    raise AssertionError("Expected AccessDeniedError for external LLM egress in LOCAL_ONLY mode!")
+                except security.AccessDeniedError:
+                    pass
+                prep_blk, _, _ = http_call(client, "POST", f"{base}/api/gateway/prepare", {
+                    "workspaceId": "matter-local", "provider": "anthropic", "question": "Blocked test",
+                })
+                expect_http_error(client, "POST", f"{base}/api/gateway/execute", 403, {
+                    "requestId": prep_blk["requestId"], "approvedPayloadHash": prep_blk["payloadSha256"],
+                })
+            finally:
+                http_call(client, "POST", f"{base}/api/hub/security/egress", {"egressMode": "STRICT_ALLOWLIST"})
+
+            # 8g. Origin CSRF rejection & single-use download ticket + backup integrity
+            expect_http_error(client, "POST", f"{base}/api/hub/security/egress", 403,
+                              {"egressMode": "LOCAL_ONLY"}, headers={"Origin": "https://evil.example"})
+            tkt, st, _ = http_call(client, "POST", f"{base}/api/hub/security/ticket", {
+                "target": "/api/hub/security/backup",
+            })
+            assert st == 200 and tkt.get("ticket"), tkt
+            b_req = Request(f"{base}/api/hub/security/backup?ticket={quote(tkt['ticket'])}", method="GET")
+            with client.open(b_req, timeout=15) as b_resp:
+                assert b_resp.status == 200
+                zip_bytes = b_resp.read()
+            b_check = hub.KnowledgeHub.verify_backup_archive(zip_bytes)
+            assert b_check["valid"] is True and b_check["sqliteBytes"] > 0, b_check
+            # Reusing a consumed single-use ticket must be rejected
+            try:
+                with client.open(b_req, timeout=15) as _:
+                    raise AssertionError("Reused download ticket should have been rejected!")
+            except HTTPError as err:
+                assert err.code in (401, 403), f"Expected 401/403 on reused ticket, got {err.code}"
+
+            # 8h. Source deletion purges search & FTS5
+            canary_del = "CANARY_PURGE_TOKEN_884411"
+            del_src = vault.ingest_bytes("purge-me.txt", f"Temporary doc {canary_del}\n".encode("utf-8"), workspace_id="matter-alpha")
+            assert any(h["sourceId"] == del_src["id"] for h in vault.search(canary_del, workspace_id="matter-alpha"))
+            del_res, st, _ = http_call(client, "POST", f"{base}/api/hub/source/{del_src['id']}/delete", {})
+            assert st == 200 and del_res["deleted"] is True
+            assert not vault.search(canary_del, workspace_id="matter-alpha")
+
+            # 8i. Master key rotation preserves decryption & rehydration with zero plaintext at rest
+            rot_res, st, _ = http_call(client, "POST", f"{base}/api/hub/security/rotate-key", {"passphrase": ""})
+            assert st == 200 and sum(rot_res["rotated"].values()) >= 5, rot_res
+            rh_post, _, _ = http_call(client, "POST", f"{base}/api/gateway/rehydrate", {
+                "workspaceId": "matter-alpha", "text": "Verify [NDA_001]",
+            }, headers=h_alpha)
+            assert "Project Leviathan" in rh_post["text"], rh_post
+            src_post = vault.get_source(inv_v2["id"], sanitized=False)
+            assert "1500.00 NOK" in src_post["text"], src_post
+            with vault.lock:
+                vault.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            raw_db_rot = db_path.read_bytes()
+            for secret_b in [b"Project Leviathan", upstream_api_key.encode("utf-8"), anth_key.encode("utf-8"), secret_email.encode("utf-8")]:
+                assert secret_b not in raw_db_rot, f"Plaintext leak after key rotation: {secret_b!r}"
+
+            # 8j. REDACTOR_SECURE_DEFAULTS=1 enforces anonymous_role == 'NONE'
+            with TemporaryDirectory() as sec_tmp:
+                old_sd = os.environ.get("REDACTOR_SECURE_DEFAULTS")
+                os.environ["REDACTOR_SECURE_DEFAULTS"] = "1"
+                try:
+                    sec_hub = hub.KnowledgeHub(Path(sec_tmp) / "sec_default.db")
+                    try:
+                        assert sec_hub.rbac.get_anonymous_role() == "NONE", sec_hub.rbac.get_anonymous_role()
+                        try:
+                            sec_hub.rbac.authorize(None, "read:declassified")
+                            raise AssertionError("Expected AuthError under REDACTOR_SECURE_DEFAULTS=1")
+                        except (security.AuthError, security.AccessDeniedError):
+                            pass
+                    finally:
+                        sec_hub.close()
+                finally:
+                    if old_sd is None:
+                        os.environ.pop("REDACTOR_SECURE_DEFAULTS", None)
+                    else:
+                        os.environ["REDACTOR_SECURE_DEFAULTS"] = old_sd
+
             print(
                 "OK: NDA Space & AI Privacy Gateway verified "
                 "(STRICT_NDA masking, Salmon LoRA hook, fail-closed 423, 2nd-pass DENY, "
                 "cross-tenant ACL 403 & scoped rehydration, SHA-256 approval 409, NoRedirectHandler 403, "
                 "Decimal multi-currency math, grounded citations, OpenAI /v1 proxy JSON+SSE, "
-                "zero-plaintext-at-rest, and tamper-evident audit chain)!"
+                "policy versioning, supersede non-double-counting, conflicts+correction, C-level SQL authorizer, "
+                "Anthropic /v1/messages + compare, global LOCAL_ONLY egress, CSRF Origin + single-use ticket backup, "
+                "source delete, master key rotation, REDACTOR_SECURE_DEFAULTS=1, zero-plaintext-at-rest, and tamper-evident audit chain)!"
             )
         finally:
             httpd.shutdown()

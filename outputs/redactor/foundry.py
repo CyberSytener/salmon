@@ -263,6 +263,25 @@ def init_foundry_schema(conn):
         conn.execute("ALTER TABLE sources ADD COLUMN quality_status TEXT NOT NULL DEFAULT 'AUTO'")
     if "quality_note" not in src_cols:
         conn.execute("ALTER TABLE sources ADD COLUMN quality_note TEXT NOT NULL DEFAULT ''")
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS domain_object_provenance (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            workspace_id TEXT NOT NULL DEFAULT 'default',
+            object_uuid TEXT NOT NULL REFERENCES domain_objects(uuid) ON DELETE CASCADE,
+            source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+            section TEXT NOT NULL DEFAULT 'document',
+            field_name TEXT NOT NULL,
+            field_value TEXT NOT NULL,
+            is_current INTEGER NOT NULL DEFAULT 1,
+            origin TEXT NOT NULL DEFAULT 'EXTRACTED',
+            actor TEXT NOT NULL DEFAULT 'system',
+            observed_at REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_prov_obj ON domain_object_provenance(object_uuid, field_name, is_current);
+        CREATE INDEX IF NOT EXISTS idx_prov_src ON domain_object_provenance(source_id);
+        """
+    )
     conn.commit()
 
 
@@ -420,6 +439,17 @@ class FoundryEngine:
              ref_date, due_date, enc_raw_json, san_json, build_id, now, ws_id),
         )
         self._record_object_source(obj_uuid, source_id, build_id)
+        if source_id is not None and object_type in ("Contract", "Invoice", "Payment"):
+            for f_name, f_val in (("amount", amount), ("currency", currency), ("due_date", due_date)):
+                if f_val not in (None, ""):
+                    self.hub.conn.execute(
+                        """
+                        INSERT INTO domain_object_provenance (
+                            workspace_id, object_uuid, source_id, section, field_name, field_value, is_current, origin, actor, observed_at
+                        ) VALUES (?, ?, ?, 'document', ?, ?, 1, 'EXTRACTED', 'system', ?)
+                        """,
+                        (ws_id, obj_uuid, int(source_id), f_name, str(f_val), now),
+                    )
         return obj_uuid
 
     def _record_object_source(self, obj_uuid, source_id, build_id):
@@ -478,7 +508,8 @@ class FoundryEngine:
 
             record = norway_graph.parse_record(src["name"], raw_text)
             prev_ws = getattr(self, "_active_workspace_id", "default")
-            self._active_workspace_id = src["workspace_id"] if "workspace_id" in src.keys() and src["workspace_id"] else "default"
+            src_ws = src["workspace_id"] if "workspace_id" in src.keys() and src["workspace_id"] else "default"
+            self._active_workspace_id = src_ws
             try:
                 if record:
                     created_uuids = norway_graph.materialize(self, src, raw_text, record, replacements, build_id)
@@ -487,7 +518,7 @@ class FoundryEngine:
             finally:
                 self._active_workspace_id = prev_ws
 
-            actions_triggered = self._evaluate_rules_locked(build_id=build_id)
+            actions_triggered = self._evaluate_rules_locked(build_id=build_id, workspace_id=src_ws)
             metrics = {
                 "sourceId": src["id"],
                 "objectsTouched": len(set(created_uuids)),
@@ -742,6 +773,19 @@ class FoundryEngine:
             ws_id = trow["workspace_id"] if trow and trow["workspace_id"] else "default"
         ws_id = ws_id or getattr(self, "_active_workspace_id", "default") or "default"
         scoped_action_key = action_key if ws_id == "default" else f"{ws_id}::{action_key}"
+        payload_s = json.dumps(payload, ensure_ascii=False)
+        existing = conn.execute(
+            "SELECT id, severity, sanitized_title, payload_json, workspace_id FROM ontology_actions WHERE action_key = ?",
+            (scoped_action_key,),
+        ).fetchone()
+        if (
+            existing
+            and existing["severity"] == severity
+            and existing["sanitized_title"] == san_title
+            and existing["payload_json"] == payload_s
+            and existing["workspace_id"] == ws_id
+        ):
+            return
         enc_raw_title = self.hub.vault.encrypt_text(raw_title) if not self.hub.vault.is_locked else san_title
         conn.execute(
             """
@@ -756,7 +800,7 @@ class FoundryEngine:
                 workspace_id = excluded.workspace_id
             """,
             (scoped_action_key, action_type, severity, target_uuid, enc_raw_title, san_title,
-             json.dumps(payload, ensure_ascii=False), now, ws_id),
+             payload_s, now, ws_id),
         )
         act_row = conn.execute(
             "SELECT id, status FROM ontology_actions WHERE action_key = ?", (scoped_action_key,)
@@ -768,26 +812,38 @@ class FoundryEngine:
                 (int(build_id), f"object:{target_uuid}", f"action:{act_row['id']}", now),
             )
 
-    def _evaluate_rules_locked(self, build_id=None, conn=None, reference_date=None):
+    def _evaluate_rules_locked(self, build_id=None, conn=None, reference_date=None, workspace_id=None):
         """Reconcile Invoices vs Payments, Contract ceilings, Critical Asset Incidents, MDM duplicates, and Custom Rules."""
         from hub import apply_pseudonyms
 
         db = conn or self.hub.conn
         today_iso = reference_date or date.today().isoformat()
+        ws_and = " AND workspace_id = ?" if workspace_id is not None else ""
+        ws_p = (workspace_id,) if workspace_id is not None else ()
         all_sensitive = {}
         if not self.hub.vault.is_locked:
-            all_sensitive = {
-                self.hub.vault.decrypt_text(r["surface"]): r["pseudonym"]
-                for r in db.execute(
+            if workspace_id is not None:
+                sens_rows = db.execute(
+                    "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
+                    "JOIN sources s ON s.id = m.source_id "
+                    "JOIN canonical_entities e ON e.id = m.entity_id "
+                    "WHERE e.is_sensitive = 1 AND s.workspace_id = ?",
+                    ws_p,
+                ).fetchall()
+            else:
+                sens_rows = db.execute(
                     "SELECT DISTINCT m.surface, e.pseudonym FROM entity_mentions m "
                     "JOIN canonical_entities e ON e.id = m.entity_id WHERE e.is_sensitive = 1"
                 ).fetchall()
-                if r["surface"]
+            all_sensitive = {
+                self.hub.vault.decrypt_text(r["surface"]): r["pseudonym"]
+                for r in sens_rows if r["surface"]
             }
 
         # Rule 1: Reconcile Invoices against linked Payments.
         invoices = db.execute(
-            "SELECT * FROM domain_objects WHERE object_type = 'Invoice'"
+            f"SELECT * FROM domain_objects WHERE object_type = 'Invoice' AND quality_status != 'SUPERSEDED'{ws_and}",
+            ws_p,
         ).fetchall()
         for inv in invoices:
             paid_sum = db.execute(
@@ -839,7 +895,8 @@ class FoundryEngine:
 
         # Rule 2: Contract ceiling overbilling check.
         contracts = db.execute(
-            "SELECT * FROM domain_objects WHERE object_type = 'Contract' AND amount IS NOT NULL AND amount > 0"
+            f"SELECT * FROM domain_objects WHERE object_type = 'Contract' AND amount IS NOT NULL AND amount > 0{ws_and}",
+            ws_p,
         ).fetchall()
         for con in contracts:
             billed = db.execute(
@@ -848,6 +905,7 @@ class FoundryEngine:
                 FROM domain_links l
                 JOIN domain_objects i ON i.uuid = l.from_uuid
                 WHERE l.to_uuid = ? AND l.relation = 'BILLED_UNDER' AND i.object_type = 'Invoice'
+                      AND i.quality_status != 'SUPERSEDED'
                 """,
                 (con["uuid"],),
             ).fetchone()["total"]
@@ -870,7 +928,8 @@ class FoundryEngine:
 
         # Rule 3: Critical Asset Incident SLA escalation.
         incidents = db.execute(
-            "SELECT * FROM domain_objects WHERE object_type = 'Incident' AND status = 'critical'"
+            f"SELECT * FROM domain_objects WHERE object_type = 'Incident' AND status = 'critical'{ws_and}",
+            ws_p,
         ).fetchall()
         for inc in incidents:
             msg = f"Критическое событие: {inc['title']} — назначить аварийный выезд по SLA"
@@ -882,8 +941,9 @@ class FoundryEngine:
 
         # Rule 4: MDM Counterparty Fuzzy Deduplication Candidates.
         cps = db.execute(
-            "SELECT uuid, business_key, title, build_id FROM domain_objects WHERE object_type = 'Counterparty' "
-            "AND quality_status!='SUPERSEDED' ORDER BY updated_at ASC"
+            f"SELECT uuid, business_key, title, build_id FROM domain_objects WHERE object_type = 'Counterparty' "
+            f"AND quality_status!='SUPERSEDED'{ws_and} ORDER BY updated_at ASC",
+            ws_p,
         ).fetchall()
         registry_ids = {r[0] for r in db.execute(
             "SELECT object_uuid FROM norway_records UNION SELECT to_uuid FROM norway_link_history")}
@@ -1121,14 +1181,16 @@ class FoundryEngine:
                 if hook["event_filter"] not in ("*", act["action_type"]):
                     continue
                 try:
+                    self.hub.rbac.check_external_egress("webhook", hook["url"], actor=actor)
                     req = Request(hook["url"], data=event_body, headers={"Content-Type": "application/json"})
                     with urlopen(req, timeout=5):
                         dispatched += 1
-                except (OSError, URLError, ValueError):
+                except Exception:
                     continue
         return {"id": act["id"], "status": decision, "webhooksDispatched": dispatched}
 
     def register_webhook(self, url, label="Webhook", event_filter="*", *, allow_local=False):
+        self.hub.rbac.check_external_egress("webhook", url)
         parsed = urlsplit((url or "").strip())
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             raise ValueError("Укажите корректный http(s) URL вебхука.")
@@ -1168,6 +1230,106 @@ class FoundryEngine:
             self.hub.conn.commit()
         self.log_audit("QUALITY_VERIFY", f"{target_kind}:{target_id}", actor=actor, details={"status": status, "note": note})
         return {"targetKind": target_kind, "targetId": target_id, "qualityStatus": status, "note": note}
+
+    def detect_conflicts(self, *, workspace_id=None):
+        """Return field-level provenance conflicts across multiple current sources for the same domain object."""
+        params = []
+        ws_sql = ""
+        if workspace_id is not None:
+            ws_sql = "AND p.workspace_id = ?"
+            params.append(workspace_id)
+        with self.hub.lock:
+            rows = self.hub.conn.execute(
+                f"""
+                SELECT p.object_uuid, p.field_name, p.field_value, p.source_id, p.origin, p.observed_at,
+                       o.object_type, o.title, o.workspace_id
+                FROM domain_object_provenance p
+                JOIN domain_objects o ON o.uuid = p.object_uuid
+                WHERE p.is_current = 1 {ws_sql}
+                ORDER BY p.object_uuid, p.field_name, p.observed_at DESC
+                """,
+                params,
+            ).fetchall()
+        grouped = {}
+        for r in rows:
+            grouped.setdefault((r["object_uuid"], r["field_name"]), []).append(r)
+        conflicts = []
+        for (obj_uuid, field_name), entries in grouped.items():
+            # A USER_CORRECTED override resolves prior extracted conflicts on that field.
+            if any(e["origin"] == "USER_CORRECTED" for e in entries):
+                continue
+            vals = {}
+            for e in entries:
+                vals.setdefault(str(e["field_value"]).strip(), []).append(int(e["source_id"]))
+            if len(vals) > 1:
+                sample = entries[0]
+                conflicts.append({
+                    "objectUuid": obj_uuid,
+                    "objectType": sample["object_type"],
+                    "title": sample["title"],
+                    "workspaceId": sample["workspace_id"],
+                    "fieldName": field_name,
+                    "values": [{"value": k, "sourceIds": sorted(set(v))} for k, v in vals.items()],
+                })
+        return conflicts
+
+    def correct_domain_object(self, object_uuid, updates, *, actor="analyst", note="", workspace_id=None):
+        """Human-in-the-loop field correction with provenance tracking and immediate rule re-evaluation."""
+        if not isinstance(updates, dict) or not updates:
+            raise ValueError("Укажите хотя бы одно поле для исправления.")
+        allowed = {"amount", "currency", "dueDate", "status", "title"}
+        bad = set(updates) - allowed
+        if bad:
+            raise ValueError(f"Недопустимые поля для исправления: {', '.join(sorted(bad))}.")
+        now = time.time()
+        with self.hub.lock, self.hub.conn:
+            row = self.hub.conn.execute("SELECT * FROM domain_objects WHERE uuid = ?", (str(object_uuid),)).fetchone()
+            if not row:
+                raise ValueError("Объект онтологии не найден.")
+            if workspace_id is not None and row["workspace_id"] != workspace_id:
+                import security
+                raise security.AccessDeniedError("Объект принадлежит другому NDA-пространству.")
+            new_amount = float(updates["amount"]) if "amount" in updates and updates["amount"] not in (None, "") else row["amount"]
+            new_currency = str(updates["currency"]).strip().upper() if "currency" in updates else row["currency"]
+            new_due = norm_date(str(updates["dueDate"])) if "dueDate" in updates and updates["dueDate"] else (None if "dueDate" in updates else row["due_date"])
+            new_status = str(updates["status"]).strip().lower() if "status" in updates else row["status"]
+            new_title = str(updates["title"]).strip()[:120] if "title" in updates else row["title"]
+            self.hub.conn.execute(
+                """
+                UPDATE domain_objects
+                SET amount = ?, currency = ?, due_date = ?, status = ?, title = ?,
+                    quality_status = 'VERIFIED', quality_note = ?, updated_at = ?
+                WHERE uuid = ?
+                """,
+                (new_amount, new_currency, new_due, new_status, new_title, note[:240], now, row["uuid"]),
+            )
+            src_row = self.hub.conn.execute(
+                "SELECT source_id FROM domain_object_sources WHERE object_uuid = ? ORDER BY source_id DESC LIMIT 1",
+                (row["uuid"],),
+            ).fetchone()
+            if src_row:
+                field_map = {"amount": ("amount", new_amount), "currency": ("currency", new_currency),
+                             "dueDate": ("due_date", new_due), "status": ("status", new_status), "title": ("title", new_title)}
+                for k in updates:
+                    fn, fv = field_map[k]
+                    self.hub.conn.execute(
+                        "UPDATE domain_object_provenance SET is_current = 0 WHERE object_uuid = ? AND field_name = ?",
+                        (row["uuid"], fn),
+                    )
+                    self.hub.conn.execute(
+                        """
+                        INSERT INTO domain_object_provenance (
+                            workspace_id, object_uuid, source_id, section, field_name, field_value,
+                            is_current, origin, actor, observed_at
+                        ) VALUES (?, ?, ?, 'manual', ?, ?, 1, 'USER_CORRECTED', ?, ?)
+                        """,
+                        (row["workspace_id"], row["uuid"], src_row["source_id"], fn, str(fv or ""), actor, now),
+                    )
+            self._evaluate_rules_locked()
+        self.log_audit("OBJECT_FIELD_CORRECTED", f"object:{row['uuid']}", actor=actor,
+                       details={"updates": updates, "note": note[:160], "workspaceId": row["workspace_id"]})
+        return {"uuid": row["uuid"], "workspaceId": row["workspace_id"], "qualityStatus": "VERIFIED",
+                "amount": new_amount, "currency": new_currency, "dueDate": new_due, "status": new_status, "title": new_title}
 
     def ingest_webhook_event(self, source_tag, payload_bytes):
         """Inbound Foundry Event Listener: turns real-time JSON/text webhook payloads into incremental Ontology builds."""
@@ -1211,36 +1373,47 @@ class FoundryEngine:
             ]
             return {"builds": builds, "edges": edges, "auditLog": audits}
 
-    def metrics(self):
+    def metrics(self, *, workspace_id=None):
         """Quality and Business Discrepancy KPIs ('разрывы', OCR/LLM quality, MDM health)."""
+        ws_p = (workspace_id,) if workspace_id is not None else ()
+        ws_and = "AND workspace_id = ?" if workspace_id is not None else ""
+        ws_where = "WHERE workspace_id = ?" if workspace_id is not None else ""
         with self.hub.lock:
-            src_total = self.hub.conn.execute("SELECT COUNT(*) AS n FROM sources").fetchone()["n"]
+            src_total = self.hub.conn.execute(
+                f"SELECT COUNT(*) AS n FROM sources WHERE is_current = 1 {ws_and}", ws_p
+            ).fetchone()["n"]
             src_verified = self.hub.conn.execute(
-                "SELECT COUNT(*) AS n FROM sources WHERE quality_status = 'VERIFIED'"
+                f"SELECT COUNT(*) AS n FROM sources WHERE is_current = 1 AND quality_status = 'VERIFIED' {ws_and}", ws_p
             ).fetchone()["n"]
             src_flagged = self.hub.conn.execute(
-                "SELECT COUNT(*) AS n FROM sources WHERE quality_status IN ('FLAGGED', 'QUARANTINED', 'NEEDS_REVIEW')"
+                f"SELECT COUNT(*) AS n FROM sources WHERE is_current = 1 AND quality_status IN ('FLAGGED', 'QUARANTINED', 'NEEDS_REVIEW') {ws_and}", ws_p
             ).fetchone()["n"]
             ocr_ok = self.hub.conn.execute(
-                "SELECT COUNT(*) AS n FROM sources WHERE ocr_failed = 0"
+                f"SELECT COUNT(*) AS n FROM sources WHERE is_current = 1 AND ocr_failed = 0 {ws_and}", ws_p
             ).fetchone()["n"]
             obj_counts = {
                 r["object_type"]: r["n"]
                 for r in self.hub.conn.execute(
-                "SELECT object_type, COUNT(*) AS n FROM domain_objects WHERE quality_status!='SUPERSEDED' GROUP BY object_type"
+                    f"SELECT object_type, COUNT(*) AS n FROM domain_objects WHERE quality_status!='SUPERSEDED' {ws_and} GROUP BY object_type",
+                    ws_p,
                 ).fetchall()
             }
             unpaid_row = self.hub.conn.execute(
-                "SELECT COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total "
-                "FROM domain_objects WHERE object_type = 'Invoice' AND status IN ('unpaid', 'overdue', 'partial')"
+                f"SELECT COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total "
+                f"FROM domain_objects WHERE object_type = 'Invoice' AND quality_status!='SUPERSEDED' "
+                f"AND status IN ('unpaid', 'overdue', 'partial') {ws_and}",
+                ws_p,
             ).fetchone()
             overdue_cnt = self.hub.conn.execute(
-                "SELECT COUNT(*) AS cnt FROM domain_objects WHERE object_type = 'Invoice' AND status = 'overdue'"
+                f"SELECT COUNT(*) AS cnt FROM domain_objects WHERE object_type = 'Invoice' AND quality_status!='SUPERSEDED' "
+                f"AND status = 'overdue' {ws_and}",
+                ws_p,
             ).fetchone()["cnt"]
             open_actions = {
                 r["action_type"]: r["n"]
                 for r in self.hub.conn.execute(
-                    "SELECT action_type, COUNT(*) AS n FROM ontology_actions WHERE status = 'OPEN' GROUP BY action_type"
+                    f"SELECT action_type, COUNT(*) AS n FROM ontology_actions WHERE status = 'OPEN' {ws_and} GROUP BY action_type",
+                    ws_p,
                 ).fetchall()
             }
             return {
@@ -1375,8 +1548,8 @@ class FoundryEngine:
                     rows = ext_con.execute(f"SELECT {col_list} FROM {vt['subtable']} LIMIT 25000").fetchall()
                 session_conn.executemany(f"INSERT INTO temp.{vname} VALUES ({placeholders})", rows)
 
-    def execute_readonly_sql(self, sql_query, *, sanitized=True, limit=200):
-        """Execute a strictly read-only SQL SELECT query over the Ontology + Virtual Tables with C-level column security."""
+    def execute_readonly_sql(self, sql_query, *, sanitized=True, limit=200, workspace_id=None):
+        """Execute a strictly read-only SQL SELECT query over the Ontology + Virtual Tables with C-level column & workspace security."""
         cleaned = (sql_query or "").strip().rstrip(";").strip()
         if not cleaned or not cleaned.casefold().startswith(("select", "with")):
             raise ValueError("Разрешены только аналитические запросы SELECT / WITH.")
@@ -1387,11 +1560,44 @@ class FoundryEngine:
         if not sanitized:
             self.hub.vault._require_unlocked()
         clearance = "DECLASSIFIED" if sanitized else "CLASSIFIED"
-        self.log_audit("MMDP_SQL_QUERY", cleaned[:120], clearance=clearance)
+        self.log_audit("MMDP_SQL_QUERY", cleaned[:120], clearance=clearance,
+                       details={"workspaceId": workspace_id} if workspace_id else None)
+
+        scoped_tables = {
+            "sources", "domain_objects", "ontology_actions", "chunks",
+            "facts", "timeline_events", "entity_mentions", "domain_links",
+        }
+        gateway_internal_tables = {
+            "nda_workspaces", "nda_custom_terms", "gateway_alias_map",
+            "gateway_providers", "gateway_requests", "rbac_workspace_grants",
+            "nda_policy_history",
+        }
 
         ro_conn = sqlite3.connect(str(self.hub.db_path))
         try:
             self._populate_virtual_tables_in_temp(ro_conn, cleaned)
+            if workspace_id is not None:
+                ws_lit = str(workspace_id).replace("'", "''")
+                ro_conn.executescript(
+                    f"""
+                    CREATE TEMP VIEW sources AS SELECT * FROM main.sources WHERE workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW domain_objects AS SELECT * FROM main.domain_objects WHERE workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW ontology_actions AS SELECT * FROM main.ontology_actions WHERE workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW chunks AS
+                        SELECT c.* FROM main.chunks c JOIN main.sources s ON s.id = c.source_id WHERE s.workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW facts AS
+                        SELECT f.* FROM main.facts f JOIN main.sources s ON s.id = f.source_id WHERE s.workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW timeline_events AS
+                        SELECT t.* FROM main.timeline_events t JOIN main.sources s ON s.id = t.source_id WHERE s.workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW entity_mentions AS
+                        SELECT m.* FROM main.entity_mentions m JOIN main.sources s ON s.id = m.source_id WHERE s.workspace_id = '{ws_lit}';
+                    CREATE TEMP VIEW domain_links AS
+                        SELECT l.* FROM main.domain_links l
+                        JOIN main.domain_objects d1 ON d1.uuid = l.from_uuid
+                        JOIN main.domain_objects d2 ON d2.uuid = l.to_uuid
+                        WHERE d1.workspace_id = '{ws_lit}' AND d2.workspace_id = '{ws_lit}';
+                    """
+                )
             ro_conn.execute("PRAGMA query_only = ON")
 
             allowed_actions = {
@@ -1405,6 +1611,13 @@ class FoundryEngine:
                     return sqlite3.SQLITE_DENY
                 if action_code == sqlite3.SQLITE_READ and (arg1, arg2) == ("rbac_tokens", "token_hash"):
                     return sqlite3.SQLITE_IGNORE
+                if workspace_id is not None and action_code == sqlite3.SQLITE_READ:
+                    if arg1 and arg1.startswith("chunks_fts"):
+                        return sqlite3.SQLITE_DENY
+                    if dbname == "main" and arg1 in scoped_tables and source not in scoped_tables:
+                        return sqlite3.SQLITE_DENY
+                    if sanitized and arg1 in gateway_internal_tables:
+                        return sqlite3.SQLITE_DENY
                 if sanitized and action_code == sqlite3.SQLITE_READ and (arg1, arg2) in SENSITIVE_SQL_COLUMNS:
                     return sqlite3.SQLITE_IGNORE
                 return sqlite3.SQLITE_OK
@@ -1435,8 +1648,8 @@ class FoundryEngine:
             ro_conn.close()
         return {"clearance": clearance, "columns": columns, "rows": rows, "count": len(rows)}
 
-    def export_dataset(self, dataset_name, *, fmt="csv", sanitized=True):
-        """Export open MMDP datasets (contracts, invoices, payments, counterparties, actions, entities, facts) in CSV or JSONL."""
+    def export_dataset(self, dataset_name, *, fmt="csv", sanitized=True, workspace_id=None):
+        """Export open MMDP datasets (contracts, invoices, payments, counterparties, actions, facts) in CSV or JSONL."""
         queries = {
             "domain_objects": (
                 "SELECT uuid, object_type, business_key, title, status, amount, currency, ref_date, due_date, "
@@ -1460,7 +1673,7 @@ class FoundryEngine:
         }
         if dataset_name not in queries:
             raise ValueError(f"Неизвестный датасет: {dataset_name}. Доступны: {', '.join(queries)}")
-        res = self.execute_readonly_sql(queries[dataset_name], sanitized=sanitized, limit=1000)
+        res = self.execute_readonly_sql(queries[dataset_name], sanitized=sanitized, limit=1000, workspace_id=workspace_id)
         cols, rows = res["columns"], res["rows"]
         if fmt == "jsonl":
             lines = [json.dumps(dict(zip(cols, r)), ensure_ascii=False) for r in rows]

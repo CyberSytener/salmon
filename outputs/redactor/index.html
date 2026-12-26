@@ -535,6 +535,8 @@
                 <button id="secSetPassBtn" title="Обернуть мастер-ключ DEK паролем PBKDF2-SHA256 (600k)">Защитить паролем</button>
                 <button id="secSetDpapiBtn" title="Запечатать мастер-ключ через учётную запись Windows DPAPI">Режим DPAPI</button>
                 <button id="secMigrateBtn" title="Зашифровать все унаследованные записи и выполнить VACUUM">Миграция + VACUUM</button>
+                <button id="secRotateKeyBtn" title="Перешифровать все записи новым DEK и пересчитать HMAC">Ротация мастер-ключа</button>
+                <button id="secBackupBtn" title="Одноразовый билет + зашифрованный ZIP-архив БД и конверта ключа">Скачать бэкап (.zip)</button>
               </div>
             </div>
             <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
@@ -550,6 +552,11 @@
                   <option value="NONE">Строгий Zero-Trust (только токен)</option>
                 </select>
                 <button id="secSavePolicy">Сохранить политику</button>
+                <select id="secEgressMode" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
+                  <option value="STRICT_ALLOWLIST">Egress: STRICT_ALLOWLIST</option>
+                  <option value="LOCAL_ONLY">Egress: LOCAL_ONLY (офлайн)</option>
+                </select>
+                <button id="secSaveEgressBtn">Сохранить Egress</button>
               </div>
               <div class="range-controls" style="margin-top:8px">
                 <input type="text" id="secTokenLabel" placeholder="Метка / Сотрудник (напр. Подрядчик Север)" style="width:230px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
@@ -598,6 +605,11 @@
               <details style="margin-top:8px;font-size:.8rem;color:#cbd5e1">
                 <summary style="cursor:pointer;color:#93c5fd">Настройка внешнего LLM-провайдера и OpenAI-прокси (/v1/chat/completions)</summary>
                 <div class="range-controls" style="margin-top:7px">
+                  <select id="gwProvName" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                    <option value="openai_compatible">openai_compatible</option>
+                    <option value="gemini_openai">gemini_openai</option>
+                    <option value="anthropic">anthropic</option>
+                  </select>
                   <input type="text" id="gwProvUrl" placeholder="https://api.openai.com/v1" style="flex:1;min-width:190px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
                   <input type="text" id="gwProvModel" placeholder="gpt-4o-mini" style="width:130px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
                   <input type="text" id="gwProvHosts" placeholder="api.openai.com" style="width:150px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
@@ -620,10 +632,13 @@
                     <option value="mock">mock (offline тест)</option>
                     <option value="local">local (llama.cpp)</option>
                     <option value="openai_compatible">openai_compatible (HTTPS allowlist)</option>
+                    <option value="gemini_openai">gemini_openai (HTTPS allowlist)</option>
+                    <option value="anthropic">anthropic (/v1/messages)</option>
                   </select>
                 </label>
                 <button class="primary" id="gwPrepareBtn">1. Проверить и собрать NDA-пакет</button>
                 <button id="gwExecuteBtn" disabled>2. Подтвердить SHA-256 и отправить</button>
+                <button id="gwCompareBtn" disabled>Сравнить провайдеров</button>
                 <button id="gwCopyPayloadBtn" disabled>Копировать JSON</button>
               </div>
               <div id="gwHashInfo" style="margin-top:6px;font-size:.77rem;color:#93a5c4;font-family:Consolas,monospace"></div>
@@ -632,6 +647,7 @@
             <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
               <strong style="color:#c4b5fd">3. Ответ ИИ, локальная расшифровка псевдонимов и аудит</strong>
               <div id="gwAnswerMeta" style="margin-top:5px;font-size:.78rem;color:#93a5c4"></div>
+              <div id="gwCitationsBar" class="range-controls" style="margin-top:6px"></div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px">
                 <div>
                   <div style="font-size:.75rem;color:#6ee7b7;margin-bottom:4px">Расшифровано локально (CLASSIFIED)</div>

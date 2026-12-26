@@ -1,6 +1,22 @@
-# Redactor
+# Salmon — Private Context Engine & NDA AI Privacy Gateway
 
-Локальный редактор для обезличивания PDF, фото и видео на Windows. Исходники, сценарии сборки и тестовые файлы находятся в [outputs/redactor](outputs/redactor). [Карта работ](outputs/product-roadmap.docx)
+Локальный слой корпоративных знаний и шлюз приватности между документами компании и внешними LLM-провайдерами, позволяющий работать с ИИ в рамках изолированных NDA-пространств без бесконтрольной передачи чувствительных данных. Локальный редактор обезличивания PDF, фото и видео **Redactor**, исходники, сценарии сборки и тестовые файлы находятся в [outputs/redactor](outputs/redactor). [Карта работ](outputs/product-roadmap.docx) · [Видение и roadmap](docs/SALMON_VISION_ROADMAP.md) · [Модель угроз](docs/THREAT_MODEL.md)
+
+## Архитектура NDA Space & AI Privacy Gateway
+
+- **Изолированные пространства (`nda_workspaces`):** отдельные клиентские дела со своей политикой раскрытия (`STRICT_NDA`, `STANDARD_PII`, `LOCAL_ONLY`), версионированием политик (`nda_policy_history`), зашифрованным словарём NDA-терминов и Workspace ACL на поиске, SQL (`TEMP VIEW` + `set_authorizer`), экспорте и расшифровке псевдонимов.
+- **Шифрование и контроль доступа:** `AES-256-GCM` + `HMAC-SHA256` blind index, конверт ключа DPAPI/PBKDF2, блокировка ключа в ОЗУ (`423`), ротация мастер-ключа, зашифрованные бэкапы, одноразовые download-тикеты, CSRF-проверка `Origin`, строгий режим `REDACTOR_SECURE_DEFAULTS=1` и неизменяемая цепочка аудита `SHA-256`.
+- **Инспекция и роутинг запросов:** детерминированные валидаторы (ИНН/Org.nr/IBAN/карты/email/договоры) + хук локальной модели **Salmon LoRA 4B**, двухпроходная проверка исходящего JSON, ручное подтверждение по хешу `SHA-256`, глобальный egress-режим (`STRICT_ALLOWLIST` / `LOCAL_ONLY`), единый роутер (`local`, `mock`, `openai_compatible`, `gemini_openai`, `anthropic`) и сравнение провайдеров (`/api/gateway/compare`).
+- **Локальный OpenAI-совместимый прокси:** `POST /v1/chat/completions` (JSON + SSE) с авторизацией `Bearer slmn_...`, проверкой цитируемых `[Source #N]`, точными локальными `Decimal`-расчётами в Foundry и локальной расшифровкой псевдонимов только внутри разрешённого пространства.
+- **Честные ограничения:** система снижает риск утечки идентификаторов и поддерживает полностью локальный режим `LOCAL_ONLY`, но не гарантирует абсолютную анонимность или автоматическое юридическое соблюдение любого NDA/GDPR; подробности и известные ограничения (CPython RAM, SSD wear leveling, косвенная идентификация) описаны в [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+## Проверка и бенчмарки (CI)
+
+```bash
+python3 -B evaluation/run_ci.py
+```
+
+Прогон выполняет проверку синтаксиса `outputs/redactor/app.js`, наборы `verify_security.py`, `verify_hub.py`, `verify_foundry.py`, `verify_gateway.py`, модульные тесты `evaluation/test_*.py`, adversarial-бенчмарк [evaluation/gateway_leakage_bench.py](evaluation/gateway_leakage_bench.py) (1 050 проверок утечек) и сквозной пилот [evaluation/pilot_e2e_bench.py](evaluation/pilot_e2e_bench.py) (1 000 документов, 2 пространства, 100 вопросов). Отчёты сохраняются в `evaluation/results/gateway-leakage-1000.{json,md}` и `evaluation/results/pilot-e2e-1000.{json,md}`.
 
 ## Рабочие веса
 

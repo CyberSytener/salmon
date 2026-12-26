@@ -1106,7 +1106,8 @@ async function openSourceDetail(sourceId) {
   h3.textContent = `[Source #${src.id}] ${src.name}`;
   const sub = document.createElement("div");
   sub.style.color = "#93a5c4";
-  sub.textContent = `${src.kind.toUpperCase()} · ${src.title} · SHA256 ${src.sha256.slice(0, 14)}…`;
+  const revLabel = `rev #${src.revisionNum || 1} (${src.isCurrent === false ? "SUPERSEDED" : "CURRENT"})`;
+  sub.textContent = `${src.kind.toUpperCase()} · ${revLabel} · ${src.title} · SHA256 ${src.sha256.slice(0, 14)}…`;
   const qaBar = document.createElement("div");
   qaBar.className = "range-controls";
   qaBar.style.marginTop = "8px";
@@ -1123,6 +1124,27 @@ async function openSourceDetail(sourceId) {
     });
     qaBar.append(b);
   }
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "Удалить источник";
+  delBtn.addEventListener("click", async () => {
+    const dr = await fetch(`/api/hub/source/${src.id}/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+      body: "{}",
+    });
+    if (dr.ok) {
+      box.replaceChildren();
+      const info = document.createElement("p");
+      info.style.color = "#93a5c4";
+      info.textContent = `Источник #${src.id} удалён из хранилища и индекса FTS5.`;
+      box.append(info);
+      await loadHubSources();
+    } else {
+      const ed = await dr.json().catch(() => ({}));
+      sub.textContent = ed.error || "Ошибка удаления источника.";
+    }
+  });
+  qaBar.append(delBtn);
   box.append(h3, sub, qaBar);
 
   if (src.entities.length) {
@@ -1273,7 +1295,7 @@ async function loadHubSources() {
     const li = document.createElement("li");
     const tag = document.createElement("span");
     tag.className = "hub-tag";
-    tag.textContent = `${src.kind.toUpperCase()} · #${src.id}`;
+    tag.textContent = `${src.kind.toUpperCase()} · #${src.id} · rev#${src.revisionNum || 1}${src.isCurrent === false ? " (SUPERSEDED)" : ""}`;
     const title = document.createElement("strong");
     title.textContent = `${src.name} — ${src.title}`;
     const meta = document.createElement("div");
@@ -1691,15 +1713,39 @@ async function refreshGatewayAudit() {
   box.textContent = `[AUDIT CHAIN · ${status}]\n` + (lines.length ? lines.join("\n") : "Событий пока нет.");
 }
 
+let gwProvidersCache = [];
+
+function renderGatewayCitations(sourceIds) {
+  const bar = $("gwCitationsBar");
+  if (!bar) return;
+  bar.replaceChildren();
+  const uniqueIds = [...new Set((sourceIds || []).map((x) => Number(x)).filter((n) => Number.isFinite(n) && n > 0))];
+  for (const sid of uniqueIds) {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "hub-pill";
+    pill.textContent = `[Source #${sid}]`;
+    pill.addEventListener("click", () => void openSourceDetail(sid));
+    bar.append(pill);
+  }
+}
+
+function populateGatewayProviderForm(provName) {
+  const found = gwProvidersCache.find((p) => p.name === provName);
+  $("gwProvUrl").value = found ? (found.baseUrl || "") : "";
+  $("gwProvModel").value = found ? (found.modelName || "") : "";
+  $("gwProvHosts").value = found ? (found.allowedHosts || []).join(", ") : "";
+}
+
 async function loadHubGateway() {
   setHubTab("gateway");
   await refreshHubStats();
   const workspaces = await refreshWorkspaces();
   const ws = workspaces.find((w) => w.id === hubActiveWorkspace) || {
-    id: hubActiveWorkspace, policyMode: "STRICT_NDA", maskOrgs: true, maskContracts: true,
+    id: hubActiveWorkspace, policyMode: "STRICT_NDA", policyVersion: 1, maskOrgs: true, maskContracts: true,
     maskAmounts: false, requireApproval: true, allowedProviders: ["local", "mock"],
   };
-  $("gwPolicyBadge").textContent = `${ws.id} · ${ws.policyMode}`;
+  $("gwPolicyBadge").textContent = `${ws.id} · ${ws.policyMode} · v${ws.policyVersion || 1}`;
   $("gwPolicyMode").value = ws.policyMode;
   $("gwMaskOrgs").checked = Boolean(ws.maskOrgs);
   $("gwMaskContracts").checked = Boolean(ws.maskContracts);
@@ -1719,12 +1765,8 @@ async function loadHubGateway() {
   const provRes = await fetch("/api/gateway/providers");
   if (provRes.ok) {
     const { providers = [] } = await provRes.json();
-    const ext = providers.find((p) => p.name === "openai_compatible");
-    if (ext) {
-      $("gwProvUrl").value = ext.baseUrl || "";
-      $("gwProvModel").value = ext.modelName || "";
-      $("gwProvHosts").value = (ext.allowedHosts || []).join(", ");
-    }
+    gwProvidersCache = providers;
+    populateGatewayProviderForm($("gwProvName").value || "openai_compatible");
   }
   await refreshGatewayAudit();
 }
@@ -1742,7 +1784,7 @@ async function saveGatewayPolicy() {
       maskContracts: $("gwMaskContracts").checked,
       maskAmounts: $("gwMaskAmounts").checked,
       requireApproval: $("gwRequireApproval").checked,
-      allowedProviders: mode === "LOCAL_ONLY" ? ["local"] : ["local", "mock", "openai_compatible"],
+      allowedProviders: mode === "LOCAL_ONLY" ? ["local"] : ["local", "mock", "openai_compatible", "gemini_openai", "anthropic"],
     }),
   });
   const d = await res.json().catch(() => ({}));
@@ -1768,11 +1810,12 @@ async function addGatewayTerm() {
 }
 
 async function saveGatewayProvider() {
+  const pName = $("gwProvName").value || "openai_compatible";
   const hosts = $("gwProvHosts").value.split(",").map((s) => s.trim()).filter(Boolean);
   const body = {
-    name: "openai_compatible",
+    name: pName,
     baseUrl: $("gwProvUrl").value.trim(),
-    modelName: $("gwProvModel").value.trim() || "gpt-4o-mini",
+    modelName: $("gwProvModel").value.trim() || (pName === "anthropic" ? "claude-3-5-sonnet-latest" : pName === "gemini_openai" ? "gemini-2.5-flash" : "gpt-4o-mini"),
     allowedHosts: hosts,
     enabled: Boolean($("gwProvUrl").value.trim() && hosts.length),
   };
@@ -1784,8 +1827,13 @@ async function saveGatewayProvider() {
   });
   const d = await res.json().catch(() => ({}));
   $("gwProvKey").value = "";
+  if (res.ok) {
+    const idx = gwProvidersCache.findIndex((p) => p.name === d.name);
+    if (idx >= 0) gwProvidersCache[idx] = d;
+    else gwProvidersCache.push(d);
+  }
   $("gwProxyHint").textContent = res.ok
-    ? `Провайдер openai_compatible сохранён (${d.enabled ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН"}, ключ: ${d.hasApiKey ? "AES-256-GCM" : "не задан"}).`
+    ? `Провайдер ${d.name} сохранён (${d.enabled ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН"}, ключ: ${d.hasApiKey ? "AES-256-GCM" : "не задан"}).`
     : (d.error || "Ошибка настройки провайдера.");
 }
 
@@ -1797,7 +1845,9 @@ async function prepareGatewayPacket() {
   }
   gwPrepared = null;
   $("gwExecuteBtn").disabled = true;
+  $("gwCompareBtn").disabled = true;
   $("gwCopyPayloadBtn").disabled = true;
+  renderGatewayCitations([]);
   $("gwDecisionBadge").textContent = "SCANNING…";
   const res = await fetch("/api/gateway/prepare", {
     method: "POST",
@@ -1818,11 +1868,15 @@ async function prepareGatewayPacket() {
   }
   gwPrepared = data;
   $("gwDecisionBadge").textContent = `${data.decision} · ${data.maskedCount} замен`;
+  const conflictCnt = (data.conflicts || []).length;
   $("gwHashInfo").textContent =
-    `SHA-256: ${data.payloadSha256} · Источников: ${data.citations.length} · 2nd-pass проверка: ${data.inspection.passed ? "PASS" : "LEAK DETECTED"}`;
+    `SHA-256: ${data.payloadSha256} · policy v${data.policyVersion || 1} · Источников: ${data.citations.length} · ` +
+    `Конфликтов: ${conflictCnt} · 2nd-pass проверка: ${data.inspection.passed ? "PASS" : "LEAK DETECTED"}`;
   $("gwPayloadPreview").textContent = JSON.stringify(data.outboundPayload, null, 2);
+  renderGatewayCitations((data.citations || []).map((c) => c.sourceId));
   const canSend = data.decision !== "DENY" && !(data.decision === "LOCAL_ONLY" && data.provider !== "local");
   $("gwExecuteBtn").disabled = !canSend;
+  $("gwCompareBtn").disabled = data.decision === "DENY";
   $("gwCopyPayloadBtn").disabled = false;
   await refreshGatewayAudit();
 }
@@ -1845,11 +1899,45 @@ async function executeGatewayPacket() {
   }
   const g = data.grounding || {};
   $("gwAnswerMeta").textContent =
-    `Провайдер: ${data.provider} (${data.model}) · Расшифровано псевдонимов: ${data.rehydratedCount} · ` +
+    `Провайдер: ${data.provider} (${data.model}) · policy v${data.policyVersion || gwPrepared.policyVersion || 1} · ` +
+    `Расшифровано псевдонимов: ${data.rehydratedCount} · ` +
     `Проверенные источники: ${(g.verifiedCitations || []).map((id) => `#${id}`).join(", ") || "нет"}` +
     ((g.invalidCitations || []).length ? ` · ВНИМАНИЕ неподтверждённые: ${g.invalidCitations.join(", ")}` : "");
+  renderGatewayCitations(g.verifiedCitations || []);
   $("gwAnswerDeclassified").textContent = data.declassifiedAnswer || "—";
   $("gwAnswerRehydrated").textContent = data.rehydratedAnswer !== null ? data.rehydratedAnswer : "(требуется допуск CLASSIFIED)";
+  await refreshGatewayAudit();
+}
+
+async function compareGatewayProviders() {
+  if (!gwPrepared) return;
+  const selected = $("gwProviderSelect").value;
+  const baseProviders = gwPrepared.decision === "LOCAL_ONLY" ? ["local"] : ["local", "mock"];
+  const providers = [...new Set([...baseProviders, ...(gwPrepared.decision === "LOCAL_ONLY" ? [] : [selected])])];
+  $("gwAnswerMeta").textContent = `Сравнение провайдеров (${providers.join(", ")}) на утверждённом контексте…`;
+  const res = await fetch("/api/gateway/compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      requestId: gwPrepared.requestId,
+      approvedPayloadHash: gwPrepared.payloadSha256,
+      providers,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("gwAnswerMeta").textContent = data.error || "Сравнение провайдеров отклонено.";
+    return;
+  }
+  const results = data.results || [];
+  $("gwAnswerMeta").textContent = `Сравнение завершено (${results.length}): ` +
+    results.map((r) => `${r.provider}: ${r.status === "OK" ? `${r.durationMs}мс` : `${r.status} (${r.error})`}`).join(" · ");
+  $("gwAnswerDeclassified").textContent = results.map((r) =>
+    `=== ${r.provider} (${r.status === "OK" ? `${r.model || "n/a"}, ${r.durationMs}ms` : r.status}) ===\n${r.status === "OK" ? (r.declassifiedAnswer || "—") : (r.error || "blocked")}`
+  ).join("\n\n");
+  $("gwAnswerRehydrated").textContent = results.map((r) =>
+    `=== ${r.provider} ===\n${r.status === "OK" ? (r.rehydratedAnswer !== null ? r.rehydratedAnswer : "(нужен допуск CLASSIFIED)") : (r.error || "blocked")}`
+  ).join("\n\n");
   await refreshGatewayAudit();
 }
 
@@ -1870,11 +1958,13 @@ async function manualRehydrateGateway() {
   }
 }
 
+$("gwProvName").addEventListener("change", () => populateGatewayProviderForm($("gwProvName").value));
 $("gwSavePolicyBtn").addEventListener("click", () => void saveGatewayPolicy());
 $("gwAddTermBtn").addEventListener("click", () => void addGatewayTerm());
 $("gwSaveProvBtn").addEventListener("click", () => void saveGatewayProvider());
 $("gwPrepareBtn").addEventListener("click", () => void prepareGatewayPacket());
 $("gwExecuteBtn").addEventListener("click", () => void executeGatewayPacket());
+$("gwCompareBtn").addEventListener("click", () => void compareGatewayProviders());
 $("gwCopyPayloadBtn").addEventListener("click", async () => {
   if (!gwPrepared) return;
   try { await navigator.clipboard.writeText(JSON.stringify(gwPrepared.outboundPayload, null, 2)); } catch {}
@@ -1895,10 +1985,12 @@ async function loadHubSecurity(flashMsg = "") {
     $("hubSanitized").checked = true;
     updateClearanceBadge();
   }
+  const egress = data.egressMode || "STRICT_ALLOWLIST";
   $("secVaultStatus").textContent =
-    `Активная роль: ${p.role} (${p.actor}, допуск: ${p.maxClearance}) · Шифр: ${v.cipher} (${v.backend}) · ` +
+    `Активная роль: ${p.role} (${p.actor}, допуск: ${p.maxClearance}) · Egress: ${egress} · Шифр: ${v.cipher} (${v.backend}) · ` +
     `Режим ключа: ${v.keyMode.toUpperCase()} · Статус ключа в ОЗУ: ${v.locked ? "ЗАБЛОКИРОВАН (LOCKED)" : "АКТИВЕН (UNLOCKED)"}`;
   $("secAnonRole").value = data.anonymousRole || "ADMIN";
+  $("secEgressMode").value = egress;
   const tokenLines = (data.tokens || []).map(
     (t) => `#${t.id} [${t.active ? "ACTIVE" : "REVOKED"}] ${t.role} (${t.maxClearance}) — ${t.label}`
   );
@@ -1921,6 +2013,15 @@ $("secSavePolicy").addEventListener("click", async () => {
   });
   const d = await res.json().catch(() => ({}));
   await loadHubSecurity(res.ok ? `Политика по умолчанию обновлена: ${d.anonymousRole}` : (d.error || "Ошибка политики"));
+});
+$("secSaveEgressBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/egress", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ egressMode: $("secEgressMode").value }),
+  });
+  const d = await res.json().catch(() => ({}));
+  await loadHubSecurity(res.ok ? `Глобальная политика egress обновлена: ${d.egressMode}` : (d.error || "Ошибка egress"));
 });
 $("secMintBtn").addEventListener("click", async () => {
   const label = $("secTokenLabel").value.trim() || "Оператор";
@@ -1990,6 +2091,36 @@ $("secMigrateBtn").addEventListener("click", async () => {
   const d = await res.json().catch(() => ({}));
   await loadHubSecurity(res.ok ? `Миграция шифрования и VACUUM завершены: ${JSON.stringify(d.migrated)}` : (d.error || "Ошибка миграции"));
 });
+$("secRotateKeyBtn").addEventListener("click", async () => {
+  const pw = $("secPassInput").value;
+  const res = await fetch("/api/hub/security/rotate-key", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ passphrase: pw }),
+  });
+  const d = await res.json().catch(() => ({}));
+  $("secPassInput").value = "";
+  await loadHubSecurity(res.ok ? `Ротация мастер-ключа завершена: ${JSON.stringify(d.rotated)} (выполнен VACUUM).` : (d.error || "Ошибка ротации ключа"));
+});
+$("secBackupBtn").addEventListener("click", async () => {
+  const tr = await fetch("/api/hub/security/ticket", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ target: "/api/hub/security/backup" }),
+  });
+  const td = await tr.json().catch(() => ({}));
+  if (!tr.ok || !td.ticket) {
+    await loadHubSecurity(td.error || "Не удалось выпустить одноразовый билет бэкапа.");
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = `/api/hub/security/backup?ticket=${encodeURIComponent(td.ticket)}`;
+  a.download = "salmon-encrypted-backup.zip";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  await loadHubSecurity("Загружен зашифрованный архив бэкапа по одноразовому билету.");
+});
 
 const registryRoles = {
   BUYER: "Заказчик", WINNER: "Победитель", AUDITOR: "Аудитор", ACCOUNTANT: "Бухгалтер",
@@ -2039,18 +2170,22 @@ async function loadHubBusiness() {
   setHubTab("business");
   await refreshHubStats();
   const san = isSanitized() ? "1" : "0";
-  const [actRes, objRes, metRes] = await Promise.all([
-    fetch(`/api/hub/actions?status=OPEN&sanitized=${san}`),
-    fetch(`/api/hub/objects?limit=500&sanitized=${san}`),
-    fetch("/api/hub/metrics"),
+  const wsQ = encodeURIComponent(hubActiveWorkspace);
+  const [actRes, objRes, metRes, confRes] = await Promise.all([
+    fetch(`/api/hub/actions?status=OPEN&sanitized=${san}&workspace=${wsQ}`),
+    fetch(`/api/hub/objects?limit=500&sanitized=${san}&workspace=${wsQ}`),
+    fetch(`/api/hub/metrics?workspace=${wsQ}`),
+    fetch(`/api/hub/conflicts?workspace=${wsQ}`),
   ]);
   const { actions = [] } = actRes.ok ? await actRes.json() : {};
   const { objects = [] } = objRes.ok ? await objRes.json() : {};
   const metrics = metRes.ok ? await metRes.json() : null;
+  const { conflicts = [] } = confRes.ok ? await confRes.json() : {};
   const combined = [];
   if (metrics) {
     combined.push({ kind: "kpi", metrics });
   }
+  for (const c of conflicts) combined.push({ kind: "conflict", data: c });
   for (const a of actions) combined.push({ kind: "action", data: a });
   for (const o of objects) combined.push({ kind: "object", data: o });
 
@@ -2064,8 +2199,18 @@ async function loadHubBusiness() {
       head.textContent =
         `KPI Бизнеса и Качества: Неоплаченных счетов: ${b.unpaidInvoicesCount} (просрочено: ${b.overdueInvoicesCount}) ` +
         `на сумму ${b.unpaidInvoicesTotalAmount} · Открытых разрывов: ${b.openDiscrepanciesTotal} · ` +
-        `Подтверждено источников (VERIFIED): ${q.verifiedSources}/${q.totalSources} (OCR OK: ${(q.ocrSuccessRate * 100).toFixed(0)}%)`;
+        `Конфликтов полей: ${conflicts.length} · Подтверждено источников (VERIFIED): ${q.verifiedSources}/${q.totalSources} (OCR OK: ${(q.ocrSuccessRate * 100).toFixed(0)}%)`;
       li.append(head);
+      return li;
+    }
+    if (entry.kind === "conflict") {
+      const c = entry.data;
+      const tag = document.createElement("span");
+      tag.className = "hub-tag pii";
+      tag.textContent = `CONFLICT · ${c.objectType} · ${c.fieldName}`;
+      const title = document.createElement("strong");
+      title.textContent = `${c.title}: ` + (c.values || []).map((v) => `${v.value} [Source #${(v.sourceIds || []).join(", #")}]`).join(" ≠ ");
+      li.append(tag, title);
       return li;
     }
     if (entry.kind === "action") {
@@ -2132,12 +2277,64 @@ async function loadHubBusiness() {
         .join(" · ");
       if (Object.keys(o.properties.equityHistory).length) li.append(history);
     }
+    const objBar = document.createElement("div");
+    objBar.className = "range-controls";
+    objBar.style.marginTop = "6px";
     if (o.links.some((link) => registryRoles[link.relation]) || o.properties.equityHistory || o.properties.noticeType) {
       const button = document.createElement("button");
       button.textContent = "Связи и источники";
       button.addEventListener("click", () => void showRegistryHistory(o));
-      li.append(button);
+      objBar.append(button);
     }
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Исправить поле";
+    const editForm = document.createElement("div");
+    editForm.hidden = true;
+    editForm.className = "range-controls";
+    editForm.style.marginTop = "6px";
+    const amtIn = document.createElement("input");
+    amtIn.type = "text"; amtIn.placeholder = "Сумма"; amtIn.value = o.amount != null ? String(o.amount) : "";
+    amtIn.style.width = "95px";
+    const curIn = document.createElement("input");
+    curIn.type = "text"; curIn.placeholder = "Валюта"; curIn.value = o.currency || "";
+    curIn.style.width = "64px";
+    const dueIn = document.createElement("input");
+    dueIn.type = "text"; dueIn.placeholder = "YYYY-MM-DD"; dueIn.value = o.dueDate || "";
+    dueIn.style.width = "105px";
+    const stIn = document.createElement("input");
+    stIn.type = "text"; stIn.placeholder = "Статус"; stIn.value = o.status || "";
+    stIn.style.width = "90px";
+    const noteIn = document.createElement("input");
+    noteIn.type = "text"; noteIn.placeholder = "Основание правки";
+    noteIn.style.width = "160px";
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "primary";
+    saveBtn.textContent = "Сохранить";
+    saveBtn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const updates = {};
+      if (amtIn.value.trim() !== "") updates.amount = amtIn.value.trim();
+      if (curIn.value.trim() !== "") updates.currency = curIn.value.trim();
+      if (dueIn.value.trim() !== "") updates.dueDate = dueIn.value.trim();
+      if (stIn.value.trim() !== "") updates.status = stIn.value.trim();
+      const r = await fetch(`/api/hub/objects/${encodeURIComponent(o.uuid)}/correct`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+        body: JSON.stringify({ workspaceId: hubActiveWorkspace, updates, note: noteIn.value.trim() }),
+      });
+      if (r.ok) await loadHubBusiness();
+      else {
+        const d = await r.json().catch(() => ({}));
+        noteIn.value = d.error || "Ошибка сохранения";
+      }
+    });
+    editForm.append(amtIn, curIn, dueIn, stIn, noteIn, saveBtn);
+    editBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      editForm.hidden = !editForm.hidden;
+    });
+    objBar.append(editBtn);
+    li.append(objBar, editForm);
     return li;
   }, "Бизнес-объекты (Договоры, Счета, Контрагенты, Платежи) появятся автоматически при загрузке документов и таблиц.");
 }
