@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "fw9": "2d420cbb4123dcf1fb82595b2359cfbb5d81f00b9df9d359fcc7af361d093f53",
+    "f8822": "200ec0db82a1f8ea0c37f5ffdad562926dfe26c1d537ff701755989ce4197be6",
+    "f4506t": "4de7303eee766f31deb9afbb66aa538e8e04909d31307c494b328e69fbbe634e",
+    "f2848": "14377021f95856c453d903aae6a178d8371b3a96e65c28418862394d9f8c2d8e",
+    "f843": "03ca49bde54cbde77b927968f632f459eb83506de5dde29e874fb59d4dd95bfc",
+    "f56": "ef82ec5a7dc8c11399103a6354820eb9d6fa75a019493a6bbb9a34aea96cd93f",
+    "f9465": "2c1253f4902d2ae20a3041d04b64e206f618cbd9d4500ae0aa3d859fc063191a"
+  },
+  "cases": {
+    "f843-flat": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.036325
+    },
+    "f843-tilt": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.052633
+    },
+    "f843-perspective": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.061546
+    },
+    "f56-flat": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.046393
+    },
+    "f56-tilt": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.068102
+    },
+    "f56-perspective": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.068054
+    },
+    "f9465-flat": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.026686
+    },
+    "f9465-tilt": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.039797
+    },
+    "f9465-perspective": {
+      "missed": 0,
+      "boxes": 4,
+      "added_black": 0.044002
+    }
+  },
+  "rejected": [
+    "f843-flat",
+    "f843-tilt",
+    "f843-perspective",
+    "f56-flat",
+    "f56-tilt",
+    "f56-perspective",
+    "f9465-flat",
+    "f9465-tilt",
+    "f9465-perspective"
+  ]
+}

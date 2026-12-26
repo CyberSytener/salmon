@@ -1,0 +1,5 @@
+*
+!/*.py
+!/*.md
+!.gitignore
+!results.json
