@@ -44,7 +44,7 @@ def matches(text, modules, categories):
 
 def detect(text, modules, categories):
     for label, kind, detector, mode in modules:
-        if kind not in categories:
+        if kind not in categories or mode == "dictionary":
             continue
         for match in detector.finditer(text):
             value = match[1].rstrip()

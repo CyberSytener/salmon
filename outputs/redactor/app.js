@@ -334,7 +334,13 @@ async function scan(retry = false) {
       updateSearch();
       const reasons = [];
       try {
-        const response = await post(`/api/scan/${token}/${part.number}`, { model, categories, modules: moduleSettings.fields, layouts: pdfSettings.layouts, layoutStats:Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])), templateOnly: pdfSettings.fast && !retry });
+        const response = await post(`/api/scan/${token}/${part.number}`, {
+          model, categories, modules: moduleSettings.fields,
+          dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
+          layouts: pdfSettings.layouts,
+          layoutStats: Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])),
+          templateOnly: pdfSettings.fast && !retry
+        });
         const result = await response.json();
         if (state.token !== token) return;
         if (result.unfamiliar) reasons.push("Возможна новая форма с номером. Проверьте поля. Обучение доступно в профиле → Шаблоны PDF.");
@@ -388,8 +394,12 @@ function applyProfile() {
     return;
   }
   const templates = {layouts: draftLayouts, fast: $("fastLayout").checked, pending:draftPending.filter(row => !row.parent || draftLayouts.some(item => item.id === row.parent))};
-  const changed = JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
+  const nextDictionaries = readDictionaries();
+  if (!nextDictionaries) return;
+  const changed = JSON.stringify(dictionaries) !== JSON.stringify(nextDictionaries) ||
+    JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
     JSON.stringify(templates) !== JSON.stringify(pdfSettings);
+  dictionaries = nextDictionaries;
   pdfSettings = templates;
   moduleSettings = next;
   const before = fileCategories().filter((kind) => profile.has(kind));
@@ -810,6 +820,7 @@ $("openProfile").addEventListener("click", () => {
   for (const input of profileOptions) input.checked = profile.has(input.value);
   $("scanEngine").value = $("scanEngine").disabled ? "local" : moduleSettings.engine;
   $("moduleMessage").textContent = "";
+  openDictionaries();
   $("moduleRows").replaceChildren();
   moduleSettings.fields.forEach(addModuleRow);
   updateModuleCount();
@@ -2110,6 +2121,81 @@ window.addEventListener("pagehide", (event) => {
 const moduleKey = "salmon:document-fields:v1";
 const fieldKinds = [...$("textCategories").querySelectorAll("input")];
 let moduleSettings = {engine:"auto", fields:[]};
+// Keep the user's phrases out of localStorage and the exported field modules.
+let dictionaries = {};
+const dictionaryKind = $("dictionaryKind");
+const dictionaryInputs = {terms:$("dictionaryTerms"), exceptions:$("dictionaryExceptions")};
+let drafts;
+for (const input of fieldKinds) {
+  dictionaryKind.add(new Option(input.parentElement.textContent.trim(), input.value));
+}
+
+function dictionaryRows(value) {
+  return value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+}
+
+function showDictionary() {
+  const group = drafts[dictionaryKind.value];
+  for (const [key, input] of Object.entries(dictionaryInputs)) input.value = group[key];
+  updateDictionarySize();
+}
+
+function openDictionaries() {
+  drafts = Object.fromEntries(fieldKinds.map(({value}) => [value, {
+    terms: dictionaries[value]?.terms.join("\n") || "",
+    exceptions: dictionaries[value]?.exceptions.join("\n") || ""
+  }]));
+  $("dictionaryError").textContent = "";
+  showDictionary();
+}
+
+function updateDictionarySize() {
+  const rows = Object.values(drafts).flatMap(group => Object.values(group).flatMap(dictionaryRows));
+  $("dictionaryCount").textContent = "(" + rows.length + ")";
+  $("dictionarySize").textContent = rows.length + " / 256 строк · " +
+    rows.reduce((n,s) => n + [...s].length,0) + " / 8192 знаков. До 96 знаков в строке.";
+}
+
+function readDictionaries() {
+  const next = {};
+  let count = 0, total = 0;
+  for (const [kind, draft] of Object.entries(drafts)) {
+    const terms = dictionaryRows(draft.terms);
+    const exceptions = dictionaryRows(draft.exceptions);
+    if (!(terms.length + exceptions.length)) continue;
+    for (const s of [...terms, ...exceptions]) {
+      const length = [...s].length;
+      total += length;
+      count++;
+      if (length > 96 || !/[\p{L}\p{N}]/u.test(s) || /[\p{C}\p{Zl}\p{Zp}]/u.test(s)
+          || count > 256 || total > 8192) {
+        $("dictionaryPanel").open = true;
+        dictionaryKind.value = kind;
+        showDictionary();
+        $("dictionaryError").textContent = "Проверьте лимиты. Каждая строка должна содержать букву или цифру и не иметь управляющих знаков.";
+        $("dictionaryError").scrollIntoView({block:"nearest"});
+        return null;
+      }
+    }
+    next[kind] = {terms, exceptions};
+  }
+  return next;
+}
+
+dictionaryKind.onchange = showDictionary;
+for (const [key,input] of Object.entries(dictionaryInputs)) {
+  input.oninput = () => {
+    drafts[dictionaryKind.value][key] = input.value;
+    $("dictionaryError").textContent = "";
+    updateDictionarySize();
+  };
+}
+$("clearDictionary").onclick = () => {
+  drafts[dictionaryKind.value] = {terms:"",exceptions:""};
+  $("dictionaryError").textContent = "";
+  showDictionary();
+};
+
 
 function checkModules(fields) {
   if (!Array.isArray(fields) || fields.length > 32) throw Error("Допускается до 32 полей.");

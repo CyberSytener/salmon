@@ -22,6 +22,7 @@ from resource_dispatch import LOAD, POOL
 import handwriting
 import form_fields
 import document_modules
+import phrase_index
 import layout_modules
 import discovery
 import form_learning
@@ -492,6 +493,13 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                         if prefix_match:
                             start = prefix_match.start()
                     add(target_line, start, stop, kind, "Локальная LLM")
+    # Exceptions apply only to this dictionary, never to another detector.
+    for _, kind, index, mode in modules:
+        if mode == "dictionary" and kind in categories:
+            for line in lines.values():
+                for start, stop in index.spans(line[0]):
+                    add(line, start, stop, kind, "Словарь")
+
     if projection:
         # Grow the mask in the rectified plane, then map all four corners back to the page.
         for item in found:
@@ -1032,6 +1040,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= number < len(info["pages"]):
                 raise ValueError("Страница недоступна.")
             modules = document_modules.compile_modules(options.get("modules", []), TEXT_CATEGORIES)
+            modules.extend(phrase_index.compile_dictionaries(options.get("dictionaries", {}), TEXT_CATEGORIES))
             layouts = layout_modules.validate(options.get("layouts",[]),TEXT_CATEGORIES)
             use_model = not RULES_ONLY and options.get("model") is True
             categories = scan_categories(options)
