@@ -7,6 +7,10 @@ from collections import Counter, defaultdict
 
 def evaluate(source, boxes, targets, image):
     cleaned = server.export_pdf(source, [dict(page=0, box=b) for b in boxes])
+    return inspect_export(cleaned, targets, image)
+
+
+def inspect_export(cleaned, targets, image):
     with pdf.open(stream=cleaned, filetype="pdf") as doc:
         page = doc[0]
         assert (

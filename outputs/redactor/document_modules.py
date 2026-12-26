@@ -95,3 +95,112 @@ def learn(lines, box, kind, allowed):
         if detected != ([] if expected is None else [expected]):
             raise ValueError("Модуль не прошёл проверку границ.")
     return dict(field=item,tests=len(cases))
+
+# Conservative CPU-only fallback for codes split into separate PDF/OCR lines.
+# Coordinates here are fractions of the displayed page, never character offsets.
+CLIENT_LABELS = (
+    "Client number",
+    "Customer number",
+    "Kundenummer",
+    "Kundenr.",
+    "Номер клиента",
+    "Код клиента",
+    "Номер клієнта",
+    "Код клієнта",
+)
+CLIENT_VALUE = re.compile(r"[0-9]{4,12}")
+CLIENT_INLINE = re.compile(
+    r"(?:"
+    + "|".join(re.escape(s).replace(r"\ ", r"\s+") for s in CLIENT_LABELS)
+    + r")(?:\s*[:=#№]\s*|\s+)([0-9]{4,12})",
+    re.I,
+)
+
+
+def _key(text):
+    return " ".join(text.rstrip(" :=#№").casefold().split())
+
+
+def _direction(label, value):
+    x, y, u, v = label
+    a, b, c, d = value
+    h = min(v - y, d - b)
+    if h <= 0 or max(v - y, d - b) > 2.5 * h:
+        return None
+    if min(v, d) - max(y, b) >= 0.55 * h:
+        if 0 <= a - u <= 0.18:
+            return "справа"
+        if 0 <= x - c <= 0.18:
+            return "слева"
+    if min(u, c) - max(x, a) >= 0.45 * min(u - x, c - a):
+        if -0.25 * h <= b - v <= min(0.05, 2 * h):
+            return "снизу"
+        if -0.25 * h <= y - d <= min(0.05, 2 * h):
+            return "сверху"
+    return None
+
+
+def spatial_fields(lines, modules, categories):
+    """Match only whole labels and one unambiguous, format-checked value."""
+    keys = {}
+    if "identifier" in categories:
+        keys.update({_key(s): [("identifier", CLIENT_VALUE)] for s in CLIENT_LABELS})
+    for label, kind, detector, mode in modules:
+        if kind in categories and is_shape(mode):
+            keys.setdefault(_key(label), []).append((kind, detector))
+    if not keys:
+        return
+    rows = []
+    labels = []
+    for line in lines.values():
+        text, spans = line
+        value = text.strip()
+        if not value or not spans:
+            continue
+        start = len(text) - len(text.lstrip())
+        if "identifier" in categories and (match := CLIENT_INLINE.fullmatch(value)):
+            yield line, start + match.start(1), start + match.end(
+                1
+            ), "identifier", "Код клиента"
+        if len(rows) >= 2048:
+            continue
+        box = (
+            min(s[2][0] for s in spans),
+            min(s[2][1] for s in spans),
+            max(s[2][2] for s in spans),
+            max(s[2][3] for s in spans),
+        )
+        if not (0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1):
+            continue
+        key = _key(value)
+        if key in keys:
+            labels.append((value.rstrip(" :=#№"), box, keys[key]))
+        rows.append((line, value, start, box))
+    if len(labels) > 128 or len(rows) >= 2048:
+        return
+    proposals = {}
+    for label, anchor, detectors in labels:
+        options = []
+        for line, value, start, box in rows:
+            if len(value) > 48 or not (direction := _direction(anchor, box)):
+                continue
+            for kind, detector in detectors:
+                sample = value if detector is CLIENT_VALUE else label + ": " + value
+                if detector.fullmatch(sample):
+                    options.append(
+                        (
+                            box,
+                            (
+                                line,
+                                start,
+                                start + len(value),
+                                kind,
+                                "Поле · " + label + " · " + direction,
+                            ),
+                        )
+                    )
+                    break
+        if len(options) == 1:
+            box, hit = options[0]
+            proposals[box] = hit if box not in proposals else None
+    yield from (hit for hit in proposals.values() if hit)

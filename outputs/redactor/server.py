@@ -369,7 +369,7 @@ def _ask_model(chunk):
 
 
 def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
-              ocr_emails=(), page_aspect=None, alternate=None, projection=None, modules=()):
+              ocr_emails=(), table_lines=None, page_aspect=None, alternate=None, projection=None, modules=()):
     found, unique = [], set()
     email_findings = []
     lines = {number: (normalize_soft_hyphens(text, categories), spans) for number, (text, spans) in lines.items()}
@@ -441,6 +441,14 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                     continue
                 start, stop = match.span(group_index)
                 add(line, start, stop, kind, "Правило")
+
+    for hit in document_modules.spatial_fields(lines, modules, categories):
+        add(*hit)
+
+    if table_lines and "identifier" in categories:
+        for line, start, stop, kind, source in document_modules.spatial_fields(
+                table_lines, modules, {"identifier"}):
+            add(line, start, stop, kind, source + " · OCR таблицы")
 
     status = "off"
     if use_model and categories and len(covered) == len(lines) and lines:
@@ -528,6 +536,23 @@ def restored_lines(image, aligned):
     return lines, (corrected.size, image.size, transform)
 
 
+def table_ocr(image):
+    """Suppress long grid lines only in a temporary OCR image."""
+    import numpy as np
+    cv = media.cv2
+    gray = np.array(image.convert("L"))
+    ink = cv.threshold(gray, 160, 255, cv.THRESH_BINARY_INV)[1]
+    length = max(45, round(min(gray.shape) / 18))
+    horizontal = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((1, length), np.uint8))
+    if cv.countNonZero(horizontal) < 3 * length:
+        return {}, False
+    vertical = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((length, 1), np.uint8))
+    if cv.countNonZero(vertical) < 2 * length:
+        return {}, False
+    gray[cv.dilate(horizontal | vertical, np.ones((3, 3), np.uint8)) > 0] = 255
+    return form_ocr(Image.fromarray(gray).convert("RGB"))
+
+
 def scan_text_inputs(page, categories, *, photo=None):
     words = page.get_text("words")
     lines, failed = page_lines(page, words=words)
@@ -537,7 +562,7 @@ def scan_text_inputs(page, categories, *, photo=None):
         extra, email_failed = page_lines(page, words=words, language="eng")
         failed |= email_failed
         aspect = page.rect.height / page.rect.width
-    alternate = projection = None
+    alternate = projection = table_lines = None
     if categories and not words:
         image = photo if photo is not None else page_image(page, 2400)
         try:
@@ -549,9 +574,12 @@ def scan_text_inputs(page, categories, *, photo=None):
                     projection = mapping
                     lines, extra = restored, {}
                     aspect = aligned[0].height / aligned[0].width
+            if "identifier" in categories:
+                table_lines, table_failed = table_ocr(aligned[0] if projection else image)
+                failed |= table_failed
         except media.cv2.error:
             failed = True
-    return lines, failed, {"ocr_emails": extra.values(), "page_aspect": aspect,
+    return lines, failed, {"table_lines": table_lines, "ocr_emails": extra.values(), "page_aspect": aspect,
                            "alternate": alternate, "projection": projection}
 
 

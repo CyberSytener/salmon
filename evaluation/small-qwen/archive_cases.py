@@ -30,6 +30,11 @@ def sources(folder, additional):
                         yield "train", source, annotated(doc[0], row["fields"])
                     else:
                         yield "control", source, []
+    yield from invoice_tests(folder, additional)
+    yield from registry_examples()
+
+
+def invoice_tests(folder, additional):
     for group in ("holdout", "blind-holdout"):
         with ZipFile(folder / (group + ".zip")) as z:
             for name in sorted(z.namelist()):
@@ -47,6 +52,9 @@ def sources(folder, additional):
         "4-160",
     ):
         yield "additional", (additional / (name + ".pdf")).read_bytes(), []
+
+
+def registry_examples():
     data = json.loads(Path("registry26/dataset.json").read_bytes())
     for row in data["blind"][:8]:
         doc = pdf.open()
