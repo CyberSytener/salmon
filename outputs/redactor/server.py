@@ -371,7 +371,7 @@ def _ask_model(chunk):
 
 
 def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
-              review_indirect=False, norwegian_review=None, ocr_emails=(), table_lines=None, page_aspect=None, alternate=None, projection=None, modules=()):
+              raster_text=False, review_indirect=False, norwegian_review=None, ocr_emails=(), table_lines=None, page_aspect=None, alternate=None, projection=None, modules=()):
     found, unique = [], set()
     email_findings = []
     lines = {number: (normalize_soft_hyphens(text, categories), spans) for number, (text, spans) in lines.items()}
@@ -501,6 +501,18 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                 for start, stop in index.spans(line[0]):
                     add(line, start, stop, kind, "Словарь")
 
+    if raster_text and "name" in categories:
+        for _, kind, index, mode in modules:
+            if mode != "dictionary" or kind != "name" or not hasattr(index, "variants"):
+                continue
+            for line in lines.values():
+                for start, stop, term, reason in index.variants.spans(line[0]):
+                    before = len(found)
+                    add(line, start, stop, "name", "OCR · " + reason)
+                    if len(found) > before:
+                        found[-1].update(reviewOnly=True, nameVariant=True, suggestion=term,
+                                         label="Вариант ФИО · проверить")
+
     if review_indirect and "other" in categories:
         for source in (lines, norwegian_review):
             if not source:
@@ -541,7 +553,7 @@ def scan_layout(number, lines, use_model, text, modules, options, layouts, fast,
     findings,status = scan_page(number,lines,use_model and not skip,text,modules=modules,**options)
     seen = {tuple(item["box"]) for item in findings if not item.get("reviewOnly")}
     findings.extend(item for item in extra if tuple(item["box"]) not in seen)
-    if options.get("review_indirect"):
+    if any(item.get("reviewOnly") for item in findings):
         required = {tuple(item["box"]) for item in findings if not item.get("reviewOnly")}
         findings = [item for item in findings if not item.get("reviewOnly") or tuple(item["box"]) not in required]
     return dict(findings=findings,model="template" if skip else status,ocrFailed=failed,
@@ -611,7 +623,7 @@ def scan_text_inputs(page, categories, *, photo=None, review_indirect=False):
     if review_indirect and "other" in categories and not words and not projection and indirect.retry_norwegian(lines):
         norwegian_review, retry_failed = page_lines(page, words=words, language="nor")
         failed |= retry_failed
-    return lines, failed, {"norwegian_review": norwegian_review, "table_lines": table_lines, "ocr_emails": extra.values(), "page_aspect": aspect,
+    return lines, failed, {"raster_text": not words, "norwegian_review": norwegian_review, "table_lines": table_lines, "ocr_emails": extra.values(), "page_aspect": aspect,
                            "alternate": alternate, "projection": projection}
 
 
@@ -1064,7 +1076,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= number < len(info["pages"]):
                 raise ValueError("Страница недоступна.")
             modules = document_modules.compile_modules(options.get("modules", []), TEXT_CATEGORIES)
-            modules.extend(phrase_index.compile_dictionaries(options.get("dictionaries", {}), TEXT_CATEGORIES))
+            modules.extend(phrase_index.compile_dictionaries(options.get("dictionaries", {}), TEXT_CATEGORIES,
+                                                           review_names=options.get("reviewNameVariants") is True))
             layouts = layout_modules.validate(options.get("layouts",[]),TEXT_CATEGORIES)
             use_model = not RULES_ONLY and options.get("model") is True
             categories = scan_categories(options)

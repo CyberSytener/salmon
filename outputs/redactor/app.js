@@ -228,7 +228,8 @@ function addFinding(item, active = true) {
   }
   const meta = document.createElement("small");
   const details = [position, item.source];
-  if (item.reviewOnly) details.push("Проверьте и остальные признаки. Даже без возраста они могут указать на человека.");
+  if (item.nameVariant) details.push("Сверьте с оригиналом. Совпадение написаний не подтверждает личность.");
+  else if (item.reviewOnly) details.push("Проверьте и остальные признаки. Даже без возраста они могут указать на человека.");
   meta.textContent = details.filter(Boolean).join(" · ");
   if (meta.textContent) view.append(meta);
   view.addEventListener("click", () => selectFinding(item));
@@ -336,6 +337,7 @@ async function scan(retry = false) {
       const reasons = [];
       try {
         const response = await post(`/api/scan/${token}/${part.number}`, {
+          reviewNameVariants: reviewNameVariants && categories.includes("name"),
           model, categories, modules: moduleSettings.fields, reviewIndirect: categories.includes("other"),
           dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
           layouts: pdfSettings.layouts,
@@ -397,9 +399,13 @@ function applyProfile() {
   const templates = {layouts: draftLayouts, fast: $("fastLayout").checked, pending:draftPending.filter(row => !row.parent || draftLayouts.some(item => item.id === row.parent))};
   const nextDictionaries = readDictionaries();
   if (!nextDictionaries) return;
-  const changed = JSON.stringify(dictionaries) !== JSON.stringify(nextDictionaries) ||
+  const nextVariants = Boolean(nextDictionaries.name?.terms.length && $("reviewNameVariants").checked);
+  const namesChanged = nextVariants !== reviewNameVariants ||
+    JSON.stringify(dictionaries.name) !== JSON.stringify(nextDictionaries.name);
+  const changed = namesChanged || JSON.stringify(dictionaries) !== JSON.stringify(nextDictionaries) ||
     JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
     JSON.stringify(templates) !== JSON.stringify(pdfSettings);
+  reviewNameVariants = nextVariants;
   dictionaries = nextDictionaries;
   pdfSettings = templates;
   moduleSettings = next;
@@ -416,6 +422,24 @@ function applyProfile() {
   if (!state.token) return;
   const after = fileCategories().filter((kind) => profile.has(kind));
   if (!changed && before.join() === after.join()) return;
+  if (namesChanged) {
+    // Discard pending comparisons from the previous roster. Keep accepted masks.
+    state.findings = state.findings.filter(item => {
+      if (!item.nameVariant) return true;
+      if (!item.active && !item.corrected) {
+        if (item === state.selected) {
+          state.selected = null;
+          setDrawing(false);
+        }
+        item.row.remove();
+        return false;
+      }
+      delete item.suggestion;
+      const value = item.row.querySelector(".result-value");
+      if (value) value.textContent = item.text;
+      return true;
+    });
+  }
   for (const item of state.findings) item.row.hidden = !inProfile(item);
   $("valuesOption").hidden = !state.findings.some((item) => inProfile(item) && item.text);
   if (state.selected && !inProfile(state.selected)) {
@@ -847,9 +871,12 @@ $("showValues").addEventListener("change", () => {
 $("download").addEventListener("click", () => {
   const pending = state.review.some((part) => part.stage === "attention");
   const empty = !state.findings.some((item) => item.active && inProfile(item));
-  const indirect = state.findings.filter(item => item.reviewOnly && !item.active && inProfile(item)).length;
-  if (!pending && !empty && !indirect) return void download();
+  const suggestions = state.findings.filter(item => item.reviewOnly && !item.active && inProfile(item));
+  const variants = suggestions.filter(item => item.nameVariant).length;
+  const indirect = suggestions.length - variants;
+  if (!pending && !empty && !suggestions.length) return void download();
   const summary = [];
+  if (variants) summary.push("Не выбраны возможные варианты ФИО — " + variants + ". Проверьте их перед сохранением.");
   if (indirect) summary.push("Невыбранные подсказки о косвенных признаках — " + indirect + ". Проверьте, можно ли узнать человека по сочетанию полей.");
   if (pending) summary.push("В файле есть участки, где автоматический поиск завершился частично.");
   if (empty) summary.push("Выбранных масок нет. Содержимое останется видимым.");
@@ -2132,6 +2159,7 @@ const fieldKinds = [...$("textCategories").querySelectorAll("input")];
 let moduleSettings = {engine:"auto", fields:[]};
 // Keep the user's phrases out of localStorage and the exported field modules.
 let dictionaries = {};
+let reviewNameVariants = false;
 const dictionaryKind = $("dictionaryKind");
 const dictionaryInputs = {terms:$("dictionaryTerms"), exceptions:$("dictionaryExceptions")};
 let drafts;
@@ -2144,12 +2172,14 @@ function dictionaryRows(value) {
 }
 
 function showDictionary() {
+  $("nameVariantSettings").hidden = dictionaryKind.value !== "name";
   const group = drafts[dictionaryKind.value];
   for (const [key, input] of Object.entries(dictionaryInputs)) input.value = group[key];
   updateDictionarySize();
 }
 
 function openDictionaries() {
+  $("reviewNameVariants").checked = reviewNameVariants;
   drafts = Object.fromEntries(fieldKinds.map(({value}) => [value, {
     terms: dictionaries[value]?.terms.join("\n") || "",
     exceptions: dictionaries[value]?.exceptions.join("\n") || ""
@@ -2200,6 +2230,7 @@ for (const [key,input] of Object.entries(dictionaryInputs)) {
   };
 }
 $("clearDictionary").onclick = () => {
+  if (dictionaryKind.value === "name") $("reviewNameVariants").checked = false;
   drafts[dictionaryKind.value] = {terms:"",exceptions:""};
   $("dictionaryError").textContent = "";
   showDictionary();

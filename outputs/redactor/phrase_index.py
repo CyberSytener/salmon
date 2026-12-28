@@ -1,5 +1,6 @@
 """Literal dictionaries scoped to one request. No global cache of sensitive terms."""
 
+import re
 from unicodedata import category, normalize
 
 
@@ -76,7 +77,7 @@ class PhraseIndex:
                 emitted_end = longest
 
 
-def compile_dictionaries(items, allowed):
+def compile_dictionaries(items, allowed, *, review_names=False):
     if not isinstance(items, dict) or not items.keys() <= allowed:
         raise ValueError("Неизвестная категория словаря.")
     result = []
@@ -105,5 +106,125 @@ def compile_dictionaries(items, allowed):
         if count > 256 or total > 8192:
             raise ValueError("В словарях допускается до 256 строк и 8192 знаков.")
         if group["terms"]:
-            result.append(("", kind, PhraseIndex(**group), "dictionary"))
+            index = PhraseIndex(**group)
+            if review_names and kind == "name":
+                index.variants = NameVariants(**group)
+            result.append(("", kind, index, "dictionary"))
     return result
+
+
+# Restrict approximate matches to known visual substitutions or one local typo.
+# No spelling is promoted to an identity or written back to the dictionary.
+_NAME_WORD = re.compile(r"[^\W_]+(?:['’ʼ-][^\W_]+)*")
+_CONFUSIONS = (
+    "o0оø",
+    "il1і",
+    "aа",
+    "cс",
+    "eе",
+    "pр",
+    "xх",
+    "yу",
+    "bв",
+    "kк",
+    "mм",
+    "tт",
+    "s5",
+    "z2",
+    "g9",
+)
+
+
+def _name_key(text):
+    return normalize("NFC", _fold(text)[0])
+
+
+def _reason(a, b):
+    if min(len(a), len(b)) < 3:
+        return None
+    if len(a) == len(b):
+        errors = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        if len(errors) == 1:
+            i = errors[0]
+            x, y = a[i], b[i]
+            if any(x in group and y in group for group in _CONFUSIONS):
+                return "похожие символы"
+            if normalize("NFD", x)[0] == normalize("NFD", y)[0]:
+                return "диакритика"
+        elif len(errors) == 2 and errors[1] == errors[0] + 1:
+            i, j = errors
+            if a[i] == b[j] and a[j] == b[i]:
+                return "перестановка букв"
+    elif abs(len(a) - len(b)) == 1:
+        longer, shorter = sorted((a, b), key=len, reverse=True)
+        for i in range(1, len(longer)):
+            if longer[i] == longer[i - 1] and longer[:i] + longer[i + 1 :] == shorter:
+                return "повтор буквы"
+    return None
+
+
+class NameVariants:
+    """Index complete names by the exact tokens surrounding one variable word."""
+
+    def __init__(self, terms, exceptions):
+        self.index = {}
+        self.sizes = set()
+        self.exclusions = PhraseIndex(exceptions, [])
+        self.exact = set()
+        for term in terms:
+            key = _name_key(term.strip())
+            words = tuple(key.split())
+            if key in self.exact or not 2 <= len(words) <= 5 or len(key) < 8:
+                continue
+            if any(
+                not _NAME_WORD.fullmatch(w) or any(c.isdigit() for c in w)
+                for w in words
+            ):
+                continue
+            if any(self.exclusions.spans(term)):
+                continue
+            self.exact.add(key)
+            for i, word in enumerate(words):
+                if not any(len(w) >= 3 for j, w in enumerate(words) if j != i):
+                    continue
+                self.sizes.add(len(words))
+                signature = (i, words[:i] + words[i + 1 :])
+                self.index.setdefault(signature, []).append((word, term))
+
+    def candidates(self, text):
+        tokens = list(_NAME_WORD.finditer(text))
+        keys = [_name_key(t[0]) for t in tokens]
+        for i, t in enumerate(tokens):
+            for n in sorted(self.sizes, reverse=True):
+                if i + n > len(tokens):
+                    continue
+                a, b = t.start(), tokens[i + n - 1].end()
+                if b - a > 110 or _inside_word(text, a) or _inside_word(text, b):
+                    continue
+                words = tuple(keys[i : i + n])
+                if " ".join(words) != _name_key(text[a:b]):
+                    continue
+                yield a, b, words
+
+    def spans(self, text):
+        blocked = list(self.exclusions.spans(text))
+        proposals = []
+        for a, b, words in self.candidates(text):
+            if " ".join(words) in self.exact:
+                blocked.append((a, b))
+                continue
+            hits = []
+            for i, word in enumerate(words):
+                for ref, term in self.index.get((i, words[:i] + words[i + 1 :]), ()):
+                    reason = _reason(word, ref)
+                    if reason:
+                        hits.append((term, reason))
+            if len(hits) == 1:
+                proposals.append((a, b, *hits[0]))
+            elif hits:
+                blocked.append((a, b))
+        for a, b, term, reason in proposals:
+            if not any(a < y and x < b for x, y in blocked) and not any(
+                (x, y) != (a, b) and a < y and x < b for x, y, _, _ in proposals
+            ):
+                yield a, b, term, reason

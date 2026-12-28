@@ -334,6 +334,10 @@
           <label>Категория<select id="dictionaryKind"></select></label>
           <label>Искать<textarea rows="4" id="dictionaryTerms" placeholder="Анна&#10;Nordvik AS" autocomplete="off" spellcheck="false"></textarea></label>
           <label>Исключить в этой категории<textarea rows="2" id="dictionaryExceptions" placeholder="Анна Каренина" autocomplete="off" spellcheck="false"></textarea></label>
+          <div id="nameVariantSettings">
+            <label><input type="checkbox" id="reviewNameVariants" autocomplete="off"> Предлагать похожие ФИО на сканах</label>
+            <p class="profile-note">Введите имя и фамилию в список «Искать». Проверьте каждую подсказку перед скрытием. Отметка закрывает только выбранную область.</p>
+          </div>
           <p id="dictionarySize" class="profile-note"></p>
           <p id="dictionaryError" role="alert"></p>
           <button type="button" id="clearDictionary">Очистить категорию</button>
