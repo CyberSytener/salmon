@@ -98,6 +98,64 @@ class VariantTest(unittest.TestCase):
             else:
                 self.assertFalse(boxes(False))
 
+    def test_stacked(self):
+        def rows(word="Hansen", x=0.25, y=0.32):
+            return {
+                0: ("Anna", [(0, 4, (0.3, 0.2, 0.7, 0.3))]),
+                1: ("~", [(0, 1, (0, 0, 1, 1))]),
+                2: (word, [(0, len(word), (x, y, x + 0.5, y + 0.1))]),
+            }
+
+        index = NameVariants(["Anna Hansen"], [])
+        (hit,) = index.stacked(rows())
+        self.assertEqual(hit[0], "Anna Hansen")
+        self.assertEqual(hit[1][:3], (0.25, 0.2, 0.75))
+        for data in (rows("Hanson"), rows(x=0), rows(y=0.7), rows(y=0.21)):
+            self.assertFalse(list(index.stacked(data)))
+        self.assertFalse(
+            list(NameVariants(["Anna Hansen"], ["Hansen"]).stacked(rows()))
+        )
+        intervening = rows()
+        intervening[1] = ("and", [(0, 3, (0, 0, 1, 1))])
+        self.assertFalse(list(index.stacked(intervening)))
+
+    def test_photo_retry(self):
+        from unittest.mock import patch
+        from PIL import Image
+
+        image = Image.new("RGB", (120, 120), "black")
+
+        def scan(enabled=True, categories={"name"}, lines=None):
+            modules = compile_dictionaries(
+                {"name": dict(terms=["Anna Hansen"], exceptions=[])},
+                server.TEXT_CATEGORIES,
+                review_names=enabled,
+            )
+            with patch.object(
+                server,
+                "photo_inputs",
+                return_value=(lines or {}, False, {"raster_text": True}),
+            ):
+                return server.scan_photo(
+                    server.media.as_png(image), False, categories, modules=modules
+                )
+
+        with patch.object(
+            server, "light_photo_names", return_value=([], False)
+        ) as retry:
+            self.assertFalse(scan(False)["nameReviewNeeded"])
+            self.assertFalse(scan(categories={"other"})["nameReviewNeeded"])
+            self.assertFalse(
+                scan(lines={0: ("Anna Hansen", [(0, 11, (0, 0, 1, 1))])})[
+                    "nameReviewNeeded"
+                ]
+            )
+            retry.assert_not_called()
+            missed = scan()
+            self.assertTrue(missed["nameReviewNeeded"])
+            self.assertFalse(missed["ocrFailed"])
+            retry.assert_called_once()
+
     def test_scope(self):
         text = "Soren Berg"
         lines = {

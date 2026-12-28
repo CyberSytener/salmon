@@ -560,11 +560,11 @@ def scan_layout(number, lines, use_model, text, modules, options, layouts, fast,
                 templateHits=len(extra),layoutTimings=timings)
 
 
-def form_ocr(image):
+def form_ocr(image, language=None):
     with LOCK, pymupdf.open() as pdf:
         page = pdf.new_page(width=image.width/2, height=image.height/2)
         page.insert_image(page.rect, stream=media.as_png(image))
-        return page_lines(page)
+        return page_lines(page, language=language)
 
 
 def restored_lines(image, aligned):
@@ -680,6 +680,35 @@ def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, m
     return result
 
 
+def light_photo_names(image, variants):
+    """Isolate large light lettering in a temporary copy, retaining page coordinates."""
+    import numpy as np
+    cv = media.cv2
+    if max(image.size) < 600:
+        preview = image.resize((image.width * 2, image.height * 2))
+    else:
+        preview = image.copy()
+        preview.thumbnail((1200, 1200))
+    w, h = preview.size
+    bright = (np.asarray(preview).min(axis=2) > 180).astype(np.uint8)
+    _, labels, stats, _ = cv.connectedComponentsWithStats(bright)
+    keep = (stats[:, 4] > w*h*0.00012) & (stats[:, 2] < w*0.4) & (stats[:, 3] < h*0.4)
+    keep[0] = False
+    if keep.sum() < 6:
+        return [], False
+    mask = np.where(keep[labels], 0, 255).astype(np.uint8)
+    lines, failed = form_ocr(Image.fromarray(mask).convert("RGB"), language="eng")
+    hits = []
+    for name, (a, b, c, d), height in variants.stacked(lines):
+        dy = 0.14 * height
+        dx = dy * h / w
+        box = (max(0, a-dx), max(0, b-dy), min(1, c+dx), min(1, d+dy))
+        hits.append(dict(page=0, box=box, kind="name", text=name, reviewOnly=True,
+                         nameVariant=True, label="Вариант ФИО · проверить",
+                         source="OCR · светлая надпись на двух строках"))
+    return hits, failed
+
+
 def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=False):
     image = media.picture(data)
     detected, detector_failed = [], False
@@ -690,6 +719,7 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
         except (ValueError, media.cv2.error):
             detector_failed = True
     found, model, ocr_failure = [], "off", False
+    name_review_needed = False
     text = categories & TEXT_CATEGORIES
     if text:
         image.thumbnail((2400, 2400))
@@ -697,6 +727,18 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
         if extracted is not None:
             extracted.extend(txt for txt, _ in lines.values() if txt.strip())
         found, model = scan_page(0, lines, use_model, text, modules=modules, review_indirect=review_indirect, **email_options)
+        if "name" in text and not any(hit["kind"] == "name" for hit in found):
+            for _, kind, index, mode in modules:
+                if kind != "name" or mode != "dictionary":
+                    continue
+                if hasattr(index, "variants") and index.variants.exact:
+                    name_review_needed = True
+                    try:
+                        recovered, failed = light_photo_names(image, index.variants)
+                        ocr_failure |= failed
+                        found.extend(recovered)
+                    except media.cv2.error:
+                        ocr_failure = True
         if "contact" in text:
             try:
                 emails,failed = scan_deskewed_emails(image)
@@ -732,7 +774,7 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
         if is_email or not any(left <= x <= right and top <= y <= bottom for left, top, right, bottom in object_boxes):
             detected.append({**item, "effect": "solid"})
     return {"findings": detected, "model": model, "ocrFailed": ocr_failure,
-            "detectorFailed": detector_failed}
+            "detectorFailed": detector_failed, "nameReviewNeeded": name_review_needed}
 
 
 def scan_categories(options):

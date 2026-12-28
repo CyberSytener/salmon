@@ -202,6 +202,35 @@ class NameVariants:
                 signature = (i, words[:i] + words[i + 1 :])
                 self.index.setdefault(signature, []).append((word, term))
 
+    def stacked(self, lines):
+        """Two isolated, centered words on adjacent lines of a photograph."""
+        previous = None
+        for text, spans in lines.values():
+            words = [
+                (text[a:b], box)
+                for a, b, box in spans
+                if any(c.isalnum() for c in text[a:b])
+            ]
+            if not words:
+                continue
+            current = words[0] if len(words) == 1 else None
+            if current and previous:
+                first, (x0, y0, x1, y1) = previous
+                second, (a, b, c, d) = current
+                height = min(y1 - y0, d - b)
+                width = min(x1 - x0, c - a)
+                name = first + " " + second
+                if (
+                    min(len(first), len(second)) >= 3
+                    and first.isalpha()
+                    and second.isalpha()
+                    and 0 <= b - y1 <= height
+                    and abs(x0 + x1 - a - c) <= width * 0.5
+                    and _name_key(name) in self.exact
+                ):
+                    yield name, (min(x0, a), y0, max(x1, c), d), height
+            previous = current
+
     def candidates(self, text):
         tokens = list(_NAME_WORD.finditer(text))
         keys = [_name_key(t[0]) for t in tokens]

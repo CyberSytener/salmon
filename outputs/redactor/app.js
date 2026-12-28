@@ -333,6 +333,7 @@ async function scan(retry = false) {
     for (const part of parts) {
       if (state.token !== token) return;
       part.stage = "running";
+      part.nameReviewNeeded = false;
       updateSearch();
       const reasons = [];
       try {
@@ -350,6 +351,8 @@ async function scan(retry = false) {
         if (result.layoutTimings) trackLayoutTime(result.layoutTimings);
         if (result.model === "template") reasons.push("Быстрый поиск по шаблону. Проверьте остальные поля.");
         if (result.ocrFailed) reasons.push("Часть текста не удалось распознать.");
+        part.nameReviewNeeded = Boolean(result.nameReviewNeeded);
+        if (part.nameReviewNeeded) reasons.push("Основной поиск не нашёл ФИО на фото. Проверьте надписи вручную.");
         if (result.detectorFailed) reasons.push("Детекторы лиц и номеров недоступны.");
         if (result.model === "unavailable") {
           reasons.push("Локальная LLM не завершила поиск.");
@@ -878,7 +881,8 @@ $("download").addEventListener("click", () => {
   const summary = [];
   if (variants) summary.push("Не выбраны возможные варианты ФИО — " + variants + ". Проверьте их перед сохранением.");
   if (indirect) summary.push("Невыбранные подсказки о косвенных признаках — " + indirect + ". Проверьте, можно ли узнать человека по сочетанию полей.");
-  if (pending) summary.push("В файле есть участки, где автоматический поиск завершился частично.");
+  if (state.review.some(part => part.nameReviewNeeded)) summary.push("Проверьте ФИО на фотографии. Основной поиск мог пропустить надписи.");
+  if (state.review.some(part => part.stage === "attention" && (!part.nameReviewNeeded || part.reasons.length > 1))) summary.push("В файле есть участки, где автоматический поиск завершился частично.");
   if (empty) summary.push("Выбранных масок нет. Содержимое останется видимым.");
   $("exportSummary").textContent = summary.join(" ");
   $("exportReview").showModal();
