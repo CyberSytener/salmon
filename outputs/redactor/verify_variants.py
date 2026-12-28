@@ -51,6 +51,29 @@ class VariantTest(unittest.TestCase):
             self.assertFalse(candidates(other, [ref], [other]))
             self.assertEqual(candidates(other, [ref]), [(other, ref)])
 
+    def test_scan_margin(self):
+        lines = {1: ("Soren Berg", [(0, 10, (0.001, 0.2, 0.3, 0.3))])}
+        for term in ("Soren Berg", "Søren Berg"):
+            modules = compile_dictionaries(
+                {"name": dict(terms=[term], exceptions=[])},
+                server.TEXT_CATEGORIES,
+                review_names=True,
+            )
+            def boxes(raster):
+                hits, _ = server.scan_page(
+                    0, lines, False, {"name"}, modules=modules,
+                    raster_text=raster, page_aspect=2,
+                )
+                return [hit["box"] for hit in hits]
+
+            (box,) = boxes(True)
+            for actual, expected in zip(box, (0, 0.186, 0.328, 0.314)):
+                self.assertAlmostEqual(actual, expected)
+            if term == "Soren Berg":
+                self.assertEqual(boxes(False), [(0.001, 0.2, 0.3, 0.3)])
+            else:
+                self.assertFalse(boxes(False))
+
     def test_scope(self):
         text = "Soren Berg"
         lines = {

@@ -388,7 +388,7 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
         if box in unique:
             return
         unique.add(box)
-        if kind == "contact" and page_aspect is not None:
+        if page_aspect is not None and (kind == "contact" or (kind == "name" and raster_text)):
             # OCR word rectangles can clip ascenders and descenders.
             x0, y0, x1, y1 = box
             dy = (y1 - y0) * (0.27 if projection else 0.22 if email else 0.14)
@@ -596,7 +596,8 @@ def table_ocr(image):
 def scan_text_inputs(page, categories, *, photo=None, review_indirect=False):
     words = page.get_text("words")
     lines, failed = page_lines(page, words=words)
-    extra, aspect = {}, None
+    extra = {}
+    aspect = page.rect.height / page.rect.width if not words and "name" in categories else None
     if "contact" in categories and needs_ocr(page, words):
         # An English-only pass can recover addresses where multilingual OCR misreads '@'.
         extra, email_failed = page_lines(page, words=words, language="eng")

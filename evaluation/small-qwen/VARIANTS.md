@@ -25,3 +25,5 @@
 
     python outputs/redactor/verify_variants.py
     python evaluation/small-qwen/variants_benchmark.py PATH_TO_BRREG
+
+[Следующая проверка на архивных сканах FUNSD](FUNSD.md) показывает, какие пропуски остаются при поиске известных имён.
