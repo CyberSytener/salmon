@@ -171,6 +171,9 @@ class NameVariants:
         self.sizes = set()
         self.exclusions = PhraseIndex(exceptions, [])
         self.exact = set()
+        self.joined = {}
+        self.literal = PhraseIndex(terms, [])
+        reserved = {_name_key(t.strip()) for t in [*terms, *exceptions]}
         for term in terms:
             key = _name_key(term.strip())
             words = tuple(key.split())
@@ -181,7 +184,15 @@ class NameVariants:
                 for w in words
             ):
                 continue
-            if any(self.exclusions.spans(term)):
+            excluded = any(self.exclusions.spans(term))
+            # Lost spaces are a separate case. Never combine this with a typo.
+            if len(words) == 2 and min(map(len, words)) >= 3:
+                joined = "".join(words)
+                if joined in self.joined or joined in reserved or excluded:
+                    self.joined[joined] = None
+                else:
+                    self.joined[joined] = term
+            if excluded:
                 continue
             self.exact.add(key)
             for i, word in enumerate(words):
@@ -209,6 +220,22 @@ class NameVariants:
     def spans(self, text):
         blocked = list(self.exclusions.spans(text))
         proposals = []
+        for token in _NAME_WORD.finditer(text):
+            term = self.joined.get(_name_key(token[0]))
+            if not term:
+                continue
+            a, b = token.span()
+            # Scanned forms sometimes attach the end of a blank line to the name.
+            left = a
+            while left and text[left - 1] == "_":
+                left -= 1
+            if a - left == 1 or _inside_word(text, left) or _inside_word(text, b):
+                continue
+            if (left and text[left - 1] == "@") or text[b : b + 1] == "@":
+                continue
+            proposals.append((a, b, term, "пропущен пробел"))
+        if proposals:
+            blocked.extend(self.literal.spans(text))
         for a, b, words in self.candidates(text):
             if " ".join(words) in self.exact:
                 blocked.append((a, b))

@@ -37,20 +37,31 @@ FIELDS = {
     "92380595": [77],
     "93106788": [19],
 }
-ROOT = "dataset/testing_data/"
+EXTRA_FIELDS = {
+    "0001129658": [25, 29, 30],
+    "0011859695": [15],
+    "0011899960": [20],
+    "0011974919": [15, 16, 34, 35, 36, 37],
+    "0013255595": [12, 13],
+    "0030041455": [7],
+    "0060029036": [32, 33],
+    "0060136394": [23],
+    "00851772_1780": [21],
+    "00920294": [31],
+}
+
 DIGEST = "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f"
 
 
-def fields(archive, key):
-    form = json.loads(archive.read(ROOT + "annotations/" + key + ".json"))["form"]
+def fields(archive, root, key, ids):
+    form = json.loads(archive.read(root + "annotations/" + key + ".json"))["form"]
     by_id = {item["id"]: item for item in form}
-    return [by_id[i] for i in FIELDS[key]]
+    return [by_id[i] for i in ids]
 
 
-def check(archive, key, roster):
-    entries = fields(archive, key)
+def check(archive, root, key, entries, roster):
     targets = [[w["box"] for w in entry["words"]] for entry in entries]
-    png = archive.read(ROOT + "images/" + key + ".png")
+    png = archive.read(root + "images/" + key + ".png")
     pix = pdf.Pixmap(png)
     w, h = pix.width, pix.height
     with pdf.open() as doc:
@@ -123,18 +134,34 @@ def check(archive, key, roster):
     return stats
 
 
-def run(path):
+def run(path, extra=False):
+    root, selection = (
+        ("dataset/training_data/", EXTRA_FIELDS)
+        if extra
+        else ("dataset/testing_data/", FIELDS)
+    )
     if sha256(path.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Expected original FUNSD dataset.zip")
     total = Counter()
     with ZipFile(path) as archive:
-        names = sorted({e["text"] for key in FIELDS for e in fields(archive, key)})
-        for key in FIELDS:
-            stats = check(archive, key, names)
+        pages = {k: fields(archive, root, k, ids) for k, ids in selection.items()}
+        names = sorted({e["text"] for entries in pages.values() for e in entries})
+        for key, entries in pages.items():
+            stats = check(archive, root, key, entries, names)
             print(key, dict(stats), flush=True)
             total.update(stats)
     print("TOTAL", len(names), dict(total))
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument(
+        "--extra",
+        action="store_true",
+        help="Use ten additional pages from the training split for evaluation only",
+    )
+    args = parser.parse_args()
+    run(args.archive, args.extra)

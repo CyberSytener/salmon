@@ -19,6 +19,24 @@ class VariantTest(unittest.TestCase):
         ]:
             self.assertEqual(candidates("(" + read + ")", [term]), [(read, term)])
 
+    def test_missing_space(self):
+        terms = ["Anna Hansen"]
+        for text in ("AnnaHansen", "__AnnaHansen", "(AnnaHansen)"):
+            self.assertEqual(candidates(text, terms), [("AnnaHansen", terms[0])])
+        for text in (
+            "xAnnaHansen",
+            "id__AnnaHansen",
+            "_AnnaHansen",
+            "AnnaHansen_1",
+            "AnnaHansen@example.org",
+            "AnaHansen",
+        ):
+            self.assertFalse(candidates(text, terms))
+        for other in ("Ann Ahansen", "AnnaHansen"):
+            self.assertFalse(candidates("AnnaHansen", terms + [other]))
+        for skip in ("Anna Hansen", "AnnaHansen", "Hansen"):
+            self.assertFalse(candidates("__AnnaHansen", terms, [skip]))
+
     def test_controls(self):
         for value in [
             "Jens Berg",
@@ -59,10 +77,16 @@ class VariantTest(unittest.TestCase):
                 server.TEXT_CATEGORIES,
                 review_names=True,
             )
+
             def boxes(raster):
                 hits, _ = server.scan_page(
-                    0, lines, False, {"name"}, modules=modules,
-                    raster_text=raster, page_aspect=2,
+                    0,
+                    lines,
+                    False,
+                    {"name"},
+                    modules=modules,
+                    raster_text=raster,
+                    page_aspect=2,
                 )
                 return [hit["box"] for hit in hits]
 
