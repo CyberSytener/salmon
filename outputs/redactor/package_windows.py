@@ -20,7 +20,7 @@ WORK = OUTPUTS.parent / "work"
 CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
-APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "nda_gateway.py", "norway_open_data.py", "norway_graph.py", "registry_snapshot.py", "registry_index.py", "public_links.py", "gleif_snapshot.py", "security.py", "server.py", "document_modules.py", "phrase_index.py", "indirect.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "evidence_contract.py", "pdf_verify.py", "salmon_packs.py", "einvoice.py", "saap_hooks.py", "perf_metrics.py", "resource_dispatch.py", "model_contract.py",
+APP_FILES = ("app.js", "diagnose.py", "foundry.py", "hub.py", "index.html", "media.py", "nda_gateway.py", "norway_open_data.py", "norway_graph.py", "registry_snapshot.py", "registry_index.py", "public_links.py", "gleif_snapshot.py", "security.py", "server.py", "document_modules.py", "phrase_index.py", "indirect.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "evidence_contract.py", "pdf_verify.py", "salmon_packs.py", "einvoice.py", "saap_hooks.py", "perf_metrics.py", "resource_dispatch.py", "model_contract.py",
              "setup_runtime.py", "salmon-4b.json", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py", "verify_gateway.py",
              "verify_dictionary.py", "verify_indirect.py", "verify_photo_names.py", "verify_spatial.py", "verify_variants.py",
              "verify_pdf_export.py", "verify_evidence_contract.py", "verify_saap_and_packs.py",

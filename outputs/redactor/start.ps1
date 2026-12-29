@@ -128,6 +128,13 @@ if ($Diagnose) {
         }
     }
     if ($portable) {
+        $packFile = Join-Path $PSScriptRoot 'packs\no-accounting.salmonpack.json'
+        if (Test-Path -LiteralPath $packFile -PathType Leaf) {
+            Write-Host '[OK] Built-in Community Packs'
+        } else {
+            Write-Host '[MISSING] Built-in Community Packs'
+            $missing = $true
+        }
         $manifest = Get-Content -LiteralPath (Join-Path $root 'portable.json') -Raw | ConvertFrom-Json
         foreach ($entry in $manifest.components.PSObject.Properties) {
             $file = Get-Item -LiteralPath (Join-Path $root $entry.Name) -ErrorAction SilentlyContinue
@@ -145,6 +152,13 @@ if ($Diagnose) {
             $missing = $true
         } else {
             Write-Host '[OK] Python dependencies'
+        }
+        $diagScript = Join-Path $PSScriptRoot 'diagnose.py'
+        if (Test-Path -LiteralPath $diagScript -PathType Leaf) {
+            & $python -B $diagScript
+            if ($LASTEXITCODE) {
+                Write-Host '[WARN] diagnose.py reported incomplete checks'
+            }
         }
     }
     foreach ($servicePort in @($Port, $ModelPort)) {

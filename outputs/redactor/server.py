@@ -1224,6 +1224,9 @@ class Handler(BaseHTTPRequestHandler):
             })
         elif self.command == "GET" and route == ["api", "saap", "hooks"]:
             self.json({"hooks": saap_hooks.REGISTRY.status()})
+        elif self.command == "GET" and route == ["api", "diagnostics"]:
+            import diagnose as _diag
+            self.json(_diag.run_diagnostics(hub_instance=hub.default_hub()))
         elif self.command == "GET" and route == ["api", "packs"]:
             loaded = salmon_packs.load_builtin_packs()
             self.json({
