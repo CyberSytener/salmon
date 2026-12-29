@@ -22,6 +22,14 @@ def main() -> int:
     if shutil.which("node"):
         steps.append(("node --check app.js", ["node", "--check", str(REDACTOR_DIR / "app.js")]))
     steps.extend([
+        ("verify.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify.py")]),
+        ("verify_dictionary.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_dictionary.py")]),
+        ("verify_indirect.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_indirect.py")]),
+        ("verify_variants.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_variants.py")]),
+        ("verify_photo_names.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_photo_names.py")]),
+        ("verify_pdf_export.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_pdf_export.py")]),
+        ("verify_evidence_contract.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_evidence_contract.py")]),
+        ("verify_saap_and_packs.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_saap_and_packs.py")]),
         ("verify_security.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_security.py")]),
         ("verify_hub.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_hub.py")]),
         ("verify_foundry.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_foundry.py")]),
@@ -34,6 +42,9 @@ def main() -> int:
         ("gateway_leakage_bench.py", [sys.executable, "-B", str(ROOT / "evaluation" / "gateway_leakage_bench.py")]),
         ("pilot_e2e_bench.py", [sys.executable, "-B", str(ROOT / "evaluation" / "pilot_e2e_bench.py")]),
     ])
+    win_arial = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "arial.ttf"
+    if win_arial.exists():
+        steps.append(("verify_spatial.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_spatial.py")]))
 
     results: list[tuple[str, bool, float, int]] = []
     overall_ok = True

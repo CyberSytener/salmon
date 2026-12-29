@@ -1,8 +1,30 @@
 # Salmon — Product Vision & Engineering Roadmap
 
-**Версия:** 0.1 · 15 декабря 2026 г.  
-**База:** `CyberSytener/salmon`, `main`, коммит [`9baeee9`](https://github.com/CyberSytener/salmon/commit/9baeee9475896f8268db643ff76230c6ce34da07).  
-**Статус:** инженерный контур M0–M3 реализован и проверен автотестами на ветке `feat/nda-privacy-gateway` (`[x]`); задачи внешней приёмки, Windows-релиза и пилота с клиентами остаются открытыми (`[ ]`).
+**Версия:** 0.2 · 29 декабря 2026 г.  
+**База:** `CyberSytener/salmon`, ветка `feat/nda-privacy-gateway` (включая слияние с `origin/main` @ `39b812c`).  
+**Статус:** инженерный контур M0–M3, пиксельная проверка экспорта PDF (`pdf_verify.py`), изоляция рабочих пространств, единый контракт `Evidence`, декларативные `Community Packs`, парсер `EHF 3.0 / Peppol / Factur-X`, локальное профилирование (`perf_metrics.py`) и изолированные хуки SAAP Cycle 03 (`saap_hooks.py`, по умолчанию `DISABLED`) реализованы и проверены автотестами. Внешняя приёмка, Windows-релиз, независимый holdout и аудит лицензий остаются открытыми (`[ ]`).
+
+## 0. Обновление архитектуры по результатам SAAP Cycles 01–03 (29 декабря 2026 г.)
+
+Подробности синхронизации с Codex: [`docs/research/SAAP_INTEGRATION_STATUS.md`](research/SAAP_INTEGRATION_STATUS.md).  
+Контракты: [`EVIDENCE_CONTRACT.md`](architecture/EVIDENCE_CONTRACT.md) · [`DETECTOR_CONTRACT.md`](architecture/DETECTOR_CONTRACT.md) · [`COMMUNITY_PACK_CONTRACT.md`](architecture/COMMUNITY_PACK_CONTRACT.md) · [`SAAP_INTEGRATION.md`](architecture/SAAP_INTEGRATION.md).
+
+**Целевой 7-этапный конвейер:**
+`Input Acquisition → Structural Analysis → Candidate Generation → Evidence Arbitration → Policy Enforcement → Mask Generation / Pseudonymization → Independent Export Verification`.
+
+**Пересмотренные приоритеты (P0–P4):**
+- **P0 — безопасность и изоляция:** изоляция NDA workspaces и editor-токенов, сброс UI-состояния и отмена устаревших запросов (`AbortController`), попиксельная верификация экспорта PDF (`pdf_verify.py`, отсутствие метаданных/вложений/текста/аннотаций), фрагмент-безопасный SSE (`StreamingAliasRehydrator`), нулевая утечка PII в логах и ошибках, консервативное поведение при сбоях OCR/моделей.
+- **P1 — контракты и объяснимость:** общий контракт `Evidence`, разделение `MASK` / `REVIEW` / `USER_CONFIRMED`, общий `phrase_index.PhraseIndex` для редактора и Gateway, декларативные `Community Packs` (`Salmon Pack v1`), изолированные хуки SAAP Cycle 03 (`DISABLED` по умолчанию).
+- **P2 — локальная специализация и оптимизация:** норвежские идентификаторы (`FNR`/`D-nummer`/`Org.nr`/`KID`/`Kontonummer`), `EHF 3.0 / Peppol UBL` и `Factur-X CII`, pure-Python валидаторы, минимизация обязательных зависимостей (`requirements.txt` остаётся 4 пакета), профилирование CPU/памяти.
+- **P3 — пилот и коммерческая упаковка:** чистая Windows-VM проверка, независимый holdout, пилот на согласованных сценариях.
+- **P4 — корпоративное масштабирование:** по подтверждённому спросу (SSO, multi-user, managed инфраструктура).
+
+**Что НЕ внедряется в production на текущем этапе:** Qwen 0.6B LoRA как профиль по умолчанию, универсальный обучаемый Micro Router, Sequential Controller C5, Stacking/сложное голосование, A2 как авто-отклонение кандидатов по одной подписи, GLiNER и любые новые тяжёлые обязательные зависимости.
+
+**Открытая коммерческая стратегия (без искусственных ограничений):**
+- Три режима работы: **(1) Полностью локальный**, **(2) BYOK** (собственные ключи пользователя), **(3) Managed Gateway** (опциональный сервис Salmon).
+- Никаких искусственных лимитов на страницы, документы, локальный инференс или обязательного облачного аккаунта. Таблица восстановления псевдонимов и исходные документы остаются в локальном доверенном контуре.
+- **Лицензирование:** окончательное решение не принято — ожидается отдельный аудит зависимостей и согласование с владельцем проекта (`PENDING_DEPENDENCY_AUDIT`).
 
 ## 1. Видение продукта
 

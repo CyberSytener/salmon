@@ -25,6 +25,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Tesseract OCR (eng/rus/nor)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-nor
+
       - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
