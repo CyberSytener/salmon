@@ -24,6 +24,81 @@ def name_index(exceptions=()):
 
 
 class PhotoRetryTests(unittest.TestCase):
+    def test_adaptive_edges(self):
+        gray = np.full((1000, 1000), 255, np.uint8)
+        box = (0.2, 0.1, 0.4, 0.125)
+
+        def result():
+            return server.photo_name_box(box, gray, server.PHOTO_EDGE_THRESHOLD)
+
+        self.assertEqual(result(), box)
+        gray[105:120, 197:204] = 0
+        gray[105:120, 395:403] = 0
+        expanded = result()
+        self.assertAlmostEqual(expanded[0], 0.196)
+        self.assertAlmostEqual(expanded[2], 0.404)
+        self.assertEqual(expanded[1::2], box[1::2])
+        self.assertEqual(server.photo_name_box(box, gray, 0), box)
+        gray[:] = 255
+        gray[115, 100:500] = 0
+        self.assertEqual(result(), box)
+        gray[101:124, 196:200] = 0
+        self.assertEqual(result(), box)
+        gray[101:124, 150:240] = 0
+        self.assertEqual(result(), box)
+        self.assertEqual(
+            server.photo_name_box((0, 0, 0.1, 0.03), gray, 0.3), (0, 0, 0.1, 0.03)
+        )
+
+    def test_extra_form_variants(self):
+        from phrase_index import NameVariants
+
+        index = NameVariants(["José Silva", "Anna Hansen"], [])
+        self.assertTrue(index.has_latin_names())
+        self.assertTrue(NameVariants(["José Silva"], []).has_latin_names())
+        self.assertFalse(NameVariants(["Анна Петрова"], []).has_latin_names())
+        for text, expected in [
+            ("Jose Silva", "José Silva"),
+            ("Anna:Hansen", "Anna Hansen"),
+        ]:
+            (item,) = index.form_variants(text)
+            self.assertEqual(item, (0, len(text), expected))
+        for text in (
+            "Ana:Hansen",
+            "Anna: Hansen",
+            "Anna:Hansen@example.org",
+            "https://Anna:Hansen",
+            "id_Anna:Hansen",
+            "Anna:Hansen:Port",
+        ):
+            self.assertFalse(list(index.form_variants(text)))
+        self.assertFalse(
+            list(
+                NameVariants(["Anna Hansen"], ["Anna:Hansen"]).form_variants(
+                    "Anna:Hansen"
+                )
+            )
+        )
+        self.assertFalse(
+            list(
+                NameVariants(["José Silva", "Josè Silva"], []).form_variants(
+                    "Jose Silva"
+                )
+            )
+        )
+
+    def test_form_variant_is_pending(self):
+        photo = Image.new("RGB", (1000, 1000), "white")
+        ImageDraw.Draw(photo).line((50, 100, 800, 100), fill="black")
+        lines = {1: ("Anna:Hansen", [(0, 11, (0.1, 0.1, 0.3, 0.13))])}
+        with patch.object(server, "form_ocr", return_value=(lines, False)):
+            hits, failed = server.form_name_suggestions(photo, name_index(), [])
+        self.assertFalse(failed)
+        (hit,) = hits
+        self.assertTrue(hit["reviewOnly"] and hit["nameVariant"])
+        self.assertEqual(hit["suggestion"], "Anna Hansen")
+        self.assertEqual(hit["text"], "Anna:Hansen")
+
     def test_panel_bounds(self):
         channel = np.full((500, 500), 240, np.uint8)
         for x, y in [(0, 0), (80, 100), (210, 200), (350, 300)]:

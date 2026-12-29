@@ -1,7 +1,7 @@
 """Literal dictionaries scoped to one request. No global cache of sensitive terms."""
 
 import re
-from unicodedata import category, normalize
+from unicodedata import category, normalize, name as unicode_name
 
 
 def _fold(text):
@@ -202,6 +202,12 @@ class NameVariants:
                 signature = (i, words[:i] + words[i + 1 :])
                 self.index.setdefault(signature, []).append((word, term))
 
+    def has_latin_names(self):
+        return any(
+            all("LATIN" in unicode_name(c, "") for c in key if c.isalpha())
+            for key in self.exact
+        )
+
     def stacked(self, lines):
         """Two isolated, centered words on adjacent lines of a photograph."""
         previous = None
@@ -230,6 +236,27 @@ class NameVariants:
                 ):
                     yield name, (min(x0, a), y0, max(x1, c), d), height
             previous = current
+
+    def form_variants(self, text):
+        """Conservative extra candidates after removing form rules."""
+        if "@" in text or "://" in text:
+            return
+        for start, stop, term, reason in self.spans(text):
+            if reason == "диакритика":
+                yield start, stop, term
+        # OCR sometimes replaces the single space between two names with a colon.
+        if ":" not in text:
+            return
+        blocked = list(self.exclusions.spans(text)) + list(self.literal.spans(text))
+        for match in re.finditer(
+            r"(?<![\w./:-])([^\W\d_]{3,}):([^\W\d_]{3,})(?![\w./:-])", text
+        ):
+            start, stop = match.span()
+            name = " ".join(match.groups())
+            if _name_key(name) in self.exact and not any(
+                start < b and a < stop for a, b in blocked
+            ):
+                yield start, stop, name
 
     def candidates(self, text):
         tokens = list(_NAME_WORD.finditer(text))

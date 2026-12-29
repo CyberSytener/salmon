@@ -779,6 +779,47 @@ def cleaned_photo_form(image):
     return Image.fromarray(gray).convert("RGB")
 
 
+PHOTO_EDGE_THRESHOLD = 0.30
+
+
+def photo_name_box(box, gray, threshold):
+    """Follow clipped strokes on the two horizontal edges of a small name mask."""
+    import numpy as np
+
+    x, y, u, v = box
+    if not threshold or v - y > 0.04 or u - x > 0.5:
+        return box
+    h, w = gray.shape
+    a, b, c, d = math.floor(x * w), math.floor(y * h), math.ceil(u * w), math.ceil(v * h)
+    height = d - b
+    if height < 12:
+        return box
+    limit = math.floor(height * 0.30)
+
+    def extent(strip, inside):
+        # Start at the boundary. Do not jump across whitespace or follow a thin rule.
+        counts = np.count_nonzero(strip < 145, axis=0)
+        if len(counts) < 2 or counts[0] <= height * 0.06:
+            return 0
+        # Require a stroke through the boundary, not a nearby isolated mark.
+        if (
+            inside.shape[1] < 3
+            or np.count_nonzero((strip[:, 0] < 145) & (inside < 145).all(axis=1)) <= height * 0.06
+        ):
+            return 0
+        gaps = np.flatnonzero(counts <= height * 0.06)
+        if not len(gaps):
+            return 0
+        end = int(gaps[0])
+        if end < 2 or counts[:end].max() < height * threshold:
+            return 0
+        return end + 1
+
+    left = extent(gray[b:d, max(0, a - limit) : a][:, ::-1], gray[b:d, a : min(c, a + 3)])
+    right = extent(gray[b:d, c : c + limit], gray[b:d, max(a, c - 3) : c])
+    return (max(0, x - left / w), y, min(1, u + right / w), v)
+
+
 def form_name_suggestions(image, index, found):
     cleaned = cleaned_photo_form(image)
     if cleaned is None:
@@ -787,10 +828,11 @@ def form_name_suggestions(image, index, found):
     hits = []
     existing = [hit["box"] for hit in found if hit["kind"] == "name"]
     for text, spans in lines.values():
-        for start, stop in index.spans(text):
+        candidates = [(a, b, None) for a, b in index.spans(text)
+                      if phrase_index._name_key(text[a:b]) in index.variants.exact]
+        candidates.extend(index.variants.form_variants(text))
+        for start, stop, suggestion in candidates:
             name = text[start:stop]
-            if phrase_index._name_key(name) not in index.variants.exact:
-                continue
             boxes = [box for left, right, box in spans if left < stop and start < right]
             if not boxes:
                 continue
@@ -815,6 +857,8 @@ def form_name_suggestions(image, index, found):
                     source="OCR · повторный поиск без линий бланка",
                 )
             )
+            if suggestion:
+                hits[-1]["suggestion"] = suggestion
     return hits, failed
 
 
@@ -829,8 +873,15 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
             detector_failed = True
     found, model, ocr_failure = [], "off", False
     name_review_needed = False
+    original_gray = None
     text = categories & TEXT_CATEGORIES
     if text:
+        # Use native pixels for boundary checks, including when OCR uses a reduced image.
+        check_edges = PHOTO_EDGE_THRESHOLD and "name" in text and any(
+            kind == "name" and mode == "dictionary" and hasattr(index, "variants")
+            and index.variants.exact for _, kind, index, mode in modules
+        )
+        original_gray = image.convert("L") if check_edges else None
         image.thumbnail((2400, 2400))
         lines,ocr_failure,email_options = photo_inputs(image,text,review_indirect)
         if extracted is not None:
@@ -847,7 +898,7 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
                         recovered, failed = light_photo_names(image, index.variants)
                         ocr_failure |= failed
                         found.extend(recovered)
-                    if max(image.size) >= 900 and any(key.isascii() for key in index.variants.exact):
+                    if max(image.size) >= 900 and index.variants.has_latin_names():
                         extra, failed = form_name_suggestions(image, index, found)
                         ocr_failure |= failed
                         found.extend(extra)
@@ -880,6 +931,13 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
                     left, top, right, bottom = previous["box"]
                     email["box"] = (min(left, box[0]), min(top, box[1]), max(right, box[2]), max(bottom, box[3]))
                     previous.update(email)
+    if original_gray is not None:
+        import numpy as np
+        gray = np.asarray(original_gray)
+        for item in found:
+            if (item["kind"] == "name" and not item.get("polygon")
+                    and (item.get("nameVariant") or item.get("source") == "Словарь")):
+                item["box"] = photo_name_box(item["box"], gray, PHOTO_EDGE_THRESHOLD)
     object_boxes = [item["box"] for item in detected]
     for item in found:
         x0, y0, x1, y1 = item["box"]
