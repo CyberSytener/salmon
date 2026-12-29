@@ -1103,6 +1103,21 @@ class KnowledgeHub:
                     for item in items:
                         findings.append((section, item["kind"], item["text"], item["source"], item.get("box")))
 
+                # Hybrid PDF (Factur-X / ZUGFeRD / embedded EHF XML) safe extraction.
+                import einvoice as _einv
+                hybrid_invs = _einv.extract_hybrid_pdf_einvoices(data)
+                if hybrid_invs:
+                    metadata["einvoices"] = [
+                        {k: (str(v) if hasattr(v, "as_tuple") else v) for k, v in inv.items()}
+                        for inv in hybrid_invs
+                    ]
+                    for idx_h, inv in enumerate(hybrid_invs):
+                        sec_lines = _einv.format_einvoice_text(inv).splitlines()
+                        sections.append((f"einvoice:{idx_h + 1}", sec_lines))
+                        if inv.get("kid"):
+                            findings.append((f"einvoice:{idx_h + 1}", "financial", inv["kid"], "xml:einvoice:kid", None))
+                        if inv.get("bankAccount"):
+                            findings.append((f"einvoice:{idx_h + 1}", "financial", inv["bankAccount"], "xml:einvoice:account", None))
             finally:
                 with srv.LOCK:
                     pdf.close()
@@ -1188,6 +1203,28 @@ class KnowledgeHub:
 
         elif kind in ("json", "jsonl"):
             sections = parse_json_bytes(data, jsonl=(kind == "jsonl"))
+
+        elif kind == "xml":
+            import einvoice as _einv
+            try:
+                inv = _einv.parse_einvoice_xml(data)
+                metadata["einvoices"] = [
+                    {k: (str(v) if hasattr(v, "as_tuple") else v) for k, v in inv.items()}
+                ]
+                sec_lines = _einv.format_einvoice_text(inv).splitlines()
+                sections = [("einvoice:1", sec_lines)]
+                title = f"E-Invoice {inv['invoiceId']}" if inv.get("invoiceId") else title
+                if inv.get("kid"):
+                    findings.append(("einvoice:1", "financial", inv["kid"], "xml:einvoice:kid", None))
+                if inv.get("bankAccount"):
+                    findings.append(("einvoice:1", "financial", inv["bankAccount"], "xml:einvoice:account", None))
+            except _einv.EInvoiceError as exc:
+                if "DTD" in str(exc) or "ENTITY" in str(exc):
+                    raise ValueError(f"XML отклонен по политике безопасности: {exc}")
+                raw = decode_text(data)
+                lines = [line.strip() for line in raw.splitlines() if line.strip()]
+                if lines:
+                    sections = [("xml", lines)]
 
         else:
             raw = decode_text(data)

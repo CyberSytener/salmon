@@ -534,6 +534,73 @@ class FoundryEngine:
 
     def _materialize_generic(self, src, raw_text, replacements, build_id):
         created_uuids = []
+        # 1. Exact structured EHF 3.0 / Peppol UBL / Factur-X CII materialization (xml:einvoice provenance)
+        try:
+            src_meta = json.loads(src["metadata_json"] or "{}") if "metadata_json" in src.keys() else {}
+        except Exception:
+            src_meta = {}
+        for inv in (src_meta.get("einvoices") or []):
+            if not isinstance(inv, dict) or not inv.get("invoiceId"):
+                continue
+            sup = inv.get("supplier") or {}
+            sup_org = re.sub(r"\s+", "", str(sup.get("orgNumber") or ""))
+            sup_name = str(sup.get("name") or "").strip()
+            cp_uuid = None
+            if sup_org or sup_name:
+                bkey = f"tax:{sup_org}" if sup_org else f"name:{clean_org_key(sup_name)}"
+                cp_props = {
+                    "name": sup_name or sup_org,
+                    "orgNumber": sup_org,
+                    "provenance": "xml:einvoice",
+                    "standard": inv.get("standard", ""),
+                }
+                cp_uuid = self._upsert_domain_object(
+                    "Counterparty",
+                    bkey,
+                    sup_name or sup_org,
+                    props=cp_props,
+                    replacements=replacements,
+                    source_id=src["id"],
+                    build_id=build_id,
+                )
+                created_uuids.append(cp_uuid)
+            gross_str = str(inv["grossAmount"]) if inv.get("grossAmount") is not None else None
+            inv_props = {
+                "invoiceId": str(inv["invoiceId"]),
+                "issueDate": str(inv.get("issueDate") or ""),
+                "dueDate": str(inv.get("dueDate") or ""),
+                "currency": str(inv.get("currency") or "NOK"),
+                "netAmount": str(inv["netAmount"]) if inv.get("netAmount") is not None else None,
+                "taxAmount": str(inv["taxAmount"]) if inv.get("taxAmount") is not None else None,
+                "grossAmount": gross_str,
+                "kid": str(inv.get("kid") or ""),
+                "bankAccount": str(inv.get("bankAccount") or ""),
+                "standard": str(inv.get("standard") or ""),
+                "provenance": "xml:einvoice",
+            }
+            amt_num = None
+            if gross_str is not None:
+                try:
+                    amt_num = float(gross_str)
+                except ValueError:
+                    amt_num = None
+            inv_uuid = self._upsert_domain_object(
+                "Invoice",
+                f"einvoice:{inv['invoiceId']}",
+                f"Invoice {inv['invoiceId']}",
+                amount=amt_num,
+                currency=str(inv.get("currency") or "NOK"),
+                ref_date=str(inv.get("issueDate") or "") or None,
+                due_date=str(inv.get("dueDate") or "") or None,
+                props=inv_props,
+                replacements=replacements,
+                source_id=src["id"],
+                build_id=build_id,
+            )
+            created_uuids.append(inv_uuid)
+            if cp_uuid:
+                self._link_objects(cp_uuid, inv_uuid, "ISSUED_INVOICE", src["id"])
+
         # 2. Extract MDM Counterparty (Контрагент) by Tax ID (ИНН / Org.nr / VAT) or Legal Entity Name.
         inns = RE_INN.findall(raw_text)
         orgnrs = [re.sub(r"\s+", "", x) for x in RE_ORGNR.findall(raw_text)]

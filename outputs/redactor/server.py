@@ -33,6 +33,9 @@ from model_contract import SYSTEM_PROMPT
 import evidence_contract
 import norway_open_data
 import pdf_verify
+import perf_metrics
+import saap_hooks
+import salmon_packs
 import security
 
 
@@ -276,6 +279,7 @@ def page_lines(page, *, words=None, language=None):
 
 def _page_lines(page,words,language,ocr):
     ocr_failure = False
+    _t0_pl = time.perf_counter()
     if ocr:
         rotation = page.rotation
         try:
@@ -292,6 +296,9 @@ def _page_lines(page,words,language,ocr):
         finally:
             if page.rotation != rotation:
                 page.set_rotation(rotation)
+        perf_metrics.PERF_TRACKER.record("ocr_primary", (time.perf_counter() - _t0_pl) * 1000.0, operation="page_lines")
+    else:
+        perf_metrics.PERF_TRACKER.record("pdf_parsing", (time.perf_counter() - _t0_pl) * 1000.0, operation="page_lines")
     w, h = page.rect.width, page.rect.height
     grouped = {}
     split_budget = 8
@@ -596,6 +603,10 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                 ocr_used=bool(raster_text),
             )
             item["evidence"] = ev.to_ui_meta()
+    # Isolated SAAP Cycle 03 integration hooks (all DISABLED by default).
+    _hook_ctx = {"page": page_number, "ocrUsed": bool(raster_text), "categories": sorted(categories)}
+    found = saap_hooks.REGISTRY.run_findings_hook("address_detection", found, _hook_ctx)
+    found = saap_hooks.REGISTRY.run_findings_hook("evidence_arbitration", found, _hook_ctx)
     return found, status
 
 
@@ -1036,27 +1047,29 @@ def masks_by_page(items, total):
 def export_pdf(data, items):
     with LOCK, POOL.slot("document"), pymupdf.open(stream=data, filetype="pdf") as original, pymupdf.open() as cleaned:
         masks = masks_by_page(items, len(original))
-        for number, page in enumerate(original):
-            image = page_image(page, 2400)
-            width, height = image.size
-            paint = ImageDraw.Draw(image)
-            pad = max(2, math.ceil(max(width / page.rect.width, height / page.rect.height)))
-            for (x0, y0, x1, y1), polygon in masks.get(number, []):
-                if polygon:
-                    paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black", outline="black")
-                    continue
-                paint.rectangle(
-                    (math.floor(x0 * width) - pad, math.floor(y0 * height) - pad,
-                     math.ceil(x1 * width) + pad, math.ceil(y1 * height) + pad),
-                    fill="black",
-                )
-            raw = io.BytesIO()
-            image.save(raw, format="PNG")
-            target = cleaned.new_page(width=page.rect.width, height=page.rect.height)
-            target.insert_image(target.rect, stream=raw.getvalue())
-        cleaned.set_metadata({})
-        output = cleaned.tobytes(garbage=4, deflate=True)
-        pdf_verify.verify_exported_pdf(output, len(original), masks)
+        with perf_metrics.PERF_TRACKER.measure("export", operation="export_pdf"):
+            for number, page in enumerate(original):
+                image = page_image(page, 2400)
+                width, height = image.size
+                paint = ImageDraw.Draw(image)
+                pad = max(2, math.ceil(max(width / page.rect.width, height / page.rect.height)))
+                for (x0, y0, x1, y1), polygon in masks.get(number, []):
+                    if polygon:
+                        paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black", outline="black")
+                        continue
+                    paint.rectangle(
+                        (math.floor(x0 * width) - pad, math.floor(y0 * height) - pad,
+                         math.ceil(x1 * width) + pad, math.ceil(y1 * height) + pad),
+                        fill="black",
+                    )
+                raw = io.BytesIO()
+                image.save(raw, format="PNG")
+                target = cleaned.new_page(width=page.rect.width, height=page.rect.height)
+                target.insert_image(target.rect, stream=raw.getvalue())
+            cleaned.set_metadata({})
+            output = cleaned.tobytes(garbage=4, deflate=True)
+        with perf_metrics.PERF_TRACKER.measure("verification", operation="export_pdf"):
+            pdf_verify.verify_exported_pdf(output, len(original), masks)
         return output
 
 
@@ -1203,6 +1216,43 @@ class Handler(BaseHTTPRequestHandler):
             self.json({"app": "local-redactor"})
         elif self.command == "GET" and route == ["api", "model"]:
             self.json({"available": model_available(), "rulesOnly": RULES_ONLY})
+        elif self.command == "GET" and route == ["api", "metrics", "perf"]:
+            self.json({
+                "load": LOAD.snapshot(),
+                "dispatcher": POOL.status(),
+                "perf": perf_metrics.PERF_TRACKER.summary(),
+            })
+        elif self.command == "GET" and route == ["api", "saap", "hooks"]:
+            self.json({"hooks": saap_hooks.REGISTRY.status()})
+        elif self.command == "GET" and route == ["api", "packs"]:
+            loaded = salmon_packs.load_builtin_packs()
+            self.json({
+                "packs": [
+                    {
+                        "id": p["id"], "version": p["version"], "name": p["name"],
+                        "origin": p["origin"], "license": p["license"],
+                        "countries": p["countries"], "languages": p["languages"],
+                        "industries": p["industries"], "ruleCount": len(p["rules"]),
+                        "signed": p["signed"], "signatureProvenanceOnly": True,
+                    }
+                    for p in loaded
+                ]
+            })
+        elif self.command == "POST" and route == ["api", "packs", "validate"]:
+            raw = self.body(salmon_packs.MAX_PACK_BYTES)
+            compiled = salmon_packs.validate_pack(raw, run_tests=True)
+            self.json({
+                "ok": True,
+                "id": compiled["id"],
+                "version": compiled["version"],
+                "origin": compiled["origin"],
+                "ruleCount": len(compiled["rules"]),
+                "signatureProvenanceOnly": True,
+            })
+        elif self.command == "POST" and route == ["api", "packs", "import-presidio"]:
+            raw = self.body(salmon_packs.MAX_PACK_BYTES).decode("utf-8")
+            pack = salmon_packs.import_presidio_recognizer(raw)
+            self.json({"ok": True, "pack": pack, "validated": False})
         elif self.command == "GET" and route == [""]:
             self.send((HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif self.command == "GET" and route == ["app.js"]:
@@ -1427,6 +1477,37 @@ class Handler(BaseHTTPRequestHandler):
                 email_options["review_indirect"] = review
                 result = scan_layout(number,lines,use_model,text,modules,email_options,layouts,
                                      options.get("templateOnly") is True,ocr_failure,options.get("layoutStats"))
+                req_packs = options.get("packIds")
+                if isinstance(req_packs, list) and req_packs:
+                    wanted = {str(x).strip() for x in req_packs if isinstance(x, str)}
+                    active_packs = [p for p in salmon_packs.load_builtin_packs() if p["id"] in wanted]
+                    if active_packs:
+                        with perf_metrics.PERF_TRACKER.measure("pack_detection", operation="api_scan"):
+                            pack_hits = salmon_packs.scan_lines_with_packs(lines, active_packs, categories=text)
+                        existing_boxes = {(f.get("kind"), tuple(f.get("box") or ())) for f in result["findings"]}
+                        for ph in pack_hits:
+                            key = (ph["kind"], tuple(ph["box"]))
+                            if key in existing_boxes:
+                                continue
+                            finding = {
+                                "page": number,
+                                "box": ph["box"],
+                                "kind": ph["kind"],
+                                "label": LABELS.get(ph["kind"], ph["kind"]),
+                                "text": ph["text"],
+                                "source": ph["source"],
+                                "reviewOnly": bool(ph.get("reviewOnly")),
+                            }
+                            ev = evidence_contract.adapt_pack_finding(
+                                finding,
+                                pack_id=ph["packId"],
+                                pack_version=ph["packVersion"],
+                                ocr_used=bool(email_options.get("raster_text")),
+                                checksum_valid=ph.get("checksumValid"),
+                            )
+                            finding["evidence"] = ev.to_ui_meta()
+                            result["findings"].append(finding)
+                            existing_boxes.add(key)
                 if ("identifier" in text and not ocr_failure and not result["templateHits"]
                         and not email_options.get("projection")):
                     result["unfamiliar"] = discovery.unfamiliar(lines,layouts)

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "id": "legal-nda-core",
+  "version": "1.0.0",
+  "name": "Legal & NDA Matter Identifiers",
+  "origin": "COMMUNITY",
+  "license": "PENDING_DEPENDENCY_AUDIT",
+  "countries": ["INTL"],
+  "languages": ["en", "no", "ru"],
+  "industries": ["legal", "consulting", "mna"],
+  "applicability": {},
+  "rules": [
+    {
+      "id": "nda_matter_code",
+      "category": "secret",
+      "labels": ["Matter ID", "Case code", "Номер дела", "Saksnummer"],
+      "pattern": "\\b(?:matter(?:\\s+id)?|case\\s+code|номер\\s+дела|saksnummer)\\s*[:=#-]?\\s*([A-Z0-9]{2,10}[-/][A-Z0-9-]{2,16})\\b",
+      "validator": null,
+      "spatialDirections": ["inline", "right", "below"],
+      "contextTerms": [],
+      "allowedDetectors": ["regex", "label_value"],
+      "reviewOnly": true,
+      "suggestRecovery": false,
+      "description": "Labeled NDA matter or case identifier."
+    },
+    {
+      "id": "nda_project_codename",
+      "category": "secret",
+      "labels": ["Codename", "Project code", "Код проекта"],
+      "pattern": "\\b(?:project\\s+code|codename|код\\s+проекта)\\s*[:=#-]\\s*([A-Z][A-Za-z0-9_-]{3,24})\\b",
+      "validator": null,
+      "spatialDirections": ["inline", "right"],
+      "contextTerms": [],
+      "allowedDetectors": ["regex", "label_value"],
+      "reviewOnly": true,
+      "suggestRecovery": false,
+      "description": "Explicitly labeled internal NDA project codename."
+    }
+  ],
+  "tests": {
+    "positive": [
+      {"text": "Matter ID: NDA-2026-042", "ruleId": "nda_matter_code"},
+      {"text": "Project code: Leviathan", "ruleId": "nda_project_codename"},
+      {"text": "Saksnummer: KL-2026-90", "ruleId": "nda_matter_code"}
+    ],
+    "negative": [
+      {"text": "Please review the attached agenda for Monday."},
+      {"text": "Standard office schedule and public holidays."}
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0",
+  "id": "no-accounting",
+  "version": "1.0.0",
+  "name": "Norway Accounting & Tax Core (Bokmal / Nynorsk)",
+  "origin": "COMMUNITY",
+  "license": "PENDING_DEPENDENCY_AUDIT",
+  "countries": ["NO"],
+  "languages": ["nb", "nn", "no", "en"],
+  "industries": ["accounting", "finance"],
+  "applicability": {
+    "anyMarkers": ["faktura", "organisasjonsnummer", "org.nr", "orgnr", "fødselsnummer", "d-nummer", "kid", "kontonummer", "kundenummer", "kundenr", "mva", "rekning", "til gode"]
+  },
+  "rules": [
+    {
+      "id": "no_fnr_dnummer",
+      "category": "identifier",
+      "labels": ["Fødselsnummer", "Fodselsnummer", "D-nummer", "Personnummer"],
+      "pattern": "\\b([0-7][0-9]{10})\\b",
+      "validator": "no_fnr",
+      "spatialDirections": ["inline", "right", "below"],
+      "contextTerms": ["fødselsnummer", "fodselsnummer", "d-nummer", "personnummer", "fnr"],
+      "allowedDetectors": ["regex", "checksum", "label_value"],
+      "reviewOnly": false,
+      "suggestRecovery": true,
+      "description": "Norwegian 11-digit national identity number (FNR) or D-nummer verified via Mod11."
+    },
+    {
+      "id": "no_orgnr",
+      "category": "identifier",
+      "labels": ["Org.nr", "Org.nr.", "Orgnr", "Organisasjonsnummer"],
+      "pattern": "\\b(?:NO[ ]?)?([89][0-9]{2}[ ]?[0-9]{3}[ ]?[0-9]{3})(?:MVA)?\\b",
+      "validator": "no_orgnr",
+      "spatialDirections": ["inline", "right", "below"],
+      "contextTerms": ["org.nr", "orgnr", "organisasjonsnummer", "foretaksregisteret", "mva"],
+      "allowedDetectors": ["regex", "checksum", "label_value"],
+      "reviewOnly": false,
+      "suggestRecovery": false,
+      "description": "Norwegian 9-digit organization number (Mod11)."
+    },
+    {
+      "id": "no_kid",
+      "category": "financial",
+      "labels": ["KID", "KID-nr", "KID-nr.", "KID-nummer"],
+      "pattern": "\\b(?:KID(?:-nr\\.?)?\\s*[:=]?\\s*)([0-9]{2,24}[0-9-])\\b",
+      "validator": "no_kid",
+      "spatialDirections": ["inline", "right", "below"],
+      "contextTerms": ["kid", "faktura", "betaling", "rekning"],
+      "allowedDetectors": ["regex", "checksum", "label_value"],
+      "reviewOnly": false,
+      "suggestRecovery": true,
+      "description": "Norwegian KID payment reference verified via Mod10/Mod11."
+    },
+    {
+      "id": "no_kontonummer",
+      "category": "financial",
+      "labels": ["Kontonummer", "Kontonr", "Kontonr.", "Bankkonto", "Til konto"],
+      "pattern": "\\b([0-9]{4}[ .]?[0-9]{2}[ .]?[0-9]{5})\\b",
+      "validator": "no_konto",
+      "spatialDirections": ["inline", "right", "below"],
+      "contextTerms": ["konto", "bankkonto", "til konto", "betaling", "faktura", "rekning"],
+      "allowedDetectors": ["regex", "checksum", "label_value"],
+      "reviewOnly": false,
+      "suggestRecovery": true,
+      "description": "Norwegian 11-digit bank account number verified via Mod11."
+    },
+    {
+      "id": "no_kundenummer",
+      "category": "identifier",
+      "labels": ["Kundenummer", "Kundenr", "Kundenr.", "Customer number", "Client number"],
+      "pattern": "\\b(?:kundenummer|kundenr\\.?)\\s*[:=#-]?\\s*([0-9]{4,12})\\b",
+      "validator": null,
+      "spatialDirections": ["inline", "right", "left", "below", "above"],
+      "contextTerms": [],
+      "allowedDetectors": ["regex", "label_value"],
+      "reviewOnly": true,
+      "suggestRecovery": false,
+      "description": "Norwegian customer ID (Bokmal/Nynorsk); marked reviewOnly to avoid masking generic order numbers."
+    }
+  ],
+  "tests": {
+    "positive": [
+      {"text": "Faktura Organisasjonsnummer: 923 609 016 MVA", "ruleId": "no_orgnr"},
+      {"text": "Faktura KID: 12345678903", "ruleId": "no_kid"},
+      {"text": "Til konto: 1234 56 78903", "ruleId": "no_kontonummer"},
+      {"text": "Kundenummer: 09173", "ruleId": "no_kundenummer"}
+    ],
+    "negative": [
+      {"text": "Faktura Organisasjonsnummer: 923 609 017"},
+      {"text": "Til konto: 1234 56 78901"},
+      {"text": "Order reference 42 is ready for dispatch."}
+    ]
+  }
+}
