@@ -30,6 +30,7 @@ import form_learning
 import org_memory
 import media
 from model_contract import SYSTEM_PROMPT
+import evidence_contract
 import norway_open_data
 import pdf_verify
 import security
@@ -588,6 +589,13 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
             if not any(not old.get("reviewOnly") and old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
                        for old in found):
                 found.append(item)
+    for item in found:
+        if "evidence" not in item:
+            ev = evidence_contract.adapt_finding_auto(
+                item,
+                ocr_used=bool(raster_text),
+            )
+            item["evidence"] = ev.to_ui_meta()
     return found, status
 
 

@@ -1311,24 +1311,45 @@ class KnowledgeHub:
 
         # Apply encrypted custom NDA dictionary for this workspace at ingest time (zero plaintext in FTS5/facts/sanitized_text).
         if not _review and not self.vault.is_locked:
+            import phrase_index as _pidx
             with self.lock:
-                term_rows = self.conn.execute(
-                    "SELECT kind, encrypted_term FROM nda_custom_terms WHERE workspace_id = ?",
-                    (ws_id,),
-                ).fetchall()
+                cols = {r[1] for r in self.conn.execute("PRAGMA table_info(nda_custom_terms)").fetchall()}
+                if "is_exception" in cols:
+                    term_rows = self.conn.execute(
+                        "SELECT kind, encrypted_term, is_exception FROM nda_custom_terms WHERE workspace_id = ?",
+                        (ws_id,),
+                    ).fetchall()
+                else:
+                    term_rows = [
+                        {"kind": r["kind"], "encrypted_term": r["encrypted_term"], "is_exception": 0}
+                        for r in self.conn.execute(
+                            "SELECT kind, encrypted_term FROM nda_custom_terms WHERE workspace_id = ?",
+                            (ws_id,),
+                        ).fetchall()
+                    ]
             if term_rows:
-                custom_terms = [
-                    (r["kind"], self.vault.decrypt_text(r["encrypted_term"]))
-                    for r in term_rows if r["encrypted_term"]
-                ]
+                terms_by_kind: dict[str, list[str]] = {}
+                exceptions_by_kind: dict[str, list[str]] = {}
+                for r in term_rows:
+                    if not r["encrypted_term"]:
+                        continue
+                    t_val = self.vault.decrypt_text(r["encrypted_term"])
+                    if not t_val or len(t_val) < 2:
+                        continue
+                    mapped_kind = r["kind"] if r["kind"] in srv.TEXT_CATEGORIES else "other"
+                    if int(r["is_exception"] or 0):
+                        exceptions_by_kind.setdefault(mapped_kind, []).append(t_val)
+                    else:
+                        terms_by_kind.setdefault(mapped_kind, []).append(t_val)
+                indexes = {
+                    k: _pidx.PhraseIndex(vals, exceptions_by_kind.get(k, ()))
+                    for k, vals in terms_by_kind.items()
+                }
                 for sec_name, sec_lines in sections:
                     joined_sec = "\n".join(sec_lines)
-                    low_sec = joined_sec.casefold()
-                    for t_kind, t_val in custom_terms:
-                        if t_val and len(t_val) >= 2 and t_val.casefold() in low_sec:
-                            # Use 'other' so canonical_entities marks is_sensitive=1 and encrypts value/surface at rest.
-                            mapped_kind = t_kind if t_kind in srv.TEXT_CATEGORIES else "other"
-                            findings.append((sec_name, mapped_kind, t_val, "NDA словарь", None))
+                    for mapped_kind, idx in indexes.items():
+                        for start, stop in idx.spans(joined_sec):
+                            findings.append((sec_name, mapped_kind, joined_sec[start:stop], "NDA словарь", None))
 
         with self.lock:
             replacements = {}

@@ -22,7 +22,9 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 import evidence
+import indirect
 import layout_modules
+import phrase_index
 import security
 
 
@@ -325,6 +327,24 @@ def init_gateway_schema(conn, vault) -> None:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_version INTEGER NOT NULL DEFAULT 1")
     if "policy_hash" not in ws_cols:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_hash TEXT NOT NULL DEFAULT ''")
+
+    term_cols = {row["name"] for row in conn.execute("PRAGMA table_info(nda_custom_terms)")}
+    if "is_exception" not in term_cols:
+        conn.execute("ALTER TABLE nda_custom_terms ADD COLUMN is_exception INTEGER NOT NULL DEFAULT 0")
+
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS matter_different_people (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            workspace_id TEXT NOT NULL REFERENCES nda_workspaces(id) ON DELETE CASCADE,
+            pair_hmac TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            created_at REAL NOT NULL,
+            UNIQUE(workspace_id, pair_hmac)
+        );
+        CREATE INDEX IF NOT EXISTS idx_gw_diff_people_ws ON matter_different_people(workspace_id);
+        """
+    )
 
     now = time.time()
     # Seed 'default' workspace with STANDARD_PII so legacy Cloud Bridge / verify_hub tests stay 100% compatible.
@@ -910,7 +930,8 @@ class NDAGateway:
 
     # --- Encrypted custom NDA dictionary ---
 
-    def add_custom_term(self, workspace_id: str, term: str, *, kind: str = "nda") -> dict:
+    def add_custom_term(self, workspace_id: str, term: str, *, kind: str = "nda",
+                        is_exception: bool = False) -> dict:
         ws_id = validate_workspace_id(workspace_id)
         self.get_workspace(ws_id)
         self.hub.vault._require_unlocked()
@@ -919,28 +940,30 @@ class NDAGateway:
             raise ValueError("NDA-термин должен быть длиной от 2 до 120 символов.")
         clean_kind = (kind or "nda").strip().lower()
         prefix = KIND_PREFIX.get(clean_kind, "NDA")
-        term_hmac = self.hub.vault.blind_index(f"nda:{ws_id}:{_normalize_term(clean_term)}")
+        exc_flag = 1 if is_exception else 0
+        term_hmac = self.hub.vault.blind_index(f"nda:{ws_id}:{exc_flag}:{_normalize_term(clean_term)}")
         enc_term = self.hub.vault.encrypt_text(clean_term)
         now = time.time()
         with self.hub.lock:
             self.hub.conn.execute(
                 """
-                INSERT INTO nda_custom_terms (workspace_id, kind, term_hmac, encrypted_term, alias_prefix, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO nda_custom_terms (workspace_id, kind, term_hmac, encrypted_term, alias_prefix, is_exception, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(workspace_id, term_hmac) DO UPDATE SET
-                    kind = excluded.kind, alias_prefix = excluded.alias_prefix
+                    kind = excluded.kind, alias_prefix = excluded.alias_prefix, is_exception = excluded.is_exception
                 """,
-                (ws_id, clean_kind, term_hmac, enc_term, prefix, now),
+                (ws_id, clean_kind, term_hmac, enc_term, prefix, exc_flag, now),
             )
             row = self.hub.conn.execute(
-                "SELECT id, workspace_id, kind, alias_prefix, created_at FROM nda_custom_terms "
+                "SELECT id, workspace_id, kind, alias_prefix, is_exception, created_at FROM nda_custom_terms "
                 "WHERE workspace_id = ? AND term_hmac = ?",
                 (ws_id, term_hmac),
             ).fetchone()
             self.hub.conn.commit()
         return {
             "id": row["id"], "workspaceId": row["workspace_id"], "kind": row["kind"],
-            "aliasPrefix": row["alias_prefix"], "createdAt": row["created_at"],
+            "aliasPrefix": row["alias_prefix"], "isException": bool(row["is_exception"]),
+            "createdAt": row["created_at"],
         }
 
     def list_custom_terms(self, workspace_id: str, *, include_values: bool = False) -> list[dict]:
@@ -949,7 +972,7 @@ class NDAGateway:
             self.hub.vault._require_unlocked()
         with self.hub.lock:
             rows = self.hub.conn.execute(
-                "SELECT id, workspace_id, kind, alias_prefix, encrypted_term, created_at "
+                "SELECT id, workspace_id, kind, alias_prefix, is_exception, encrypted_term, created_at "
                 "FROM nda_custom_terms WHERE workspace_id = ? ORDER BY id DESC",
                 (ws_id,),
             ).fetchall()
@@ -957,7 +980,8 @@ class NDAGateway:
         for r in rows:
             item = {
                 "id": r["id"], "workspaceId": r["workspace_id"], "kind": r["kind"],
-                "aliasPrefix": r["alias_prefix"], "createdAt": r["created_at"],
+                "aliasPrefix": r["alias_prefix"], "isException": bool(r["is_exception"]),
+                "createdAt": r["created_at"],
             }
             if include_values:
                 item["term"] = self.hub.vault.decrypt_text(r["encrypted_term"])
@@ -973,6 +997,43 @@ class NDAGateway:
             )
             self.hub.conn.commit()
         return {"deleted": cur.rowcount > 0, "id": int(term_id)}
+
+    def record_different_people(self, workspace_id: str, name_a: str, name_b: str, *, actor: str = "analyst") -> dict:
+        """Store an opaque workspace-scoped decision that two similar names refer to different people."""
+        ws_id = validate_workspace_id(workspace_id)
+        self.get_workspace(ws_id)
+        self.hub.vault._require_unlocked()
+        norm_pair = sorted([_normalize_term(name_a), _normalize_term(name_b)])
+        if not norm_pair[0] or not norm_pair[1] or norm_pair[0] == norm_pair[1]:
+            raise ValueError("Укажите два различных имени для фиксации решения.")
+        pair_hmac = self.hub.vault.blind_index(f"diff_people:{ws_id}:{norm_pair[0]}|{norm_pair[1]}")
+        now = time.time()
+        with self.hub.lock:
+            self.hub.conn.execute(
+                """
+                INSERT OR IGNORE INTO matter_different_people (workspace_id, pair_hmac, actor, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (ws_id, pair_hmac, str(actor or "analyst")[:64], now),
+            )
+            self.hub.conn.commit()
+        return {"recorded": True, "workspaceId": ws_id, "pairHash": pair_hmac[:16]}
+
+    def list_different_people(self, workspace_id: str) -> list[dict]:
+        ws_id = validate_workspace_id(workspace_id)
+        with self.hub.lock:
+            rows = self.hub.conn.execute(
+                "SELECT id, workspace_id, pair_hmac, actor, created_at FROM matter_different_people "
+                "WHERE workspace_id = ? ORDER BY id DESC",
+                (ws_id,),
+            ).fetchall()
+        return [
+            {
+                "id": r["id"], "workspaceId": r["workspace_id"],
+                "pairHash": r["pair_hmac"][:16], "actor": r["actor"], "createdAt": r["created_at"],
+            }
+            for r in rows
+        ]
 
     # --- Provider configuration (never exposes raw API keys) ---
 
@@ -1311,13 +1372,41 @@ class NDAGateway:
                     if len(r["title"]) >= 4:
                         register("contract", r["title"])
 
-            # Custom encrypted NDA terms for this workspace
+            # Custom encrypted NDA terms and exceptions for this workspace (shared PhraseIndex engine)
             term_rows = self.hub.conn.execute(
-                "SELECT kind, encrypted_term FROM nda_custom_terms WHERE workspace_id = ?",
+                "SELECT kind, encrypted_term, is_exception FROM nda_custom_terms WHERE workspace_id = ?",
                 (ws_id,),
             ).fetchall()
+            custom_terms_list: list[tuple[str, str]] = []
+            custom_exceptions: list[str] = []
             for r in term_rows:
-                register(r["kind"], self.hub.vault.decrypt_text(r["encrypted_term"]))
+                val = self.hub.vault.decrypt_text(r["encrypted_term"])
+                if not val:
+                    continue
+                if int(r["is_exception"] or 0):
+                    custom_exceptions.append(val)
+                else:
+                    custom_terms_list.append((r["kind"], val))
+            if custom_terms_list:
+                # Match via PhraseIndex so word-boundary and Unicode folding match Document Redactor exactly.
+                pidx = phrase_index.PhraseIndex([v for _, v in custom_terms_list], custom_exceptions)
+                kind_by_fold = {v.strip().casefold(): k for k, v in custom_terms_list}
+                for txt in texts_to_scan:
+                    if not txt:
+                        continue
+                    for a, b in pidx.spans(txt):
+                        matched = txt[a:b]
+                        k = kind_by_fold.get(matched.strip().casefold(), "nda")
+                        register(k, matched)
+                if not custom_exceptions:
+                    for k, val in custom_terms_list:
+                        register(k, val)
+                else:
+                    # Register non-excluded terms only when not shadowed inside an exception phrase.
+                    exc_low = [e.casefold() for e in custom_exceptions]
+                    for k, val in custom_terms_list:
+                        if not any(val.casefold() in e for e in exc_low):
+                            register(k, val)
 
         # Layer 4: Live scan of prompt/messages/snippets
         with self.hub.lock, self.hub.conn:
@@ -1346,21 +1435,51 @@ class NDAGateway:
                         )
                         replacements[inner] = matched_alias or self._get_or_create_alias(ws_id, kind, inner, _commit=False)
 
-        return replacements, sorted(inspector_notes), apply_pseudonyms
+        if custom_exceptions:
+            # Protect exception phrases with temporary sentinels so dictionary terms inside them stay intact.
+            ordered_exc = sorted(set(custom_exceptions), key=len, reverse=True)
+            def _apply_with_exceptions(text: str, repl: dict[str, str]) -> str:
+                if not text:
+                    return text
+                saved: list[tuple[str, str]] = []
+                cur = text
+                for idx_e, exc in enumerate(ordered_exc):
+                    pat = re.compile(re.escape(exc), re.IGNORECASE)
+                    def _hold(m: re.Match[str], _i: int = idx_e) -> str:
+                        tok = f"__SALMON_EXC_{_i}_{len(saved)}__"
+                        saved.append((tok, m.group(0)))
+                        return tok
+                    cur = pat.sub(_hold, cur)
+                cur = apply_pseudonyms(cur, repl)
+                for tok, orig in saved:
+                    cur = cur.replace(tok, orig)
+                return cur
+            _apply_with_exceptions._exceptions = custom_exceptions
+            apply_fn = _apply_with_exceptions
+            inspector_notes.add("shared_phrase_index_exceptions")
+        else:
+            apply_fn = apply_pseudonyms
+
+        return replacements, sorted(inspector_notes), apply_fn
 
     def _inspect_serialized_payload(self, payload_json: str, replacements: dict[str, str],
-                                    ws: dict) -> dict:
+                                    ws: dict, *, custom_exceptions: list[str] | None = None) -> dict:
         """Second-pass outbound leak verification over exact serialized JSON before dispatch."""
         import server as srv
 
         scrubbed = _mask_tokens_for_inspection(payload_json)
-        low = scrubbed.casefold()
+        # Mask out explicit user dictionary exceptions ONLY for exact known_entity_leak checks
+        # (mandatory regex/checksum checks below still inspect the full scrubbed JSON!).
+        known_check_low = scrubbed.casefold()
+        for exc in (custom_exceptions or ()):
+            if exc and len(exc) >= 2:
+                known_check_low = known_check_low.replace(exc.casefold(), " ")
         leaks: list[dict] = []
 
         # 1. Exact check for any known raw sensitive / NDA term remaining in serialized payload
         for raw_val, alias in replacements.items():
             clean = raw_val.replace("\u00ad", "-").strip()
-            if len(clean) >= 3 and clean.casefold() in low:
+            if len(clean) >= 3 and clean.casefold() in known_check_low:
                 leaks.append({"reason": "known_entity_leak", "alias": alias})
 
         # 2. Checksummed & regex PII check on scrubbed outbound JSON
@@ -1788,9 +1907,29 @@ class NDAGateway:
         clean_refs = [{k: v for k, v in r.items() if k != "_rawChunk"} for r in source_refs]
 
         # 2nd-pass leak inspection over exact serialized outbound JSON
-        inspection = self._inspect_serialized_payload(payload_json, replacements, ws)
+        custom_exc = getattr(apply_pseudonyms, "_exceptions", None)
+        inspection = self._inspect_serialized_payload(payload_json, replacements, ws, custom_exceptions=custom_exc)
+
+        # Indirect quasi-identifier review (reuses Document Redactor's indirect.suggestions)
+        indirect_hits = 0
+        for txt in raw_texts:
+            if not txt:
+                continue
+            synthetic_lines = {}
+            for idx_line, raw_line in enumerate(str(txt).splitlines()):
+                line_s = raw_line.strip()
+                if not line_s:
+                    continue
+                y = min(0.95, 0.05 + idx_line * 0.025)
+                synthetic_lines[idx_line] = (line_s, [(0, len(line_s), (0.05, y, 0.85, y + 0.02))])
+            if synthetic_lines:
+                indirect_hits += len(list(indirect.suggestions(synthetic_lines)))
+        if indirect_hits > 0:
+            inspector_notes = list(inspector_notes) + ["indirect_quasi_identifier_review"]
+
         inspection["qualityWarnings"] = quality_warnings
         inspection["inspectorNotes"] = inspector_notes
+        inspection["indirectQuasiIdentifierHits"] = indirect_hits
 
         # Disclosure Policy Decision
         reasons: list[str] = []
@@ -1803,6 +1942,9 @@ class NDAGateway:
         elif not inspection["passed"]:
             decision = "DENY"
             reasons.append("residual_sensitive_data_detected")
+        elif indirect_hits > 0:
+            decision = "REVIEW"
+            reasons.append("indirect_quasi_identifier_review")
         elif ws["requireModelVerified"] and quality_warnings:
             decision = "REVIEW"
             reasons.append("source_quality_warning_requires_review")
