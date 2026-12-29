@@ -61,6 +61,14 @@
     .mask.outline{background:transparent;outline:2px dashed #8298ff}
     .mask.blur{background:#18233d14;backdrop-filter:blur(13px)}
     .mask.blur.highlight{background:#344bb02e}
+    .mask-badge{display:inline-block;margin-top:4px;padding:1px 6px;border-radius:4px;font-size:.7rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;background:#e8eef8;color:#273b66}
+    .mask-badge[data-state="MANDATORY_MASK"]{background:#fee2e2;color:#991b1b}
+    .mask-badge[data-state="SUGGESTED_MASK"]{background:#e0e7ff;color:#3730a3}
+    .mask-badge[data-state="REVIEW_REQUIRED"]{background:#fef3c7;color:#92400e}
+    .mask-badge[data-state="PROCESSING_FAILURE"]{background:#fce7f3;color:#9d174d}
+    .mask-badge[data-state="USER_CONFIRMED"]{background:#dcfce7;color:#166534}
+    .mask-why{display:block;margin-top:4px;font-size:.75rem;color:var(--muted);line-height:1.35}
+    .mask-why summary{cursor:pointer;font-weight:600;color:#344bb0}
     .transport{display:flex;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid var(--line)}
     .transport input{flex:1;min-width:55px;accent-color:var(--accent)}
     .transport output{white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums}

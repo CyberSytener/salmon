@@ -2089,3 +2089,74 @@ class NDAGateway:
                 "auditEntryHash": executed["auditEntryHash"],
             },
         }
+
+
+_PARTIAL_ALIAS_SUFFIX_RE = re.compile(r"\[[A-Z0-9_]{0,32}$")
+_COMPLETE_ALIAS_TOKEN_RE = re.compile(r"\[([A-Z]{2,16}_[A-Z0-9_]{1,16})\]")
+
+
+class StreamingAliasRehydrator:
+    """Incrementally rehydrate workspace-scoped alias tokens across arbitrary SSE chunks.
+
+    Buffers only trailing partial bracket prefixes matching ``\\[[A-Z0-9_]*$`` so split
+    tokens like ``"[ORG_"`` + ``"001]"`` rehydrate identically to non-streamed output
+    (DeltaFrag == 0), while unknown or cross-tenant tokens pass through untouched.
+    """
+
+    def __init__(self, alias_map: dict[str, str] | None = None,
+                 allowed_tokens: set[str] | None = None, max_buffer: int = 64):
+        self._alias_map = dict(alias_map or {})
+        self._allowed = set(allowed_tokens) if allowed_tokens is not None else None
+        self._max_buffer = max(16, int(max_buffer))
+        self._buf = ""
+        self.rehydrated_count = 0
+        self.rejected_tokens: set[str] = set()
+
+    def _replace_complete(self, text: str) -> str:
+        def _sub(match: re.Match[str]) -> str:
+            token = match.group(0)
+            if self._allowed is not None and token not in self._allowed:
+                self.rejected_tokens.add(token)
+                return token
+            if token in self._alias_map:
+                self.rehydrated_count += 1
+                return self._alias_map[token]
+            self.rejected_tokens.add(token)
+            return token
+
+        return _COMPLETE_ALIAS_TOKEN_RE.sub(_sub, text)
+
+    def feed(self, chunk: str) -> str:
+        if not chunk:
+            return ""
+        combined = self._buf + chunk
+        self._buf = ""
+        match = _PARTIAL_ALIAS_SUFFIX_RE.search(combined)
+        if match and len(match.group(0)) < self._max_buffer:
+            self._buf = match.group(0)
+            emit = combined[:match.start()]
+        else:
+            emit = combined
+        return self._replace_complete(emit) if emit else ""
+
+    def flush(self) -> str:
+        if not self._buf:
+            return ""
+        tail = self._buf
+        self._buf = ""
+        return self._replace_complete(tail)
+
+
+def iter_safe_sse_chunks(text: str, rehydrator: StreamingAliasRehydrator,
+                         chunk_size: int = 24) -> list[str]:
+    """Split text into bounded chunks and run through StreamingAliasRehydrator."""
+    size = max(1, int(chunk_size))
+    out: list[str] = []
+    for i in range(0, len(text or ""), size):
+        piece = rehydrator.feed(text[i:i + size])
+        if piece:
+            out.append(piece)
+    tail = rehydrator.flush()
+    if tail:
+        out.append(tail)
+    return out

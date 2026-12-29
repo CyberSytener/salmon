@@ -31,6 +31,7 @@ import org_memory
 import media
 from model_contract import SYSTEM_PROMPT
 import norway_open_data
+import pdf_verify
 import security
 
 
@@ -166,7 +167,12 @@ MODEL_SCHEMA = {
 }
 
 
-def new_document(data):
+def _norm_ws(workspace_id):
+    return (str(workspace_id).strip().lower() if workspace_id is not None else "") or "default"
+
+
+def new_document(data, workspace_id="default"):
+    ws_id = _norm_ws(workspace_id)
     if data.startswith(b"%PDF-"):
         if len(data) > MAX_BYTES:
             raise ValueError("Допустим PDF до 32 МБ.")
@@ -194,18 +200,41 @@ def new_document(data):
         if len(DOCUMENTS) >= 4:
             del DOCUMENTS[next(iter(DOCUMENTS))]
         token = secrets.token_urlsafe(24)
-        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info)
-    return {"token": token, **info}
+        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info, ws_id)
+    return {"token": token, "workspaceId": ws_id, **info}
 
 
-def get_document(token):
+def get_document(token, workspace_id="default"):
+    ws_id = _norm_ws(workspace_id)
     with DOCUMENT_LOCK:
-        expires, data, info = DOCUMENTS.get(token, (0, None, None))
+        entry = DOCUMENTS.get(token)
+        if not entry:
+            raise ValueError("Сессия завершилась. Откройте PDF снова.")
+        if len(entry) == 3:
+            expires, data, info = entry
+            doc_ws = "default"
+        else:
+            expires, data, info, doc_ws = entry
         if expires <= time.monotonic():
             DOCUMENTS.pop(token, None)
             raise ValueError("Сессия завершилась. Откройте PDF снова.")
-        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info)
+        if doc_ws != ws_id:
+            raise PermissionError("Документ принадлежит другому рабочему пространству.")
+        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info, doc_ws)
         return data, info
+
+
+def close_document(token, workspace_id="default"):
+    ws_id = _norm_ws(workspace_id)
+    with DOCUMENT_LOCK:
+        entry = DOCUMENTS.get(token)
+        if not entry:
+            return False
+        doc_ws = entry[3] if len(entry) >= 4 else "default"
+        if doc_ws != ws_id:
+            raise PermissionError("Документ принадлежит другому рабочему пространству.")
+        DOCUMENTS.pop(token, None)
+        return True
 
 
 def page_image(page, maximum):
@@ -1006,7 +1035,7 @@ def export_pdf(data, items):
             pad = max(2, math.ceil(max(width / page.rect.width, height / page.rect.height)))
             for (x0, y0, x1, y1), polygon in masks.get(number, []):
                 if polygon:
-                    paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black")
+                    paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black", outline="black")
                     continue
                 paint.rectangle(
                     (math.floor(x0 * width) - pad, math.floor(y0 * height) - pad,
@@ -1017,11 +1046,9 @@ def export_pdf(data, items):
             image.save(raw, format="PNG")
             target = cleaned.new_page(width=page.rect.width, height=page.rect.height)
             target.insert_image(target.rect, stream=raw.getvalue())
+        cleaned.set_metadata({})
         output = cleaned.tobytes(garbage=4, deflate=True)
-        with pymupdf.open(stream=output, filetype="pdf") as check:
-            if (len(check) != len(original) or check.embfile_count() or check.get_xml_metadata()
-                    or any(page.get_text() or page.first_annot or page.first_widget for page in check)):
-                raise ValueError("Проверка обработанного PDF не прошла.")
+        pdf_verify.verify_exported_pdf(output, len(original), masks)
         return output
 
 
@@ -1130,9 +1157,19 @@ class Handler(BaseHTTPRequestHandler):
                 return grants[0]["workspaceId"]
         return None
 
+    def request_workspace(self):
+        hdr = (self.headers.get("X-Salmon-Workspace") or "").strip()
+        if hdr:
+            return _norm_ws(hdr)
+        query = parse_qs(urlsplit(self.path).query)
+        qws = (query.get("workspace", [""])[0] or "").strip()
+        return _norm_ws(qws)
+
     def route(self):
         try:
             self.dispatch(self.parse())
+        except pdf_verify.PDFVerificationError as pdf_err:
+            self.json({"error": str(pdf_err), "code": pdf_err.code, "page": pdf_err.page}, 500)
         except security.SecurityError as sec_error:
             msg = str(sec_error)
             if msg.startswith("{"):
@@ -1142,8 +1179,9 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     pass
             self.json({"error": msg}, sec_error.status)
-        except PermissionError:
-            self.json({"error": "Доступ разрешён только из локального приложения."}, 403)
+        except PermissionError as perm_err:
+            msg = str(perm_err) or "Доступ разрешён только из локального приложения."
+            self.json({"error": msg}, 403)
         except (pymupdf.FileDataError, ValueError, IndexError, OverflowError) as error:
             message = str(error) if type(error) is ValueError else "Не удалось прочитать файл."
             self.json({"error": message}, 400)
@@ -1162,9 +1200,9 @@ class Handler(BaseHTTPRequestHandler):
         elif self.command == "GET" and route == ["app.js"]:
             self.send((HERE / "app.js").read_bytes(), "text/javascript; charset=utf-8")
         elif self.command == "POST" and route == ["api", "open"]:
-            self.json(new_document(self.body(media.VIDEO_LIMIT)))
+            self.json(new_document(self.body(media.VIDEO_LIMIT), workspace_id=self.request_workspace()))
         elif len(route) == 4 and route[:2] == ["api", "page"] and self.command == "GET":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             if not 0 <= number < len(info["pages"]) or info["kind"] == "video":
                 raise ValueError("Страница недоступна.")
             if info["kind"] == "photo":
@@ -1175,7 +1213,7 @@ class Handler(BaseHTTPRequestHandler):
                     image = page_image(pdf[number], 1350)
             self.send(media.as_png(image), "image/png")
         elif len(route) == 4 and route[:2] == ["api", "handwriting"] and self.command == "POST":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             options = json.loads(self.body(1024))
             if not isinstance(options, dict) or not 0 <= number < len(info["pages"]) or info["kind"] == "video":
                 raise ValueError("Выберите страницу PDF или фото.")
@@ -1296,7 +1334,7 @@ class Handler(BaseHTTPRequestHandler):
             layouts = layout_modules.validate(json.loads(self.body(163840)),TEXT_CATEGORIES)
             self.json({"layouts":layouts,"groups":layout_modules.library_groups(layouts)})
         elif route[:2] == ["api","learn-layout"] and len(route)==3 and self.command=="POST":
-            (data,info) = get_document(route[2])
+            (data,info) = get_document(route[2], workspace_id=self.request_workspace())
             examples = json.loads(self.body(196608))
             pending = []
             reviewing = isinstance(examples,dict)
@@ -1336,7 +1374,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.json({"layouts":list(generated.values())})
         elif len(route) == 4 and route[:2] == ["api", "learn"] and self.command == "POST":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             options = json.loads(self.body(1024))
             if (not isinstance(options, dict) or not isinstance(options.get("kind"), str)
                     or options["kind"] not in TEXT_CATEGORIES or "box" not in options
@@ -1354,7 +1392,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Не удалось прочитать подпись поля.")
             self.json(document_modules.learn(lines, box, options["kind"], TEXT_CATEGORIES))
         elif len(route) == 4 and route[:2] == ["api", "scan"] and self.command == "POST":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             options = json.loads(self.body(196608))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные настройки поиска.")
@@ -1386,7 +1424,7 @@ class Handler(BaseHTTPRequestHandler):
                     result["unfamiliar"] = discovery.unfamiliar(lines,layouts)
                 self.json(result)
         elif len(route) == 3 and route[:2] == ["api", "export"] and self.command == "POST":
-            data, info = get_document(route[2])
+            data, info = get_document(route[2], workspace_id=self.request_workspace())
             options = json.loads(self.body(3 * 1024 * 1024))
             if info["kind"] == "photo":
                 self.send(media.export_photo(data, options), "image/png", attachment="redacted.png")
@@ -1398,8 +1436,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send(export_pdf(data, options), "application/pdf", attachment="redacted.pdf")
         elif len(route) == 3 and route[:2] == ["api", "close"] and self.command == "POST":
-            with DOCUMENT_LOCK:
-                DOCUMENTS.pop(route[2], None)
+            close_document(route[2], workspace_id=self.request_workspace())
             self.json({})
         elif route == ["api", "hub", "security", "status"] and self.command == "GET":
             vault_hub = hub.default_hub()
@@ -1867,8 +1904,9 @@ class Handler(BaseHTTPRequestHandler):
                 sanitized=sanitized,
             ))
         elif len(route)==5 and route[:3]==["api","hub","reviewed-form"] and self.command=="POST":
-            self.hub_auth("ingest")
-            data, info = get_document(route[3])
+            ws_id = self.request_workspace()
+            self.hub_ws_auth("ingest", ws_id)
+            data, info = get_document(route[3], workspace_id=ws_id)
             page = int(route[4])
             if info["kind"] not in ("photo","pdf") or not 0 <= page < len(info["pages"]):
                 raise ValueError("Выберите страницу бланка.")
@@ -2071,14 +2109,42 @@ class Handler(BaseHTTPRequestHandler):
                 include_rag=rag_hdr, approve_hash=approve_hdr,
             )
             if isinstance(options, dict) and options.get("stream") is True:
+                import nda_gateway as _gw_mod
                 content = completion["choices"][0]["message"]["content"]
-                chunk = {
-                    "id": completion["id"],
-                    "object": "chat.completion.chunk",
-                    "created": completion["created"],
-                    "model": completion["model"],
-                    "choices": [{"index": 0, "delta": {"role": "assistant", "content": content}, "finish_reason": None}],
-                }
+                # Apply fragment-safe streaming rehydration check on whitespace-grouped chunks.
+                reh = _gw_mod.StreamingAliasRehydrator(alias_map={}, allowed_tokens=set())
+                parts = []
+                buf = ""
+                for tok in re.findall(r"\S+\s*|\s+", content or ""):
+                    if buf and len(buf) + len(tok) > 64:
+                        piece = reh.feed(buf)
+                        if piece:
+                            parts.append(piece)
+                        buf = tok
+                    else:
+                        buf += tok
+                if buf:
+                    piece = reh.feed(buf)
+                    if piece:
+                        parts.append(piece)
+                tail = reh.flush()
+                if tail:
+                    parts.append(tail)
+                if not parts:
+                    parts = [""]
+                events = []
+                for idx, piece in enumerate(parts):
+                    delta = {"content": piece}
+                    if idx == 0:
+                        delta["role"] = "assistant"
+                    chunk = {
+                        "id": completion["id"],
+                        "object": "chat.completion.chunk",
+                        "created": completion["created"],
+                        "model": completion["model"],
+                        "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
+                    }
+                    events.append(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n")
                 end_chunk = {
                     "id": completion["id"],
                     "object": "chat.completion.chunk",
@@ -2086,12 +2152,9 @@ class Handler(BaseHTTPRequestHandler):
                     "model": completion["model"],
                     "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
                 }
-                sse = (
-                    f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
-                    f"data: {json.dumps(end_chunk, ensure_ascii=False)}\n\n"
-                    "data: [DONE]\n\n"
-                ).encode("utf-8")
-                self.send(sse, "text/event-stream; charset=utf-8")
+                events.append(f"data: {json.dumps(end_chunk, ensure_ascii=False)}\n\n")
+                events.append("data: [DONE]\n\n")
+                self.send("".join(events).encode("utf-8"), "text/event-stream; charset=utf-8")
             else:
                 self.json(completion)
         else:
@@ -2102,8 +2165,8 @@ class LocalServer(ThreadingHTTPServer):
     def service_actions(self):
         with DOCUMENT_LOCK:
             now = time.monotonic()
-            for token, (expires, _, _) in list(DOCUMENTS.items()):
-                if expires <= now:
+            for token, entry in list(DOCUMENTS.items()):
+                if entry[0] <= now:
                     del DOCUMENTS[token]
 
 

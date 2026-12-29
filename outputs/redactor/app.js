@@ -53,17 +53,48 @@ async function refreshModelStatus() {
   }
 }
 
-async function post(path, body = {}) {
-  const response = await fetch(path, {
-    method: "POST",
-    headers: { "X-Redactor": "local" },
-    body: body instanceof File ? body : JSON.stringify(body),
-  });
-  if (!response.ok) {
-    const message = await response.json().then((value) => value.error).catch(() => "");
-    throw new Error(message || "Не удалось связаться с локальным приложением.");
+let workspaceEpoch = 0;
+const activeControllers = new Set();
+
+function trackAbortable() {
+  const controller = new AbortController();
+  activeControllers.add(controller);
+  return controller;
+}
+
+function abortInFlightRequests() {
+  for (const controller of activeControllers) {
+    try { controller.abort(); } catch {}
   }
-  return response;
+  activeControllers.clear();
+}
+
+function currentWorkspaceId() {
+  return (typeof hubActiveWorkspace === "string" && hubActiveWorkspace.trim()) ? hubActiveWorkspace.trim().toLowerCase() : "default";
+}
+
+function workspaceHeaders(extra = {}) {
+  return { "X-Redactor": "local", "X-Salmon-Workspace": currentWorkspaceId(), ...extra };
+}
+
+async function post(path, body = {}, opts = {}) {
+  const controller = opts.signal ? null : trackAbortable();
+  try {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: workspaceHeaders(opts.headers || {}),
+      body: body instanceof File ? body : JSON.stringify(body),
+      signal: opts.signal || controller.signal,
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      const message = payload.error || "";
+      throw new Error(message || "Не удалось связаться с локальным приложением.");
+    }
+    return response;
+  } finally {
+    if (controller) activeControllers.delete(controller);
+  }
 }
 
 function alertMessage(text = "") {
@@ -159,7 +190,7 @@ function showPage(number) {
   page.style.setProperty("--page-width", `${Math.min(1050, displayWidth)}px`);
   page.style.aspectRatio = `${width} / ${height}`;
   if (state.kind !== "video") {
-    const src = `/api/page/${state.token}/${number}`;
+    const src = `/api/page/${state.token}/${number}?workspace=${encodeURIComponent(currentWorkspaceId())}`;
     if (image.getAttribute("src") !== src) image.src = src;
   }
   $("pager").textContent = `${number + 1} / ${state.sizes.length}`;
@@ -191,6 +222,16 @@ function selectFinding(item) {
   renderMasks();
 }
 
+function findingUiState(item) {
+  if (item.userConfirmed) return ["USER_CONFIRMED", "USER CONFIRMED"];
+  if (item.evidence?.uiState === "PROCESSING_FAILURE") return ["PROCESSING_FAILURE", "PROCESSING FAILURE"];
+  if (item.reviewOnly || item.evidence?.uiState === "REVIEW_REQUIRED" || (item.evidence?.conflictFlags || []).length) {
+    return ["REVIEW_REQUIRED", "REVIEW REQUIRED"];
+  }
+  if (item.mandatory || item.evidence?.mandatory) return ["MANDATORY_MASK", "MANDATORY MASK"];
+  return ["SUGGESTED_MASK", "SUGGESTED MASK"];
+}
+
 function addFinding(item, active = true) {
   item.active = active;
   const original = findingKey(item);
@@ -205,10 +246,19 @@ function addFinding(item, active = true) {
   checkbox.setAttribute("aria-label", state.kind === "pdf"
     ? `${item.label}, страница ${item.page + 1}`
     : [item.label, position].filter(Boolean).join(", "));
+  const [badgeKey, badgeLabel] = findingUiState(item);
+  const badge = document.createElement("span");
+  badge.className = "mask-badge";
+  badge.dataset.state = badgeKey;
+  badge.textContent = badgeLabel;
   checkbox.addEventListener("change", () => {
     const before = item.active;
     if (!checkbox.checked && item.learnedMode) selectFinding(item);
     item.active = checkbox.checked;
+    item.userConfirmed = checkbox.checked;
+    const [nextKey, nextLabel] = findingUiState(item);
+    badge.dataset.state = nextKey;
+    badge.textContent = nextLabel;
     state.history.push(() => { checkbox.checked = item.active = before; });
     renderMasks();
   });
@@ -232,8 +282,22 @@ function addFinding(item, active = true) {
   else if (item.reviewOnly) details.push("Проверьте и остальные признаки. Даже без возраста они могут указать на человека.");
   meta.textContent = details.filter(Boolean).join(" · ");
   if (meta.textContent) view.append(meta);
+  view.append(badge);
   view.addEventListener("click", () => selectFinding(item));
-  element.append(checkbox, view);
+  const ev = item.evidence;
+  const why = document.createElement("details");
+  why.className = "mask-why";
+  const sum = document.createElement("summary");
+  sum.textContent = "Почему предложена маска";
+  const body = document.createElement("div");
+  const parts = [`Источник: ${ev?.detectorId || item.source || "rule"}`];
+  if (ev?.dependencyGroup) parts.push(`Зависимость: ${ev.dependencyGroup}`);
+  if (ev?.why) parts.push(ev.why);
+  if ((ev?.conflictFlags || []).length) parts.push(`Конфликты: ${ev.conflictFlags.join(", ")}`);
+  if (item.reviewOnly || ev?.reviewOnly) parts.push("Требуется ручное подтверждение.");
+  body.textContent = parts.join(" · ");
+  why.append(sum, body);
+  element.append(checkbox, view, why);
   element.hidden = !inProfile(item);
   $("results").append(element);
   Object.assign(item, { row: element, original });
@@ -1720,14 +1784,53 @@ async function refreshWorkspaces() {
   return workspaces;
 }
 
-$("hubWorkspaceSelect").addEventListener("change", async () => {
-  hubActiveWorkspace = $("hubWorkspaceSelect").value || "default";
+function resetWorkspaceScopedUiState() {
+  abortInFlightRequests();
+  workspaceEpoch += 1;
   gwPrepared = null;
+  if (state.token) {
+    const oldToken = state.token;
+    const oldWs = currentWorkspaceId();
+    void fetch(`/api/close/${oldToken}`, {
+      method: "POST",
+      headers: { "X-Redactor": "local", "X-Salmon-Workspace": oldWs },
+      keepalive: true,
+    }).catch(() => {});
+  }
+  state.token = "";
+  state.sizes = [];
+  state.page = 0;
+  state.findings = [];
+  state.selected = null;
+  state.review = [];
+  state.editing = null;
+  state.history = [];
+  dictionaries = {};
+  reviewNameVariants = false;
+  if (typeof drafts !== "undefined" && drafts) drafts = undefined;
+  if (layer) layer.replaceChildren();
+  if (image) image.removeAttribute("src");
+  if ($("gwOutboundOut")) $("gwOutboundOut").textContent = "";
+  if ($("gwAnswerOut")) $("gwAnswerOut").textContent = "";
+  if ($("gwPreparedMeta")) $("gwPreparedMeta").textContent = "";
+  if (typeof renderFindings === "function") {
+    try { renderFindings(); } catch {}
+  }
+}
+
+$("hubWorkspaceSelect").addEventListener("change", async () => {
+  const nextWs = $("hubWorkspaceSelect").value || "default";
+  if (nextWs !== hubActiveWorkspace) {
+    resetWorkspaceScopedUiState();
+  }
+  hubActiveWorkspace = nextWs;
+  const epoch = workspaceEpoch;
   if (hubMode === "gateway") await loadHubGateway();
   else if (hubMode === "sources") await loadHubSources();
   else if (hubMode === "entities") await loadHubEntities();
   else if (hubMode === "timeline") await loadHubTimeline();
   else await loadHubGraph(null);
+  if (epoch !== workspaceEpoch) return;
 });
 
 $("hubNewWorkspaceBtn").addEventListener("click", async () => {
