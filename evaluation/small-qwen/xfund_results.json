@@ -1,0 +1,75 @@
+{
+  "it_original": {
+    "pages": 38,
+    "fields": 67,
+    "failed": 0,
+    "direct": 39,
+    "reviewed": 39,
+    "confirmed": 1,
+    "missed": 21,
+    "partial": 7
+  },
+  "it": {
+    "pages": 38,
+    "fields": 67,
+    "failed": 0,
+    "without_cleaning": 39,
+    "direct": 39,
+    "reviewed": 52,
+    "confirmed": 19,
+    "unverified": 7,
+    "missed": 5,
+    "partial": 10
+  },
+  "de": {
+    "pages": 33,
+    "fields": 57,
+    "failed": 0,
+    "without_cleaning": 45,
+    "direct": 45,
+    "reviewed": 51,
+    "confirmed": 7,
+    "partial": 1,
+    "missed": 5
+  },
+  "control_it": {
+    "pages": 12,
+    "terms": 525,
+    "failed": 0,
+    "direct": 0,
+    "suggestions": 0,
+    "form_retry": 0
+  },
+  "control_de": {
+    "pages": 17,
+    "terms": 441,
+    "failed": 0,
+    "direct": 0,
+    "suggestions": 0,
+    "form_retry": 0
+  },
+  "hybrid_de": {
+    "pages": 5,
+    "fields": 17,
+    "failed": 0,
+    "model_ok": 4,
+    "without_cleaning": 10,
+    "direct": 10,
+    "reviewed": 12,
+    "confirmed": 3,
+    "partial": 1,
+    "missed": 4,
+    "model_partial": 1
+  },
+  "hard_de": {
+    "pages": 5,
+    "fields": 17,
+    "failed": 0,
+    "without_cleaning": 9,
+    "direct": 9,
+    "reviewed": 11,
+    "confirmed": 3,
+    "partial": 1,
+    "missed": 5
+  }
+}

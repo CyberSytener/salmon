@@ -680,6 +680,43 @@ def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, m
     return result
 
 
+def stacked_photo_hits(lines, variants, w, h, region):
+    """Map normalized crop coordinates back to the entire photograph."""
+    x, y, width, height_px = region
+    hits = []
+    for name, (a, b, c, d), height in variants.stacked(lines):
+        a, c = (x + a * width) / w, (x + c * width) / w
+        b, d = (y + b * height_px) / h, (y + d * height_px) / h
+        dy = 0.14 * height * height_px / h
+        dx = dy * h / w
+        box = (max(0, a-dx), max(0, b-dy), min(1, c+dx), min(1, d+dy))
+        hits.append(dict(page=0, box=box, kind="name", text=name, reviewOnly=True,
+                         nameVariant=True, label="Вариант ФИО · проверить",
+                         source="OCR · светлая надпись на двух строках"))
+    return hits
+
+
+def dark_panels(channel):
+    """Bound the extra OCR work to two compact dark regions away from photo edges."""
+    import numpy as np
+    cv = media.cv2
+    h, w = channel.shape
+    mask = cv.morphologyEx((channel < 135).astype(np.uint8), cv.MORPH_CLOSE,
+                           np.ones((5, 5), np.uint8))
+    _, _, stats, _ = cv.connectedComponentsWithStats(mask)
+    candidates = []
+    for x, y, width, height, area in stats[1:].tolist():
+        if (min(width, height) < 48 or x == 0 or y == 0
+                or x + width >= w or y + height >= h
+                or area < 0.42 * width * height or area > 0.3 * w * h
+                or not 0.4 <= width / height <= 2.5):
+            continue
+        patch = channel[y:y+height, x:x+width]
+        if np.count_nonzero(patch > 180) >= 0.01 * width * height:
+            candidates.append((area, (x, y, width, height)))
+    return [box for _, box in sorted(candidates, reverse=True)[:2]]
+
+
 def light_photo_names(image, variants):
     """Isolate large light lettering in a temporary copy, retaining page coordinates."""
     import numpy as np
@@ -690,22 +727,94 @@ def light_photo_names(image, variants):
         preview = image.copy()
         preview.thumbnail((1200, 1200))
     w, h = preview.size
-    bright = (np.asarray(preview).min(axis=2) > 180).astype(np.uint8)
+    channel = np.asarray(preview).min(axis=2)
+    bright = (channel > 180).astype(np.uint8)
     _, labels, stats, _ = cv.connectedComponentsWithStats(bright)
     keep = (stats[:, 4] > w*h*0.00012) & (stats[:, 2] < w*0.4) & (stats[:, 3] < h*0.4)
     keep[0] = False
-    if keep.sum() < 6:
-        return [], False
-    mask = np.where(keep[labels], 0, 255).astype(np.uint8)
-    lines, failed = form_ocr(Image.fromarray(mask).convert("RGB"), language="eng")
+    failed = False
+    if keep.sum() >= 6:
+        mask = np.where(keep[labels], 0, 255).astype(np.uint8)
+        lines, failed = form_ocr(Image.fromarray(mask).convert("RGB"), language="eng")
+        hits = stacked_photo_hits(lines, variants, w, h, (0, 0, w, h))
+        if hits:
+            return hits, failed
     hits = []
-    for name, (a, b, c, d), height in variants.stacked(lines):
-        dy = 0.14 * height
-        dx = dy * h / w
-        box = (max(0, a-dx), max(0, b-dy), min(1, c+dx), min(1, d+dy))
-        hits.append(dict(page=0, box=box, kind="name", text=name, reviewOnly=True,
-                         nameVariant=True, label="Вариант ФИО · проверить",
-                         source="OCR · светлая надпись на двух строках"))
+    for region in dark_panels(channel):
+        x, y, width, height = region
+        patch = preview.crop((x, y, x + width, y + height))
+        scale = min(5, 900 / max(width, height))
+        patch = patch.resize((round(width * scale), round(height * scale)))
+        negative = Image.fromarray(255 - np.asarray(patch).min(axis=2)).convert("RGB")
+        lines, error = form_ocr(negative, language="eng")
+        failed |= error
+        hits.extend(stacked_photo_hits(lines, variants, w, h, region))
+    return hits, failed
+
+
+def cleaned_photo_form(image):
+    """Suppress long rules and dotted leaders for OCR only, retaining the original pixels for export."""
+    import numpy as np
+
+    cv = media.cv2
+    gray = np.array(image.convert("L"))
+    if np.count_nonzero(gray > 200) < gray.size * 0.55:
+        return None
+    h, w = gray.shape
+    ink = cv.threshold(gray, 160, 255, cv.THRESH_BINARY_INV)[1]
+    length = max(45, min(h, w) // 20)
+    horizontal = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((1, length), np.uint8))
+    vertical = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((length, 1), np.uint8))
+    n, labels, stats, _ = cv.connectedComponentsWithStats(ink)
+    limit = max(3, max(w, h) // 340)
+    dots = (stats[:, 2] <= limit) & (stats[:, 3] <= limit)
+    dots[0] = False
+    small = dots[labels].astype(np.uint8) * 255
+    groups = cv.morphologyEx(small, cv.MORPH_CLOSE, np.ones((1, limit * 2), np.uint8))
+    groups = cv.morphologyEx(groups, cv.MORPH_OPEN, np.ones((1, limit * 5), np.uint8))
+    rules = horizontal | vertical | (groups & small)
+    if cv.countNonZero(rules) < length:
+        return None
+    gray[cv.dilate(rules, np.ones((3, 3), np.uint8)) > 0] = 255
+    return Image.fromarray(gray).convert("RGB")
+
+
+def form_name_suggestions(image, index, found):
+    cleaned = cleaned_photo_form(image)
+    if cleaned is None:
+        return [], False
+    lines, failed = form_ocr(cleaned, language="eng")
+    hits = []
+    existing = [hit["box"] for hit in found if hit["kind"] == "name"]
+    for text, spans in lines.values():
+        for start, stop in index.spans(text):
+            name = text[start:stop]
+            if phrase_index._name_key(name) not in index.variants.exact:
+                continue
+            boxes = [box for left, right, box in spans if left < stop and start < right]
+            if not boxes:
+                continue
+            x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+            x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+            dy = (y1 - y0) * 0.20
+            dx = dy * image.height / image.width
+            box = (max(0, x0 - dx), max(0, y0 - dy), min(1, x1 + dx), min(1, y1 + dy))
+            if any(media.overlap(box, other) > 0.35 for other in existing):
+                continue
+            existing.append(box)
+            hits.append(
+                dict(
+                    page=0,
+                    box=box,
+                    kind="name",
+                    text=name,
+                    reviewOnly=True,
+                    nameVariant=True,
+                    formRetry=True,
+                    label="Вариант ФИО · проверить",
+                    source="OCR · повторный поиск без линий бланка",
+                )
+            )
     return hits, failed
 
 
@@ -727,18 +836,23 @@ def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=Fals
         if extracted is not None:
             extracted.extend(txt for txt, _ in lines.values() if txt.strip())
         found, model = scan_page(0, lines, use_model, text, modules=modules, review_indirect=review_indirect, **email_options)
-        if "name" in text and not any(hit["kind"] == "name" for hit in found):
+        if "name" in text:
             for _, kind, index, mode in modules:
-                if kind != "name" or mode != "dictionary":
+                if (kind != "name" or mode != "dictionary" or not hasattr(index, "variants")
+                        or not index.variants.exact):
                     continue
-                if hasattr(index, "variants") and index.variants.exact:
-                    name_review_needed = True
-                    try:
+                name_review_needed = not any(hit["kind"] == "name" for hit in found)
+                try:
+                    if name_review_needed:
                         recovered, failed = light_photo_names(image, index.variants)
                         ocr_failure |= failed
                         found.extend(recovered)
-                    except media.cv2.error:
-                        ocr_failure = True
+                    if max(image.size) >= 900 and any(key.isascii() for key in index.variants.exact):
+                        extra, failed = form_name_suggestions(image, index, found)
+                        ocr_failure |= failed
+                        found.extend(extra)
+                except media.cv2.error:
+                    ocr_failure = True
         if "contact" in text:
             try:
                 emails,failed = scan_deskewed_emails(image)
