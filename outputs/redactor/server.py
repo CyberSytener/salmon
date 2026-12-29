@@ -2055,6 +2055,7 @@ class Handler(BaseHTTPRequestHandler):
                 require_model_verified=bool(options.get("requireModelVerified", False)),
                 require_approval=bool(options.get("requireApproval", True)),
                 allowed_providers=options.get("allowedProviders"),
+                enabled_packs=options.get("enabledPacks"),
                 actor=principal["actor"],
             )
             self.json(ws)
@@ -2068,7 +2069,24 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(options, dict) or not str(options.get("term", "")).strip():
                 raise ValueError("Укажите NDA-термин для шифрования и маскирования.")
             self.json(hub.default_hub().gateway.add_custom_term(
-                ws["id"], str(options["term"]), kind=str(options.get("kind", "nda"))
+                ws["id"],
+                str(options["term"]),
+                kind=str(options.get("kind", "nda")),
+                is_exception=bool(options.get("isException", False)),
+            ))
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "different-people" and self.command == "GET":
+            _, ws = self.hub_ws_auth("read:declassified", route[3])
+            self.json({"decisions": hub.default_hub().gateway.list_different_people(ws["id"])})
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "different-people" and self.command == "POST":
+            principal, ws = self.hub_ws_auth("ingest", route[3])
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Укажите два имени для фиксации решения.")
+            self.json(hub.default_hub().gateway.record_different_people(
+                ws["id"],
+                str(options.get("nameA", "")),
+                str(options.get("nameB", "")),
+                actor=principal["actor"],
             ))
         elif len(route) == 6 and route[:3] == ["api", "gateway", "workspaces"] and route[4:] == ["terms", "delete"] and self.command == "POST":
             _, ws = self.hub_ws_auth("ingest", route[3])

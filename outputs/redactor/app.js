@@ -407,7 +407,8 @@ async function scan(retry = false) {
           dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
           layouts: pdfSettings.layouts,
           layoutStats: Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])),
-          templateOnly: pdfSettings.fast && !retry
+          templateOnly: pdfSettings.fast && !retry,
+          packIds: activeWorkspacePacks,
         });
         const result = await response.json();
         if (state.token !== token) return;
@@ -1765,22 +1766,88 @@ $("hubTabMmdp").addEventListener("click", () => void loadHubMmdp());
 $("hubTabSources").addEventListener("click", () => void loadHubSources());
 $("hubTabSecurity").addEventListener("click", () => void loadHubSecurity());
 
+let activeWorkspacePacks = [];
+let availablePacksCache = [];
+
+function updateTopPacksBadge() {
+  const badge = $("topPacksBadge");
+  if (!badge) return;
+  badge.textContent = activeWorkspacePacks.length
+    ? `Пакеты: ${activeWorkspacePacks.length}`
+    : "Пакеты: базовая защита";
+}
+
+function renderGatewayPacks(enabledList = []) {
+  const bar = $("gwPacksBar");
+  if (!bar) return;
+  bar.replaceChildren();
+  const title = document.createElement("span");
+  title.style.color = "#6ee7b7";
+  title.style.fontWeight = "600";
+  title.textContent = "Community Packs:";
+  bar.append(title);
+  const enabledSet = new Set(enabledList || []);
+  for (const p of availablePacksCache) {
+    const label = document.createElement("label");
+    label.style.fontSize = ".8rem";
+    label.title = `${p.name} · v${p.version} · ${p.origin} · правил: ${p.ruleCount}`;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.dataset.packId = p.id;
+    cb.checked = enabledSet.has(p.id);
+    label.append(cb, ` ${p.id}`);
+    bar.append(label);
+  }
+  if (!availablePacksCache.length) {
+    const empty = document.createElement("span");
+    empty.style.color = "#93a5c4";
+    empty.textContent = " нет установленных пакетов";
+    bar.append(empty);
+  }
+}
+
+async function ensureAvailablePacks() {
+  if (availablePacksCache.length) return availablePacksCache;
+  try {
+    const res = await fetch("/api/packs");
+    if (res.ok) {
+      const { packs = [] } = await res.json();
+      availablePacksCache = packs;
+    }
+  } catch {}
+  return availablePacksCache;
+}
+
 async function refreshWorkspaces() {
   const res = await fetch("/api/gateway/workspaces");
   if (!res.ok) return [];
   const { workspaces = [] } = await res.json();
   const sel = $("hubWorkspaceSelect");
-  sel.replaceChildren();
+  const topSel = $("topWorkspaceSelect");
+  if (sel) sel.replaceChildren();
+  if (topSel) topSel.replaceChildren();
   for (const ws of workspaces) {
-    const opt = document.createElement("option");
-    opt.value = ws.id;
-    opt.textContent = `${ws.id} · ${ws.policyMode} (${ws.sourceCount || 0} док.)`;
-    sel.append(opt);
+    if (sel) {
+      const opt = document.createElement("option");
+      opt.value = ws.id;
+      opt.textContent = `${ws.id} · ${ws.policyMode} (${ws.sourceCount || 0} док.)`;
+      sel.append(opt);
+    }
+    if (topSel) {
+      const topt = document.createElement("option");
+      topt.value = ws.id;
+      topt.textContent = `${ws.id} (${ws.policyMode})`;
+      topSel.append(topt);
+    }
   }
   if (!workspaces.some((w) => w.id === hubActiveWorkspace) && workspaces.length) {
     hubActiveWorkspace = workspaces[0].id;
   }
-  sel.value = hubActiveWorkspace;
+  if (sel) sel.value = hubActiveWorkspace;
+  if (topSel) topSel.value = hubActiveWorkspace;
+  const activeWs = workspaces.find((w) => w.id === hubActiveWorkspace);
+  activeWorkspacePacks = Array.isArray(activeWs?.enabledPacks) ? [...activeWs.enabledPacks] : [];
+  updateTopPacksBadge();
   return workspaces;
 }
 
@@ -1818,20 +1885,35 @@ function resetWorkspaceScopedUiState() {
   }
 }
 
-$("hubWorkspaceSelect").addEventListener("change", async () => {
-  const nextWs = $("hubWorkspaceSelect").value || "default";
-  if (nextWs !== hubActiveWorkspace) {
+async function switchActiveWorkspace(nextWs) {
+  const clean = (nextWs || "default").trim().toLowerCase() || "default";
+  if (clean !== hubActiveWorkspace) {
     resetWorkspaceScopedUiState();
   }
-  hubActiveWorkspace = nextWs;
+  hubActiveWorkspace = clean;
+  if ($("hubWorkspaceSelect")) $("hubWorkspaceSelect").value = clean;
+  if ($("topWorkspaceSelect")) $("topWorkspaceSelect").value = clean;
   const epoch = workspaceEpoch;
-  if (hubMode === "gateway") await loadHubGateway();
-  else if (hubMode === "sources") await loadHubSources();
-  else if (hubMode === "entities") await loadHubEntities();
-  else if (hubMode === "timeline") await loadHubTimeline();
-  else await loadHubGraph(null);
+  await refreshWorkspaces();
   if (epoch !== workspaceEpoch) return;
+  if ($("hubDialog")?.open) {
+    if (hubMode === "gateway") await loadHubGateway();
+    else if (hubMode === "sources") await loadHubSources();
+    else if (hubMode === "entities") await loadHubEntities();
+    else if (hubMode === "timeline") await loadHubTimeline();
+    else await loadHubGraph(null);
+  }
+}
+
+$("hubWorkspaceSelect").addEventListener("change", async () => {
+  await switchActiveWorkspace($("hubWorkspaceSelect").value);
 });
+if ($("topWorkspaceSelect")) {
+  $("topWorkspaceSelect").addEventListener("change", async () => {
+    await switchActiveWorkspace($("topWorkspaceSelect").value);
+  });
+}
+void refreshWorkspaces().catch(() => {});
 
 $("hubNewWorkspaceBtn").addEventListener("click", async () => {
   const rawId = window.prompt("Код нового NDA-дела (латиница, цифры, '-', например: client-nordic):");
@@ -1894,10 +1976,11 @@ function populateGatewayProviderForm(provName) {
 async function loadHubGateway() {
   setHubTab("gateway");
   await refreshHubStats();
+  await ensureAvailablePacks();
   const workspaces = await refreshWorkspaces();
   const ws = workspaces.find((w) => w.id === hubActiveWorkspace) || {
     id: hubActiveWorkspace, policyMode: "STRICT_NDA", policyVersion: 1, maskOrgs: true, maskContracts: true,
-    maskAmounts: false, requireApproval: true, allowedProviders: ["local", "mock"],
+    maskAmounts: false, requireApproval: true, allowedProviders: ["local", "mock"], enabledPacks: [],
   };
   $("gwPolicyBadge").textContent = `${ws.id} · ${ws.policyMode} · v${ws.policyVersion || 1}`;
   $("gwPolicyMode").value = ws.policyMode;
@@ -1905,6 +1988,7 @@ async function loadHubGateway() {
   $("gwMaskContracts").checked = Boolean(ws.maskContracts);
   $("gwMaskAmounts").checked = Boolean(ws.maskAmounts);
   $("gwRequireApproval").checked = Boolean(ws.requireApproval);
+  renderGatewayPacks(ws.enabledPacks || []);
   $("gwProxyHint").textContent =
     `OpenAI SDK base_url: ${window.location.origin}/v1 · model: "salmon-rag/${ws.id}" · Authorization: Bearer slmn_...`;
 
@@ -1912,7 +1996,7 @@ async function loadHubGateway() {
   if (termsRes.ok) {
     const { terms = [] } = await termsRes.json();
     $("gwTermsList").textContent = terms.length
-      ? "Словарь NDA (AES-256-GCM): " + terms.map((t) => `[${t.aliasPrefix}] ${t.term || "(зашифровано)"}`).join(" · ")
+      ? "Словарь NDA (AES-256-GCM): " + terms.map((t) => `${t.isException ? "[ИСКЛ.]" : `[${t.aliasPrefix}]`} ${t.term || "(зашифровано)"}`).join(" · ")
       : "Индивидуальный словарь NDA пока пуст (работают встроенные детекторы ПДн, компаний, ИНН/Org.nr и договоров).";
   }
 
@@ -1927,6 +2011,8 @@ async function loadHubGateway() {
 
 async function saveGatewayPolicy() {
   const mode = $("gwPolicyMode").value;
+  const enabledPacks = [...document.querySelectorAll('#gwPacksBar input[type="checkbox"][data-pack-id]:checked')]
+    .map((el) => el.dataset.packId);
   const res = await fetch("/api/gateway/workspaces", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
@@ -1938,6 +2024,7 @@ async function saveGatewayPolicy() {
       maskContracts: $("gwMaskContracts").checked,
       maskAmounts: $("gwMaskAmounts").checked,
       requireApproval: $("gwRequireApproval").checked,
+      enabledPacks,
       allowedProviders: mode === "LOCAL_ONLY" ? ["local"] : ["local", "mock", "openai_compatible", "gemini_openai", "anthropic"],
     }),
   });
@@ -1949,14 +2036,16 @@ async function saveGatewayPolicy() {
 async function addGatewayTerm() {
   const term = $("gwNewTerm").value.trim();
   if (!term) return;
+  const isException = Boolean($("gwNewTermException")?.checked);
   const res = await fetch(`/api/gateway/workspaces/${encodeURIComponent(hubActiveWorkspace)}/terms`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ term, kind: $("gwNewTermKind").value }),
+    body: JSON.stringify({ term, kind: $("gwNewTermKind").value, isException }),
   });
   const d = await res.json().catch(() => ({}));
   if (res.ok) {
     $("gwNewTerm").value = "";
+    if ($("gwNewTermException")) $("gwNewTermException").checked = false;
     await loadHubGateway();
   } else {
     $("gwTermsList").textContent = d.error || "Не удалось добавить NDA-термин.";

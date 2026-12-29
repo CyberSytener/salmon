@@ -181,6 +181,10 @@
     <h1>Обезличивание файлов</h1>
     <div class="top-actions">
       <span class="local">Локальная обработка</span>
+      <select id="topWorkspaceSelect" aria-label="Активное NDA-пространство" style="background:#23314f;color:#fff;border:1px solid #51617b;border-radius:8px;padding:6px 8px;font:inherit;font-size:.82rem">
+        <option value="default">default</option>
+      </select>
+      <span class="model-status" id="topPacksBadge" role="status"></span>
       <span class="model-status" id="modelStatus" role="status"></span>
       <button id="openHub">Онтология · AIP</button>
       <button id="openProfile">Профиль поиска</button>
@@ -579,7 +583,7 @@
                   <option value="ADMIN">Без токена: ADMIN</option>
                   <option value="ANALYST">Без токена: ANALYST</option>
                   <option value="AUDITOR">Без токена: AUDITOR (RO)</option>
-                  <option value="CONTRACTOR">Без токена: CONTRACTOR (0% ПДн)</option>
+                  <option value="CONTRACTOR">Без токена: CONTRACTOR (только DECLASSIFIED)</option>
                   <option value="NONE">Строгий Zero-Trust (только токен)</option>
                 </select>
                 <button id="secSavePolicy">Сохранить политику</button>
@@ -622,6 +626,10 @@
                 <label style="font-size:.8rem"><input type="checkbox" id="gwRequireApproval" checked> Требовать подтверждение SHA-256</label>
                 <button id="gwSavePolicyBtn">Сохранить политику</button>
               </div>
+              <div class="range-controls" id="gwPacksBar" style="margin-top:8px;font-size:.8rem;color:#cbd5e1">
+                <span style="color:#6ee7b7;font-weight:600">Community Packs:</span>
+              </div>
+              <div style="margin-top:3px;font-size:.73rem;color:#93a5c4">Отключение пакета не ослабляет встроенную обязательную защиту. Подпись Ed25519 удостоверяет только происхождение пакета.</div>
               <div class="range-controls" style="margin-top:8px">
                 <input type="text" id="gwNewTerm" placeholder="Добавить NDA-термин (кодовое имя проекта, клиент, секрет)" style="flex:1;min-width:220px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
                 <select id="gwNewTermKind" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
@@ -630,6 +638,7 @@
                   <option value="contract">Договор/проект [CONTRACT]</option>
                   <option value="name">ФИО [PERSON]</option>
                 </select>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwNewTermException"> Исключение</label>
                 <button id="gwAddTermBtn">+ В словарь NDA</button>
               </div>
               <div id="gwTermsList" style="margin-top:6px;font-size:.77rem;color:#93a5c4">Загрузка зашифрованного словаря NDA…</div>

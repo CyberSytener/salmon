@@ -25,6 +25,7 @@ import evidence
 import indirect
 import layout_modules
 import phrase_index
+import salmon_packs
 import security
 
 
@@ -327,6 +328,8 @@ def init_gateway_schema(conn, vault) -> None:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_version INTEGER NOT NULL DEFAULT 1")
     if "policy_hash" not in ws_cols:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_hash TEXT NOT NULL DEFAULT ''")
+    if "enabled_packs_json" not in ws_cols:
+        conn.execute("ALTER TABLE nda_workspaces ADD COLUMN enabled_packs_json TEXT NOT NULL DEFAULT '[]'")
 
     term_cols = {row["name"] for row in conn.execute("PRAGMA table_info(nda_custom_terms)")}
     if "is_exception" not in term_cols:
@@ -693,6 +696,13 @@ class NDAGateway:
 
     def _serialize_workspace(self, row) -> dict:
         keys = row.keys()
+        raw_packs = row["enabled_packs_json"] if "enabled_packs_json" in keys else "[]"
+        try:
+            packs = json.loads(raw_packs or "[]")
+            if not isinstance(packs, list):
+                packs = []
+        except ValueError:
+            packs = []
         return {
             "id": row["id"],
             "name": row["name"],
@@ -706,9 +716,20 @@ class NDAGateway:
             "requireModelVerified": bool(row["require_model_verified"]),
             "requireApproval": bool(row["require_approval"]),
             "allowedProviders": json.loads(row["allowed_providers_json"] or '["local","mock"]'),
+            "enabledPacks": sorted({str(p).strip() for p in packs if isinstance(p, str) and str(p).strip()}),
             "createdAt": row["created_at"],
             "updatedAt": row["updated_at"],
         }
+
+    def _active_workspace_packs(self, ws: dict) -> list[dict]:
+        """Load compiled built-in Community Packs enabled for a workspace.
+
+        Strictly additive: returning [] never disables mandatory built-in detectors.
+        """
+        wanted = set(ws.get("enabledPacks") or [])
+        if not wanted:
+            return []
+        return [p for p in salmon_packs.load_builtin_packs() if p["id"] in wanted]
 
     def get_workspace(self, workspace_id: str) -> dict:
         ws_id = validate_workspace_id(workspace_id)
@@ -738,7 +759,8 @@ class NDAGateway:
                                    policy_mode: str = "STRICT_NDA", mask_orgs: bool | None = None,
                                    mask_contracts: bool | None = None, mask_amounts: bool = False,
                                    require_model_verified: bool = False, require_approval: bool = True,
-                                   allowed_providers: list[str] | None = None, actor: str = "admin") -> dict:
+                                   allowed_providers: list[str] | None = None,
+                                   enabled_packs: list[str] | None = None, actor: str = "admin") -> dict:
         ws_id = validate_workspace_id(workspace_id)
         clean_name = (name or ws_id).strip()[:100]
         mode = (policy_mode or "STRICT_NDA").strip().upper()
@@ -756,23 +778,48 @@ class NDAGateway:
                 providers = ["local"]
         if mode == "LOCAL_ONLY":
             providers = ["local"]
+
+        validated_packs: list[str] | None = None
+        if enabled_packs is not None:
+            if not isinstance(enabled_packs, list):
+                raise ValueError("enabledPacks должен быть списком идентификаторов пакетов.")
+            available_pack_ids = {p["id"] for p in salmon_packs.load_builtin_packs()}
+            requested = sorted({str(p).strip() for p in enabled_packs if isinstance(p, str) and str(p).strip()})
+            unknown = [pid for pid in requested if pid not in available_pack_ids]
+            if unknown:
+                raise ValueError(f"Неизвестный пакет Community Pack: {', '.join(unknown)}.")
+            validated_packs = requested
+
         now = time.time()
-        policy_doc = {
-            "policyMode": mode,
-            "maskOrgs": bool(mask_orgs),
-            "maskContracts": bool(mask_contracts),
-            "maskAmounts": bool(mask_amounts),
-            "requireModelVerified": bool(require_model_verified),
-            "requireApproval": bool(require_approval),
-            "allowedProviders": sorted(providers),
-        }
-        policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
-        policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
         with self.hub.lock:
             existing = self.hub.conn.execute(
-                "SELECT workspace_secret, policy_version FROM nda_workspaces WHERE id = ?", (ws_id,)
+                "SELECT workspace_secret, policy_version, enabled_packs_json FROM nda_workspaces WHERE id = ?",
+                (ws_id,),
             ).fetchone()
             new_version = (int(existing["policy_version"]) + 1) if existing else 1
+            if validated_packs is None:
+                if existing and existing["enabled_packs_json"]:
+                    try:
+                        clean_packs = sorted(json.loads(existing["enabled_packs_json"]))
+                    except ValueError:
+                        clean_packs = []
+                else:
+                    clean_packs = []
+            else:
+                clean_packs = validated_packs
+
+            policy_doc = {
+                "policyMode": mode,
+                "maskOrgs": bool(mask_orgs),
+                "maskContracts": bool(mask_contracts),
+                "maskAmounts": bool(mask_amounts),
+                "requireModelVerified": bool(require_model_verified),
+                "requireApproval": bool(require_approval),
+                "allowedProviders": sorted(providers),
+                "enabledPacks": clean_packs,
+            }
+            policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
+            policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
             secret_enc = (
                 existing["workspace_secret"]
                 if existing and existing["workspace_secret"]
@@ -783,8 +830,8 @@ class NDAGateway:
                 INSERT INTO nda_workspaces (
                     id, name, description, policy_mode, mask_orgs, mask_contracts, mask_amounts,
                     require_model_verified, require_approval, allowed_providers_json,
-                    workspace_secret, created_at, updated_at, policy_version, policy_hash
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    enabled_packs_json, workspace_secret, created_at, updated_at, policy_version, policy_hash
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     name = excluded.name,
                     description = excluded.description,
@@ -795,6 +842,7 @@ class NDAGateway:
                     require_model_verified = excluded.require_model_verified,
                     require_approval = excluded.require_approval,
                     allowed_providers_json = excluded.allowed_providers_json,
+                    enabled_packs_json = excluded.enabled_packs_json,
                     workspace_secret = COALESCE(NULLIF(nda_workspaces.workspace_secret, ''), excluded.workspace_secret),
                     updated_at = excluded.updated_at,
                     policy_version = excluded.policy_version,
@@ -804,7 +852,7 @@ class NDAGateway:
                     ws_id, clean_name, (description or "")[:300], mode,
                     int(bool(mask_orgs)), int(bool(mask_contracts)), int(bool(mask_amounts)),
                     int(bool(require_model_verified)), int(bool(require_approval)),
-                    json.dumps(providers), secret_enc, now, now, new_version, policy_hash,
+                    json.dumps(providers), json.dumps(clean_packs), secret_enc, now, now, new_version, policy_hash,
                 ),
             )
             self.hub.conn.execute(
@@ -1408,7 +1456,8 @@ class NDAGateway:
                         if not any(val.casefold() in e for e in exc_low):
                             register(k, val)
 
-        # Layer 4: Live scan of prompt/messages/snippets
+        # Layer 4: Live scan of prompt/messages/snippets (ALWAYS runs unconditionally)
+        active_packs = self._active_workspace_packs(ws)
         with self.hub.lock, self.hub.conn:
             for txt in texts_to_scan:
                 if not txt:
@@ -1417,6 +1466,14 @@ class NDAGateway:
                 inspector_notes.update(notes)
                 for kind, raw_val in found:
                     register(kind, raw_val)
+                # Additive workspace-enabled Community Packs (disabling packs never skips mandatory rules above).
+                for pack in active_packs:
+                    if not salmon_packs.pack_applies(pack, txt):
+                        continue
+                    for hit in salmon_packs.scan_text_with_pack(txt, pack):
+                        register(hit["kind"], hit["text"])
+                        if hit.get("reviewOnly"):
+                            inspector_notes.add("pack_review_required")
 
             # Also catch bare organization names inside quoted legal forms (e.g., "СеверМаш" without "ООО")
             if ws["maskOrgs"]:
@@ -1514,6 +1571,19 @@ class NDAGateway:
                 code = m.group(1).strip(".,;:()[]\"'")
                 if len(code) >= 3 and any(ch.isdigit() for ch in code):
                     leaks.append({"reason": "residual_contract_code"})
+
+        # Additive 2nd-pass checksum checks for enabled Community Packs (never bypasses checks above).
+        for pack in self._active_workspace_packs(ws):
+            if not salmon_packs.pack_applies(pack, scrubbed):
+                continue
+            for rule in pack["rules"]:
+                if rule.get("validatorFn") is None:
+                    continue
+                for m in rule["pattern"].finditer(scrubbed):
+                    grp = 1 if m.lastindex else 0
+                    val = m.group(grp)
+                    if val and rule["validatorFn"](val):
+                        leaks.append({"reason": f"residual_pack_{pack['id']}_{rule['id']}"})
 
         return {
             "passed": len(leaks) == 0,
@@ -1945,6 +2015,9 @@ class NDAGateway:
         elif indirect_hits > 0:
             decision = "REVIEW"
             reasons.append("indirect_quasi_identifier_review")
+        elif "pack_review_required" in inspector_notes:
+            decision = "REVIEW"
+            reasons.append("pack_review_required")
         elif ws["requireModelVerified"] and quality_warnings:
             decision = "REVIEW"
             reasons.append("source_quality_warning_requires_review")
