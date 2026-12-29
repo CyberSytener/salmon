@@ -41,7 +41,18 @@ python weights/restore.py --model salmon-4b
 ## Пилот
 
 - [Пилотный набор A/B](outputs/redactor/pilot/README.md)
+- [Синтетический 2-workspace пилот для норвежской бухгалтерии](outputs/redactor/pilot/nda-pilot/README.md)
 - [Сложные PDF и фото](outputs/redactor/pilot/Challenges/README.md)
 - [Автоматический прогон шести исходных файлов](outputs/pilot-offline-automatic/Отчёт.md)
 - [Salmon LoRA v4, восемь автоматических экспортов и сравнение трёх моделей на 1000 документах](evaluation/results/salmon-v4/README.md)
 - [Предыдущая проверка восьми сложных исходников](outputs/pilot-ocr-challenges-label/Отчёт.md)
+
+## Самодиагностика, CLI и аудит лицензий
+
+```bash
+python3 -B tools/license_audit.py --check
+PYTHONPATH=outputs/redactor python3 -B outputs/redactor/diagnose.py
+PYTHONPATH=outputs/redactor python3 -B outputs/redactor/salmon_cli.py pilot-rehearsal
+```
+
+Минимальный офлайн-CLI [salmon_cli.py](outputs/redactor/salmon_cli.py) поддерживает `diagnose`, `redact-pdf`, `gateway-prepare` и `pilot-rehearsal` (отчёты без PII). Матрица лицензий зависимостей (ожидает решения владельца, `PENDING_DEPENDENCY_AUDIT`): [DEPENDENCY_LICENSE_AUDIT.md](docs/architecture/DEPENDENCY_LICENSE_AUDIT.md).

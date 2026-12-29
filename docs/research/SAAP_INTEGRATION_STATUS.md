@@ -24,7 +24,7 @@
 - Коммиты `b7b4e38` (Cycle 01) и `fd21d5f` (Cycle 02)
 - Локальный каталог `C:/Users/Exempel/Desktop/salmon/saap/`
 - `evaluation/algorithm_selection/**` (README, DESIGN, REPORT, DECISION, RESEARCH, `cycle_02/*`, `summary.json`)
-- Фактические результаты Cycle 03 (находятся в работе / подготовке и **не считаются реализованными**).
+- **Обновление от 29.12.2026:** по сообщению владельца проекта **SAAP Cycle 03 завершён** на стороне Codex (ветка локальна и не сливалась в `feat/nda-privacy-gateway`); следующее направление Codex — **норвежский benchmark и обнаружение имён**. Все 5 экспериментальных хуков в [`saap_hooks.py`](../../outputs/redactor/saap_hooks.py) остаются **`DISABLED`**. В текущей итерации Gemini соблюдена жёсткая граница отсутствия конфликтов (не затрагивались `evaluation/small-qwen/**`, `evaluation/algorithm_selection/**`, `training/**`, `weights/**`, `phrase_index.py`, `indirect.py`, `layout_modules.py`, `form_fields.py`, `form_learning.py`, `handwriting.py`, `discovery.py`, а также внутренняя логика `page_lines()` и `scan_page()` в `server.py`).
 
 ---
 

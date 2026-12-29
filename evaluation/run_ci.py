@@ -30,6 +30,7 @@ def main() -> int:
         ("verify_pdf_export.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_pdf_export.py")]),
         ("verify_evidence_contract.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_evidence_contract.py")]),
         ("verify_saap_and_packs.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_saap_and_packs.py")]),
+        ("verify_alpha_workflow.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_alpha_workflow.py")]),
         ("verify_security.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_security.py")]),
         ("verify_hub.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_hub.py")]),
         ("verify_foundry.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_foundry.py")]),
