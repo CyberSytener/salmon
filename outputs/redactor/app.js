@@ -228,6 +228,8 @@ function addFinding(item, active = true) {
   }
   const meta = document.createElement("small");
   const details = [position, item.source];
+  if (item.nameVariant) details.push("Сверьте с оригиналом. Совпадение написаний не подтверждает личность.");
+  else if (item.reviewOnly) details.push("Проверьте и остальные признаки. Даже без возраста они могут указать на человека.");
   meta.textContent = details.filter(Boolean).join(" · ");
   if (meta.textContent) view.append(meta);
   view.addEventListener("click", () => selectFinding(item));
@@ -331,16 +333,26 @@ async function scan(retry = false) {
     for (const part of parts) {
       if (state.token !== token) return;
       part.stage = "running";
+      part.nameReviewNeeded = false;
       updateSearch();
       const reasons = [];
       try {
-        const response = await post(`/api/scan/${token}/${part.number}`, { model, categories, modules: moduleSettings.fields, layouts: pdfSettings.layouts, layoutStats:Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])), templateOnly: pdfSettings.fast && !retry });
+        const response = await post(`/api/scan/${token}/${part.number}`, {
+          reviewNameVariants: reviewNameVariants && categories.includes("name"),
+          model, categories, modules: moduleSettings.fields, reviewIndirect: categories.includes("other"),
+          dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
+          layouts: pdfSettings.layouts,
+          layoutStats: Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])),
+          templateOnly: pdfSettings.fast && !retry
+        });
         const result = await response.json();
         if (state.token !== token) return;
         if (result.unfamiliar) reasons.push("Возможна новая форма с номером. Проверьте поля. Обучение доступно в профиле → Шаблоны PDF.");
         if (result.layoutTimings) trackLayoutTime(result.layoutTimings);
         if (result.model === "template") reasons.push("Быстрый поиск по шаблону. Проверьте остальные поля.");
         if (result.ocrFailed) reasons.push("Часть текста не удалось распознать.");
+        part.nameReviewNeeded = Boolean(result.nameReviewNeeded);
+        if (part.nameReviewNeeded) reasons.push("Основной поиск не нашёл ФИО на фото. Проверьте надписи вручную.");
         if (result.detectorFailed) reasons.push("Детекторы лиц и номеров недоступны.");
         if (result.model === "unavailable") {
           reasons.push("Локальная LLM не завершила поиск.");
@@ -355,7 +367,7 @@ async function scan(retry = false) {
           const key = findingKey(item);
           if (seen.has(key)) continue;
           seen.add(key);
-          addFinding(item);
+          addFinding(item, !item.reviewOnly);
         }
       } catch {
         if (state.token !== token) return;
@@ -375,7 +387,7 @@ async function scan(retry = false) {
 }
 
 function findingKey(item) {
-  return JSON.stringify([item.page, item.kind, item.box, item.keys?.[0]]);
+  return JSON.stringify([item.page, item.kind, item.box, item.keys?.[0], Boolean(item.reviewOnly)]);
 }
 
 function applyProfile() {
@@ -388,8 +400,16 @@ function applyProfile() {
     return;
   }
   const templates = {layouts: draftLayouts, fast: $("fastLayout").checked, pending:draftPending.filter(row => !row.parent || draftLayouts.some(item => item.id === row.parent))};
-  const changed = JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
+  const nextDictionaries = readDictionaries();
+  if (!nextDictionaries) return;
+  const nextVariants = Boolean(nextDictionaries.name?.terms.length && $("reviewNameVariants").checked);
+  const namesChanged = nextVariants !== reviewNameVariants ||
+    JSON.stringify(dictionaries.name) !== JSON.stringify(nextDictionaries.name);
+  const changed = namesChanged || JSON.stringify(dictionaries) !== JSON.stringify(nextDictionaries) ||
+    JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
     JSON.stringify(templates) !== JSON.stringify(pdfSettings);
+  reviewNameVariants = nextVariants;
+  dictionaries = nextDictionaries;
   pdfSettings = templates;
   moduleSettings = next;
   const before = fileCategories().filter((kind) => profile.has(kind));
@@ -405,6 +425,24 @@ function applyProfile() {
   if (!state.token) return;
   const after = fileCategories().filter((kind) => profile.has(kind));
   if (!changed && before.join() === after.join()) return;
+  if (namesChanged) {
+    // Discard pending comparisons from the previous roster. Keep accepted masks.
+    state.findings = state.findings.filter(item => {
+      if (!item.nameVariant) return true;
+      if (!item.active && !item.corrected) {
+        if (item === state.selected) {
+          state.selected = null;
+          setDrawing(false);
+        }
+        item.row.remove();
+        return false;
+      }
+      delete item.suggestion;
+      const value = item.row.querySelector(".result-value");
+      if (value) value.textContent = item.text;
+      return true;
+    });
+  }
   for (const item of state.findings) item.row.hidden = !inProfile(item);
   $("valuesOption").hidden = !state.findings.some((item) => inProfile(item) && item.text);
   if (state.selected && !inProfile(state.selected)) {
@@ -810,6 +848,7 @@ $("openProfile").addEventListener("click", () => {
   for (const input of profileOptions) input.checked = profile.has(input.value);
   $("scanEngine").value = $("scanEngine").disabled ? "local" : moduleSettings.engine;
   $("moduleMessage").textContent = "";
+  openDictionaries();
   $("moduleRows").replaceChildren();
   moduleSettings.fields.forEach(addModuleRow);
   updateModuleCount();
@@ -835,16 +874,28 @@ $("showValues").addEventListener("change", () => {
 $("download").addEventListener("click", () => {
   const pending = state.review.some((part) => part.stage === "attention");
   const empty = !state.findings.some((item) => item.active && inProfile(item));
-  if (!pending && !empty) return void download();
+  const suggestions = state.findings.filter(item => item.reviewOnly && !item.active && inProfile(item));
+  const variants = suggestions.filter(item => item.nameVariant).length;
+  const indirect = suggestions.length - variants;
+  if (!pending && !empty && !suggestions.length) return void download();
   const summary = [];
-  if (pending) summary.push("В файле есть участки, где автоматический поиск завершился частично.");
+  if (variants) summary.push("Не выбраны возможные варианты ФИО — " + variants + ". Проверьте их перед сохранением.");
+  if (indirect) summary.push("Невыбранные подсказки о косвенных признаках — " + indirect + ". Проверьте, можно ли узнать человека по сочетанию полей.");
+  if (state.review.some(part => part.nameReviewNeeded)) summary.push("Проверьте ФИО на фотографии. Основной поиск мог пропустить надписи.");
+  if (state.review.some(part => part.stage === "attention" && (!part.nameReviewNeeded || part.reasons.length > 1))) summary.push("В файле есть участки, где автоматический поиск завершился частично.");
   if (empty) summary.push("Выбранных масок нет. Содержимое останется видимым.");
   $("exportSummary").textContent = summary.join(" ");
   $("exportReview").showModal();
 });
 $("backToReview").addEventListener("click", () => {
   $("exportReview").close();
-  $("issues").querySelector("button")?.focus();
+  const suggestion = state.findings.find(item => item.reviewOnly && !item.active && inProfile(item));
+  if (suggestion) {
+    selectFinding(suggestion);
+    suggestion.row.querySelector("input").focus();
+  } else {
+    $("issues").querySelector("button")?.focus();
+  }
 });
 $("confirmExport").addEventListener("click", () => {
   $("exportReview").close();
@@ -2556,6 +2607,85 @@ window.addEventListener("pagehide", (event) => {
 const moduleKey = "salmon:document-fields:v1";
 const fieldKinds = [...$("textCategories").querySelectorAll("input")];
 let moduleSettings = {engine:"auto", fields:[]};
+// Keep the user's phrases out of localStorage and the exported field modules.
+let dictionaries = {};
+let reviewNameVariants = false;
+const dictionaryKind = $("dictionaryKind");
+const dictionaryInputs = {terms:$("dictionaryTerms"), exceptions:$("dictionaryExceptions")};
+let drafts;
+for (const input of fieldKinds) {
+  dictionaryKind.add(new Option(input.parentElement.textContent.trim(), input.value));
+}
+
+function dictionaryRows(value) {
+  return value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+}
+
+function showDictionary() {
+  $("nameVariantSettings").hidden = dictionaryKind.value !== "name";
+  const group = drafts[dictionaryKind.value];
+  for (const [key, input] of Object.entries(dictionaryInputs)) input.value = group[key];
+  updateDictionarySize();
+}
+
+function openDictionaries() {
+  $("reviewNameVariants").checked = reviewNameVariants;
+  drafts = Object.fromEntries(fieldKinds.map(({value}) => [value, {
+    terms: dictionaries[value]?.terms.join("\n") || "",
+    exceptions: dictionaries[value]?.exceptions.join("\n") || ""
+  }]));
+  $("dictionaryError").textContent = "";
+  showDictionary();
+}
+
+function updateDictionarySize() {
+  const rows = Object.values(drafts).flatMap(group => Object.values(group).flatMap(dictionaryRows));
+  $("dictionaryCount").textContent = "(" + rows.length + ")";
+  $("dictionarySize").textContent = rows.length + " / 256 строк · " +
+    rows.reduce((n,s) => n + [...s].length,0) + " / 8192 знаков. До 96 знаков в строке.";
+}
+
+function readDictionaries() {
+  const next = {};
+  let count = 0, total = 0;
+  for (const [kind, draft] of Object.entries(drafts)) {
+    const terms = dictionaryRows(draft.terms);
+    const exceptions = dictionaryRows(draft.exceptions);
+    if (!(terms.length + exceptions.length)) continue;
+    for (const s of [...terms, ...exceptions]) {
+      const length = [...s].length;
+      total += length;
+      count++;
+      if (length > 96 || !/[\p{L}\p{N}]/u.test(s) || /[\p{C}\p{Zl}\p{Zp}]/u.test(s)
+          || count > 256 || total > 8192) {
+        $("dictionaryPanel").open = true;
+        dictionaryKind.value = kind;
+        showDictionary();
+        $("dictionaryError").textContent = "Проверьте лимиты. Каждая строка должна содержать букву или цифру и не иметь управляющих знаков.";
+        $("dictionaryError").scrollIntoView({block:"nearest"});
+        return null;
+      }
+    }
+    next[kind] = {terms, exceptions};
+  }
+  return next;
+}
+
+dictionaryKind.onchange = showDictionary;
+for (const [key,input] of Object.entries(dictionaryInputs)) {
+  input.oninput = () => {
+    drafts[dictionaryKind.value][key] = input.value;
+    $("dictionaryError").textContent = "";
+    updateDictionarySize();
+  };
+}
+$("clearDictionary").onclick = () => {
+  if (dictionaryKind.value === "name") $("reviewNameVariants").checked = false;
+  drafts[dictionaryKind.value] = {terms:"",exceptions:""};
+  $("dictionaryError").textContent = "";
+  showDictionary();
+};
+
 
 function checkModules(fields) {
   if (!Array.isArray(fields) || fields.length > 32) throw Error("Допускается до 32 полей.");

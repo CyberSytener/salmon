@@ -104,6 +104,13 @@
     dialog p{margin:10px 0 18px;line-height:1.5}
     .dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
     .profile-group{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+    #dictionaryPanel{margin:12px 0}
+    #dictionaryPanel summary{cursor:pointer}
+    #dictionaryPanel label{display:block;margin-top:10px;font-size:.9rem}
+    #dictionaryPanel textarea,#dictionaryPanel select{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:7px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:white}
+    #dictionaryPanel textarea{resize:vertical}
+    #dictionaryPanel button{padding:6px;font-size:.82rem}
+    #dictionaryError{color:#a52b27}
     #moduleRows>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
     #moduleRows select,#moduleRows input[type=text],#scanEngine{min-width:0;width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;background:white;color:inherit}
     #moduleRows select:first-of-type{grid-column:1/3}
@@ -307,6 +314,7 @@
           <label><input type="checkbox" value="other"> Другие чувствительные данные</label>
         </div>
       </fieldset>
+      <p class="profile-note">«Другие чувствительные данные» также ищут сочетания возраста или года рождения с должностью и местом работы либо городом. Для скрытия возраста отметьте подсказку вручную.</p>
       <fieldset class="profile-group" id="objectCategories">
         <legend>Объекты на фото и видео</legend>
         <div class="profile-options">
@@ -320,6 +328,21 @@
           <option value="auto">Правила, модули и локальная LLM</option>
           <option value="local">Только правила и модули</option>
         </select>
+        <details id="dictionaryPanel">
+          <summary>Словари <span id="dictionaryCount"></span></summary>
+          <p class="profile-note">Введите по одному слову или фразе в строке. Поиск учитывает границы слов и игнорирует регистр. Включите нужную категорию в разделе «Текст в PDF и на фото».</p>
+          <label>Категория<select id="dictionaryKind"></select></label>
+          <label>Искать<textarea rows="4" id="dictionaryTerms" placeholder="Анна&#10;Nordvik AS" autocomplete="off" spellcheck="false"></textarea></label>
+          <label>Исключить в этой категории<textarea rows="2" id="dictionaryExceptions" placeholder="Анна Каренина" autocomplete="off" spellcheck="false"></textarea></label>
+          <div id="nameVariantSettings">
+            <label><input type="checkbox" id="reviewNameVariants" autocomplete="off"> Предлагать похожие ФИО на сканах</label>
+            <p class="profile-note">Введите имя и фамилию через пробел в список «Искать». На фото редактор дополнительно проверяет светлые надписи и повторяет поиск на бланках без линий. Для мелких ФИО рамка может захватить продолжение букв по краям. Проверьте соседние слова. Проверьте каждую подсказку перед скрытием. Отметка закрывает только выбранную область.</p>
+          </div>
+          <p id="dictionarySize" class="profile-note"></p>
+          <p id="dictionaryError" role="alert"></p>
+          <button type="button" id="clearDictionary">Очистить категорию</button>
+          <p class="profile-note">Списки действуют для всех файлов вкладки до перезагрузки. Исключения не снимают уже созданные маски и не влияют на другие детекторы. Перед сменой клиента перезагрузите вкладку.</p>
+        </details>
         <details id="modulePanel">
           <summary style="margin:10px 0;cursor:pointer">Модули документов <span id="moduleCount"></span></summary>
           <p class="profile-note">Укажите подпись поля без двоеточия. Поиск выделит значение справа, если включена его категория.</p>

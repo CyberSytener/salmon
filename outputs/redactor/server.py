@@ -22,6 +22,8 @@ from resource_dispatch import LOAD, POOL
 import handwriting
 import form_fields
 import document_modules
+import phrase_index
+import indirect
 import layout_modules
 import discovery
 import form_learning
@@ -33,7 +35,24 @@ import security
 
 
 HERE = Path(__file__).resolve().parent
-TESSDATA = Path(os.environ.get("REDACTOR_TESSDATA", media.WORK / "tessdata")).resolve()
+def _default_tessdata():
+    env_dir = os.environ.get("REDACTOR_TESSDATA")
+    if env_dir:
+        return Path(env_dir).resolve()
+    local = (media.WORK / "tessdata").resolve()
+    if local.is_dir():
+        return local
+    for candidate in (
+        Path("/usr/share/tesseract-ocr/5/tessdata"),
+        Path("/usr/share/tesseract-ocr/4.00/tessdata"),
+        Path("/usr/share/tessdata"),
+    ):
+        if candidate.is_dir():
+            return candidate
+    return local
+
+
+TESSDATA = _default_tessdata()
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("REDACTOR_PORT", "8770"))
 MODEL_PORT = int(os.environ.get("REDACTOR_MODEL_PORT", "8769"))
@@ -369,7 +388,7 @@ def _ask_model(chunk):
 
 
 def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
-              ocr_emails=(), page_aspect=None, alternate=None, projection=None, modules=()):
+              raster_text=False, review_indirect=False, norwegian_review=None, ocr_emails=(), table_lines=None, page_aspect=None, alternate=None, projection=None, modules=()):
     found, unique = [], set()
     email_findings = []
     lines = {number: (normalize_soft_hyphens(text, categories), spans) for number, (text, spans) in lines.items()}
@@ -386,7 +405,7 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
         if box in unique:
             return
         unique.add(box)
-        if kind == "contact" and page_aspect is not None:
+        if page_aspect is not None and (kind == "contact" or (kind == "name" and raster_text)):
             # OCR word rectangles can clip ascenders and descenders.
             x0, y0, x1, y1 = box
             dy = (y1 - y0) * (0.27 if projection else 0.22 if email else 0.14)
@@ -442,6 +461,14 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                 start, stop = match.span(group_index)
                 add(line, start, stop, kind, "Правило")
 
+    for hit in document_modules.spatial_fields(lines, modules, categories):
+        add(*hit)
+
+    if table_lines and "identifier" in categories:
+        for line, start, stop, kind, source in document_modules.spatial_fields(
+                table_lines, modules, {"identifier"}):
+            add(line, start, stop, kind, source + " · OCR таблицы")
+
     status = "off"
     if use_model and categories and len(covered) == len(lines) and lines:
         status = "modules"
@@ -484,6 +511,41 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
                         if prefix_match:
                             start = prefix_match.start()
                     add(target_line, start, stop, kind, "Локальная LLM")
+    # Exceptions apply only to this dictionary, never to another detector.
+    for _, kind, index, mode in modules:
+        if mode == "dictionary" and kind in categories:
+            for line in lines.values():
+                for start, stop in index.spans(line[0]):
+                    add(line, start, stop, kind, "Словарь")
+
+    if raster_text and "name" in categories:
+        for _, kind, index, mode in modules:
+            if mode != "dictionary" or kind != "name" or not hasattr(index, "variants"):
+                continue
+            for line in lines.values():
+                for start, stop, term, reason in index.variants.spans(line[0]):
+                    before = len(found)
+                    add(line, start, stop, "name", "OCR · " + reason)
+                    if len(found) > before:
+                        found[-1].update(reviewOnly=True, nameVariant=True, suggestion=term,
+                                         label="Вариант ФИО · проверить")
+
+    if review_indirect and "other" in categories:
+        for source in (lines, norwegian_review):
+            if not source:
+                continue
+            for line, start, stop, reason in indirect.suggestions(source):
+                before = len(found)
+                add(line, start, stop, "other", reason)
+                if len(found) == before:
+                    continue
+                if source is not lines:
+                    if any(media.overlap(old["box"], found[-1]["box"]) > .5 for old in found[:-1]):
+                        found.pop()
+                        continue
+                    reason += " · OCR NO"
+                found[-1].update(reviewOnly=True, source=reason, label="Косвенные признаки · проверить")
+
     if projection:
         # Grow the mask in the rectified plane, then map all four corners back to the page.
         for item in found:
@@ -494,7 +556,7 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
         additional, _ = scan_page(page_number, original, False, categories, page_aspect=original_aspect,
                                    ocr_emails=original_extra.values(), modules=modules)
         for item in additional:
-            if not any(old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
+            if not any(not old.get("reviewOnly") and old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
                        for old in found):
                 found.append(item)
     return found, status
@@ -506,17 +568,20 @@ def scan_layout(number, lines, use_model, text, modules, options, layouts, fast,
         extra,timings,complete = layout_modules.route(lines,layouts,text,number,LABELS,stats)
     skip = complete and fast
     findings,status = scan_page(number,lines,use_model and not skip,text,modules=modules,**options)
-    seen = {tuple(item["box"]) for item in findings}
+    seen = {tuple(item["box"]) for item in findings if not item.get("reviewOnly")}
     findings.extend(item for item in extra if tuple(item["box"]) not in seen)
+    if any(item.get("reviewOnly") for item in findings):
+        required = {tuple(item["box"]) for item in findings if not item.get("reviewOnly")}
+        findings = [item for item in findings if not item.get("reviewOnly") or tuple(item["box"]) not in required]
     return dict(findings=findings,model="template" if skip else status,ocrFailed=failed,
                 templateHits=len(extra),layoutTimings=timings)
 
 
-def form_ocr(image):
+def form_ocr(image, language=None):
     with LOCK, pymupdf.open() as pdf:
         page = pdf.new_page(width=image.width/2, height=image.height/2)
         page.insert_image(page.rect, stream=media.as_png(image))
-        return page_lines(page)
+        return page_lines(page, language=language)
 
 
 def restored_lines(image, aligned):
@@ -528,16 +593,34 @@ def restored_lines(image, aligned):
     return lines, (corrected.size, image.size, transform)
 
 
-def scan_text_inputs(page, categories, *, photo=None):
+def table_ocr(image):
+    """Suppress long grid lines only in a temporary OCR image."""
+    import numpy as np
+    cv = media.cv2
+    gray = np.array(image.convert("L"))
+    ink = cv.threshold(gray, 160, 255, cv.THRESH_BINARY_INV)[1]
+    length = max(45, round(min(gray.shape) / 18))
+    horizontal = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((1, length), np.uint8))
+    if cv.countNonZero(horizontal) < 3 * length:
+        return {}, False
+    vertical = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((length, 1), np.uint8))
+    if cv.countNonZero(vertical) < 2 * length:
+        return {}, False
+    gray[cv.dilate(horizontal | vertical, np.ones((3, 3), np.uint8)) > 0] = 255
+    return form_ocr(Image.fromarray(gray).convert("RGB"))
+
+
+def scan_text_inputs(page, categories, *, photo=None, review_indirect=False):
     words = page.get_text("words")
     lines, failed = page_lines(page, words=words)
-    extra, aspect = {}, None
+    extra = {}
+    aspect = page.rect.height / page.rect.width if not words and "name" in categories else None
     if "contact" in categories and needs_ocr(page, words):
         # An English-only pass can recover addresses where multilingual OCR misreads '@'.
         extra, email_failed = page_lines(page, words=words, language="eng")
         failed |= email_failed
         aspect = page.rect.height / page.rect.width
-    alternate = projection = None
+    alternate = projection = table_lines = None
     if categories and not words:
         image = photo if photo is not None else page_image(page, 2400)
         try:
@@ -549,9 +632,16 @@ def scan_text_inputs(page, categories, *, photo=None):
                     projection = mapping
                     lines, extra = restored, {}
                     aspect = aligned[0].height / aligned[0].width
+            if "identifier" in categories:
+                table_lines, table_failed = table_ocr(aligned[0] if projection else image)
+                failed |= table_failed
         except media.cv2.error:
             failed = True
-    return lines, failed, {"ocr_emails": extra.values(), "page_aspect": aspect,
+    norwegian_review = None
+    if review_indirect and "other" in categories and not words and not projection and indirect.retry_norwegian(lines):
+        norwegian_review, retry_failed = page_lines(page, words=words, language="nor")
+        failed |= retry_failed
+    return lines, failed, {"raster_text": not words, "norwegian_review": norwegian_review, "table_lines": table_lines, "ocr_emails": extra.values(), "page_aspect": aspect,
                            "alternate": alternate, "projection": projection}
 
 
@@ -587,17 +677,17 @@ def scan_deskewed_emails(image):
     return [item for item in found if item["box"][0] < item["box"][2] and item["box"][1] < item["box"][3]], failed
 
 
-def photo_inputs(image,text):
+def photo_inputs(image,text,review_indirect=False):
     with LOCK, pymupdf.open() as pdf:
         page = pdf.new_page(width=image.width / 2, height=image.height / 2)
         page.insert_image(page.rect, stream=media.as_png(image))
-        lines,failed,options = scan_text_inputs(page,text,photo=image)
+        lines,failed,options = scan_text_inputs(page,text,photo=image,review_indirect=review_indirect)
         return lines,failed,options
 
 
-def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, modules=()):
-    if modules:
-        return _scan_photo(data,use_model,categories,extracted,modules)
+def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, modules=(), review_indirect=False):
+    if modules or review_indirect:
+        return _scan_photo(data,use_model,categories,extracted,modules,review_indirect)
     def process():
         text = []
         return _scan_photo(data,use_model,categories,text,()),text
@@ -607,7 +697,189 @@ def scan_photo(data, use_model, categories=SCAN_CATEGORIES, *, extracted=None, m
     return result
 
 
-def _scan_photo(data,use_model,categories,extracted,modules):
+def stacked_photo_hits(lines, variants, w, h, region):
+    """Map normalized crop coordinates back to the entire photograph."""
+    x, y, width, height_px = region
+    hits = []
+    for name, (a, b, c, d), height in variants.stacked(lines):
+        a, c = (x + a * width) / w, (x + c * width) / w
+        b, d = (y + b * height_px) / h, (y + d * height_px) / h
+        dy = 0.14 * height * height_px / h
+        dx = dy * h / w
+        box = (max(0, a-dx), max(0, b-dy), min(1, c+dx), min(1, d+dy))
+        hits.append(dict(page=0, box=box, kind="name", text=name, reviewOnly=True,
+                         nameVariant=True, label="Вариант ФИО · проверить",
+                         source="OCR · светлая надпись на двух строках"))
+    return hits
+
+
+def dark_panels(channel):
+    """Bound the extra OCR work to two compact dark regions away from photo edges."""
+    import numpy as np
+    cv = media.cv2
+    h, w = channel.shape
+    mask = cv.morphologyEx((channel < 135).astype(np.uint8), cv.MORPH_CLOSE,
+                           np.ones((5, 5), np.uint8))
+    _, _, stats, _ = cv.connectedComponentsWithStats(mask)
+    candidates = []
+    for x, y, width, height, area in stats[1:].tolist():
+        if (min(width, height) < 48 or x == 0 or y == 0
+                or x + width >= w or y + height >= h
+                or area < 0.42 * width * height or area > 0.3 * w * h
+                or not 0.4 <= width / height <= 2.5):
+            continue
+        patch = channel[y:y+height, x:x+width]
+        if np.count_nonzero(patch > 180) >= 0.01 * width * height:
+            candidates.append((area, (x, y, width, height)))
+    return [box for _, box in sorted(candidates, reverse=True)[:2]]
+
+
+def light_photo_names(image, variants):
+    """Isolate large light lettering in a temporary copy, retaining page coordinates."""
+    import numpy as np
+    cv = media.cv2
+    if max(image.size) < 600:
+        preview = image.resize((image.width * 2, image.height * 2))
+    else:
+        preview = image.copy()
+        preview.thumbnail((1200, 1200))
+    w, h = preview.size
+    channel = np.asarray(preview).min(axis=2)
+    bright = (channel > 180).astype(np.uint8)
+    _, labels, stats, _ = cv.connectedComponentsWithStats(bright)
+    keep = (stats[:, 4] > w*h*0.00012) & (stats[:, 2] < w*0.4) & (stats[:, 3] < h*0.4)
+    keep[0] = False
+    failed = False
+    if keep.sum() >= 6:
+        mask = np.where(keep[labels], 0, 255).astype(np.uint8)
+        lines, failed = form_ocr(Image.fromarray(mask).convert("RGB"), language="eng")
+        hits = stacked_photo_hits(lines, variants, w, h, (0, 0, w, h))
+        if hits:
+            return hits, failed
+    hits = []
+    for region in dark_panels(channel):
+        x, y, width, height = region
+        patch = preview.crop((x, y, x + width, y + height))
+        scale = min(5, 900 / max(width, height))
+        patch = patch.resize((round(width * scale), round(height * scale)))
+        negative = Image.fromarray(255 - np.asarray(patch).min(axis=2)).convert("RGB")
+        lines, error = form_ocr(negative, language="eng")
+        failed |= error
+        hits.extend(stacked_photo_hits(lines, variants, w, h, region))
+    return hits, failed
+
+
+def cleaned_photo_form(image):
+    """Suppress long rules and dotted leaders for OCR only, retaining the original pixels for export."""
+    import numpy as np
+
+    cv = media.cv2
+    gray = np.array(image.convert("L"))
+    if np.count_nonzero(gray > 200) < gray.size * 0.55:
+        return None
+    h, w = gray.shape
+    ink = cv.threshold(gray, 160, 255, cv.THRESH_BINARY_INV)[1]
+    length = max(45, min(h, w) // 20)
+    horizontal = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((1, length), np.uint8))
+    vertical = cv.morphologyEx(ink, cv.MORPH_OPEN, np.ones((length, 1), np.uint8))
+    n, labels, stats, _ = cv.connectedComponentsWithStats(ink)
+    limit = max(3, max(w, h) // 340)
+    dots = (stats[:, 2] <= limit) & (stats[:, 3] <= limit)
+    dots[0] = False
+    small = dots[labels].astype(np.uint8) * 255
+    groups = cv.morphologyEx(small, cv.MORPH_CLOSE, np.ones((1, limit * 2), np.uint8))
+    groups = cv.morphologyEx(groups, cv.MORPH_OPEN, np.ones((1, limit * 5), np.uint8))
+    rules = horizontal | vertical | (groups & small)
+    if cv.countNonZero(rules) < length:
+        return None
+    gray[cv.dilate(rules, np.ones((3, 3), np.uint8)) > 0] = 255
+    return Image.fromarray(gray).convert("RGB")
+
+
+PHOTO_EDGE_THRESHOLD = 0.30
+
+
+def photo_name_box(box, gray, threshold):
+    """Follow clipped strokes on the two horizontal edges of a small name mask."""
+    import numpy as np
+
+    x, y, u, v = box
+    if not threshold or v - y > 0.04 or u - x > 0.5:
+        return box
+    h, w = gray.shape
+    a, b, c, d = math.floor(x * w), math.floor(y * h), math.ceil(u * w), math.ceil(v * h)
+    height = d - b
+    if height < 12:
+        return box
+    limit = math.floor(height * 0.30)
+
+    def extent(strip, inside):
+        # Start at the boundary. Do not jump across whitespace or follow a thin rule.
+        counts = np.count_nonzero(strip < 145, axis=0)
+        if len(counts) < 2 or counts[0] <= height * 0.06:
+            return 0
+        # Require a stroke through the boundary, not a nearby isolated mark.
+        if (
+            inside.shape[1] < 3
+            or np.count_nonzero((strip[:, 0] < 145) & (inside < 145).all(axis=1)) <= height * 0.06
+        ):
+            return 0
+        gaps = np.flatnonzero(counts <= height * 0.06)
+        if not len(gaps):
+            return 0
+        end = int(gaps[0])
+        if end < 2 or counts[:end].max() < height * threshold:
+            return 0
+        return end + 1
+
+    left = extent(gray[b:d, max(0, a - limit) : a][:, ::-1], gray[b:d, a : min(c, a + 3)])
+    right = extent(gray[b:d, c : c + limit], gray[b:d, max(a, c - 3) : c])
+    return (max(0, x - left / w), y, min(1, u + right / w), v)
+
+
+def form_name_suggestions(image, index, found):
+    cleaned = cleaned_photo_form(image)
+    if cleaned is None:
+        return [], False
+    lines, failed = form_ocr(cleaned, language="eng")
+    hits = []
+    existing = [hit["box"] for hit in found if hit["kind"] == "name"]
+    for text, spans in lines.values():
+        candidates = [(a, b, None) for a, b in index.spans(text)
+                      if phrase_index._name_key(text[a:b]) in index.variants.exact]
+        candidates.extend(index.variants.form_variants(text))
+        for start, stop, suggestion in candidates:
+            name = text[start:stop]
+            boxes = [box for left, right, box in spans if left < stop and start < right]
+            if not boxes:
+                continue
+            x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+            x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+            dy = (y1 - y0) * 0.20
+            dx = dy * image.height / image.width
+            box = (max(0, x0 - dx), max(0, y0 - dy), min(1, x1 + dx), min(1, y1 + dy))
+            if any(media.overlap(box, other) > 0.35 for other in existing):
+                continue
+            existing.append(box)
+            hits.append(
+                dict(
+                    page=0,
+                    box=box,
+                    kind="name",
+                    text=name,
+                    reviewOnly=True,
+                    nameVariant=True,
+                    formRetry=True,
+                    label="Вариант ФИО · проверить",
+                    source="OCR · повторный поиск без линий бланка",
+                )
+            )
+            if suggestion:
+                hits[-1]["suggestion"] = suggestion
+    return hits, failed
+
+
+def _scan_photo(data,use_model,categories,extracted,modules,review_indirect=False):
     image = media.picture(data)
     detected, detector_failed = [], False
     objects = categories & media.OBJECT_CATEGORIES
@@ -617,13 +889,38 @@ def _scan_photo(data,use_model,categories,extracted,modules):
         except (ValueError, media.cv2.error):
             detector_failed = True
     found, model, ocr_failure = [], "off", False
+    name_review_needed = False
+    original_gray = None
     text = categories & TEXT_CATEGORIES
     if text:
+        # Use native pixels for boundary checks, including when OCR uses a reduced image.
+        check_edges = PHOTO_EDGE_THRESHOLD and "name" in text and any(
+            kind == "name" and mode == "dictionary" and hasattr(index, "variants")
+            and index.variants.exact for _, kind, index, mode in modules
+        )
+        original_gray = image.convert("L") if check_edges else None
         image.thumbnail((2400, 2400))
-        lines,ocr_failure,email_options = photo_inputs(image,text)
+        lines,ocr_failure,email_options = photo_inputs(image,text,review_indirect)
         if extracted is not None:
             extracted.extend(txt for txt, _ in lines.values() if txt.strip())
-        found, model = scan_page(0, lines, use_model, text, modules=modules, **email_options)
+        found, model = scan_page(0, lines, use_model, text, modules=modules, review_indirect=review_indirect, **email_options)
+        if "name" in text:
+            for _, kind, index, mode in modules:
+                if (kind != "name" or mode != "dictionary" or not hasattr(index, "variants")
+                        or not index.variants.exact):
+                    continue
+                name_review_needed = not any(hit["kind"] == "name" for hit in found)
+                try:
+                    if name_review_needed:
+                        recovered, failed = light_photo_names(image, index.variants)
+                        ocr_failure |= failed
+                        found.extend(recovered)
+                    if max(image.size) >= 900 and index.variants.has_latin_names():
+                        extra, failed = form_name_suggestions(image, index, found)
+                        ocr_failure |= failed
+                        found.extend(extra)
+                except media.cv2.error:
+                    ocr_failure = True
         if "contact" in text:
             try:
                 emails,failed = scan_deskewed_emails(image)
@@ -651,6 +948,13 @@ def _scan_photo(data,use_model,categories,extracted,modules):
                     left, top, right, bottom = previous["box"]
                     email["box"] = (min(left, box[0]), min(top, box[1]), max(right, box[2]), max(bottom, box[3]))
                     previous.update(email)
+    if original_gray is not None:
+        import numpy as np
+        gray = np.asarray(original_gray)
+        for item in found:
+            if (item["kind"] == "name" and not item.get("polygon")
+                    and (item.get("nameVariant") or item.get("source") == "Словарь")):
+                item["box"] = photo_name_box(item["box"], gray, PHOTO_EDGE_THRESHOLD)
     object_boxes = [item["box"] for item in detected]
     for item in found:
         x0, y0, x1, y1 = item["box"]
@@ -659,7 +963,7 @@ def _scan_photo(data,use_model,categories,extracted,modules):
         if is_email or not any(left <= x <= right and top <= y <= bottom for left, top, right, bottom in object_boxes):
             detected.append({**item, "effect": "solid"})
     return {"findings": detected, "model": model, "ocrFailed": ocr_failure,
-            "detectorFailed": detector_failed}
+            "detectorFailed": detector_failed, "nameReviewNeeded": name_review_needed}
 
 
 def scan_categories(options):
@@ -699,13 +1003,14 @@ def export_pdf(data, items):
             image = page_image(page, 2400)
             width, height = image.size
             paint = ImageDraw.Draw(image)
+            pad = max(2, math.ceil(max(width / page.rect.width, height / page.rect.height)))
             for (x0, y0, x1, y1), polygon in masks.get(number, []):
                 if polygon:
                     paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black")
                     continue
                 paint.rectangle(
-                    (math.floor(x0 * width) - 2, math.floor(y0 * height) - 2,
-                     math.ceil(x1 * width) + 2, math.ceil(y1 * height) + 2),
+                    (math.floor(x0 * width) - pad, math.floor(y0 * height) - pad,
+                     math.ceil(x1 * width) + pad, math.ceil(y1 * height) + pad),
                     fill="black",
                 )
             raw = io.BytesIO()
@@ -1056,20 +1361,24 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= number < len(info["pages"]):
                 raise ValueError("Страница недоступна.")
             modules = document_modules.compile_modules(options.get("modules", []), TEXT_CATEGORIES)
+            modules.extend(phrase_index.compile_dictionaries(options.get("dictionaries", {}), TEXT_CATEGORIES,
+                                                           review_names=options.get("reviewNameVariants") is True))
             layouts = layout_modules.validate(options.get("layouts",[]),TEXT_CATEGORIES)
             use_model = not RULES_ONLY and options.get("model") is True
             categories = scan_categories(options)
             text = categories & TEXT_CATEGORIES
+            review = options.get("reviewIndirect") is True and "other" in text
             if info["kind"] == "video":
                 objects = categories & media.OBJECT_CATEGORIES
                 self.json({"findings": media.video_findings(data, info, objects), "model": "off"})
             elif info["kind"] == "photo":
-                self.json(scan_photo(data, use_model, categories, modules=modules))
+                self.json(scan_photo(data, use_model, categories, modules=modules, review_indirect=review))
             elif not text:
                 self.json({"findings": [], "model": "off", "ocrFailed": False})
             else:
                 with LOCK, pymupdf.open(stream=data, filetype="pdf") as pdf:
-                    lines, ocr_failure, email_options = scan_text_inputs(pdf[number], text)
+                    lines, ocr_failure, email_options = scan_text_inputs(pdf[number], text, review_indirect=review)
+                email_options["review_indirect"] = review
                 result = scan_layout(number,lines,use_model,text,modules,email_options,layouts,
                                      options.get("templateOnly") is True,ocr_failure,options.get("layoutStats"))
                 if ("identifier" in text and not ocr_failure and not result["templateHits"]

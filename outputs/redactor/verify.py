@@ -13,6 +13,8 @@ from server import export_pdf, page_lines, scan_page
 
 def sample_pdf():
     font = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "arial.ttf"
+    if not font.exists():
+        font = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
     with pymupdf.open() as pdf, pymupdf.open() as original_scan:
         page = pdf.new_page(width=560, height=420)
         page.insert_font(fontname="arial", fontfile=str(font))
