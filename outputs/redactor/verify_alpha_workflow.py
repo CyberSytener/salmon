@@ -50,6 +50,10 @@ def test_license_audit_and_diagnostics() -> None:
     assert audit["rootLicensePresent"] is False
     assert audit["packsLicensePresent"] is False
     assert len(audit["requirementsPinned"]) == 4
+    ci_by_name = {item["name"]: item for item in audit["ciRequirementsPinned"]}
+    assert len(ci_by_name) == 9
+    assert ci_by_name["jsonschema"]["license"] == "MIT" and ci_by_name["jsonschema"]["metadataVerified"] is True
+    assert ci_by_name["psutil"]["license"] == "BSD-3-Clause" and ci_by_name["psutil"]["metadataVerified"] is True
 
     diag = diagnose.run_diagnostics()
     assert diag["ok"] is True

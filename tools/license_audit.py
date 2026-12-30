@@ -1,13 +1,16 @@
 """Dependency and license audit inventory for Salmon (pending owner sign-off).
 
-Inspects requirements.txt, package_windows.py, setup_runtime.py, THIRD_PARTY.txt,
+Inspects outputs/redactor/requirements.txt, evaluation/requirements-ci.txt,
+package_windows.py, setup_runtime.py, THIRD_PARTY.txt,
 docs/portable-build/licenses/*, salmon-4b.json, and packs/*.salmonpack.json.
+Verifies wheel license metadata against pinned versions when installed.
 Does NOT create or modify any LICENSE file.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.metadata as importlib_metadata
 import json
 from pathlib import Path
 import sys
@@ -15,52 +18,94 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REDACTOR = ROOT / "outputs" / "redactor"
+CI_REQ_PATH = ROOT / "evaluation" / "requirements-ci.txt"
 PACKS_DIR = ROOT / "packs"
 LICENSES_DIR = ROOT / "docs" / "portable-build" / "licenses"
 THIRD_PARTY = ROOT / "docs" / "portable-build" / "THIRD_PARTY.txt"
+
+PYTHON_PACKAGE_KEYS = (
+    "PyMuPDF",
+    "Pillow",
+    "numpy",
+    "opencv-python",
+    "opencv-python-headless",
+    "cryptography",
+    "onnxruntime",
+    "rapidfuzz",
+    "jsonschema",
+    "psutil",
+)
 
 KNOWN_LICENSES: dict[str, dict[str, Any]] = {
     "PyMuPDF": {
         "license": "AGPL-3.0-or-Commercial",
         "category": "copyleft_strong",
         "bundled": True,
+        "expectedTokens": ("affero", "agpl"),
         "notes": "Dual-licensed AGPL-3.0 / commercial (Artifex). Determines core license options.",
     },
     "Pillow": {
         "license": "MIT-CMU",
         "category": "permissive",
         "bundled": True,
+        "expectedTokens": ("mit-cmu", "cmu", "hpnd"),
         "notes": "Permissive image library.",
     },
     "numpy": {
         "license": "BSD-3-Clause",
         "category": "permissive",
         "bundled": True,
+        "expectedTokens": ("bsd-3-clause", "bsd"),
         "notes": "Permissive numerical library.",
     },
     "opencv-python": {
         "license": "Apache-2.0",
         "category": "permissive",
         "bundled": True,
+        "expectedTokens": ("apache",),
         "notes": "Permissive CV library (check wheels for bundled FFmpeg/GTK notices).",
+    },
+    "opencv-python-headless": {
+        "license": "Apache-2.0",
+        "category": "permissive",
+        "bundled": False,
+        "expectedTokens": ("apache",),
+        "notes": "Headless OpenCV wheel used in Linux CI runners without X11/GUI libraries.",
     },
     "cryptography": {
         "license": "Apache-2.0 OR BSD-3-Clause",
         "category": "permissive",
         "bundled": False,
+        "expectedTokens": ("apache-2.0", "bsd-3-clause"),
         "notes": "Optional/Hub & Gateway mode (AES-256-GCM, PBKDF2, Ed25519 pack signing).",
     },
     "onnxruntime": {
         "license": "MIT",
         "category": "permissive",
         "bundled": False,
+        "expectedTokens": ("mit",),
         "notes": "Optional local ONNX runtime for auxiliary detectors.",
     },
     "rapidfuzz": {
         "license": "MIT",
         "category": "permissive",
         "bundled": False,
+        "expectedTokens": ("mit",),
         "notes": "Optional fuzzy matching helper in Hub/Gateway entity matching.",
+    },
+    "jsonschema": {
+        "license": "MIT",
+        "category": "permissive",
+        "bundled": False,
+        "expectedTokens": ("mit",),
+        "notes": "CI and benchmark JSON Schema validator (evaluation/salmon_benchmark).",
+    },
+    "psutil": {
+        "license": "BSD-3-Clause",
+        "category": "permissive",
+        "bundled": False,
+        "expectedTokens": ("bsd-3-clause", "bsd"),
+        "notes": "CI and SAAP benchmark process memory and CPU telemetry helper.",
     },
     "llama.cpp": {
         "license": "MIT",
@@ -113,25 +158,68 @@ KNOWN_LICENSES: dict[str, dict[str, Any]] = {
 }
 
 
-def parse_requirements() -> list[dict[str, str]]:
-    req_path = REDACTOR / "requirements.txt"
-    items: list[dict[str, str]] = []
+def _inspect_installed_metadata(pkg_name: str, expected_tokens: tuple[str, ...]) -> dict[str, Any]:
+    """Read installed wheel metadata (Version, License-Expression, License, Classifiers)."""
+    try:
+        meta = importlib_metadata.metadata(pkg_name)
+    except importlib_metadata.PackageNotFoundError:
+        return {
+            "installed": False,
+            "installedVersion": None,
+            "wheelLicense": None,
+            "metadataVerified": None,
+        }
+    installed_ver = (meta.get("Version") or "").strip()
+    lic_expr = (meta.get("License-Expression") or "").strip()
+    lic_raw = (meta.get("License") or "").strip()
+    classifiers = [c for c in (meta.get_all("Classifier") or []) if "License ::" in c]
+    combined = " | ".join(p for p in [lic_expr, lic_raw, *classifiers] if p)
+    combined_low = combined.lower()
+    verified = bool(expected_tokens) and any(tok in combined_low for tok in expected_tokens)
+    return {
+        "installed": True,
+        "installedVersion": installed_ver,
+        "wheelLicense": lic_expr or lic_raw or (classifiers[0] if classifiers else ""),
+        "metadataVerified": verified,
+    }
+
+
+def _parse_requirements_file(req_path: Path, *, verify_installed: bool = False) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    if not req_path.is_file():
+        return items
     for raw in req_path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
         if "==" in line:
             name, ver = line.split("==", 1)
+            pinned = True
         else:
             name, ver = line, ""
-        meta = KNOWN_LICENSES.get(name.strip(), {})
-        items.append({
-            "name": name.strip(),
-            "version": ver.strip(),
+            pinned = False
+        clean_name = name.strip()
+        clean_ver = ver.strip()
+        meta = KNOWN_LICENSES.get(clean_name, {})
+        entry: dict[str, Any] = {
+            "name": clean_name,
+            "version": clean_ver,
+            "pinnedExact": pinned and bool(clean_ver),
             "license": meta.get("license", "UNKNOWN"),
             "category": meta.get("category", "unknown"),
-        })
+        }
+        if verify_installed:
+            entry.update(_inspect_installed_metadata(clean_name, tuple(meta.get("expectedTokens") or ())))
+        items.append(entry)
     return items
+
+
+def parse_requirements() -> list[dict[str, Any]]:
+    return _parse_requirements_file(REDACTOR / "requirements.txt", verify_installed=False)
+
+
+def parse_ci_requirements() -> list[dict[str, Any]]:
+    return _parse_requirements_file(CI_REQ_PATH, verify_installed=True)
 
 
 def audit_packs() -> list[dict[str, Any]]:
@@ -152,11 +240,11 @@ def audit_packs() -> list[dict[str, Any]]:
 
 def build_report() -> dict[str, Any]:
     reqs = parse_requirements()
+    ci_reqs = parse_ci_requirements()
     packs = audit_packs()
     license_files = sorted(p.name for p in LICENSES_DIR.iterdir() if p.is_file()) if LICENSES_DIR.is_dir() else []
     model_pin = json.loads((REDACTOR / "salmon-4b.json").read_text(encoding="utf-8"))
 
-    # Read APP_FILES safely via AST-free import? Just parse tuple via compile/import from REDACTOR.
     sys.path.insert(0, str(REDACTOR))
     try:
         import package_windows  # type: ignore
@@ -175,14 +263,19 @@ def build_report() -> dict[str, Any]:
         "rootLicensePresent": root_license_exists,
         "packsLicensePresent": packs_license_exists,
         "requirementsPinned": reqs,
+        "ciRequirementsPinned": ci_reqs,
         "optionalHubGatewayDeps": [
-            {"name": k, **KNOWN_LICENSES[k]}
+            {"name": k, **{ kk: vv for kk, vv in KNOWN_LICENSES[k].items() if kk != "expectedTokens" }}
             for k in ("cryptography", "onnxruntime", "rapidfuzz")
         ],
+        "ciAndBenchmarkDeps": [
+            {"name": k, **{ kk: vv for kk, vv in KNOWN_LICENSES[k].items() if kk != "expectedTokens" }}
+            for k in ("opencv-python-headless", "jsonschema", "psutil")
+        ],
         "bundledComponents": [
-            {"name": k, **v}
+            {"name": k, **{ kk: vv for kk, vv in v.items() if kk != "expectedTokens" }}
             for k, v in KNOWN_LICENSES.items()
-            if k not in ("PyMuPDF", "Pillow", "numpy", "opencv-python", "cryptography", "onnxruntime", "rapidfuzz")
+            if k not in PYTHON_PACKAGE_KEYS
         ],
         "portableAppFilesCount": len(app_files),
         "missingAppFiles": missing_app_files,
@@ -198,9 +291,47 @@ def check_report(report: dict[str, Any]) -> list[str]:
     issues: list[str] = []
     if len(report["requirementsPinned"]) != 4:
         issues.append(f"Expected 4 pinned packages in requirements.txt, got {len(report['requirementsPinned'])}")
+    core_versions: dict[str, str] = {}
     for item in report["requirementsPinned"]:
+        if not item.get("pinnedExact"):
+            issues.append(f"Unpinned package in requirements.txt: {item['name']}")
         if item["license"] == "UNKNOWN":
             issues.append(f"Undocumented license for requirement: {item['name']}")
+        core_versions[item["name"]] = item["version"]
+
+    ci_items = report.get("ciRequirementsPinned") or []
+    if not ci_items:
+        issues.append("Missing or empty evaluation/requirements-ci.txt")
+    ci_by_name = {item["name"]: item for item in ci_items}
+    for required_ci_pkg in ("jsonschema", "psutil", "opencv-python-headless", "cryptography", "onnxruntime", "rapidfuzz"):
+        if required_ci_pkg not in ci_by_name:
+            issues.append(f"Missing expected CI package in evaluation/requirements-ci.txt: {required_ci_pkg}")
+
+    for item in ci_items:
+        name = item["name"]
+        if not item.get("pinnedExact"):
+            issues.append(f"Unpinned CI dependency in evaluation/requirements-ci.txt: {name}")
+        if item["license"] == "UNKNOWN":
+            issues.append(f"Undocumented license for CI dependency: {name}")
+        # Ensure core versions in CI match outputs/redactor/requirements.txt
+        sync_target = "opencv-python" if name == "opencv-python-headless" else name
+        if sync_target in core_versions and item["version"] != core_versions[sync_target]:
+            issues.append(
+                f"Version drift between requirements-ci.txt ({name}=={item['version']}) "
+                f"and requirements.txt ({sync_target}=={core_versions[sync_target]})"
+            )
+        if item.get("installed"):
+            if item.get("installedVersion") != item["version"]:
+                issues.append(
+                    f"Installed version mismatch for CI dependency {name}: "
+                    f"installed={item.get('installedVersion')} != pinned={item['version']}"
+                )
+            if not item.get("metadataVerified"):
+                issues.append(
+                    f"Installed wheel license metadata mismatch for {name}=={item['version']}: "
+                    f"expected={item['license']}, wheel={item.get('wheelLicense')!r}"
+                )
+
     if report["missingAppFiles"]:
         issues.append(f"Missing APP_FILES: {report['missingAppFiles']}")
     if not report["thirdPartyNoticePresent"]:
@@ -226,8 +357,10 @@ def main() -> int:
     if args.json:
         print(json.dumps({**report, "issues": issues, "ok": not issues}, indent=2, ensure_ascii=False))
     else:
+        verified_n = sum(1 for item in report["ciRequirementsPinned"] if item.get("metadataVerified") is True)
         print(f"Salmon Dependency & License Audit — status={report['status']}")
         print(f"  requirements.txt pinned: {len(report['requirementsPinned'])}")
+        print(f"  requirements-ci.txt pinned: {len(report['ciRequirementsPinned'])} (wheel metadata verified: {verified_n})")
         print(f"  portable APP_FILES: {report['portableAppFilesCount']} (missing={len(report['missingAppFiles'])})")
         print(f"  license notice files: {len(report['licenseNoticeFiles'])}")
         print(f"  packs audited: {len(report['packs'])}")
@@ -237,7 +370,7 @@ def main() -> int:
             for iss in issues:
                 print(f"    - {iss}")
         else:
-            print("  OK: inventory complete, no unapproved LICENSE committed.")
+            print("  OK: runtime + CI dependency inventory complete, no unapproved LICENSE committed.")
     return 1 if (args.check and issues) else 0
 
 
