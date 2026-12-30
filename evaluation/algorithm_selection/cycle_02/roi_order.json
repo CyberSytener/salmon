@@ -1,0 +1,206 @@
+[
+  {
+    "order": "original",
+    "style": "scan",
+    "stages": [
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 221.9818999292329,
+        "verify_ms": 58.1872999900952,
+        "exact": false,
+        "ocr_ms": 50.0519999768585
+      },
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 219.62699992582202,
+        "verify_ms": 57.06360004842281,
+        "exact": false,
+        "ocr_ms": 30.777800013311207
+      },
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 228.1492999754846,
+        "verify_ms": 58.59559995587915,
+        "exact": false,
+        "ocr_ms": 21.13500004634261
+      }
+    ]
+  },
+  {
+    "order": "labels_first",
+    "style": "scan",
+    "stages": [
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 227.8099999530241,
+        "verify_ms": 57.586600072681904,
+        "exact": false,
+        "ocr_ms": 22.648500045761466
+      },
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 224.60479999426752,
+        "verify_ms": 58.93689999356866,
+        "exact": true,
+        "ocr_ms": 42.80540009494871
+      },
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 233.1819999963045,
+        "verify_ms": 57.14970000553876,
+        "exact": false,
+        "ocr_ms": 91.55220002867281
+      }
+    ]
+  },
+  {
+    "order": "original",
+    "style": "jpeg",
+    "stages": [
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 349.57680001389235,
+        "verify_ms": 59.07900002785027,
+        "exact": false,
+        "ocr_ms": 21.62089990451932
+      },
+      {
+        "hits": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 348.9677000325173,
+        "verify_ms": 58.633900014683604,
+        "exact": true,
+        "ocr_ms": 50.559099996462464
+      },
+      {
+        "hits": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 349.04180001467466,
+        "verify_ms": 58.62150003667921,
+        "exact": true,
+        "ocr_ms": 45.44200003147125
+      }
+    ]
+  },
+  {
+    "order": "labels_first",
+    "style": "jpeg",
+    "stages": [
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 351.4127000235021,
+        "verify_ms": 58.5527999792248,
+        "exact": false,
+        "ocr_ms": 21.214600070379674
+      },
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 348.82919990923256,
+        "verify_ms": 58.53080004453659,
+        "exact": true,
+        "ocr_ms": 45.847499975934625
+      },
+      {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 352.4419000605121,
+        "verify_ms": 58.67729999590665,
+        "exact": false,
+        "ocr_ms": 122.93439998757094
+      }
+    ]
+  }
+]

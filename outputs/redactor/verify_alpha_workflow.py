@@ -140,6 +140,49 @@ def test_gateway_packs_api_and_non_weakening() -> None:
             )
             assert insp_kid["passed"] is False
             assert any("no_kid" in l["reason"] for l in insp_kid["leaks"])
+            # C. Workspace policy drift P0 regression: executing a previously prepared packet
+            # after workspace policy or NDA dictionary changes MUST fail closed (HTTP 409 / SecurityError).
+            gw.create_or_update_workspace(
+                "drift-ws", "Drift Workspace",
+                policy_mode="STANDARD_PII", mask_orgs=False, mask_contracts=False,
+                require_approval=False, allowed_providers=["local", "mock"],
+                enabled_packs=[],
+            )
+            prep_before = gw.prepare_request(
+                principal, "Summarize Fjord Bygg AS project Nordlys status.",
+                workspace_id="drift-ws", provider="mock", include_rag=False, use_local_model=False,
+            )
+            assert prep_before["decision"] in ("ALLOW", "MASK")
+            # Mutate workspace policy after prepare (e.g. tighten to STRICT_NDA or LOCAL_ONLY)
+            gw.create_or_update_workspace(
+                "drift-ws", "Drift Workspace",
+                policy_mode="STRICT_NDA", mask_orgs=True, mask_contracts=True,
+                require_approval=True, allowed_providers=["local"],
+                enabled_packs=["no-accounting"],
+            )
+            try:
+                gw.execute_request(principal, prep_before["requestId"], approved_payload_hash=prep_before["payloadSha256"])
+                raise AssertionError("Expected policy drift to block stale prepared packet execution")
+            except server.security.SecurityError as exc:
+                assert getattr(exc, "status", 0) == 409 and "POLICY_DRIFT" in str(exc)
+
+            try:
+                gw.compare_providers(principal, prep_before["requestId"], ["local"], approved_payload_hash=prep_before["payloadSha256"])
+                raise AssertionError("Expected policy drift to block stale compare_providers")
+            except server.security.SecurityError as exc:
+                assert getattr(exc, "status", 0) == 409 and "POLICY_DRIFT" in str(exc)
+
+            # Dictionary mutation after prepare MUST ALSO invalidate stale prepared packet!
+            prep_dict = gw.prepare_request(
+                principal, "Internal memo about Prosjekt Polarstjerne.",
+                workspace_id="drift-ws", provider="local", include_rag=False, use_local_model=False,
+            )
+            gw.add_custom_term("drift-ws", "Prosjekt Polarstjerne", kind="nda")
+            try:
+                gw.execute_request(principal, prep_dict["requestId"], approved_payload_hash=prep_dict["payloadSha256"])
+                raise AssertionError("Expected custom NDA term addition to block stale prepared packet")
+            except server.security.SecurityError as exc:
+                assert getattr(exc, "status", 0) == 409 and "POLICY_DRIFT" in str(exc)
         finally:
             h.conn.close()
 
@@ -231,6 +274,8 @@ def test_offline_pilot_and_cli() -> None:
         fx = run_pilot_rehearsal._build_fixtures()
         in_pdf = tdir / "in.pdf"
         out_pdf = tdir / "out.pdf"
+        blocked_pdf = tdir / "blocked.pdf"
+        blocked_rep = tdir / "blocked_report.json"
         rep_json = tdir / "report.json"
         ehf_xml = tdir / "ehf.xml"
         in_pdf.write_bytes(fx["hybrid_pdf"])
@@ -240,19 +285,46 @@ def test_offline_pilot_and_cli() -> None:
         p1 = subprocess.run([sys.executable, "-B", cli, "diagnose", "--json"], env=env, capture_output=True, text=True, check=True)
         assert json.loads(p1.stdout)["ok"] is True
 
-        # 2. redact-pdf
+        # 2a. redact-pdf WITHOUT --include-review MUST fail closed on unresolved REVIEW items (P0 regression)
+        p2_block = subprocess.run(
+            [sys.executable, "-B", cli, "redact-pdf", str(in_pdf), str(blocked_pdf),
+             "--workspace", "fjord-bygg-no", "--packs", "no-accounting", "--report", str(blocked_rep)],
+            env=env, capture_output=True, text=True,
+        )
+        assert p2_block.returncode == 2
+        r2_block = json.loads(p2_block.stdout)
+        assert r2_block["ok"] is False and r2_block["error"] == "UNRESOLVED_REVIEW"
+        assert r2_block["reviewPendingCount"] > 0 and not blocked_pdf.exists()
+        assert fx["fnr_a"] not in p2_block.stdout
+
+        # 2b. redact-pdf WITH --include-review masks all review suggestions and verifies export
         p2 = subprocess.run(
             [sys.executable, "-B", cli, "redact-pdf", str(in_pdf), str(out_pdf),
-             "--workspace", "fjord-bygg-no", "--packs", "no-accounting", "--report", str(rep_json)],
+             "--workspace", "fjord-bygg-no", "--packs", "no-accounting",
+             "--include-review", "--report", str(rep_json)],
             env=env, capture_output=True, text=True, check=True,
         )
         r2 = json.loads(p2.stdout)
         assert r2["ok"] is True and r2["verified"] is True and r2["containsPii"] is False
+        assert r2["reviewPendingCount"] == 0
         assert out_pdf.is_file() and rep_json.is_file()
         assert fx["fnr_a"] not in rep_json.read_text(encoding="utf-8")
         assert "regnskap@fjordbygg.invalid" not in rep_json.read_text(encoding="utf-8")
         with pymupdf.open(stream=out_pdf.read_bytes(), filetype="pdf") as chk:
             assert chk.embfile_count() == 0 and not chk[0].get_text()
+
+        # 2c. redact-pdf MUST ALSO fail closed on OCR failure without writing output PDF (P0 regression)
+        import salmon_cli
+        ocr_fail_out = tdir / "ocr_fail_out.pdf"
+        orig_page_lines = server.page_lines
+        server.page_lines = lambda page, **kw: ({}, True)  # type: ignore[assignment]
+        try:
+            rc_ocr = salmon_cli.main([
+                "redact-pdf", str(in_pdf), str(ocr_fail_out), "--include-review",
+            ])
+            assert rc_ocr == 2 and not ocr_fail_out.exists()
+        finally:
+            server.page_lines = orig_page_lines  # type: ignore[assignment]
 
         # 3. gateway-prepare
         p3 = subprocess.run(
@@ -279,7 +351,7 @@ def main() -> None:
     test_license_audit_and_diagnostics()
     test_gateway_packs_api_and_non_weakening()
     test_offline_pilot_and_cli()
-    print("OK: verify_alpha_workflow.py (license audit, diagnostics, packs+non-weakening, Norwegian pilot offline, 4-command CLI)")
+    print("OK: verify_alpha_workflow.py (license audit, diagnostics, packs+non-weakening, policy-drift P0, Norwegian pilot offline, 4-command fail-closed CLI)")
 
 
 if __name__ == "__main__":

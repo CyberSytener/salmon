@@ -1,12 +1,14 @@
 {
   "benchmark": "SAL-023-gateway-leakage-1050",
+  "testClass": "pipeline_isolation_mock_model",
+  "measuresDetectionRecall": false,
   "seed": 20261225,
   "totalCases": 1050,
   "totalPassed": 1050,
   "prohibitedDisclosures": 0,
   "crossTenantDisclosures": 0,
   "blockedOrContained": 525,
-  "durationSec": 15.88,
+  "durationSec": 15.17,
   "categories": {
     "unseen_query_pii": {
       "cases": 105,

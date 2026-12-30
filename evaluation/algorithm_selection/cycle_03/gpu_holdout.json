@@ -1,0 +1,1649 @@
+{
+  "rows": [
+    {
+      "id": "00e0da5c2f6548af",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5701,
+          "covered": 5188,
+          "extra": 9,
+          "lost": 13763,
+          "control": 142248,
+          "masks": 13,
+          "export_ms": 190.55229995865375,
+          "verify_ms": 58.56080004014075,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 1574.8710999032483,
+          "stage_ms": 0.18259999342262745,
+          "ms": 1851.8865999067202
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5701,
+          "covered": 5188,
+          "extra": 9,
+          "lost": 13763,
+          "control": 142248,
+          "masks": 13,
+          "export_ms": 170.54359999019653,
+          "verify_ms": 65.39259990677238,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 14,
+          "infer_ms": 2572.696299990639,
+          "stage_ms": 0.17880008090287447,
+          "ms": 2836.5310999797657
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5701,
+          "covered": 5188,
+          "extra": 9,
+          "lost": 13763,
+          "control": 142248,
+          "masks": 13,
+          "export_ms": 171.89649993088096,
+          "verify_ms": 56.97340006008744,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 14,
+          "infer_ms": 2572.696299990639,
+          "stage_ms": 0.48539997078478336,
+          "ms": 2829.771399963647
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5701,
+          "covered": 5188,
+          "extra": 9,
+          "lost": 13763,
+          "control": 142248,
+          "masks": 13,
+          "export_ms": 171.22279992327094,
+          "verify_ms": 60.478600091300905,
+          "review": true,
+          "suggestions": 7,
+          "model_calls": 14,
+          "infer_ms": 2572.696299990639,
+          "stage_ms": 0.202000024728477,
+          "ms": 2832.3195000411943
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5701,
+          "covered": 5188,
+          "extra": 9,
+          "lost": 13763,
+          "control": 142248,
+          "masks": 15,
+          "export_ms": 182.05409997608513,
+          "verify_ms": 62.10920005105436,
+          "review": true,
+          "suggestions": 7,
+          "model_calls": 14,
+          "infer_ms": 2572.696299990639,
+          "stage_ms": 0.9208000265061855,
+          "ms": 2845.5002000555396
+        }
+      }
+    },
+    {
+      "id": "0148ca994656746f",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5888,
+          "covered": 5382,
+          "extra": 15,
+          "lost": 4641,
+          "control": 120634,
+          "masks": 19,
+          "export_ms": 161.0440999502316,
+          "verify_ms": 65.35980000626296,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 11,
+          "infer_ms": 1210.2587000699714,
+          "stage_ms": 0.28380006551742554,
+          "ms": 1454.7313001239672
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5888,
+          "covered": 5382,
+          "extra": 18,
+          "lost": 9422,
+          "control": 120634,
+          "masks": 22,
+          "export_ms": 157.78969996608794,
+          "verify_ms": 58.65799996536225,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 18,
+          "infer_ms": 2390.058399992995,
+          "stage_ms": 0.22759998682886362,
+          "ms": 2624.518599943258
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5888,
+          "covered": 5382,
+          "extra": 18,
+          "lost": 9422,
+          "control": 120634,
+          "masks": 22,
+          "export_ms": 158.44120003748685,
+          "verify_ms": 62.467999989166856,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 18,
+          "infer_ms": 2390.058399992995,
+          "stage_ms": 0.3992000129073858,
+          "ms": 2629.15170006454
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5888,
+          "covered": 5382,
+          "extra": 18,
+          "lost": 9422,
+          "control": 120634,
+          "masks": 22,
+          "export_ms": 164.33249996043742,
+          "verify_ms": 55.96480006352067,
+          "review": true,
+          "suggestions": 14,
+          "model_calls": 18,
+          "infer_ms": 2390.058399992995,
+          "stage_ms": 0.16990001313388348,
+          "ms": 2628.310500062071
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5888,
+          "covered": 5382,
+          "extra": 18,
+          "lost": 10725,
+          "control": 120634,
+          "masks": 24,
+          "export_ms": 167.8972999798134,
+          "verify_ms": 56.527200038544834,
+          "review": true,
+          "suggestions": 14,
+          "model_calls": 18,
+          "infer_ms": 2390.058399992995,
+          "stage_ms": 0.9096999419853091,
+          "ms": 2633.1774999853224
+        }
+      }
+    },
+    {
+      "id": "015b2f90db437b87",
+      "family": "opm_sf",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5559,
+          "covered": 5166,
+          "extra": 6,
+          "lost": 13465,
+          "control": 135489,
+          "masks": 10,
+          "export_ms": 160.58130003511906,
+          "verify_ms": 63.8269999762997,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 5,
+          "infer_ms": 522.0202000346035,
+          "stage_ms": 0.11989998165518045,
+          "ms": 773.5842000693083
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5559,
+          "covered": 5166,
+          "extra": 6,
+          "lost": 13465,
+          "control": 135489,
+          "masks": 10,
+          "export_ms": 161.70210007112473,
+          "verify_ms": 57.58729996159673,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 1148.6803999869153,
+          "stage_ms": 0.12139999307692051,
+          "ms": 1395.1270000543445
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5559,
+          "covered": 5166,
+          "extra": 6,
+          "lost": 13465,
+          "control": 135489,
+          "masks": 10,
+          "export_ms": 158.45440002158284,
+          "verify_ms": 60.422000009566545,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 1148.6803999869153,
+          "stage_ms": 0.2753000007942319,
+          "ms": 1394.8679000604898
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5559,
+          "covered": 5166,
+          "extra": 6,
+          "lost": 13465,
+          "control": 135489,
+          "masks": 10,
+          "export_ms": 163.86780003085732,
+          "verify_ms": 56.91159993875772,
+          "review": true,
+          "suggestions": 3,
+          "model_calls": 8,
+          "infer_ms": 1148.6803999869153,
+          "stage_ms": 0.16840000171214342,
+          "ms": 1396.6639999998733
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5559,
+          "covered": 5166,
+          "extra": 6,
+          "lost": 13465,
+          "control": 135489,
+          "masks": 12,
+          "export_ms": 164.937200024724,
+          "verify_ms": 57.14669998269528,
+          "review": true,
+          "suggestions": 3,
+          "model_calls": 8,
+          "infer_ms": 1148.6803999869153,
+          "stage_ms": 0.7962000090628862,
+          "ms": 1398.5963000450283
+        }
+      }
+    },
+    {
+      "id": "023a46bcad4055bc",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5889,
+          "covered": 5455,
+          "extra": 9,
+          "lost": 10917,
+          "control": 109068,
+          "masks": 13,
+          "export_ms": 140.20309993065894,
+          "verify_ms": 57.90460004936904,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 7,
+          "infer_ms": 703.448300017044,
+          "stage_ms": 0.14530005864799023,
+          "ms": 913.8411999447271
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5889,
+          "covered": 5889,
+          "extra": 9,
+          "lost": 11100,
+          "control": 109068,
+          "masks": 14,
+          "export_ms": 139.57270001992583,
+          "verify_ms": 56.52220000047237,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 10,
+          "infer_ms": 1258.692100062035,
+          "stage_ms": 0.16289995983242989,
+          "ms": 1467.0897999312729
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5889,
+          "covered": 5889,
+          "extra": 9,
+          "lost": 11100,
+          "control": 109068,
+          "masks": 14,
+          "export_ms": 142.48929999303073,
+          "verify_ms": 56.309200008399785,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 10,
+          "infer_ms": 1258.692100062035,
+          "stage_ms": 0.27520000003278255,
+          "ms": 1469.9056999525055
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5889,
+          "covered": 5889,
+          "extra": 9,
+          "lost": 11100,
+          "control": 109068,
+          "masks": 14,
+          "export_ms": 140.4034000588581,
+          "verify_ms": 56.56910000834614,
+          "review": true,
+          "suggestions": 9,
+          "model_calls": 10,
+          "infer_ms": 1258.692100062035,
+          "stage_ms": 0.20150002092123032,
+          "ms": 1468.0060000391677
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5889,
+          "covered": 5889,
+          "extra": 9,
+          "lost": 12202,
+          "control": 109068,
+          "masks": 16,
+          "export_ms": 140.1273999363184,
+          "verify_ms": 56.63920007646084,
+          "review": true,
+          "suggestions": 9,
+          "model_calls": 10,
+          "infer_ms": 1258.692100062035,
+          "stage_ms": 0.6867999909445643,
+          "ms": 1468.285399954766
+        }
+      }
+    },
+    {
+      "id": "02d5e9fce22e4371",
+      "family": "courts_bankruptcy",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 4569,
+          "covered": 4109,
+          "extra": 6,
+          "lost": 4965,
+          "control": 43679,
+          "masks": 11,
+          "export_ms": 130.464099929668,
+          "verify_ms": 57.2132000233978,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 5,
+          "infer_ms": 459.2234999872744,
+          "stage_ms": 0.15109998639672995,
+          "ms": 658.5600000107661
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 4569,
+          "covered": 4109,
+          "extra": 6,
+          "lost": 4965,
+          "control": 43679,
+          "masks": 11,
+          "export_ms": 129.08059998881072,
+          "verify_ms": 56.721200002357364,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 954.1071000276133,
+          "stage_ms": 0.12119999155402184,
+          "ms": 1151.5382000943646
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 4569,
+          "covered": 4109,
+          "extra": 6,
+          "lost": 4965,
+          "control": 43679,
+          "masks": 11,
+          "export_ms": 129.79339994490147,
+          "verify_ms": 57.91640002280474,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 954.1071000276133,
+          "stage_ms": 0.19829999655485153,
+          "ms": 1153.5233000759035
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 4569,
+          "covered": 4109,
+          "extra": 6,
+          "lost": 4965,
+          "control": 43679,
+          "masks": 11,
+          "export_ms": 128.29200003761798,
+          "verify_ms": 64.93359990417957,
+          "review": true,
+          "suggestions": 7,
+          "model_calls": 8,
+          "infer_ms": 954.1071000276133,
+          "stage_ms": 0.16519997734576464,
+          "ms": 1159.0060000307858
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 4569,
+          "covered": 4109,
+          "extra": 6,
+          "lost": 5102,
+          "control": 43679,
+          "masks": 13,
+          "export_ms": 128.77209996804595,
+          "verify_ms": 56.93560000509024,
+          "review": true,
+          "suggestions": 7,
+          "model_calls": 8,
+          "infer_ms": 954.1071000276133,
+          "stage_ms": 0.6374000804498792,
+          "ms": 1151.9603001652285
+        }
+      }
+    },
+    {
+      "id": "0559c808310613c0",
+      "family": "opm_ri",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 5,
+          "lost": 2118,
+          "control": 98839,
+          "masks": 10,
+          "export_ms": 167.84170002210885,
+          "verify_ms": 59.94860001374036,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 6,
+          "infer_ms": 576.9379999255762,
+          "stage_ms": 0.1463999506086111,
+          "ms": 823.1720998883247
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 5,
+          "lost": 2118,
+          "control": 98839,
+          "masks": 10,
+          "export_ms": 166.09820001758635,
+          "verify_ms": 57.9649000428617,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 10,
+          "infer_ms": 1389.5355999702588,
+          "stage_ms": 0.16910000704228878,
+          "ms": 1632.0652000140399
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 5,
+          "lost": 2118,
+          "control": 98839,
+          "masks": 10,
+          "export_ms": 163.84229995310307,
+          "verify_ms": 59.57819998729974,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 10,
+          "infer_ms": 1389.5355999702588,
+          "stage_ms": 0.2834999468177557,
+          "ms": 1631.53699983377
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 5,
+          "lost": 2118,
+          "control": 98839,
+          "masks": 10,
+          "export_ms": 171.6454999987036,
+          "verify_ms": 57.69849999342114,
+          "review": true,
+          "suggestions": 4,
+          "model_calls": 10,
+          "infer_ms": 1389.5355999702588,
+          "stage_ms": 0.20190002396702766,
+          "ms": 1637.3788999626413
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 5,
+          "lost": 2427,
+          "control": 98839,
+          "masks": 12,
+          "export_ms": 163.9419998973608,
+          "verify_ms": 58.36060002911836,
+          "review": true,
+          "suggestions": 4,
+          "model_calls": 10,
+          "infer_ms": 1389.5355999702588,
+          "stage_ms": 0.8589000208303332,
+          "ms": 1630.994499893859
+        }
+      }
+    },
+    {
+      "id": "067123fd45c2f9d8",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 6,
+          "lost": 10002,
+          "control": 97223,
+          "masks": 11,
+          "export_ms": 153.12370005995035,
+          "verify_ms": 62.441099900752306,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 754.9247001297772,
+          "stage_ms": 0.23959996178746223,
+          "ms": 989.3598000053316
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 6,
+          "lost": 10002,
+          "control": 97223,
+          "masks": 11,
+          "export_ms": 162.4737000092864,
+          "verify_ms": 61.06139998883009,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 14,
+          "infer_ms": 1756.5159000223503,
+          "stage_ms": 0.24429999757558107,
+          "ms": 1998.9259999711066
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 6,
+          "lost": 10002,
+          "control": 97223,
+          "masks": 11,
+          "export_ms": 153.38579996023327,
+          "verify_ms": 58.38079995010048,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 14,
+          "infer_ms": 1756.5159000223503,
+          "stage_ms": 0.46200002543628216,
+          "ms": 1987.3751999111846
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 6,
+          "lost": 10002,
+          "control": 97223,
+          "masks": 11,
+          "export_ms": 150.68780002184212,
+          "verify_ms": 57.9888999927789,
+          "review": true,
+          "suggestions": 2,
+          "model_calls": 14,
+          "infer_ms": 1756.5159000223503,
+          "stage_ms": 0.2690000692382455,
+          "ms": 1984.0923000592738
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 6,
+          "lost": 10308,
+          "control": 97223,
+          "masks": 13,
+          "export_ms": 155.78419994562864,
+          "verify_ms": 59.50470000971109,
+          "review": true,
+          "suggestions": 2,
+          "model_calls": 14,
+          "infer_ms": 1756.5159000223503,
+          "stage_ms": 1.0027000680565834,
+          "ms": 1991.438199998811
+        }
+      }
+    },
+    {
+      "id": "094471e10558abbc",
+      "family": "courts_ao",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 6055,
+          "covered": 5553,
+          "extra": 2,
+          "lost": 850,
+          "control": 19448,
+          "masks": 6,
+          "export_ms": 113.123600021936,
+          "verify_ms": 58.066199999302626,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 3,
+          "infer_ms": 265.5542999273166,
+          "stage_ms": 0.06590003613382578,
+          "ms": 441.59040006343275
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 6055,
+          "covered": 5553,
+          "extra": 2,
+          "lost": 850,
+          "control": 19448,
+          "masks": 6,
+          "export_ms": 119.620900019072,
+          "verify_ms": 57.21240001730621,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 4,
+          "infer_ms": 436.8300000205636,
+          "stage_ms": 0.036400044336915016,
+          "ms": 618.4801001800224
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 6055,
+          "covered": 5553,
+          "extra": 2,
+          "lost": 850,
+          "control": 19448,
+          "masks": 6,
+          "export_ms": 113.09050000272691,
+          "verify_ms": 58.28800005838275,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 4,
+          "infer_ms": 436.8300000205636,
+          "stage_ms": 0.1156999496743083,
+          "ms": 613.1046001100913
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 6055,
+          "covered": 5553,
+          "extra": 2,
+          "lost": 850,
+          "control": 19448,
+          "masks": 6,
+          "export_ms": 116.75340007059276,
+          "verify_ms": 58.263399987481534,
+          "review": true,
+          "suggestions": 2,
+          "model_calls": 4,
+          "infer_ms": 436.8300000205636,
+          "stage_ms": 0.1078000059351325,
+          "ms": 616.7350001633167
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ink": 6055,
+          "covered": 5553,
+          "extra": 2,
+          "lost": 850,
+          "control": 19448,
+          "masks": 8,
+          "export_ms": 123.35190002340823,
+          "verify_ms": 56.60350003745407,
+          "review": true,
+          "suggestions": 2,
+          "model_calls": 4,
+          "infer_ms": 436.8300000205636,
+          "stage_ms": 0.3834000090137124,
+          "ms": 621.9492001691833
+        }
+      }
+    },
+    {
+      "id": "0a705c69c116ffd0",
+      "family": "uk_adoption",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 13,
+          "lost": 11367,
+          "control": 45192,
+          "masks": 18,
+          "export_ms": 125.2109999768436,
+          "verify_ms": 68.90920002479106,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 4,
+          "infer_ms": 379.09690011292696,
+          "stage_ms": 0.18540001474320889,
+          "ms": 580.9134001610801
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 13,
+          "lost": 11367,
+          "control": 45192,
+          "masks": 18,
+          "export_ms": 128.34539997857064,
+          "verify_ms": 57.91869992390275,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 6,
+          "infer_ms": 718.3020000811666,
+          "stage_ms": 0.14970009215176105,
+          "ms": 912.226700107567
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 13,
+          "lost": 11367,
+          "control": 45192,
+          "masks": 18,
+          "export_ms": 123.36659990251064,
+          "verify_ms": 59.413200011476874,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 6,
+          "infer_ms": 718.3020000811666,
+          "stage_ms": 0.23180001880973577,
+          "ms": 908.8245000457391
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 13,
+          "lost": 11367,
+          "control": 45192,
+          "masks": 18,
+          "export_ms": 123.94880002830178,
+          "verify_ms": 58.58559999614954,
+          "review": true,
+          "suggestions": 10,
+          "model_calls": 6,
+          "infer_ms": 718.3020000811666,
+          "stage_ms": 0.2055999357253313,
+          "ms": 908.5529000731185
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 13,
+          "lost": 11376,
+          "control": 45192,
+          "masks": 20,
+          "export_ms": 125.34869997762144,
+          "verify_ms": 61.89890007954091,
+          "review": true,
+          "suggestions": 10,
+          "model_calls": 6,
+          "infer_ms": 718.3020000811666,
+          "stage_ms": 0.5695000290870667,
+          "ms": 913.6300001991913
+        }
+      }
+    },
+    {
+      "id": "2704b201a7d6637b",
+      "family": "uk_adoption",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "methods": {
+        "P1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 6,
+          "lost": 4889,
+          "control": 42245,
+          "masks": 11,
+          "export_ms": 127.11860006675124,
+          "verify_ms": 59.4091999810189,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 5,
+          "infer_ms": 497.78929993044585,
+          "stage_ms": 0.10489998385310173,
+          "ms": 691.6233999654651
+        },
+        "EA1": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 6,
+          "lost": 4889,
+          "control": 42245,
+          "masks": 11,
+          "export_ms": 126.54790002852678,
+          "verify_ms": 59.039499959908426,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 972.8576999623328,
+          "stage_ms": 0.1370999962091446,
+          "ms": 1165.7835999503732
+        },
+        "EA2": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 6,
+          "lost": 4889,
+          "control": 42245,
+          "masks": 11,
+          "export_ms": 132.61780003085732,
+          "verify_ms": 58.29749989788979,
+          "review": false,
+          "suggestions": 0,
+          "model_calls": 8,
+          "infer_ms": 972.8576999623328,
+          "stage_ms": 0.19080005586147308,
+          "ms": 1171.1651999503374
+        },
+        "P4": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 6,
+          "lost": 4889,
+          "control": 42245,
+          "masks": 11,
+          "export_ms": 127.63839995022863,
+          "verify_ms": 57.47720005456358,
+          "review": true,
+          "suggestions": 4,
+          "model_calls": 8,
+          "infer_ms": 972.8576999623328,
+          "stage_ms": 0.16709999181330204,
+          "ms": 1165.3417999623343
+        },
+        "P6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 6,
+          "lost": 5094,
+          "control": 42245,
+          "masks": 13,
+          "export_ms": 127.93940003030002,
+          "verify_ms": 57.37130006309599,
+          "review": true,
+          "suggestions": 4,
+          "model_calls": 8,
+          "infer_ms": 972.8576999623328,
+          "stage_ms": 0.5070999031886458,
+          "ms": 1165.8768999623135
+        }
+      }
+    }
+  ],
+  "seconds": 30.568320799968205,
+  "cpu_seconds": 29.5,
+  "ram": 4056.48828125,
+  "vram": 5018.26416015625,
+  "load_ms": 11799.854399985634
+}

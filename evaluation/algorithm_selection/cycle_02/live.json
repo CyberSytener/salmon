@@ -1,0 +1,177 @@
+{
+  "load_ms": 13391.345900017768,
+  "C0": [
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 351.6502999700606,
+      "verify_ms": 62.69330007489771,
+      "total_ms": 9893.599099945277,
+      "infer_ms": 1568.780499859713,
+      "ocr_ms": 7580.605100141838,
+      "feature_ms": 2.2664000280201435,
+      "route_ms": 0.5063005955889821,
+      "arb_ms": 0.1402996713295579,
+      "review": false,
+      "batches": 10
+    },
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 342.97280001919717,
+      "verify_ms": 66.00250001065433,
+      "total_ms": 9309.433700051159,
+      "infer_ms": 1279.7522000037134,
+      "ocr_ms": 7328.282400034368,
+      "feature_ms": 1.483700005337596,
+      "route_ms": 0.28799986466765404,
+      "arb_ms": 0.1420000335201621,
+      "review": false,
+      "batches": 10
+    },
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 340.18500009551644,
+      "verify_ms": 58.974499930627644,
+      "total_ms": 9418.000600067899,
+      "infer_ms": 1410.3285000892356,
+      "ocr_ms": 7316.661599907093,
+      "feature_ms": 1.640999922528863,
+      "route_ms": 0.24529919028282166,
+      "arb_ms": 0.1329006627202034,
+      "review": false,
+      "batches": 10
+    },
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 341.8840999947861,
+      "verify_ms": 59.152400004677474,
+      "total_ms": 9529.5943999663,
+      "infer_ms": 1328.9458999643102,
+      "ocr_ms": 7500.623199972324,
+      "feature_ms": 1.381400041282177,
+      "route_ms": 0.24120009038597345,
+      "arb_ms": 0.1335995038971305,
+      "review": false,
+      "batches": 10
+    }
+  ],
+  "C4": [
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 345.6215999322012,
+      "verify_ms": 61.04250007774681,
+      "total_ms": 10844.772800104693,
+      "infer_ms": 2390.941100078635,
+      "ocr_ms": 7720.6207000417635,
+      "feature_ms": 2.119600074365735,
+      "route_ms": 0.5442001856863499,
+      "arb_ms": 0.30549976509064436,
+      "review": false,
+      "batches": 16
+    },
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 352.57290001027286,
+      "verify_ms": 62.37540009897202,
+      "total_ms": 10845.24280007463,
+      "infer_ms": 2386.1080000642687,
+      "ocr_ms": 7720.040599931963,
+      "feature_ms": 1.360700000077486,
+      "route_ms": 0.42370043229311705,
+      "arb_ms": 0.22110005374997854,
+      "review": false,
+      "batches": 16
+    },
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 329.36059997882694,
+      "verify_ms": 58.575599920004606,
+      "total_ms": 10386.089799925685,
+      "infer_ms": 2290.11070006527,
+      "ocr_ms": 7390.3216001344845,
+      "feature_ms": 1.3652000343427062,
+      "route_ms": 0.4133997717872262,
+      "arb_ms": 0.21290022414177656,
+      "review": false,
+      "batches": 16
+    },
+    {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 15,
+      "lost": 15859,
+      "control": 186849,
+      "export_ms": 335.4836000362411,
+      "verify_ms": 60.10509992484003,
+      "total_ms": 10555.307499947958,
+      "infer_ms": 2423.79210004583,
+      "ocr_ms": 7416.963200084865,
+      "feature_ms": 1.366300042718649,
+      "route_ms": 0.42370008304715157,
+      "arb_ms": 0.2130002249032259,
+      "review": false,
+      "batches": 16
+    }
+  ],
+  "peak_ram": 4051.9921875,
+  "peak_gpu": 5018.26416015625
+}

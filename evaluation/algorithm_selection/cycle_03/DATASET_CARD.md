@@ -1,0 +1,7 @@
+# Salmon Document Benchmark v1 • stress track 2026-12-29
+
+349 distinct previously unused public blank PDFs, one selected page each. 349 programmatic fillings, 1745 MASK targets, 5 publishers and 15 conservative catalogue series. One set of five categories/slots per page (two ADDRESS, EMAIL, PHONE, PERSON). No real submitted applications or patient records. Real English-language layouts, artificial stress placements. This is not a sample of real users or their value distribution. No claim that all series are statistically independent. Original and near-copy counts in inventory.json. Native forms are primary. Ten additional raster transformations retain original IDs. Repeated modalities never increase the original count.
+
+OPM 105, USCIS 94, US Courts 67, DOL 51, HMCTS 32. 437 candidate files. 88 exclusions, including inadequate slots, protected/embedded material, rendering or similarity constraints and five shared input lines. Two jurisdictions. No new independently vetted Norwegian, German, Ukrainian or Russian inputs, camera captures or genuine handwritten additions. Do not claim real-world performance for those groups. No internal knowledge of all foundation-model training. Slots are selected by physical fit, not semantic role. Exact filled values and detector feedback must never be used to select proposals.
+
+See SOURCE_REGISTRY for rights assumptions. Only locators, hashes and slot rectangles in originals.json. Local PDFs and full annotation manifest live under saap03-local outside git. No source redistribution. Local research scope only.

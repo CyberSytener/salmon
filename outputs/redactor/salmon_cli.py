@@ -69,6 +69,7 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
     category_counts: Counter[str] = Counter()
     review_pending = 0
     ocr_failures = 0
+    model_failures = 0
 
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         page_count = len(pdf)
@@ -78,9 +79,11 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
             if failed:
                 ocr_failures += 1
             with rec.stage("rule_detection"):
-                findings, _ = server.scan_page(
+                findings, model_status = server.scan_page(
                     pno, lines, use_model=bool(args.use_model), review_indirect=True,
                 )
+            if bool(args.use_model) and model_status != "ok":
+                model_failures += 1
             seen = {(f.get("kind"), tuple(f.get("box") or ())) for f in findings}
             for f in findings:
                 if f.get("reviewOnly") and not args.include_review:
@@ -100,6 +103,40 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
                         masks.append({"page": pno, "box": list(ph["box"])})
                         category_counts[str(ph["kind"])] += 1
                         seen.add(key)
+
+    block_reasons: list[str] = []
+    if ocr_failures > 0:
+        block_reasons.append("OCR_FAILURE")
+    if model_failures > 0:
+        block_reasons.append("MODEL_DEGRADED")
+    if review_pending > 0:
+        block_reasons.append("UNRESOLVED_REVIEW")
+
+    if block_reasons:
+        snap = perf_metrics.PERF_TRACKER.record_run(rec)
+        summary = {
+            "ok": False,
+            "error": block_reasons[0],
+            "blockReasons": block_reasons,
+            "containsPii": False,
+            "workspaceId": str(args.workspace or "default").strip().lower() or "default",
+            "pages": page_count,
+            "packsApplied": [p["id"] for p in active_packs],
+            "masksExported": 0,
+            "masksByCategory": dict(sorted(category_counts.items())),
+            "reviewPendingCount": review_pending,
+            "ocrFailures": ocr_failures,
+            "modelFailures": model_failures,
+            "verified": False,
+            "stagesMs": snap["stagesMs"],
+            "peakRssMiB": snap["peakRssMiB"],
+        }
+        if args.report:
+            rp = Path(args.report)
+            rp.parent.mkdir(parents=True, exist_ok=True)
+            rp.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 2
 
     with rec.stage("export"):
         redacted = server.export_pdf(data, masks)
@@ -123,6 +160,7 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
         "masksByCategory": dict(sorted(category_counts.items())),
         "reviewPendingCount": review_pending,
         "ocrFailures": ocr_failures,
+        "modelFailures": model_failures,
         "verified": bool(v_info.get("ok")),
         "stagesMs": snap["stagesMs"],
         "peakRssMiB": snap["peakRssMiB"],

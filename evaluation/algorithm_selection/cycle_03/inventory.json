@@ -1,0 +1,45 @@
+{
+  "document_id": 349,
+  "family_id": 15,
+  "source_id": 5,
+  "original_id": 349,
+  "supplier_id": 5,
+  "entities": 1745,
+  "digest": "5143ababa4d8515e6c92df5e8ecbe25a8e83d94a4c0d73212c4d8c4a193ae7ed",
+  "rejected": {
+    "no_eligible_page": 59,
+    "visual": 15,
+    "geometry": 2,
+    "locked_or_embedded": 1,
+    "text": 1
+  },
+  "by_source": {
+    "dol": 51,
+    "uscis": 94,
+    "opm": 105,
+    "courts": 67,
+    "hmcts": 32
+  },
+  "groups": {
+    "dol_ca": 21,
+    "uscis_i": 73,
+    "opm_sf": 44,
+    "courts_bankruptcy": 23,
+    "uscis_n": 10,
+    "opm_ri": 19,
+    "uscis_g": 11,
+    "courts_ao": 40,
+    "uk_adoption": 22,
+    "courts_pleadings": 4,
+    "opm_of": 6,
+    "opm_agency": 36,
+    "dol_cm": 19,
+    "uk_other": 10,
+    "dol_owcp": 11
+  },
+  "additional_exclusions": {
+    "shared_line": 5,
+    "near_text": 4,
+    "language_or_third_party": 1
+  }
+}

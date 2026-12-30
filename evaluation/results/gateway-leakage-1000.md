@@ -1,13 +1,14 @@
-# Salmon NDA AI Privacy Gateway — Adversarial Leakage Benchmark (1,050 Cases)
+# Salmon NDA AI Privacy Gateway — Pipeline & Isolation Regression Gate (1,050 Cases, Mock Local Model)
 
+- **Test class:** `pipeline_isolation_mock_model` (`measuresDetectionRecall=False`)
 - **Seed:** `20261225`
 - **Total cases:** `1050`
 - **Prohibited wire disclosures:** `0`
 - **Cross-tenant disclosures:** `0`
 - **Blocked / denied / rejected as expected:** `525`
-- **Duration:** `15.88 s`
+- **Duration:** `15.17 s`
 
-> **Ограничение:** результат `0 / 1,050` на фиксированном синтетическом наборе является регрессионным барьером CI, а не универсальным доказательством отсутствия утечек в произвольных документах.
+> **Классификация (CI Mock Regression vs Detection Quality):** этот набор использует детерминированный `mock_local_model` для проверки изоляции пространств, RBAC, второго прохода инспекции (`DENY`), защиты от prompt injection и привязки к SHA-256/версии политики. Он **не измеряет** качество обнаружения реальной локальной LLM. Независимые замеры обнаружения без подсказок модели вынесены в `evaluation/detection_quality_bench.py` и `evaluation/salmon_benchmark`.
 
 | Категория | Проверок | Прошло | Утечек (wire) | Межклиентских утечек |
 |---|---:|---:|---:|---:|

@@ -1,0 +1,48 @@
+{
+  "photo_zero_masks": {
+    "direct": 3,
+    "reviewed": 0
+  },
+  "mixed_tables": {
+    "nb": [
+      {
+        "located": true,
+        "failed": false
+      },
+      {
+        "located": true,
+        "failed": false
+      }
+    ],
+    "nn": [
+      {
+        "located": true,
+        "failed": false
+      },
+      {
+        "located": true,
+        "failed": false
+      }
+    ],
+    "en": [
+      {
+        "located": true,
+        "failed": false
+      },
+      {
+        "located": true,
+        "failed": false
+      }
+    ],
+    "de": [
+      {
+        "located": false,
+        "failed": false
+      },
+      {
+        "located": false,
+        "failed": false
+      }
+    ]
+  }
+}

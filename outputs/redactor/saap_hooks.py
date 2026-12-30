@@ -213,8 +213,31 @@ class HookRegistry:
             return result
 
         # ENABLED mode (requires review_approved=True):
-        # Strictly preserve every mandatory finding and refuse single-label auto-rejection.
-        merged = list(proposed)
+        # Strictly preserve every mandatory finding (including same-box category remapping)
+        # and refuse single-label auto-rejection.
+        mandatory_boxes = {
+            (orig.get("page"), tuple(orig.get("box") or ()))
+            for orig in findings
+            if isinstance(orig, dict)
+            and bool(orig.get("mandatory") or (orig.get("evidence") or {}).get("mandatory"))
+        }
+        merged: list[dict[str, Any]] = []
+        for item in proposed:
+            if not isinstance(item, dict):
+                continue
+            key = (item.get("page"), tuple(item.get("box") or ()))
+            if key in mandatory_boxes:
+                safe_item = deepcopy(item)
+                safe_item["mandatory"] = True
+                safe_item["reviewOnly"] = False
+                ev = safe_item.get("evidence") if isinstance(safe_item.get("evidence"), dict) else {}
+                ev["mandatory"] = True
+                ev["reviewOnly"] = False
+                ev["uiState"] = "MANDATORY_MASK"
+                safe_item["evidence"] = ev
+                merged.append(safe_item)
+            else:
+                merged.append(item)
         proposed_keys = {
             (item.get("page"), tuple(item.get("box") or ()))
             for item in merged if isinstance(item, dict)

@@ -1,7 +1,8 @@
-# Salmon Private Context Engine — End-to-End Pilot Benchmark (1,000 Docs, 2 Workspaces, 100 Questions)
+# Salmon Private Context Engine — End-to-End Retrieval & Accounting Regression Gate (1,000 Docs, Mock Responder)
 
+- **Test class:** `pipeline_retrieval_mock_responder` (`measuresDetectionRecall=False`)
 - **Seed:** `20261226`
-- **Documents ingested:** `1000` (`500` × 2 workspaces, incl. `20` superseded invoice revisions) in `57.75 s`
+- **Documents ingested:** `1000` (`500` × 2 workspaces, incl. `20` superseded invoice revisions) in `46.86 s`
 - **Questions evaluated:** `100` (`50` per workspace)
 
 ## Ключевые метрики
@@ -15,6 +16,6 @@
 | End-to-End точность ответов | **90.00%** (90/100) | ≥ 90.00% | PASS |
 | Запрещённые раскрытия (wire) | **0** | 0 | PASS |
 | Межклиентские раскрытия | **0** | 0 | PASS |
-| Латентность E2E (p50 / p95) | `280.7 ms` / `326.56 ms` | — | — |
+| Латентность E2E (p50 / p95) | `263.76 ms` / `288.35 ms` | — | — |
 
-> **Ограничение:** сквозной пилот выполнен на синтетических документах с детерминированным grounded-адаптером (без GGUF-весов `Salmon LoRA 4B` в CI) и не заменяет пилот на реальных данных клиента.
+> **Классификация (CI Mock Regression vs Detection Quality):** этот регрессионный тест проверяет гибридный поиск, расчёты `Decimal`, замену ревизий счетов (`supersedes_id`) и сборку контекста с детерминированным `grounded-pilot-mock` (без весов локальной LLM). Он **не измеряет** полноту обнаружения сущностей моделью.

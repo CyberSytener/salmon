@@ -1,0 +1,3086 @@
+[
+  {
+    "id": "63bc6f972a830ad7",
+    "family": "7c4935c270c5d5c7",
+    "style": "scan",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 266.3364999461919,
+        "verify_ms": 59.20530005823821,
+        "step_ms": 8676.970200031064,
+        "events": [
+          {
+            "ms": 3208.790700067766,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 163
+          },
+          {
+            "ms": 1776.4995999168605,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 159
+          },
+          {
+            "ms": 3347.3891000030562,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 168
+          }
+        ],
+        "lines": 163,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 265.9695000620559,
+        "verify_ms": 57.21470003481954,
+        "step_ms": 3.8828999968245625,
+        "events": [],
+        "lines": 163,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 263.21630005259067,
+        "verify_ms": 57.32330004684627,
+        "step_ms": 3.7718999665230513,
+        "events": [],
+        "lines": 163,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 264.35930002480745,
+        "verify_ms": 57.04430001787841,
+        "step_ms": 3022.14469993487,
+        "events": [
+          {
+            "ms": 2987.4952000100166,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 136
+          }
+        ],
+        "lines": 136,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          false
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 264.97380004730076,
+        "verify_ms": 57.21379991155118,
+        "step_ms": 3097.68200002145,
+        "events": [
+          {
+            "ms": 3061.9053998962045,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 144
+          }
+        ],
+        "lines": 144,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 263.835999998264,
+        "verify_ms": 57.38819995895028,
+        "step_ms": 3217.387399985455,
+        "events": [
+          {
+            "ms": 3179.9288999754936,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 163
+          }
+        ],
+        "lines": 163,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 262.24509999156,
+        "verify_ms": 57.06990009639412,
+        "step_ms": 130.39549998939037,
+        "events": [
+          {
+            "ms": 71.37860008515418,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          },
+          {
+            "ms": 35.143000073730946,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.01585411870307179,
+            "lines": 2
+          }
+        ],
+        "lines": 9,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 262.3674999922514,
+        "verify_ms": 57.35700007062405,
+        "step_ms": 159.25050002988428,
+        "events": [
+          {
+            "ms": 89.67740007210523,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 6
+          },
+          {
+            "ms": 38.62550004851073,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.01585411870307179,
+            "lines": 2
+          }
+        ],
+        "lines": 8,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 263.4294000454247,
+        "verify_ms": 56.958000059239566,
+        "step_ms": 3506.784600089304,
+        "events": [
+          {
+            "ms": 3338.413599994965,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 168
+          }
+        ],
+        "lines": 168,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258591,
+        "export_ms": 265.8569000195712,
+        "verify_ms": 58.26789990533143,
+        "step_ms": 1818.104900070466,
+        "events": [
+          {
+            "ms": 1780.3013999946415,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 159
+          }
+        ],
+        "lines": 159,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 7005,
+        "control": 258591,
+        "export_ms": 264.0813000034541,
+        "verify_ms": 57.24609992466867,
+        "step_ms": 610.5137000558898,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 7005,
+        "control": 258591,
+        "export_ms": 260.37080003879964,
+        "verify_ms": 57.24130000453442,
+        "step_ms": 0.00800006091594696,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "4dd7d755fc2f1471",
+    "family": "7c4935c270c5d5c7",
+    "style": "jpeg",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 437.8523000050336,
+        "verify_ms": 59.803999960422516,
+        "step_ms": 9427.470900001936,
+        "events": [
+          {
+            "ms": 3688.205200014636,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 139
+          },
+          {
+            "ms": 1748.443100019358,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 141
+          },
+          {
+            "ms": 3633.3401000592858,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 151
+          }
+        ],
+        "lines": 139,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 427.64610005542636,
+        "verify_ms": 59.77669998537749,
+        "step_ms": 3.6684999940916896,
+        "events": [],
+        "lines": 139,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 427.4427000200376,
+        "verify_ms": 59.716899995692074,
+        "step_ms": 4.024500027298927,
+        "events": [],
+        "lines": 139,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 430.04090001340955,
+        "verify_ms": 59.88069996237755,
+        "step_ms": 3736.1088000470772,
+        "events": [
+          {
+            "ms": 3704.3282999657094,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 135
+          }
+        ],
+        "lines": 135,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 447.56449991837144,
+        "verify_ms": 60.02530001569539,
+        "step_ms": 3206.258499994874,
+        "events": [
+          {
+            "ms": 3171.8703999649733,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 134
+          }
+        ],
+        "lines": 134,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 442.53580004442483,
+        "verify_ms": 60.99709996487945,
+        "step_ms": 3753.6805999698117,
+        "events": [
+          {
+            "ms": 3717.917500063777,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 139
+          }
+        ],
+        "lines": 139,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 436.6926000220701,
+        "verify_ms": 60.31289999373257,
+        "step_ms": 118.65389999002218,
+        "events": [
+          {
+            "ms": 82.42930006235838,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          },
+          {
+            "ms": 16.971300006844103,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.015716692524127794,
+            "lines": 1
+          }
+        ],
+        "lines": 8,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 450.1307000173256,
+        "verify_ms": 60.99259993061423,
+        "step_ms": 126.76020001526922,
+        "events": [
+          {
+            "ms": 90.77190002426505,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          },
+          {
+            "ms": 15.40399994701147,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.015716692524127794,
+            "lines": 1
+          }
+        ],
+        "lines": 8,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 430.0533999921754,
+        "verify_ms": 60.67579996306449,
+        "step_ms": 3889.2515000188723,
+        "events": [
+          {
+            "ms": 3673.8452001009136,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 151
+          }
+        ],
+        "lines": 151,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 258916,
+        "export_ms": 428.3125000074506,
+        "verify_ms": 59.83899999409914,
+        "step_ms": 1779.373100027442,
+        "events": [
+          {
+            "ms": 1744.225800037384,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 141
+          }
+        ],
+        "lines": 141,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 6908,
+        "control": 258916,
+        "export_ms": 425.9769000345841,
+        "verify_ms": 60.153799946419895,
+        "step_ms": 598.6981999594718,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 6908,
+        "control": 258916,
+        "export_ms": 424.06340001616627,
+        "verify_ms": 59.67510002665222,
+        "step_ms": 0.00809994526207447,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "8bed651de88167fa",
+    "family": "10d266535d260707",
+    "style": "scan",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 194.8553000111133,
+        "verify_ms": 57.29399994015694,
+        "step_ms": 4554.788899957202,
+        "events": [
+          {
+            "ms": 1796.2499000132084,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 76
+          },
+          {
+            "ms": 781.6048000240698,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 77
+          },
+          {
+            "ms": 1755.6608999148011,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 78
+          }
+        ],
+        "lines": 76,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 193.67870001588017,
+        "verify_ms": 56.27259996253997,
+        "step_ms": 1.6766999615356326,
+        "events": [],
+        "lines": 76,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 195.940800011158,
+        "verify_ms": 55.89640000835061,
+        "step_ms": 1.7586000030860305,
+        "events": [],
+        "lines": 76,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 195.39090001489967,
+        "verify_ms": 56.17520003579557,
+        "step_ms": 1428.6686999257654,
+        "events": [
+          {
+            "ms": 1415.1731999590993,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 56
+          }
+        ],
+        "lines": 56,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 195.53520006593317,
+        "verify_ms": 56.141399894841015,
+        "step_ms": 1689.1478999750689,
+        "events": [
+          {
+            "ms": 1674.865199951455,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 78
+          }
+        ],
+        "lines": 78,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 196.77949999459088,
+        "verify_ms": 56.38230009935796,
+        "step_ms": 1813.3670999668539,
+        "events": [
+          {
+            "ms": 1798.8416999578476,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 76
+          }
+        ],
+        "lines": 76,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 195.8139999769628,
+        "verify_ms": 56.37560004834086,
+        "step_ms": 90.63120000064373,
+        "events": [
+          {
+            "ms": 14.86039999872446,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.01528941366552919,
+            "lines": 1
+          },
+          {
+            "ms": 24.16210004594177,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.022207064737201944,
+            "lines": 3
+          },
+          {
+            "ms": 25.964200031012297,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.02448000000000002,
+            "lines": 2
+          }
+        ],
+        "lines": 6,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 194.19379997998476,
+        "verify_ms": 56.41030007973313,
+        "step_ms": 131.49069994688034,
+        "events": [
+          {
+            "ms": 15.089699998497963,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.01528941366552919,
+            "lines": 1
+          },
+          {
+            "ms": 26.128400000743568,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.022207064737201944,
+            "lines": 3
+          },
+          {
+            "ms": 56.789799942635,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.02448000000000002,
+            "lines": 3
+          }
+        ],
+        "lines": 7,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 195.60859992634505,
+        "verify_ms": 57.38830007612705,
+        "step_ms": 1862.9775000736117,
+        "events": [
+          {
+            "ms": 1753.063500043936,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 78
+          }
+        ],
+        "lines": 78,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 140657,
+        "export_ms": 203.34889995865524,
+        "verify_ms": 58.082800009287894,
+        "step_ms": 800.8779999800026,
+        "events": [
+          {
+            "ms": 786.1711999867111,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 77
+          }
+        ],
+        "lines": 77,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 5509,
+        "control": 140657,
+        "export_ms": 195.55020006373525,
+        "verify_ms": 56.31709995213896,
+        "step_ms": 582.6030999887735,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 5509,
+        "control": 140657,
+        "export_ms": 194.853900000453,
+        "verify_ms": 56.31409992929548,
+        "step_ms": 0.007600057870149612,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "2cf1f51617937010",
+    "family": "10d266535d260707",
+    "style": "jpeg",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 271.9255000120029,
+        "verify_ms": 57.3613999877125,
+        "step_ms": 4817.788099986501,
+        "events": [
+          {
+            "ms": 1817.1546999365091,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 62
+          },
+          {
+            "ms": 746.0956999566406,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 65
+          },
+          {
+            "ms": 2010.2688999613747,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 88
+          }
+        ],
+        "lines": 62,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 269.98230000026524,
+        "verify_ms": 58.491599978879094,
+        "step_ms": 1.9353999523445964,
+        "events": [],
+        "lines": 62,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 269.4870999548584,
+        "verify_ms": 58.53839998599142,
+        "step_ms": 1.5989000676199794,
+        "events": [],
+        "lines": 62,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 270.2333000488579,
+        "verify_ms": 57.40729998797178,
+        "step_ms": 1638.103500008583,
+        "events": [
+          {
+            "ms": 1624.5938000502065,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 78
+          }
+        ],
+        "lines": 78,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 272.6359999505803,
+        "verify_ms": 58.744800044223666,
+        "step_ms": 1782.9918999923393,
+        "events": [
+          {
+            "ms": 1769.6987999370322,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 76
+          }
+        ],
+        "lines": 76,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 271.01839997339994,
+        "verify_ms": 58.1749000120908,
+        "step_ms": 1831.9753999821842,
+        "events": [
+          {
+            "ms": 1818.562199943699,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 62
+          }
+        ],
+        "lines": 62,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 270.17969998996705,
+        "verify_ms": 58.15600010100752,
+        "step_ms": 99.83570000622422,
+        "events": [
+          {
+            "ms": 23.641499923542142,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.022277649276450727,
+            "lines": 3
+          },
+          {
+            "ms": 42.633699951693416,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.02448000000000002,
+            "lines": 4
+          },
+          {
+            "ms": 14.500599936582148,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.01684235251877131,
+            "lines": 1
+          }
+        ],
+        "lines": 8,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 276.56539995223284,
+        "verify_ms": 58.49800002761185,
+        "step_ms": 116.44080001860857,
+        "events": [
+          {
+            "ms": 24.079700000584126,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.022277649276450727,
+            "lines": 3
+          },
+          {
+            "ms": 52.58020001929253,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.02448000000000002,
+            "lines": 3
+          },
+          {
+            "ms": 16.32719999179244,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.01684235251877131,
+            "lines": 1
+          }
+        ],
+        "lines": 7,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 271.8245000578463,
+        "verify_ms": 57.535599917173386,
+        "step_ms": 2228.0430999817327,
+        "events": [
+          {
+            "ms": 2092.2761999536306,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 88
+          }
+        ],
+        "lines": 88,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 141604,
+        "export_ms": 270.42990003246814,
+        "verify_ms": 58.81560000125319,
+        "step_ms": 759.128600009717,
+        "events": [
+          {
+            "ms": 745.7086999202147,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 65
+          }
+        ],
+        "lines": 65,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 101,
+        "control": 141604,
+        "export_ms": 266.5428000036627,
+        "verify_ms": 57.697399985045195,
+        "step_ms": 599.7328999219462,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 101,
+        "control": 141604,
+        "export_ms": 264.99249995686114,
+        "verify_ms": 57.553600054234266,
+        "step_ms": 0.018700025975704193,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "7f0504e09c84beee",
+    "family": "5f29a24d7c06491a",
+    "style": "scan",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1529,
+        "control": 290474,
+        "export_ms": 274.163999943994,
+        "verify_ms": 58.25560004450381,
+        "step_ms": 9831.053200061433,
+        "events": [
+          {
+            "ms": 3602.4905000813305,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 118
+          },
+          {
+            "ms": 2041.5802000788972,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 122
+          },
+          {
+            "ms": 3856.3120999606326,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 122
+          }
+        ],
+        "lines": 118,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1529,
+        "control": 290474,
+        "export_ms": 275.8572999155149,
+        "verify_ms": 57.78819997794926,
+        "step_ms": 4.140300094150007,
+        "events": [],
+        "lines": 118,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1529,
+        "control": 290474,
+        "export_ms": 274.98550002928823,
+        "verify_ms": 57.387499953620136,
+        "step_ms": 4.02979995124042,
+        "events": [],
+        "lines": 118,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 2386,
+        "control": 290474,
+        "export_ms": 274.9216000083834,
+        "verify_ms": 58.370199985802174,
+        "step_ms": 3305.6072000181302,
+        "events": [
+          {
+            "ms": 3267.999100033194,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 101
+          }
+        ],
+        "lines": 101,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1529,
+        "control": 290474,
+        "export_ms": 276.29219996742904,
+        "verify_ms": 57.92799999471754,
+        "step_ms": 3524.4600999867544,
+        "events": [
+          {
+            "ms": 3484.9927000468597,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 116
+          }
+        ],
+        "lines": 116,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1529,
+        "control": 290474,
+        "export_ms": 276.25400002580136,
+        "verify_ms": 58.52889991365373,
+        "step_ms": 3638.061700039543,
+        "events": [
+          {
+            "ms": 3594.2424000240862,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 118
+          }
+        ],
+        "lines": 118,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 2386,
+        "control": 290474,
+        "export_ms": 272.83709996845573,
+        "verify_ms": 59.224999975413084,
+        "step_ms": 262.8518999554217,
+        "events": [
+          {
+            "ms": 22.329999948851764,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.014654124088737829,
+            "lines": 2
+          },
+          {
+            "ms": 115.84380001295358,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 8
+          },
+          {
+            "ms": 85.50110005307943,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          }
+        ],
+        "lines": 17,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 2386,
+        "control": 290474,
+        "export_ms": 282.19009994063526,
+        "verify_ms": 59.025300084613264,
+        "step_ms": 285.8233000151813,
+        "events": [
+          {
+            "ms": 24.805899942293763,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.014654124088737829,
+            "lines": 2
+          },
+          {
+            "ms": 122.08540004212409,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 9
+          },
+          {
+            "ms": 87.67600008286536,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          }
+        ],
+        "lines": 18,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 4,
+        "lost": 2681,
+        "control": 290474,
+        "export_ms": 278.7599000148475,
+        "verify_ms": 58.588000014424324,
+        "step_ms": 4089.789199992083,
+        "events": [
+          {
+            "ms": 3914.941200055182,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 122
+          }
+        ],
+        "lines": 122,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 4,
+        "lost": 2386,
+        "control": 290474,
+        "export_ms": 278.6517000058666,
+        "verify_ms": 58.581899967975914,
+        "step_ms": 2113.769600051455,
+        "events": [
+          {
+            "ms": 2074.1531999083236,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 122
+          }
+        ],
+        "lines": 122,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 2,
+        "lost": 9943,
+        "control": 290474,
+        "export_ms": 279.89100001286715,
+        "verify_ms": 60.342199984006584,
+        "step_ms": 616.8601999524981,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 2,
+        "lost": 9086,
+        "control": 290474,
+        "export_ms": 278.51629990618676,
+        "verify_ms": 58.78190009389073,
+        "step_ms": 0.015600002370774746,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "9960a098abd3f48c",
+    "family": "5f29a24d7c06491a",
+    "style": "jpeg",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1693,
+        "control": 295135,
+        "export_ms": 485.3582000359893,
+        "verify_ms": 62.496399972587824,
+        "step_ms": 11345.995699986815,
+        "events": [
+          {
+            "ms": 4409.537100000307,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 121
+          },
+          {
+            "ms": 2076.949800015427,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 123
+          },
+          {
+            "ms": 4468.832599930465,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 123
+          }
+        ],
+        "lines": 121,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1693,
+        "control": 295135,
+        "export_ms": 484.9643000634387,
+        "verify_ms": 61.642699991352856,
+        "step_ms": 4.2085000313818455,
+        "events": [],
+        "lines": 121,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1693,
+        "control": 295135,
+        "export_ms": 485.54379993584007,
+        "verify_ms": 61.40830006916076,
+        "step_ms": 4.009700031019747,
+        "events": [],
+        "lines": 121,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1722,
+        "control": 295135,
+        "export_ms": 499.6769999852404,
+        "verify_ms": 66.67199998628348,
+        "step_ms": 3931.0871000634506,
+        "events": [
+          {
+            "ms": 3890.6695999903604,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 110
+          }
+        ],
+        "lines": 110,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1693,
+        "control": 295135,
+        "export_ms": 512.2376000508666,
+        "verify_ms": 66.3339999737218,
+        "step_ms": 3979.7347999410704,
+        "events": [
+          {
+            "ms": 3941.4303000085056,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 110
+          }
+        ],
+        "lines": 110,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1693,
+        "control": 295135,
+        "export_ms": 595.5463000573218,
+        "verify_ms": 76.43179991282523,
+        "step_ms": 5318.888799985871,
+        "events": [
+          {
+            "ms": 5280.293099931441,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 121
+          }
+        ],
+        "lines": 121,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1722,
+        "control": 295135,
+        "export_ms": 500.35520002711564,
+        "verify_ms": 74.15730005595833,
+        "step_ms": 582.8320999862626,
+        "events": [
+          {
+            "ms": 231.71339998953044,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 9
+          },
+          {
+            "ms": 129.67159994877875,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          },
+          {
+            "ms": 162.97339997254312,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.02448000000000002,
+            "lines": 7
+          }
+        ],
+        "lines": 23,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 2,
+        "lost": 1722,
+        "control": 295135,
+        "export_ms": 500.1829999964684,
+        "verify_ms": 122.27119994349778,
+        "step_ms": 393.6837000073865,
+        "events": [
+          {
+            "ms": 142.32840004842728,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 11
+          },
+          {
+            "ms": 91.00370004307479,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000005,
+            "lines": 7
+          },
+          {
+            "ms": 105.16240005381405,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.02448000000000002,
+            "lines": 6
+          }
+        ],
+        "lines": 24,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 4,
+        "lost": 2026,
+        "control": 295135,
+        "export_ms": 573.1993999797851,
+        "verify_ms": 61.9042000034824,
+        "step_ms": 5484.525299980305,
+        "events": [
+          {
+            "ms": 5243.677799939178,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 123
+          }
+        ],
+        "lines": 123,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 4,
+        "lost": 1722,
+        "control": 295135,
+        "export_ms": 578.8705000886694,
+        "verify_ms": 66.0845999373123,
+        "step_ms": 2779.7779999673367,
+        "events": [
+          {
+            "ms": 2723.275600001216,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 123
+          }
+        ],
+        "lines": 123,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 2,
+        "lost": 6502,
+        "control": 295135,
+        "export_ms": 638.2009999360889,
+        "verify_ms": 62.16239999048412,
+        "step_ms": 690.1593999937177,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 2,
+        "lost": 6502,
+        "control": 295135,
+        "export_ms": 485.00769992824644,
+        "verify_ms": 62.04570003319532,
+        "step_ms": 0.011299969628453255,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "2c46343723d4de9f",
+    "family": "ef5c08bd49d71299",
+    "style": "scan",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 374.19920007232577,
+        "verify_ms": 90.3567000059411,
+        "step_ms": 7884.7820000955835,
+        "events": [
+          {
+            "ms": 3009.781499975361,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 111
+          },
+          {
+            "ms": 1420.1948000118136,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 109
+          },
+          {
+            "ms": 3182.876000064425,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 113
+          }
+        ],
+        "lines": 111,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 230.6396000785753,
+        "verify_ms": 56.636399938724935,
+        "step_ms": 2.3198999697342515,
+        "events": [],
+        "lines": 111,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 358.64499991293997,
+        "verify_ms": 94.5940000237897,
+        "step_ms": 2.4101000744849443,
+        "events": [],
+        "lines": 111,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 307.1048998972401,
+        "verify_ms": 57.598200044594705,
+        "step_ms": 2671.285100048408,
+        "events": [
+          {
+            "ms": 2635.531899984926,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 87
+          }
+        ],
+        "lines": 87,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 228.8222999777645,
+        "verify_ms": 89.38570006284863,
+        "step_ms": 2835.995699977502,
+        "events": [
+          {
+            "ms": 2808.3454000297934,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 94
+          }
+        ],
+        "lines": 94,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 238.60280006192625,
+        "verify_ms": 68.67690000217408,
+        "step_ms": 3042.526899953373,
+        "events": [
+          {
+            "ms": 3014.0045000007376,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 111
+          }
+        ],
+        "lines": 111,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 235.74530007317662,
+        "verify_ms": 60.25479990057647,
+        "step_ms": 132.4213999323547,
+        "events": [
+          {
+            "ms": 36.62650007754564,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.015289412482766543,
+            "lines": 4
+          },
+          {
+            "ms": 19.708800013177097,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.015712939022288607,
+            "lines": 5
+          },
+          {
+            "ms": 46.4776000007987,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.02448000000000001,
+            "lines": 5
+          }
+        ],
+        "lines": 14,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 222.24540007300675,
+        "verify_ms": 57.99379991367459,
+        "step_ms": 123.56919993180782,
+        "events": [
+          {
+            "ms": 32.51179994549602,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.015289412482766543,
+            "lines": 4
+          },
+          {
+            "ms": 21.17800002451986,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.015712939022288607,
+            "lines": 6
+          },
+          {
+            "ms": 34.10639998037368,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.02448000000000001,
+            "lines": 3
+          }
+        ],
+        "lines": 13,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 810,
+        "control": 195381,
+        "export_ms": 225.4151999950409,
+        "verify_ms": 57.32329993043095,
+        "step_ms": 2873.4823000850156,
+        "events": [
+          {
+            "ms": 2742.8713999688625,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 113
+          }
+        ],
+        "lines": 113,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 195381,
+        "export_ms": 226.79869993589818,
+        "verify_ms": 57.789299986325204,
+        "step_ms": 1244.3287000060081,
+        "events": [
+          {
+            "ms": 1224.9422000022605,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 109
+          }
+        ],
+        "lines": 109,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 2144,
+        "control": 195381,
+        "export_ms": 221.69370006304234,
+        "verify_ms": 58.5290000308305,
+        "step_ms": 609.2739999294281,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 2144,
+        "control": 195381,
+        "export_ms": 221.57130006235093,
+        "verify_ms": 58.48479992710054,
+        "step_ms": 0.008599949069321156,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  {
+    "id": "91d4b2ad5038d839",
+    "family": "ef5c08bd49d71299",
+    "style": "jpeg",
+    "runs": {
+      "O0": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 356.7836000584066,
+        "verify_ms": 59.53880003653467,
+        "step_ms": 7774.740099906921,
+        "events": [
+          {
+            "ms": 3112.2317999834195,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 113
+          },
+          {
+            "ms": 1309.1460999567062,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 122
+          },
+          {
+            "ms": 3060.4716999223456,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 112
+          }
+        ],
+        "lines": 113,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "no_table": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 356.36540001723915,
+        "verify_ms": 59.44179999642074,
+        "step_ms": 2.345399931073189,
+        "events": [],
+        "lines": 113,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "no_extra": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 372.07740009762347,
+        "verify_ms": 59.53389999922365,
+        "step_ms": 2.538300002925098,
+        "events": [],
+        "lines": 113,
+        "failed": false,
+        "depends": "O0",
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O1": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 362.94280004221946,
+        "verify_ms": 59.85029996372759,
+        "step_ms": 2286.5708998870105,
+        "events": [
+          {
+            "ms": 2268.0231999838725,
+            "dpi": 120,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 92
+          }
+        ],
+        "lines": 92,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          false,
+          true,
+          false
+        ]
+      },
+      "O2": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 365.1815000921488,
+        "verify_ms": 71.69679994694889,
+        "step_ms": 2490.9963998943567,
+        "events": [
+          {
+            "ms": 2471.9280999852344,
+            "dpi": 150,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 90
+          }
+        ],
+        "lines": 90,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O3": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 357.44719998911023,
+        "verify_ms": 59.24929992761463,
+        "step_ms": 3154.70740001183,
+        "events": [
+          {
+            "ms": 3135.1564000360668,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 113
+          }
+        ],
+        "lines": 113,
+        "failed": false,
+        "depends": null,
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O4": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 351.68909991625696,
+        "verify_ms": 73.22230003774166,
+        "step_ms": 122.46550002600998,
+        "events": [
+          {
+            "ms": 19.655199954286218,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.01571294261259192,
+            "lines": 6
+          },
+          {
+            "ms": 46.75310000311583,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.02448,
+            "lines": 6
+          },
+          {
+            "ms": 33.617100096307695,
+            "dpi": 240,
+            "language": "eng",
+            "area": 0.024480000000000002,
+            "lines": 4
+          }
+        ],
+        "lines": 16,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "O5": {
+        "hits": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 354.68290001153946,
+        "verify_ms": 66.28449994605035,
+        "step_ms": 140.8744000364095,
+        "events": [
+          {
+            "ms": 20.827300031669438,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.01571294261259192,
+            "lines": 6
+          },
+          {
+            "ms": 53.21460007689893,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.02448,
+            "lines": 6
+          },
+          {
+            "ms": 37.63889998663217,
+            "dpi": 300,
+            "language": "eng",
+            "area": 0.024480000000000002,
+            "lines": 5
+          }
+        ],
+        "lines": 17,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "O6": {
+        "hits": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "extra": 0,
+        "lost": 828,
+        "control": 186849,
+        "export_ms": 353.6678000818938,
+        "verify_ms": 60.12499995995313,
+        "step_ms": 3217.551299952902,
+        "events": [
+          {
+            "ms": 3046.759400051087,
+            "dpi": 180,
+            "language": "rus+eng+nor",
+            "area": 1,
+            "lines": 112
+          }
+        ],
+        "lines": 112,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "O7": {
+        "hits": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "extra": 0,
+        "lost": 0,
+        "control": 186849,
+        "export_ms": 355.2999999374151,
+        "verify_ms": 61.349599971435964,
+        "step_ms": 1315.7906000269577,
+        "events": [
+          {
+            "ms": 1296.0394999245182,
+            "dpi": 180,
+            "language": "eng",
+            "area": 1,
+            "lines": 122
+          }
+        ],
+        "lines": 122,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      "O8": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 2049,
+        "control": 186849,
+        "export_ms": 354.7815999481827,
+        "verify_ms": 62.63429997488856,
+        "step_ms": 556.4985000528395,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O1",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "O9": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 0,
+        "lost": 2049,
+        "control": 186849,
+        "export_ms": 354.02059997431934,
+        "verify_ms": 59.88930002786219,
+        "step_ms": 0.008999952115118504,
+        "events": [],
+        "lines": 0,
+        "failed": false,
+        "depends": "O0+geometry",
+        "exact": [
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  }
+]

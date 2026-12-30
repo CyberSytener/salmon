@@ -1,0 +1,1106 @@
+[
+  {
+    "id": "63bc6f972a830ad7",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 12,
+        "lost": 19489,
+        "control": 258591,
+        "export_ms": 256.1328000156209,
+        "verify_ms": 58.220500010065734,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.48070005141198635,
+        "arb_ms": 0.189600745216012,
+        "stage_ms": 1.0884000221267343,
+        "steps": {
+          "small": 147,
+          "general": 24
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 13,
+        "lost": 20251,
+        "control": 258591,
+        "export_ms": 258.9457000140101,
+        "verify_ms": 58.74310003127903,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.28339994605630636,
+        "arb_ms": 0.09469978976994753,
+        "stage_ms": 0.9956000139936805,
+        "steps": {
+          "small": 147,
+          "general": 147
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 13,
+        "lost": 20251,
+        "control": 258591,
+        "export_ms": 263.1100999424234,
+        "verify_ms": 58.5408000042662,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2734001027420163,
+        "arb_ms": 0.39720023050904274,
+        "stage_ms": 1.3108000857755542,
+        "steps": {
+          "small": 147,
+          "general": 147
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 12,
+        "lost": 19489,
+        "control": 258591,
+        "export_ms": 260.70250000339,
+        "verify_ms": 58.479600003920496,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.7546992274001241,
+        "arb_ms": 0.18710014410316944,
+        "stage_ms": 173.04639995563775,
+        "steps": {
+          "small": 147,
+          "general": 24,
+          "roi300": 2
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 13,
+        "lost": 20251,
+        "control": 258591,
+        "export_ms": 261.2887999275699,
+        "verify_ms": 60.04460004623979,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.6211994914337993,
+        "arb_ms": 0.32259896397590637,
+        "stage_ms": 179.08550007268786,
+        "steps": {
+          "small": 147,
+          "general": 147,
+          "roi300": 2
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 13,
+        "lost": 27034,
+        "control": 258591,
+        "export_ms": 254.61269996594638,
+        "verify_ms": 57.93599993921816,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.657599070109427,
+        "arb_ms": 0.41170045733451843,
+        "stage_ms": 792.2799000516534,
+        "steps": {
+          "small": 147,
+          "general": 141,
+          "roi300": 2,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "4dd7d755fc2f1471",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 9,
+        "lost": 19435,
+        "control": 258916,
+        "export_ms": 408.4650999866426,
+        "verify_ms": 60.171900084242225,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.24119962472468615,
+        "arb_ms": 0.16130006406456232,
+        "stage_ms": 0.7572999456897378,
+        "steps": {
+          "small": 127,
+          "general": 19
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 10,
+        "lost": 20156,
+        "control": 258916,
+        "export_ms": 404.87219998613,
+        "verify_ms": 60.35430007614195,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2532005310058594,
+        "arb_ms": 0.09529967792332172,
+        "stage_ms": 1.0110000148415565,
+        "steps": {
+          "small": 127,
+          "general": 127
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 10,
+        "lost": 20156,
+        "control": 258916,
+        "export_ms": 406.2705999240279,
+        "verify_ms": 59.646200039424,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2845004200935364,
+        "arb_ms": 0.3141998313367367,
+        "stage_ms": 1.201900071464479,
+        "steps": {
+          "small": 127,
+          "general": 127
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 9,
+        "lost": 19435,
+        "control": 258916,
+        "export_ms": 406.27839998342097,
+        "verify_ms": 59.9742999766022,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.5724002839997411,
+        "arb_ms": 0.16810023225843906,
+        "stage_ms": 157.03699993900955,
+        "steps": {
+          "small": 127,
+          "general": 19,
+          "roi300": 2
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 10,
+        "lost": 20156,
+        "control": 258916,
+        "export_ms": 408.7129000108689,
+        "verify_ms": 59.90579992067069,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.5771002033725381,
+        "arb_ms": 0.29669981449842453,
+        "stage_ms": 157.76950004510581,
+        "steps": {
+          "small": 127,
+          "general": 127,
+          "roi300": 2
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 10,
+        "lost": 26616,
+        "control": 258916,
+        "export_ms": 404.5820999890566,
+        "verify_ms": 60.65600004512817,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.6362006533890963,
+        "arb_ms": 0.38460001815110445,
+        "stage_ms": 762.261199997738,
+        "steps": {
+          "small": 127,
+          "general": 122,
+          "roi300": 2,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "8bed651de88167fa",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 14,
+        "lost": 23881,
+        "control": 140657,
+        "export_ms": 186.097800033167,
+        "verify_ms": 56.29530001897365,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.13449997641146183,
+        "arb_ms": 0.09869993664324284,
+        "stage_ms": 0.44270011130720377,
+        "steps": {
+          "small": 69,
+          "general": 13
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 18,
+        "lost": 31680,
+        "control": 140657,
+        "export_ms": 181.74379994161427,
+        "verify_ms": 56.38670001644641,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.1420000335201621,
+        "arb_ms": 0.04820013418793678,
+        "stage_ms": 0.5455000791698694,
+        "steps": {
+          "small": 69,
+          "general": 69
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 18,
+        "lost": 31680,
+        "control": 140657,
+        "export_ms": 182.75180005002767,
+        "verify_ms": 56.444099987857044,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.14300039038062096,
+        "arb_ms": 0.1766997156664729,
+        "stage_ms": 0.6716999923810363,
+        "steps": {
+          "small": 69,
+          "general": 69
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 14,
+        "lost": 23881,
+        "control": 140657,
+        "export_ms": 184.47330000344664,
+        "verify_ms": 56.65040004532784,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.3229000139981508,
+        "arb_ms": 0.11180003639310598,
+        "stage_ms": 130.8199999621138,
+        "steps": {
+          "small": 69,
+          "general": 13,
+          "roi300": 3
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 18,
+        "lost": 31680,
+        "control": 140657,
+        "export_ms": 181.03820004034787,
+        "verify_ms": 57.719800039194524,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.30739966314285994,
+        "arb_ms": 0.17189944628626108,
+        "stage_ms": 131.24799996148795,
+        "steps": {
+          "small": 69,
+          "general": 69,
+          "roi300": 3
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 18,
+        "lost": 37185,
+        "control": 140657,
+        "export_ms": 182.40210006479174,
+        "verify_ms": 56.691300007514656,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.3430998185649514,
+        "arb_ms": 0.2082000719383359,
+        "stage_ms": 706.6734000109136,
+        "steps": {
+          "small": 69,
+          "general": 57,
+          "roi300": 3,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "2cf1f51617937010",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 17,
+        "lost": 28440,
+        "control": 141604,
+        "export_ms": 249.69419999979436,
+        "verify_ms": 57.18649993650615,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.11650030501186848,
+        "arb_ms": 0.08819997310638428,
+        "stage_ms": 0.40200003422796726,
+        "steps": {
+          "small": 57,
+          "general": 17
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 17,
+        "lost": 28440,
+        "control": 141604,
+        "export_ms": 251.74169999081641,
+        "verify_ms": 58.652900042943656,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.12590037658810616,
+        "arb_ms": 0.04490022547543049,
+        "stage_ms": 0.4838999593630433,
+        "steps": {
+          "small": 57,
+          "general": 57
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 17,
+        "lost": 28440,
+        "control": 141604,
+        "export_ms": 256.269000004977,
+        "verify_ms": 58.964099967852235,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.18399988766759634,
+        "arb_ms": 0.22449996322393417,
+        "stage_ms": 0.864999950863421,
+        "steps": {
+          "small": 57,
+          "general": 57
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 17,
+        "lost": 28440,
+        "control": 141604,
+        "export_ms": 252.57190002594143,
+        "verify_ms": 57.62839992530644,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.30080031137913465,
+        "arb_ms": 0.12410001363605261,
+        "stage_ms": 122.88060004357249,
+        "steps": {
+          "small": 57,
+          "general": 17,
+          "roi300": 3
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 17,
+        "lost": 28440,
+        "control": 141604,
+        "export_ms": 250.45930000487715,
+        "verify_ms": 57.316499995067716,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.26560015976428986,
+        "arb_ms": 0.15070009976625443,
+        "stage_ms": 116.19159998372197,
+        "steps": {
+          "small": 57,
+          "general": 57,
+          "roi300": 3
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true
+        ],
+        "extra": 17,
+        "lost": 28541,
+        "control": 141604,
+        "export_ms": 247.76669999118894,
+        "verify_ms": 59.62620000354946,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.30369951855391264,
+        "arb_ms": 0.1852000132203102,
+        "stage_ms": 717.3064999515191,
+        "steps": {
+          "small": 57,
+          "general": 44,
+          "roi300": 3,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "7f0504e09c84beee",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 20,
+        "lost": 28134,
+        "control": 290474,
+        "export_ms": 269.15359997656196,
+        "verify_ms": 59.280999936163425,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.20020001102238894,
+        "arb_ms": 0.1370996469631791,
+        "stage_ms": 0.6580000044777989,
+        "steps": {
+          "small": 98,
+          "general": 16
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 21,
+        "lost": 32290,
+        "control": 290474,
+        "export_ms": 263.4711000137031,
+        "verify_ms": 58.751399978064,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.20940043032169342,
+        "arb_ms": 0.07099972572177649,
+        "stage_ms": 0.7693000370636582,
+        "steps": {
+          "small": 98,
+          "general": 98
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 21,
+        "lost": 32290,
+        "control": 290474,
+        "export_ms": 261.1486000241712,
+        "verify_ms": 58.99189994670451,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2036005025729537,
+        "arb_ms": 0.24009996559470892,
+        "stage_ms": 0.9416000684723258,
+        "steps": {
+          "small": 98,
+          "general": 98
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 20,
+        "lost": 28134,
+        "control": 290474,
+        "export_ms": 262.4979999382049,
+        "verify_ms": 59.43030002526939,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.5850001471117139,
+        "arb_ms": 0.13770023360848427,
+        "stage_ms": 294.3781000794843,
+        "steps": {
+          "small": 98,
+          "general": 16,
+          "roi300": 3
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 21,
+        "lost": 32290,
+        "control": 290474,
+        "export_ms": 260.7140999753028,
+        "verify_ms": 58.9888000395149,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.5795999895781279,
+        "arb_ms": 0.2462001284584403,
+        "stage_ms": 291.2005999824032,
+        "steps": {
+          "small": 98,
+          "general": 98,
+          "roi300": 3
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 21,
+        "lost": 39483,
+        "control": 290474,
+        "export_ms": 276.7098000040278,
+        "verify_ms": 58.86760004796088,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.6804999429732561,
+        "arb_ms": 0.2919000107795,
+        "stage_ms": 908.3810999291018,
+        "steps": {
+          "small": 98,
+          "general": 91,
+          "roi300": 3,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "9960a098abd3f48c",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 18,
+        "lost": 31042,
+        "control": 295135,
+        "export_ms": 478.47649990580976,
+        "verify_ms": 62.520000035874546,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.25610008742660284,
+        "arb_ms": 0.1775999553501606,
+        "stage_ms": 0.8184000616893172,
+        "steps": {
+          "small": 100,
+          "general": 15
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 19,
+        "lost": 35125,
+        "control": 295135,
+        "export_ms": 488.80289995577186,
+        "verify_ms": 75.44150005560368,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.20800030324608088,
+        "arb_ms": 0.07220043335109949,
+        "stage_ms": 0.7754999678581953,
+        "steps": {
+          "small": 100,
+          "general": 100
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 19,
+        "lost": 35125,
+        "control": 295135,
+        "export_ms": 472.0705000218004,
+        "verify_ms": 61.31779996212572,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2154007088392973,
+        "arb_ms": 0.2517998218536377,
+        "stage_ms": 0.9732999606058002,
+        "steps": {
+          "small": 100,
+          "general": 100
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 18,
+        "lost": 31042,
+        "control": 295135,
+        "export_ms": 465.47819999977946,
+        "verify_ms": 72.3104999633506,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.5672001279890537,
+        "arb_ms": 0.13539963401854038,
+        "stage_ms": 388.37749999947846,
+        "steps": {
+          "small": 100,
+          "general": 15,
+          "roi300": 3
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 19,
+        "lost": 35125,
+        "control": 295135,
+        "export_ms": 467.6897000754252,
+        "verify_ms": 66.60969997756183,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.544099835678935,
+        "arb_ms": 0.2272001001983881,
+        "stage_ms": 381.3785999082029,
+        "steps": {
+          "small": 100,
+          "general": 100,
+          "roi300": 3
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 19,
+        "lost": 39697,
+        "control": 295135,
+        "export_ms": 465.2304999763146,
+        "verify_ms": 61.75810005515814,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.5993996746838093,
+        "arb_ms": 0.2861999673768878,
+        "stage_ms": 1057.6029000803828,
+        "steps": {
+          "small": 100,
+          "general": 93,
+          "roi300": 3,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "2c46343723d4de9f",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 22,
+        "lost": 20197,
+        "control": 195381,
+        "export_ms": 233.8240999961272,
+        "verify_ms": 58.156799990683794,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2003001281991601,
+        "arb_ms": 0.14229968655854464,
+        "stage_ms": 0.6751000182703137,
+        "steps": {
+          "small": 86,
+          "general": 18
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 23,
+        "lost": 20583,
+        "control": 195381,
+        "export_ms": 222.9516999796033,
+        "verify_ms": 58.7713000131771,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.2713011344894767,
+        "arb_ms": 0.09639991912990808,
+        "stage_ms": 0.9737000800669193,
+        "steps": {
+          "small": 86,
+          "general": 86
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 23,
+        "lost": 20583,
+        "control": 195381,
+        "export_ms": 216.7217000387609,
+        "verify_ms": 58.504699962213635,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.19570067524909973,
+        "arb_ms": 0.24240021593868732,
+        "stage_ms": 0.8869998855516315,
+        "steps": {
+          "small": 86,
+          "general": 86
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 22,
+        "lost": 20197,
+        "control": 195381,
+        "export_ms": 215.36670008208603,
+        "verify_ms": 58.59619996044785,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.4821002949029207,
+        "arb_ms": 0.14250038657337427,
+        "stage_ms": 135.28449996374547,
+        "steps": {
+          "small": 86,
+          "general": 18,
+          "roi300": 3
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 23,
+        "lost": 20583,
+        "control": 195381,
+        "export_ms": 221.86920000240207,
+        "verify_ms": 60.096199973486364,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.44540001545101404,
+        "arb_ms": 0.23910054005682468,
+        "stage_ms": 136.6340999957174,
+        "steps": {
+          "small": 86,
+          "general": 86,
+          "roi300": 3
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 23,
+        "lost": 22727,
+        "control": 195381,
+        "export_ms": 217.13060000911355,
+        "verify_ms": 59.95649995747954,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.48580009024590254,
+        "arb_ms": 0.2970995847135782,
+        "stage_ms": 757.8252999810502,
+        "steps": {
+          "small": 86,
+          "general": 74,
+          "roi300": 3,
+          "spatial": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "91d4b2ad5038d839",
+    "runs": {
+      "C0": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 16,
+        "lost": 16326,
+        "control": 186849,
+        "export_ms": 353.17539994139224,
+        "verify_ms": 60.74240000452846,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.19069958943873644,
+        "arb_ms": 0.13690069317817688,
+        "stage_ms": 0.6277000065892935,
+        "steps": {
+          "small": 90,
+          "general": 25
+        }
+      },
+      "C1": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 16,
+        "lost": 16326,
+        "control": 186849,
+        "export_ms": 355.04020005464554,
+        "verify_ms": 63.810499967075884,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.19079993944615126,
+        "arb_ms": 0.06510003004223108,
+        "stage_ms": 0.7045998936519027,
+        "steps": {
+          "small": 90,
+          "general": 90
+        }
+      },
+      "C2": {
+        "hits": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "extra": 16,
+        "lost": 16326,
+        "control": 186849,
+        "export_ms": 343.7671000137925,
+        "verify_ms": 59.62979991454631,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.29000011272728443,
+        "arb_ms": 0.3681002417579293,
+        "stage_ms": 1.3227000599727035,
+        "steps": {
+          "small": 90,
+          "general": 90
+        }
+      },
+      "C3": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 16,
+        "lost": 16326,
+        "control": 186849,
+        "export_ms": 342.3642999259755,
+        "verify_ms": 59.915700112469494,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.45620021410286427,
+        "arb_ms": 0.1376998843625188,
+        "stage_ms": 148.2636999571696,
+        "steps": {
+          "small": 90,
+          "general": 25,
+          "roi300": 3
+        }
+      },
+      "C4": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 16,
+        "lost": 16326,
+        "control": 186849,
+        "export_ms": 337.90609997231513,
+        "verify_ms": 63.65150003693998,
+        "review": false,
+        "failed": false,
+        "route_ms": 0.4286996554583311,
+        "arb_ms": 0.24389929603785276,
+        "stage_ms": 141.5663999505341,
+        "steps": {
+          "small": 90,
+          "general": 90,
+          "roi300": 3
+        }
+      },
+      "C5": {
+        "hits": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "extra": 16,
+        "lost": 18375,
+        "control": 186849,
+        "export_ms": 343.03460002411157,
+        "verify_ms": 59.61070000194013,
+        "review": true,
+        "failed": false,
+        "route_ms": 0.4635999212041497,
+        "arb_ms": 0.2973993541672826,
+        "stage_ms": 712.63349999208,
+        "steps": {
+          "small": 90,
+          "general": 84,
+          "roi300": 3,
+          "spatial": 1
+        }
+      }
+    }
+  }
+]

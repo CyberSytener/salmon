@@ -1,0 +1,7 @@
+# Leakage controls
+
+633 matching field occurrences across 358 old general documents correspond to only five distinct strings retained by the base adapter preprocessing. 404 unlabelled Cyrillic, 95 unlabelled Latin and 134 English-labelled metadata. Public strings repeat across documents. No inference that these are 633 labelled sensitive examples. Report development scores both overall and on the 642 documents without exact matches.
+
+Admission checks source SHA-256, normalized page text, 1024-bit adjacent-column luminance difference (distance <=70), up to eight large field positions rounded to 5 points, and digit-normalized token-trigram similarity >0.8. Includes earlier cascade and archive26 PDFs for first-page SHA/text/visual checks. Compared normalized rendered lines and test values to general and reconstructed run.py training fields. Five originals with common lines excluded before seal. Remaining exact line and inserted target overlap zero. Previous scans without a full accessible manifest, all third-party pretraining, and semantic duplicates cannot be excluded. Different scales, translations and related editions can evade these filters.
+
+Grouped by issuer, form series and original. No final source used in development for this experiment. No matching to gold during detection. Proposals receive page content or declared blank reference only. Selection, calibration and prior development remain separate. See seal.json, inventory.json and leakage.json.

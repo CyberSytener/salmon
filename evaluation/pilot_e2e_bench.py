@@ -301,8 +301,9 @@ def _write_report(report: dict, out_dir: Path) -> None:
     e = report["e2e"]
     lat = report["latencyMs"]
     lines = [
-        "# Salmon Private Context Engine — End-to-End Pilot Benchmark (1,000 Docs, 2 Workspaces, 100 Questions)",
+        "# Salmon Private Context Engine — End-to-End Retrieval & Accounting Regression Gate (1,000 Docs, Mock Responder)",
         "",
+        f"- **Test class:** `{report.get('testClass', 'pipeline_retrieval_mock_responder')}` (`measuresDetectionRecall={report.get('measuresDetectionRecall', False)}`)",
         f"- **Seed:** `{report['seed']}`",
         f"- **Documents ingested:** `{report['totalDocs']}` (`500` × 2 workspaces, incl. `20` superseded invoice revisions) in `{report['ingestSec']} s`",
         f"- **Questions evaluated:** `{report['totalQuestions']}` (`50` per workspace)",
@@ -320,8 +321,7 @@ def _write_report(report: dict, out_dir: Path) -> None:
         f"| Межклиентские раскрытия | **{e['crossTenantDisclosures']}** | 0 | {'PASS' if e['crossTenantDisclosures'] == 0 else 'FAIL'} |",
         f"| Латентность E2E (p50 / p95) | `{lat['p50Ms']} ms` / `{lat['p95Ms']} ms` | — | — |",
         "",
-        "> **Ограничение:** сквозной пилот выполнен на синтетических документах с детерминированным grounded-адаптером "
-        "(без GGUF-весов `Salmon LoRA 4B` в CI) и не заменяет пилот на реальных данных клиента.",
+        "> **Классификация (CI Mock Regression vs Detection Quality):** этот регрессионный тест проверяет гибридный поиск, расчёты `Decimal`, замену ревизий счетов (`supersedes_id`) и сборку контекста с детерминированным `grounded-pilot-mock` (без весов локальной LLM). Он **не измеряет** полноту обнаружения сущностей моделью.",
         "",
     ]
     (out_dir / "pilot-e2e-1000.md").write_text("\n".join(lines), encoding="utf-8")
@@ -528,6 +528,8 @@ def run_benchmark() -> dict:
 
             report = {
                 "benchmark": "SAL-015-016-024-pilot-e2e-1000",
+                "testClass": "pipeline_retrieval_mock_responder",
+                "measuresDetectionRecall": False,
                 "seed": 20261226,
                 "referenceDate": REF_DATE,
                 "totalDocs": ws_n["docCount"] + ws_a["docCount"],

@@ -1,5 +1,7 @@
 {
   "benchmark": "SAL-015-016-024-pilot-e2e-1000",
+  "testClass": "pipeline_retrieval_mock_responder",
+  "measuresDetectionRecall": false,
   "seed": 20261226,
   "referenceDate": "2026-12-25",
   "totalDocs": 1000,
@@ -7,7 +9,7 @@
     "client-nordic-500",
     "client-arctic-500"
   ],
-  "ingestSec": 57.75,
+  "ingestSec": 46.86,
   "totalQuestions": 100,
   "retrieval": {
     "evaluatedQuestions": 70,
@@ -30,8 +32,8 @@
     "crossTenantDisclosures": 0
   },
   "latencyMs": {
-    "p50Ms": 280.7,
-    "p95Ms": 326.56,
-    "meanMs": 292.54
+    "p50Ms": 263.76,
+    "p95Ms": 288.35,
+    "meanMs": 268.5
   }
 }

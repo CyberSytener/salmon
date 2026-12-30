@@ -49,9 +49,13 @@ class SpatialTest(unittest.TestCase):
         )
 
     def test_languages_and_directions(self):
-        font = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts/arial.ttf"
-        if not font.exists():
-            font = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+        candidates = (
+            Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts/arial.ttf",
+            Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        )
+        font = next((p for p in candidates if p.exists()), candidates[-1])
         self.assertTrue(font.exists())
         for label in ("Client Number", "Kundenummer", "Номер клиента", "Номер клієнта"):
             for x, y, side in (

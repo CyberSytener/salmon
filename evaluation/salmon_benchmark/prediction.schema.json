@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "document_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+    },
+    "masks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bounding_box": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "category": {
+            "enum": [
+              "PERSON",
+              "ORGANIZATION",
+              "ADDRESS",
+              "EMAIL",
+              "PHONE",
+              "DATE_OF_BIRTH",
+              "NATIONAL_ID",
+              "BANK_ACCOUNT",
+              "IBAN",
+              "CUSTOMER_ID",
+              "DOCUMENT_ID",
+              "FINANCIAL",
+              "SECRET",
+              "INDIRECT_IDENTIFIER",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "bounding_box",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 100000
+    }
+  },
+  "required": [
+    "document_id",
+    "masks"
+  ],
+  "additionalProperties": false
+}

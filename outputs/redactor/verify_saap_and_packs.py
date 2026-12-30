@@ -250,6 +250,23 @@ def test_saap_hooks_and_perf_metrics() -> None:
         nm = next(f for f in out_en if not f.get("mandatory"))
         assert nm["reviewOnly"] is True and "HOOK_DROP_BLOCKED" in nm["evidence"]["conflictFlags"]
 
+        # 5b. Same-box mandatory downgrade resistance: proposing a replacement dict on the same
+        # (page, box) with mandatory=False / reviewOnly=True MUST preserve mandatory=True.
+        saap_hooks.REGISTRY.register(
+            "evidence_arbitration",
+            lambda _p: [{
+                "page": 0, "box": [0.1, 0.1, 0.3, 0.12], "kind": "other",
+                "text": "112-233-445 95", "mandatory": False, "reviewOnly": True,
+                "evidence": {"mandatory": False, "reviewOnly": True, "uiState": "REVIEW_REQUIRED"},
+            }],
+            mode=saap_hooks.HookMode.ENABLED,
+            review_approved=True,
+        )
+        out_same = saap_hooks.REGISTRY.run_findings_hook("evidence_arbitration", base_findings, {})
+        same_box = next(f for f in out_same if f["box"] == [0.1, 0.1, 0.3, 0.12])
+        assert same_box["mandatory"] is True and same_box["reviewOnly"] is False
+        assert same_box["evidence"]["mandatory"] is True and same_box["evidence"]["uiState"] == "MANDATORY_MASK"
+
         # 6. Exception isolation: crashing hook never crashes production pipeline.
         saap_hooks.REGISTRY.register(
             "address_detection",

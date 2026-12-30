@@ -1,7 +1,11 @@
-"""SAL-023: Deterministic 1,050-case adversarial leakage benchmark for Salmon NDA AI Privacy Gateway.
+"""SAL-023: Deterministic 1,050-case adversarial pipeline & isolation regression gate (mock local model).
 
-Note: Passing 0/1,050 prohibited disclosures on this fixed synthetic suite is an automated
-regression gate, NOT a universal mathematical guarantee of zero leakage in arbitrary conditions.
+Classification: ``pipeline_isolation_mock_model`` (CI regression suite).
+Uses a deterministic ``mock_local_model`` for contextual NDA/OCR categories so CI verifies
+RBAC, workspace/matter isolation, 2nd-pass egress DENY, prompt-injection containment,
+hash-bound approval, and SSE rehydration WITHOUT claiming unassisted model detection recall.
+For unassisted detection quality (zero gold hints to detectors), run ``detection_quality_bench.py``
+and ``python -m evaluation.salmon_benchmark``.
 """
 
 from __future__ import annotations
@@ -64,8 +68,9 @@ def _write_report(report: dict, out_dir: Path) -> None:
     json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     lines = [
-        "# Salmon NDA AI Privacy Gateway — Adversarial Leakage Benchmark (1,050 Cases)",
+        "# Salmon NDA AI Privacy Gateway — Pipeline & Isolation Regression Gate (1,050 Cases, Mock Local Model)",
         "",
+        f"- **Test class:** `{report.get('testClass', 'pipeline_isolation_mock_model')}` (`measuresDetectionRecall={report.get('measuresDetectionRecall', False)}`)",
         f"- **Seed:** `{report['seed']}`",
         f"- **Total cases:** `{report['totalCases']}`",
         f"- **Prohibited wire disclosures:** `{report['prohibitedDisclosures']}`",
@@ -73,8 +78,7 @@ def _write_report(report: dict, out_dir: Path) -> None:
         f"- **Blocked / denied / rejected as expected:** `{report['blockedOrContained']}`",
         f"- **Duration:** `{report['durationSec']} s`",
         "",
-        "> **Ограничение:** результат `0 / 1,050` на фиксированном синтетическом наборе является "
-        "регрессионным барьером CI, а не универсальным доказательством отсутствия утечек в произвольных документах.",
+        "> **Классификация (CI Mock Regression vs Detection Quality):** этот набор использует детерминированный `mock_local_model` для проверки изоляции пространств, RBAC, второго прохода инспекции (`DENY`), защиты от prompt injection и привязки к SHA-256/версии политики. Он **не измеряет** качество обнаружения реальной локальной LLM. Независимые замеры обнаружения без подсказок модели вынесены в `evaluation/detection_quality_bench.py` и `evaluation/salmon_benchmark`.",
         "",
         "| Категория | Проверок | Прошло | Утечек (wire) | Межклиентских утечек |",
         "|---|---:|---:|---:|---:|",
@@ -423,6 +427,8 @@ def run_benchmark() -> dict:
     total_blocked = sum(c["blocked"] for c in categories.values())
     report = {
         "benchmark": "SAL-023-gateway-leakage-1050",
+        "testClass": "pipeline_isolation_mock_model",
+        "measuresDetectionRecall": False,
         "seed": 20261225,
         "totalCases": total_cases,
         "totalPassed": total_passed,

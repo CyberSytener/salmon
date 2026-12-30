@@ -1,0 +1,65 @@
+{
+  "n": 1000,
+  "fixed": "union",
+  "scores": {
+    "rules": {
+      "bad": 878,
+      "extra": 0,
+      "miss": 1696,
+      "miss_address": 688,
+      "miss_identifier": 323,
+      "miss_name": 685,
+      "requests": 0,
+      "targets": 2786,
+      "wrong": 0
+    },
+    "small": {
+      "bad": 30,
+      "extra": 308,
+      "miss": 31,
+      "miss_address": 10,
+      "miss_identifier": 21,
+      "requests": 6621,
+      "targets": 2786,
+      "wrong": 43
+    },
+    "medium": {
+      "bad": 173,
+      "extra": 19,
+      "miss": 174,
+      "miss_address": 150,
+      "miss_name": 24,
+      "requests": 6621,
+      "targets": 2786,
+      "wrong": 3
+    },
+    "cascade": {
+      "bad": 13,
+      "extra": 107,
+      "miss": 14,
+      "miss_address": 8,
+      "miss_identifier": 6,
+      "requests": 7347,
+      "targets": 2786,
+      "wrong": 43
+    },
+    "union": {
+      "bad": 4,
+      "extra": 327,
+      "miss": 4,
+      "miss_address": 4,
+      "requests": 13242,
+      "targets": 2786,
+      "wrong": 43
+    },
+    "oracle": {
+      "bad": 4,
+      "extra": 10,
+      "miss": 4,
+      "miss_address": 4,
+      "requests": 6179,
+      "targets": 2786,
+      "wrong": 16
+    }
+  }
+}

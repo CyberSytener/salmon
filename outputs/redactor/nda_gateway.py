@@ -277,6 +277,8 @@ def init_gateway_schema(conn, vault) -> None:
             role TEXT NOT NULL,
             decision TEXT NOT NULL,
             policy_mode TEXT NOT NULL,
+            policy_version INTEGER NOT NULL DEFAULT 1,
+            policy_hash TEXT NOT NULL DEFAULT '',
             provider TEXT NOT NULL,
             model_name TEXT NOT NULL,
             payload_json TEXT NOT NULL,
@@ -331,6 +333,12 @@ def init_gateway_schema(conn, vault) -> None:
     if "enabled_packs_json" not in ws_cols:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN enabled_packs_json TEXT NOT NULL DEFAULT '[]'")
 
+    req_cols = {row["name"] for row in conn.execute("PRAGMA table_info(gateway_requests)")}
+    if "policy_version" not in req_cols:
+        conn.execute("ALTER TABLE gateway_requests ADD COLUMN policy_version INTEGER NOT NULL DEFAULT 1")
+    if "policy_hash" not in req_cols:
+        conn.execute("ALTER TABLE gateway_requests ADD COLUMN policy_hash TEXT NOT NULL DEFAULT ''")
+
     term_cols = {row["name"] for row in conn.execute("PRAGMA table_info(nda_custom_terms)")}
     if "is_exception" not in term_cols:
         conn.execute("ALTER TABLE nda_custom_terms ADD COLUMN is_exception INTEGER NOT NULL DEFAULT 0")
@@ -351,6 +359,22 @@ def init_gateway_schema(conn, vault) -> None:
 
     now = time.time()
     # Seed 'default' workspace with STANDARD_PII so legacy Cloud Bridge / verify_hub tests stay 100% compatible.
+    default_policy_doc = {
+        "policyMode": "STANDARD_PII",
+        "maskOrgs": False,
+        "maskContracts": False,
+        "maskAmounts": False,
+        "requireModelVerified": False,
+        "requireApproval": True,
+        "allowedProviders": ["local", "mock"],
+        "enabledPacks": [],
+        "customTermCount": 0,
+        "differentPeopleCount": 0,
+        "dictionaryDigest": hashlib.sha256(b"").hexdigest(),
+    }
+    default_policy_hash = hashlib.sha256(
+        json.dumps(default_policy_doc, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
     ws_secret = vault.encrypt_text(secrets.token_hex(32)) if not vault.is_locked else ""
     conn.execute(
         """
@@ -358,9 +382,13 @@ def init_gateway_schema(conn, vault) -> None:
             id, name, description, policy_mode, mask_orgs, mask_contracts, mask_amounts,
             require_model_verified, require_approval, allowed_providers_json,
             workspace_secret, created_at, updated_at, policy_version, policy_hash
-        ) VALUES (?, ?, ?, 'STANDARD_PII', 0, 0, 0, 0, 1, '["local","mock"]', ?, ?, ?, 1, '')
+        ) VALUES (?, ?, ?, 'STANDARD_PII', 0, 0, 0, 0, 1, '["local","mock"]', ?, ?, ?, 1, ?)
         """,
-        ("default", "Общее пространство (Default)", "Базовое рабочее пространство (режим STANDARD_PII)", ws_secret, now, now),
+        ("default", "Общее пространство (Default)", "Базовое рабочее пространство (режим STANDARD_PII)", ws_secret, now, now, default_policy_hash),
+    )
+    conn.execute(
+        "UPDATE nda_workspaces SET policy_hash = ? WHERE id = 'default' AND (policy_hash IS NULL OR policy_hash = '')",
+        (default_policy_hash,),
     )
 
     # Seed providers. External providers start disabled until explicitly configured with allowlist + HTTPS URL.
@@ -808,6 +836,20 @@ class NDAGateway:
             else:
                 clean_packs = validated_packs
 
+            term_digests = [
+                f"{r['kind']}:{r['is_exception']}:{r['term_hmac']}"
+                for r in self.hub.conn.execute(
+                    "SELECT kind, is_exception, term_hmac FROM nda_custom_terms WHERE workspace_id = ? ORDER BY term_hmac ASC",
+                    (ws_id,),
+                ).fetchall()
+            ]
+            diff_digests = [
+                str(r["pair_hmac"])
+                for r in self.hub.conn.execute(
+                    "SELECT pair_hmac FROM matter_different_people WHERE workspace_id = ? ORDER BY pair_hmac ASC",
+                    (ws_id,),
+                ).fetchall()
+            ]
             policy_doc = {
                 "policyMode": mode,
                 "maskOrgs": bool(mask_orgs),
@@ -817,6 +859,9 @@ class NDAGateway:
                 "requireApproval": bool(require_approval),
                 "allowedProviders": sorted(providers),
                 "enabledPacks": clean_packs,
+                "customTermCount": len(term_digests),
+                "differentPeopleCount": len(diff_digests),
+                "dictionaryDigest": hashlib.sha256("\n".join(term_digests + diff_digests).encode("utf-8")).hexdigest(),
             }
             policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
             policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
@@ -978,6 +1023,49 @@ class NDAGateway:
 
     # --- Encrypted custom NDA dictionary ---
 
+    def _refresh_workspace_policy_hash(self, ws_id: str) -> None:
+        """Refresh workspace policy_hash when custom dictionary/exception rules change."""
+        now = time.time()
+        row = self.hub.conn.execute(
+            "SELECT * FROM nda_workspaces WHERE id = ?", (ws_id,)
+        ).fetchone()
+        if not row:
+            return
+        ws = self._serialize_workspace(row)
+        term_digests = [
+            f"{r['kind']}:{r['is_exception']}:{r['term_hmac']}"
+            for r in self.hub.conn.execute(
+                "SELECT kind, is_exception, term_hmac FROM nda_custom_terms WHERE workspace_id = ? ORDER BY term_hmac ASC",
+                (ws_id,),
+            ).fetchall()
+        ]
+        diff_digests = [
+            str(r["pair_hmac"])
+            for r in self.hub.conn.execute(
+                "SELECT pair_hmac FROM matter_different_people WHERE workspace_id = ? ORDER BY pair_hmac ASC",
+                (ws_id,),
+            ).fetchall()
+        ]
+        policy_doc = {
+            "policyMode": ws["policyMode"],
+            "maskOrgs": ws["maskOrgs"],
+            "maskContracts": ws["maskContracts"],
+            "maskAmounts": ws["maskAmounts"],
+            "requireModelVerified": ws["requireModelVerified"],
+            "requireApproval": ws["requireApproval"],
+            "allowedProviders": sorted(ws["allowedProviders"]),
+            "enabledPacks": sorted(ws["enabledPacks"]),
+            "customTermCount": len(term_digests),
+            "differentPeopleCount": len(diff_digests),
+            "dictionaryDigest": hashlib.sha256("\n".join(term_digests + diff_digests).encode("utf-8")).hexdigest(),
+        }
+        policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
+        policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
+        self.hub.conn.execute(
+            "UPDATE nda_workspaces SET policy_hash = ?, updated_at = ? WHERE id = ?",
+            (policy_hash, now, ws_id),
+        )
+
     def add_custom_term(self, workspace_id: str, term: str, *, kind: str = "nda",
                         is_exception: bool = False) -> dict:
         ws_id = validate_workspace_id(workspace_id)
@@ -1007,6 +1095,7 @@ class NDAGateway:
                 "WHERE workspace_id = ? AND term_hmac = ?",
                 (ws_id, term_hmac),
             ).fetchone()
+            self._refresh_workspace_policy_hash(ws_id)
             self.hub.conn.commit()
         return {
             "id": row["id"], "workspaceId": row["workspace_id"], "kind": row["kind"],
@@ -1043,6 +1132,8 @@ class NDAGateway:
                 "DELETE FROM nda_custom_terms WHERE workspace_id = ? AND id = ?",
                 (ws_id, int(term_id)),
             )
+            if cur.rowcount > 0:
+                self._refresh_workspace_policy_hash(ws_id)
             self.hub.conn.commit()
         return {"deleted": cur.rowcount > 0, "id": int(term_id)}
 
@@ -1057,13 +1148,15 @@ class NDAGateway:
         pair_hmac = self.hub.vault.blind_index(f"diff_people:{ws_id}:{norm_pair[0]}|{norm_pair[1]}")
         now = time.time()
         with self.hub.lock:
-            self.hub.conn.execute(
+            cur = self.hub.conn.execute(
                 """
                 INSERT OR IGNORE INTO matter_different_people (workspace_id, pair_hmac, actor, created_at)
                 VALUES (?, ?, ?, ?)
                 """,
                 (ws_id, pair_hmac, str(actor or "analyst")[:64], now),
             )
+            if cur.rowcount > 0:
+                self._refresh_workspace_policy_hash(ws_id)
             self.hub.conn.commit()
         return {"recorded": True, "workspaceId": ws_id, "pairHash": pair_hmac[:16]}
 
@@ -2031,20 +2124,24 @@ class NDAGateway:
         inspection["reasons"] = reasons
 
         # Persist pending request (ONLY sanitized JSON and opaque aliases — zero raw PII/NDA!)
+        ws_policy_version = int(ws.get("policyVersion", 1))
+        ws_policy_hash = str(ws.get("policyHash", ""))
         with self.hub.lock:
             self.hub.conn.execute(
                 """
                 INSERT INTO gateway_requests (
-                    request_id, workspace_id, actor, role, decision, policy_mode, provider,
-                    model_name, payload_json, payload_sha256, issued_aliases_json,
-                    source_refs_json, inspection_json, status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PREPARED', ?)
+                    request_id, workspace_id, actor, role, decision, policy_mode,
+                    policy_version, policy_hash, provider, model_name, payload_json,
+                    payload_sha256, issued_aliases_json, source_refs_json, inspection_json,
+                    status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PREPARED', ?)
                 """,
                 (
                     request_id, ws_id, principal["actor"], principal["role"], decision,
-                    ws["policyMode"], target_provider, outbound_payload["model"],
-                    payload_json, payload_sha256, json.dumps(issued_aliases),
-                    json.dumps(clean_refs), json.dumps(inspection, ensure_ascii=False), time.time(),
+                    ws["policyMode"], ws_policy_version, ws_policy_hash, target_provider,
+                    outbound_payload["model"], payload_json, payload_sha256,
+                    json.dumps(issued_aliases), json.dumps(clean_refs),
+                    json.dumps(inspection, ensure_ascii=False), time.time(),
                 ),
             )
             self.hub.conn.commit()
@@ -2054,15 +2151,15 @@ class NDAGateway:
             "PREPARE", decision, target_provider, payload_sha256,
             {"maskedAliasesCount": len(issued_aliases), "sourceCount": len(clean_refs),
              "inspectionPassed": inspection["passed"], "reasons": reasons,
-             "policyVersion": ws.get("policyVersion", 1), "policyHash": ws.get("policyHash", "")},
+             "policyVersion": ws_policy_version, "policyHash": ws_policy_hash},
         )
 
         result = {
             "requestId": request_id,
             "workspaceId": ws_id,
             "policyMode": ws["policyMode"],
-            "policyVersion": ws.get("policyVersion", 1),
-            "policyHash": ws.get("policyHash", ""),
+            "policyVersion": ws_policy_version,
+            "policyHash": ws_policy_hash,
             "provider": target_provider,
             "decision": decision,
             "reasons": reasons,
@@ -2082,6 +2179,38 @@ class NDAGateway:
             result["aliasPreview"] = {tok: alias_to_raw[tok] for tok in issued_aliases if tok in alias_to_raw}
         return result
 
+    def _assert_request_policy_current(self, row, ws: dict, principal: dict) -> None:
+        """Fail closed if workspace policy/dictionary changed since prepare_request."""
+        request_id = row["request_id"]
+        payload_sha256 = row["payload_sha256"]
+        provider_name = row["provider"]
+        row_keys = row.keys()
+        prep_ver = int(row["policy_version"]) if "policy_version" in row_keys else 1
+        prep_hash = str(row["policy_hash"] or "") if "policy_hash" in row_keys else ""
+        cur_ver = int(ws.get("policyVersion", 1))
+        cur_hash = str(ws.get("policyHash") or "")
+        if prep_ver != cur_ver or prep_hash != cur_hash:
+            with self.hub.lock:
+                self.hub.conn.execute(
+                    "UPDATE gateway_requests SET status = 'STALE_POLICY' WHERE request_id = ? AND status = 'PREPARED'",
+                    (request_id,),
+                )
+                self.hub.conn.commit()
+            self._log_audit(
+                request_id, principal["actor"], principal["role"], ws["id"],
+                "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256,
+                {
+                    "reason": "workspace_policy_changed",
+                    "preparedPolicyVersion": prep_ver,
+                    "currentPolicyVersion": cur_ver,
+                },
+            )
+            err = security.SecurityError(
+                "Политика или словари рабочего пространства изменились после подготовки пакета (POLICY_DRIFT) — пересоберите пакет."
+            )
+            err.status = 409
+            raise err
+
     def execute_request(self, principal: dict, request_id: str, *, approved_payload_hash: str | None = None) -> dict:
         """Dispatch a previously prepared ContextPackage after verifying policy and SHA-256 approval."""
         with self.hub.lock:
@@ -2098,15 +2227,21 @@ class NDAGateway:
         provider_name = row["provider"]
         payload_bytes = row["payload_json"].encode("utf-8")
 
+        self._assert_request_policy_current(row, ws, principal)
+
         if decision == "DENY":
             self._log_audit(request_id, principal["actor"], principal["role"], ws["id"],
                             "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256, {"reason": "decision_deny"})
             raise security.AccessDeniedError("Отправка заблокирована политикой безопасности (DECISION=DENY).")
-        if decision == "LOCAL_ONLY" and provider_name != "local":
+        if (decision == "LOCAL_ONLY" or ws["policyMode"] == "LOCAL_ONLY") and provider_name != "local":
             self._log_audit(request_id, principal["actor"], principal["role"], ws["id"],
                             "EXECUTE_BLOCKED", "LOCAL_ONLY", provider_name, payload_sha256, {"reason": "local_only"})
             raise security.AccessDeniedError("Пространство находится в режиме LOCAL_ONLY — внешний провайдер запрещён.")
-        if decision == "REVIEW":
+        if provider_name not in ws["allowedProviders"]:
+            self._log_audit(request_id, principal["actor"], principal["role"], ws["id"],
+                            "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256, {"reason": "provider_not_allowed_by_workspace"})
+            raise security.AccessDeniedError("Провайдер запрещён текущей политикой рабочего пространства.")
+        if decision == "REVIEW" or ws["requireApproval"]:
             if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
                 err = security.SecurityError(
                     f"Требуется ручное подтверждение SHA-256 пакета ({payload_sha256[:16]}…)."
@@ -2175,10 +2310,11 @@ class NDAGateway:
             raise ValueError("Подготовленный пакет не найден.")
         ws = self.authorize_workspace(principal, row["workspace_id"])
         self.hub.vault._require_unlocked()
+        self._assert_request_policy_current(row, ws, principal)
         if row["decision"] == "DENY":
             raise security.AccessDeniedError("Сравнение заблокировано политикой безопасности (DECISION=DENY).")
         payload_sha256 = row["payload_sha256"]
-        if row["decision"] == "REVIEW":
+        if row["decision"] == "REVIEW" or ws["requireApproval"]:
             if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
                 err = security.SecurityError(
                     f"Требуется подтверждение SHA-256 пакета ({payload_sha256[:16]}…) для сравнения провайдеров."
