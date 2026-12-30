@@ -59,7 +59,9 @@ for group in sys.argv[1:]:
 
         spans = {(typed(e), *e["text_span"]) for e in ev}
         chars = set().union(*(set(range(*e["text_span"])) for e in ev))
-        common = Counter(pred=len(ev), entities=len(gold))
+        common = Counter(
+            pred=len(read(workfile(i, "pred"))["spans"]), entities=len(gold)
+        )
         for k, a, v, b in gold:
             private = not k.startswith("PUBLIC")
             hit = set(range(a, a + len(v))) <= chars
@@ -127,11 +129,13 @@ write("documents.csv", rows)
 stats = []
 for group in sys.argv[1:]:
     for m in arms:
-        for lang in ["all", "nb", "nn", "mixed"]:
+        for lang in ["all", "valid", "blocked", "nb", "nn", "mixed"]:
             a = [
                 r
                 for r in rows
-                if r["split"] == group and r["arm"] == m and lang in ["all", r["lang"]]
+                if r["split"] == group
+                and r["arm"] == m
+                and lang in ["all", r["lang"], "blocked" if r["blocked"] else "valid"]
             ]
             if not a:
                 continue

@@ -41,9 +41,26 @@ def run(g):
         t = ms()
         base = baseline(i, lines)
         ev, failure = safe(i, text, lines, base, pred["spans"])
-        shared = ms() - t
+        invalid_spaces = 0
         if failure:
-            raise RuntimeError("offline only, mandatory masks retained, no export")
+            assert failure["blocked"] and failure["ui"] == "PROCESSING_FAILURE"
+            # Offline diagnostic only. Never release or clear the original block.
+            valid = []
+            for x in pred["spans"]:
+                a, b, tag, score = x
+                if (
+                    0 <= a < b <= len(text)
+                    and text[a:b].isspace()
+                    and tag in categories
+                    and 0 <= score <= 1
+                ):
+                    invalid_spaces += 1
+                else:
+                    valid.append(x)
+            if not invalid_spaces or "--diagnostic" not in sys.argv:
+                raise RuntimeError("blocked detector output")
+            ev = project(i, text, lines, valid)
+        shared = ms() - t
         mandatory = {e.bounding_box for e in base if e.mandatory}
         fixed = {e.bounding_box for e in base if e.mandatory or not e.review_only}
         for invalid in [
@@ -74,6 +91,8 @@ def run(g):
                         boxes=sorted(boxes),
                         pending=[sorted(b) for b in pending],
                         mandatory=sorted(mandatory),
+                        blocked=int(bool(failure)),
+                        invalidSpaces=invalid_spaces,
                         fixed=len(fixed),
                         conflicts=conflicts,
                         public=exempt,
