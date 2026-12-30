@@ -1,0 +1,1640 @@
+{
+  "rows": [
+    {
+      "id": "00e0da5c2f6548af",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 6715.202999999747,
+      "ocr": [
+        {
+          "ms": 2518.219800083898,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 84
+        },
+        {
+          "ms": 1428.7231001071632,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 84
+        },
+        {
+          "ms": 2416.1668999586254,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 83
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 6238,
+          "covered": 1147,
+          "extra": 0,
+          "lost": 0,
+          "control": 210161,
+          "masks": 1,
+          "export_ms": 404.791499953717,
+          "verify_ms": 60.80259999725968,
+          "stage_ms": 0.002500019036233425,
+          "ms": 7180.79959996976,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 6238,
+          "covered": 1147,
+          "extra": 0,
+          "lost": 0,
+          "control": 210161,
+          "masks": 2,
+          "export_ms": 395.8920000586659,
+          "verify_ms": 67.20669998321682,
+          "stage_ms": 176.18539999239147,
+          "ms": 7354.487100034021,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 31.48989996407181,
+              "ms": 42.05220006406307
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 66.3307000650093,
+              "ms": 75.8367000380531
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 48.07070002425462,
+              "ms": 57.5490000192076
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 6238,
+          "covered": 1147,
+          "extra": 0,
+          "lost": 0,
+          "control": 210161,
+          "masks": 2,
+          "export_ms": 402.6530999690294,
+          "verify_ms": 62.797300051897764,
+          "stage_ms": 190.91210002079606,
+          "ms": 7371.56550004147,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 30.44699993915856,
+              "ms": 41.45830008201301
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 78.73840001411736,
+              "ms": 88.69460003916174
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 50.53150001913309,
+              "ms": 60.15579996164888
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0148ca994656746f",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 3672.0499999355525,
+      "ocr": [
+        {
+          "ms": 2477.19199990388,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 116
+        },
+        {
+          "ms": 1060.3408999741077,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 119
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6442,
+          "covered": 2492,
+          "extra": 0,
+          "lost": 726,
+          "control": 150714,
+          "masks": 2,
+          "export_ms": 356.6530999960378,
+          "verify_ms": 65.09639997966588,
+          "stage_ms": 0.002100015990436077,
+          "ms": 4093.8015999272466,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6442,
+          "covered": 2492,
+          "extra": 0,
+          "lost": 726,
+          "control": 150714,
+          "masks": 2,
+          "export_ms": 360.12299999129027,
+          "verify_ms": 60.18359994050115,
+          "stage_ms": 197.63629999943078,
+          "ms": 4289.992899866775,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 52.682299981825054,
+              "ms": 63.939299900084734
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 77.97270000446588,
+              "ms": 87.55559998098761
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 37.166599999181926,
+              "ms": 45.436000102199614
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6442,
+          "covered": 2492,
+          "extra": 0,
+          "lost": 726,
+          "control": 150714,
+          "masks": 2,
+          "export_ms": 345.94099991954863,
+          "verify_ms": 65.58950000908226,
+          "stage_ms": 213.60090002417564,
+          "ms": 4297.181399888359,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 82.19960005953908,
+              "ms": 92.24520006682724
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 65.84479997400194,
+              "ms": 76.88950002193451
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 35.769600071944296,
+              "ms": 43.98740001488477
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "015b2f90db437b87",
+      "family": "opm_sf",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 6389.151800074615,
+      "ocr": [
+        {
+          "ms": 2200.3395000938326,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 61
+        },
+        {
+          "ms": 1543.4299999615178,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 61
+        },
+        {
+          "ms": 2309.9267000798136,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 57
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5990,
+          "covered": 2575,
+          "extra": 0,
+          "lost": 0,
+          "control": 259099,
+          "masks": 2,
+          "export_ms": 455.6594000896439,
+          "verify_ms": 60.17039995640516,
+          "stage_ms": 0.00200001522898674,
+          "ms": 6904.983600135893,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5990,
+          "covered": 2575,
+          "extra": 0,
+          "lost": 0,
+          "control": 259099,
+          "masks": 3,
+          "export_ms": 414.85379997175187,
+          "verify_ms": 61.12850003410131,
+          "stage_ms": 41.46890004631132,
+          "ms": 6906.603000126779,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 31.49760002270341,
+              "ms": 40.974600007757545
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5990,
+          "covered": 2575,
+          "extra": 0,
+          "lost": 0,
+          "control": 259099,
+          "masks": 3,
+          "export_ms": 408.4134000586346,
+          "verify_ms": 66.94129994139075,
+          "stage_ms": 45.64189992379397,
+          "ms": 6910.148399998434,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 34.34420004487038,
+              "ms": 45.173199963755906
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "023a46bcad4055bc",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 4276.576400035992,
+      "ocr": [
+        {
+          "ms": 1749.1794999223202,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 60
+        },
+        {
+          "ms": 717.0662999851629,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 63
+        },
+        {
+          "ms": 1563.2057000184432,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 89
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "ink": 6425,
+          "covered": 2,
+          "extra": 0,
+          "lost": 0,
+          "control": 129236,
+          "masks": 0,
+          "export_ms": 290.11960001662374,
+          "verify_ms": 58.83160000666976,
+          "stage_ms": 0.000900006853044033,
+          "ms": 4625.528500066139,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "ink": 6425,
+          "covered": 2,
+          "extra": 0,
+          "lost": 0,
+          "control": 129236,
+          "masks": 0,
+          "export_ms": 311.6978000616655,
+          "verify_ms": 68.86349990963936,
+          "stage_ms": 181.63150001782924,
+          "ms": 4838.769200025126,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 70.38040005136281,
+              "ms": 78.62440007738769
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 55.41529995389283,
+              "ms": 62.687400029972196
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 32.914699986577034,
+              "ms": 39.97050004545599
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "ink": 6425,
+          "covered": 2,
+          "extra": 0,
+          "lost": 0,
+          "control": 129236,
+          "masks": 0,
+          "export_ms": 289.30709999985993,
+          "verify_ms": 66.48790009785444,
+          "stage_ms": 222.01699996367097,
+          "ms": 4854.388400097378,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 56.805800064466894,
+              "ms": 65.28830004390329
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 53.59170003794134,
+              "ms": 61.43959995824844
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 86.33679989725351,
+              "ms": 94.96040001977235
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "02d5e9fce22e4371",
+      "family": "courts_bankruptcy",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 3233.2027999218553,
+      "ocr": [
+        {
+          "ms": 1213.8372999615967,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 53
+        },
+        {
+          "ms": 591.1906000692397,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 51
+        },
+        {
+          "ms": 1184.958300087601,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 53
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 5004,
+          "covered": 876,
+          "extra": 0,
+          "lost": 157,
+          "control": 102922,
+          "masks": 1,
+          "export_ms": 242.0903000747785,
+          "verify_ms": 60.71629992220551,
+          "stage_ms": 0.001500011421740055,
+          "ms": 3536.010899930261,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 5004,
+          "covered": 876,
+          "extra": 0,
+          "lost": 158,
+          "control": 102922,
+          "masks": 2,
+          "export_ms": 239.2841000109911,
+          "verify_ms": 59.21720003243536,
+          "stage_ms": 35.32300004735589,
+          "ms": 3567.0271000126377,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 27.00489992275834,
+              "ms": 34.94629997294396
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 5004,
+          "covered": 876,
+          "extra": 0,
+          "lost": 164,
+          "control": 102922,
+          "masks": 2,
+          "export_ms": 253.47430002875626,
+          "verify_ms": 59.03839995153248,
+          "stage_ms": 35.94570001587272,
+          "ms": 3581.661199918017,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 27.268600068055093,
+              "ms": 35.62019998207688
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0559c808310613c0",
+      "family": "opm_ri",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 4965.891500003636,
+      "ocr": [
+        {
+          "ms": 1908.5795000428334,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 65
+        },
+        {
+          "ms": 957.492099958472,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 65
+        },
+        {
+          "ms": 1812.852600007318,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 67
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 6224,
+          "covered": 1142,
+          "extra": 0,
+          "lost": 0,
+          "control": 156358,
+          "masks": 1,
+          "export_ms": 349.0882000187412,
+          "verify_ms": 65.7999999821186,
+          "stage_ms": 0.001500011421740055,
+          "ms": 5380.781200015917,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6224,
+          "covered": 2610,
+          "extra": 0,
+          "lost": 0,
+          "control": 156358,
+          "masks": 2,
+          "export_ms": 342.4990999046713,
+          "verify_ms": 59.75500005297363,
+          "stage_ms": 118.2315000332892,
+          "ms": 5486.37709999457,
+          "review": true,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 25.358700077049434,
+              "ms": 34.052199916914105
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": true,
+              "calls": 1,
+              "ocr_ms": 15.57640009559691,
+              "ms": 22.69210002850741
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": true,
+              "calls": 1,
+              "ocr_ms": 53.2043999992311,
+              "ms": 61.00799993146211
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6224,
+          "covered": 2610,
+          "extra": 0,
+          "lost": 0,
+          "control": 156358,
+          "masks": 2,
+          "export_ms": 347.54440002143383,
+          "verify_ms": 61.124200001358986,
+          "stage_ms": 146.03209996130317,
+          "ms": 5520.592199987732,
+          "review": true,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 26.209899922832847,
+              "ms": 34.852800075896084
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": true,
+              "calls": 1,
+              "ocr_ms": 30.78190004453063,
+              "ms": 38.51169999688864
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": true,
+              "calls": 1,
+              "ocr_ms": 63.13260004390031,
+              "ms": 72.31689989566803
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "067123fd45c2f9d8",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 4964.268799987622,
+      "ocr": [
+        {
+          "ms": 1722.124799969606,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 111
+        },
+        {
+          "ms": 936.5693000145257,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 110
+        },
+        {
+          "ms": 2024.8571999836713,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 118
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 3878,
+          "covered": 584,
+          "extra": 0,
+          "lost": 0,
+          "control": 143940,
+          "masks": 1,
+          "export_ms": 320.3546000877395,
+          "verify_ms": 62.11199995595962,
+          "stage_ms": 0.0014998950064182281,
+          "ms": 5346.736899926327,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 3878,
+          "covered": 584,
+          "extra": 0,
+          "lost": 0,
+          "control": 143940,
+          "masks": 2,
+          "export_ms": 322.6916000712663,
+          "verify_ms": 58.37999994400889,
+          "stage_ms": 122.59949999861419,
+          "ms": 5467.939900001511,
+          "review": true,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": true,
+              "calls": 1,
+              "ocr_ms": 18.854200025089085,
+              "ms": 26.87640010844916
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 88.08989997487515,
+              "ms": 95.24380008224398
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "ink": 3878,
+          "covered": 584,
+          "extra": 0,
+          "lost": 0,
+          "control": 143940,
+          "masks": 2,
+          "export_ms": 319.9197999201715,
+          "verify_ms": 58.7713000131771,
+          "stage_ms": 131.73650007229298,
+          "ms": 5474.696399993263,
+          "review": true,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": true,
+              "calls": 1,
+              "ocr_ms": 21.375899901613593,
+              "ms": 29.358199913986027
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 94.24180001951754,
+              "ms": 101.91420000046492
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "094471e10558abbc",
+      "family": "courts_ao",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 771.0170999635011,
+      "ocr": [
+        {
+          "ms": 418.7975999666378,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 20
+        },
+        {
+          "ms": 249.62039990350604,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 20
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6544,
+          "covered": 2675,
+          "extra": 0,
+          "lost": 0,
+          "control": 29449,
+          "masks": 2,
+          "export_ms": 174.94289996102452,
+          "verify_ms": 56.54540006071329,
+          "stage_ms": 0.002700020559132099,
+          "ms": 1002.508100005798,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6544,
+          "covered": 2675,
+          "extra": 0,
+          "lost": 0,
+          "control": 29449,
+          "masks": 3,
+          "export_ms": 172.78359993360937,
+          "verify_ms": 56.184599990956485,
+          "stage_ms": 34.577200072817504,
+          "ms": 1034.5624999608845,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 28.317000018432736,
+              "ms": 34.345599939115345
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6544,
+          "covered": 2675,
+          "extra": 0,
+          "lost": 0,
+          "control": 29449,
+          "masks": 3,
+          "export_ms": 175.41750008240342,
+          "verify_ms": 57.42879991885275,
+          "stage_ms": 36.76009993068874,
+          "ms": 1040.623499895446,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 30.311499955132604,
+              "ms": 36.59090003930032
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0a705c69c116ffd0",
+      "family": "uk_adoption",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 1800.0857000006363,
+      "ocr": [
+        {
+          "ms": 585.0765999639407,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 59
+        },
+        {
+          "ms": 364.7390999831259,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 56
+        },
+        {
+          "ms": 638.634099974297,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 61
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6342,
+          "covered": 2545,
+          "extra": 0,
+          "lost": 0,
+          "control": 73050,
+          "masks": 2,
+          "export_ms": 227.31049999129027,
+          "verify_ms": 66.57879997510463,
+          "stage_ms": 0.001800013706088066,
+          "ms": 2093.9767999807373,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6342,
+          "covered": 2545,
+          "extra": 0,
+          "lost": 6,
+          "control": 73050,
+          "masks": 3,
+          "export_ms": 234.49099995195866,
+          "verify_ms": 58.469200041145086,
+          "stage_ms": 166.33909998927265,
+          "ms": 2259.3849999830127,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 43.84509997908026,
+              "ms": 50.953199970535934
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 48.846299992874265,
+              "ms": 55.31740002334118
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 52.26020002737641,
+              "ms": 59.78679994586855
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6342,
+          "covered": 2545,
+          "extra": 0,
+          "lost": 6,
+          "control": 73050,
+          "masks": 3,
+          "export_ms": 222.3475999198854,
+          "verify_ms": 58.82819998078048,
+          "stage_ms": 162.06760006025434,
+          "ms": 2243.3290999615565,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 46.88269994221628,
+              "ms": 54.3020999757573
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 56.445499998517334,
+              "ms": 63.25889995787293
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 37.55569993518293,
+              "ms": 44.24519999884069
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2704b201a7d6637b",
+      "family": "uk_adoption",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 1112.2930999845266,
+      "ocr": [
+        {
+          "ms": 635.126700042747,
+          "dpi": 180,
+          "language": "rus+eng+nor",
+          "area": 1,
+          "lines": 44
+        },
+        {
+          "ms": 369.6418999461457,
+          "dpi": 180,
+          "language": "eng",
+          "area": 1,
+          "lines": 41
+        }
+      ],
+      "methods": {
+        "P0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6300,
+          "covered": 2514,
+          "extra": 0,
+          "lost": 0,
+          "control": 59640,
+          "masks": 2,
+          "export_ms": 220.50379996653646,
+          "verify_ms": 58.62560006789863,
+          "stage_ms": 0.001900014467537403,
+          "ms": 1391.4244000334293,
+          "review": false,
+          "events": []
+        },
+        "P2_240": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6300,
+          "covered": 2514,
+          "extra": 0,
+          "lost": 0,
+          "control": 59640,
+          "masks": 3,
+          "export_ms": 224.7994999634102,
+          "verify_ms": 58.62920009531081,
+          "stage_ms": 66.29079999402165,
+          "ms": 1462.0126000372693,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 17.205700045451522,
+              "ms": 24.27880000323057
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 11.345100007019937,
+              "ms": 16.86970004811883
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 240,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 19.100800040178,
+              "ms": 24.972899933345616
+            }
+          ]
+        },
+        "P2_300": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6300,
+          "covered": 2514,
+          "extra": 0,
+          "lost": 0,
+          "control": 59640,
+          "masks": 3,
+          "export_ms": 218.80360005889088,
+          "verify_ms": 57.99589992966503,
+          "stage_ms": 130.07569999899715,
+          "ms": 1519.1682999720797,
+          "review": false,
+          "events": [
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 75.82160003948957,
+              "ms": 83.8149000192061
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 12.179800076410174,
+              "ms": 18.075099913403392
+            },
+            {
+              "reason": "label_or_broken_digits",
+              "dpi": 300,
+              "language": "eng",
+              "review": false,
+              "calls": 1,
+              "ocr_ms": 21.781599964015186,
+              "ms": 27.976200100965798
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "seconds": 57.38292730005924,
+  "cpu_seconds": 57.28125,
+  "ram": 267.0390625
+}

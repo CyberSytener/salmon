@@ -1,0 +1,399 @@
+{
+  "scenarios": {
+    "clean": {
+      "refused": 0,
+      "uncovered": 0
+    },
+    "noise": {
+      "refused": 0,
+      "uncovered": 0
+    },
+    "shift": {
+      "refused": 0,
+      "uncovered": 122
+    },
+    "second_line": {
+      "refused": 0,
+      "uncovered": 0
+    },
+    "outside": {
+      "refused": 1,
+      "uncovered": 245
+    },
+    "tilt": {
+      "refused": 1,
+      "uncovered": 0
+    },
+    "scale": {
+      "refused": 1,
+      "uncovered": 0
+    },
+    "version": {
+      "refused": 1,
+      "uncovered": 0
+    }
+  },
+  "timings": [
+    {
+      "rep": 0,
+      "dpi": 240,
+      "ms": 212.26759999990463,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 25.584799936041236,
+          "ms": 36.08009999152273
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 44.49160001240671,
+          "ms": 52.76729993056506
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 113.74150007031858,
+          "ms": 122.84429999999702
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 366.42240011133254,
+      "verify_ms": 62.371799955144525
+    },
+    {
+      "rep": 0,
+      "dpi": 300,
+      "ms": 227.39519993774593,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 22.95759995467961,
+          "ms": 31.76130005158484
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 47.69739997573197,
+          "ms": 56.270700064487755
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 128.32389993127435,
+          "ms": 138.84050003252923
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 363.70159999933094,
+      "verify_ms": 60.85350003559142
+    },
+    {
+      "rep": 1,
+      "dpi": 300,
+      "ms": 224.3296999949962,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 22.77110004797578,
+          "ms": 31.670200056396425
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 47.42429999168962,
+          "ms": 55.89480011258274
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 126.74199999310076,
+          "ms": 136.27890008501709
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 364.8238000459969,
+      "verify_ms": 61.29839993081987
+    },
+    {
+      "rep": 1,
+      "dpi": 240,
+      "ms": 203.32230010535568,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 21.278100088238716,
+          "ms": 30.635000090114772
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 43.389500002376735,
+          "ms": 51.427299971692264
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 111.60409997683018,
+          "ms": 120.75839994940907
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 361.294100061059,
+      "verify_ms": 61.54449994210154
+    },
+    {
+      "rep": 2,
+      "dpi": 240,
+      "ms": 202.08949991501868,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 21.789500024169683,
+          "ms": 30.11639998294413
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 43.1843000696972,
+          "ms": 51.39219993725419
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 110.46770005486906,
+          "ms": 120.06920005660504
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 360.9585000667721,
+      "verify_ms": 60.71549991611391
+    },
+    {
+      "rep": 2,
+      "dpi": 300,
+      "ms": 224.45800004061311,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 25.83609998691827,
+          "ms": 35.17719998490065
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 45.674100052565336,
+          "ms": 55.04820006899536
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 124.36379992868751,
+          "ms": 133.5247999522835
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 359.54219999257475,
+      "verify_ms": 64.03360003605485
+    },
+    {
+      "rep": 3,
+      "dpi": 300,
+      "ms": 236.1983999144286,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 28.568199952133,
+          "ms": 40.0315000442788
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 48.265499994158745,
+          "ms": 57.18419991899282
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 128.04239999968559,
+          "ms": 138.47760006319731
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 359.4262000406161,
+      "verify_ms": 62.8038999857381
+    },
+    {
+      "rep": 3,
+      "dpi": 240,
+      "ms": 200.65529993735254,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 20.745899993926287,
+          "ms": 29.062399989925325
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 44.09280000254512,
+          "ms": 52.0052999490872
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 109.90369995124638,
+          "ms": 119.0761000616476
+        }
+      ],
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 362.89700004272163,
+      "verify_ms": 59.203099925071
+    }
+  ],
+  "peak_ram": 262.671875
+}

@@ -1,0 +1,7 @@
+# Recovery • PARTIAL GO, REVIEW_READY for additive proposals only
+
+On eight earlier IRS rasters, 240 and 300 dpi English label-first both restored the two 2848 phones. At 300 dpi original proposal ordering missed one of those phones and recovered another target. English 240 median extra stage 162 ms across eight, English 300 172 ms, multilingual 300 409 ms. Per-stage calls, reasons, dpi and cost are in probes.json. Repeated JPEG-only timings in stress.json, three warm runs per DPI plus first call. Around 202 and 224 ms warm median.
+
+On the ten new JPEG derivatives primary OCR and rules had 36 FN of 50. Both retries had 35. 23 additional passes each, same one recovery, no regression, two pages flagged. Incremental p50/p95 120/190 ms at 240 and 139/218 ms at 300. Baseline 27 OCR calls. Absolute coverage remains low without models. No speed claim. Prioritize English 240 for a narrow review.
+
+Maximum three distinct crops from labels or broken numeric patterns. Crops are rendered in displayed coordinates with offset from actual pixmap origin. Verify finite bounds, scale, partial crops, rotation transforms, affine and perspective projection, then black pixels after export. The primitive handles rotated crops, automatic scheduling on rotated or projected pages defers to review. Original results survive over-budget, invalid mapping and OCR failure. Synthetic rotated fixtures passed at all four right angles, with a shifted CropBox within MediaBox. True camera, handwriting and arbitrary lens distortions remain untested.
