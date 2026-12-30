@@ -169,6 +169,27 @@ def _mask_tokens_for_inspection(text: str) -> str:
     return ALIAS_TOKEN_RE.sub(" ", text or "")
 
 
+def _validate_local_model_matches(raw_matches) -> list[dict]:
+    """Validate that local LLM / hook output conforms strictly to list[{quote, kind, line?}]."""
+    if not isinstance(raw_matches, list):
+        raise ValueError("LOCAL_MODEL_INVALID_RESPONSE:not_a_list")
+    validated: list[dict] = []
+    for item in raw_matches:
+        if not isinstance(item, dict):
+            raise ValueError("LOCAL_MODEL_INVALID_RESPONSE:item_not_dict")
+        quote = item.get("quote")
+        kind = item.get("kind")
+        if not isinstance(quote, str) or not quote.strip():
+            raise ValueError("LOCAL_MODEL_INVALID_RESPONSE:invalid_quote")
+        if not isinstance(kind, str) or not kind.strip():
+            raise ValueError("LOCAL_MODEL_INVALID_RESPONSE:invalid_kind")
+        if "line" in item and item["line"] is not None:
+            if isinstance(item["line"], bool) or not isinstance(item["line"], int):
+                raise ValueError("LOCAL_MODEL_INVALID_RESPONSE:invalid_line")
+        validated.append(item)
+    return validated
+
+
 def _is_loopback_host(host: str) -> bool:
     h = (host or "").strip().lower().strip("[]")
     if h == "localhost":
@@ -1382,36 +1403,53 @@ class NDAGateway:
             for m in RE_MONEY_PREFIX.finditer(norm):
                 findings.append(("amount", m.group(0).strip()))
 
-        # Layer 3: Local LLM (Salmon LoRA 4B) prompt inspection
+        # Layer 3: Local LLM prompt inspection (explicit (text, spans) adapter for server.model_chunks)
         if use_local_model:
-            lines = {i + 1: ln for i, ln in enumerate(norm.splitlines()) if ln.strip()}
+            lines = {i + 1: (ln, []) for i, ln in enumerate(norm.splitlines()) if ln.strip()}
             if lines:
                 model_fn = self.local_model_fn
-                matches = None
+                matches: list[dict] | None = None
                 if model_fn is not None:
                     try:
-                        matches = model_fn(lines)
+                        collected: list[dict] = []
+                        for chunk in srv.model_chunks(lines):
+                            collected.extend(_validate_local_model_matches(model_fn(chunk)))
+                        matches = collected
                         notes.append("local_model_inspected")
+                    except ValueError as exc:
+                        if str(exc).startswith("LOCAL_MODEL_INVALID_RESPONSE:"):
+                            notes.append("local_model_invalid_response")
+                        else:
+                            notes.append("local_model_unavailable")
+                        notes.append("local_model_failed")
                     except Exception:
                         notes.append("local_model_unavailable")
+                        notes.append("local_model_failed")
                 elif srv.model_available():
                     try:
                         collected = []
                         for chunk in srv.model_chunks(lines):
-                            collected.extend(srv.ask_model(chunk))
+                            collected.extend(_validate_local_model_matches(srv.ask_model(chunk)))
                         matches = collected
                         notes.append("local_model_inspected")
+                    except ValueError as exc:
+                        if str(exc).startswith("LOCAL_MODEL_INVALID_RESPONSE:"):
+                            notes.append("local_model_invalid_response")
+                        else:
+                            notes.append("local_model_unavailable")
+                        notes.append("local_model_failed")
                     except Exception:
                         notes.append("local_model_unavailable")
-                if isinstance(matches, list):
+                        notes.append("local_model_failed")
+                else:
+                    notes.append("local_model_unavailable")
+                    notes.append("local_model_failed")
+                if matches is not None:
                     for match in matches:
-                        if not isinstance(match, dict):
-                            continue
-                        quote = match.get("quote")
-                        kind = str(match.get("kind") or "other").lower()
-                        if isinstance(quote, str) and len(quote.strip()) >= 2:
-                            if quote.strip().casefold() in norm.casefold():
-                                findings.append((kind, quote.strip()))
+                        quote = match["quote"].strip()
+                        kind = match["kind"].strip().lower()
+                        if len(quote) >= 2 and quote.casefold() in norm.casefold():
+                            findings.append((kind, quote))
 
         return findings, notes
 
@@ -1567,6 +1605,30 @@ class NDAGateway:
                         register(hit["kind"], hit["text"])
                         if hit.get("reviewOnly"):
                             inspector_notes.add("pack_review_required")
+
+            if use_local_model:
+                if "local_model_inspected" not in inspector_notes and "local_model_failed" not in inspector_notes:
+                    import server as srv
+                    if self.local_model_fn is not None:
+                        try:
+                            _validate_local_model_matches(self.local_model_fn({}))
+                            inspector_notes.add("local_model_inspected")
+                        except ValueError as exc:
+                            if str(exc).startswith("LOCAL_MODEL_INVALID_RESPONSE:"):
+                                inspector_notes.add("local_model_invalid_response")
+                            else:
+                                inspector_notes.add("local_model_unavailable")
+                            inspector_notes.add("local_model_failed")
+                        except Exception:
+                            inspector_notes.add("local_model_unavailable")
+                            inspector_notes.add("local_model_failed")
+                    elif srv.model_available():
+                        inspector_notes.add("local_model_inspected")
+                    else:
+                        inspector_notes.add("local_model_unavailable")
+                        inspector_notes.add("local_model_failed")
+                if "local_model_failed" in inspector_notes:
+                    inspector_notes.discard("local_model_inspected")
 
             # Also catch bare organization names inside quoted legal forms (e.g., "СеверМаш" without "ООО")
             if ws["maskOrgs"]:
@@ -2090,9 +2152,19 @@ class NDAGateway:
         if indirect_hits > 0:
             inspector_notes = list(inspector_notes) + ["indirect_quasi_identifier_review"]
 
+        local_model_failed = bool(
+            use_local_model
+            and (
+                "local_model_failed" in inspector_notes
+                or "local_model_unavailable" in inspector_notes
+                or "local_model_invalid_response" in inspector_notes
+            )
+        )
         inspection["qualityWarnings"] = quality_warnings
         inspection["inspectorNotes"] = inspector_notes
         inspection["indirectQuasiIdentifierHits"] = indirect_hits
+        inspection["localModelRequired"] = bool(use_local_model)
+        inspection["localModelFailed"] = local_model_failed
 
         # Disclosure Policy Decision
         reasons: list[str] = []
@@ -2105,6 +2177,12 @@ class NDAGateway:
         elif not inspection["passed"]:
             decision = "DENY"
             reasons.append("residual_sensitive_data_detected")
+        elif local_model_failed:
+            if ws["policyMode"] == "STRICT_NDA":
+                decision = "DENY"
+            else:
+                decision = "REVIEW"
+            reasons.append("local_model_inspection_failed")
         elif indirect_hits > 0:
             decision = "REVIEW"
             reasons.append("indirect_quasi_identifier_review")
@@ -2151,6 +2229,7 @@ class NDAGateway:
             "PREPARE", decision, target_provider, payload_sha256,
             {"maskedAliasesCount": len(issued_aliases), "sourceCount": len(clean_refs),
              "inspectionPassed": inspection["passed"], "reasons": reasons,
+             "localModelFailed": local_model_failed,
              "policyVersion": ws_policy_version, "policyHash": ws_policy_hash},
         )
 
@@ -2211,6 +2290,24 @@ class NDAGateway:
             err.status = 409
             raise err
 
+    @staticmethod
+    def _request_local_model_failed(row) -> bool:
+        try:
+            insp = json.loads(row["inspection_json"] or "{}")
+        except ValueError:
+            return True
+        if not isinstance(insp, dict):
+            return True
+        notes = insp.get("inspectorNotes") or ()
+        reasons = insp.get("reasons") or ()
+        return bool(
+            insp.get("localModelFailed")
+            or "local_model_inspection_failed" in reasons
+            or "local_model_failed" in notes
+            or "local_model_unavailable" in notes
+            or "local_model_invalid_response" in notes
+        )
+
     def execute_request(self, principal: dict, request_id: str, *, approved_payload_hash: str | None = None) -> dict:
         """Dispatch a previously prepared ContextPackage after verifying policy and SHA-256 approval."""
         with self.hub.lock:
@@ -2229,9 +2326,23 @@ class NDAGateway:
 
         self._assert_request_policy_current(row, ws, principal)
 
+        if row["status"] != "PREPARED":
+            self._log_audit(
+                request_id, principal["actor"], principal["role"], ws["id"],
+                "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256,
+                {"reason": "request_already_executed", "status": row["status"]},
+            )
+            err = security.SecurityError(
+                f"Пакет {request_id} уже выполнен или закрыт (status={row['status']}) — повторная отправка заблокирована."
+            )
+            err.status = 409
+            raise err
+
+        local_model_failed = self._request_local_model_failed(row)
         if decision == "DENY":
+            reason_code = "local_model_inspection_failed" if local_model_failed else "decision_deny"
             self._log_audit(request_id, principal["actor"], principal["role"], ws["id"],
-                            "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256, {"reason": "decision_deny"})
+                            "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256, {"reason": reason_code})
             raise security.AccessDeniedError("Отправка заблокирована политикой безопасности (DECISION=DENY).")
         if (decision == "LOCAL_ONLY" or ws["policyMode"] == "LOCAL_ONLY") and provider_name != "local":
             self._log_audit(request_id, principal["actor"], principal["role"], ws["id"],
@@ -2241,6 +2352,17 @@ class NDAGateway:
             self._log_audit(request_id, principal["actor"], principal["role"], ws["id"],
                             "EXECUTE_BLOCKED", "DENY", provider_name, payload_sha256, {"reason": "provider_not_allowed_by_workspace"})
             raise security.AccessDeniedError("Провайдер запрещён текущей политикой рабочего пространства.")
+        if local_model_failed:
+            self._log_audit(
+                request_id, principal["actor"], principal["role"], ws["id"],
+                "EXECUTE_BLOCKED", "REVIEW", provider_name, payload_sha256,
+                {"reason": "local_model_inspection_failed"},
+            )
+            err = security.SecurityError(
+                "Обязательная локальная проверка моделью не завершилась успешно (LOCAL_MODEL_INSPECTION_FAILED) — внешняя отправка заблокирована до успешной пересборки пакета."
+            )
+            err.status = 409
+            raise err
         if decision == "REVIEW" or ws["requireApproval"]:
             if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
                 err = security.SecurityError(
@@ -2311,9 +2433,38 @@ class NDAGateway:
         ws = self.authorize_workspace(principal, row["workspace_id"])
         self.hub.vault._require_unlocked()
         self._assert_request_policy_current(row, ws, principal)
-        if row["decision"] == "DENY":
-            raise security.AccessDeniedError("Сравнение заблокировано политикой безопасности (DECISION=DENY).")
         payload_sha256 = row["payload_sha256"]
+        prov_summary = ",".join(str(p) for p in providers)
+        if row["status"] != "PREPARED":
+            self._log_audit(
+                request_id, principal["actor"], principal["role"], ws["id"],
+                "EXECUTE_BLOCKED", "DENY", prov_summary, payload_sha256,
+                {"reason": "request_already_executed", "status": row["status"]},
+            )
+            err = security.SecurityError(
+                f"Пакет {request_id} уже выполнен или закрыт (status={row['status']}) — повторное сравнение заблокировано."
+            )
+            err.status = 409
+            raise err
+        local_model_failed = self._request_local_model_failed(row)
+        if row["decision"] == "DENY":
+            reason_code = "local_model_inspection_failed" if local_model_failed else "decision_deny"
+            self._log_audit(
+                request_id, principal["actor"], principal["role"], ws["id"],
+                "EXECUTE_BLOCKED", "DENY", prov_summary, payload_sha256, {"reason": reason_code},
+            )
+            raise security.AccessDeniedError("Сравнение заблокировано политикой безопасности (DECISION=DENY).")
+        if local_model_failed:
+            self._log_audit(
+                request_id, principal["actor"], principal["role"], ws["id"],
+                "EXECUTE_BLOCKED", "REVIEW", prov_summary, payload_sha256,
+                {"reason": "local_model_inspection_failed"},
+            )
+            err = security.SecurityError(
+                "Обязательная локальная проверка моделью не завершилась успешно (LOCAL_MODEL_INSPECTION_FAILED) — внешняя отправка заблокирована до успешной пересборки пакета."
+            )
+            err.status = 409
+            raise err
         if row["decision"] == "REVIEW" or ws["requireApproval"]:
             if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
                 err = security.SecurityError(
@@ -2360,9 +2511,15 @@ class NDAGateway:
                     "durationMs": round((time.perf_counter() - t0) * 1000, 2),
                     "error": str(err)[:200],
                 })
+        with self.hub.lock:
+            self.hub.conn.execute(
+                "UPDATE gateway_requests SET status = 'EXECUTED', executed_at = ? WHERE request_id = ?",
+                (time.time(), request_id),
+            )
+            self.hub.conn.commit()
         audit_hash = self._log_audit(
             request_id, principal["actor"], principal["role"], ws["id"],
-            "COMPARE_PROVIDERS", "COMPARED", ",".join(str(p) for p in providers), payload_sha256,
+            "COMPARE_PROVIDERS", "COMPARED", prov_summary, payload_sha256,
             {"providers": [r["provider"] for r in results], "okCount": sum(1 for r in results if r["status"] == "OK")},
         )
         return {"requestId": request_id, "workspaceId": ws["id"], "payloadSha256": payload_sha256,

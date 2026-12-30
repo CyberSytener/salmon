@@ -742,14 +742,17 @@ def check():
                     else:
                         os.environ["REDACTOR_SECURE_DEFAULTS"] = old_sd
 
+            check_layer3_contract_and_fail_closed()
+
             print(
                 "OK: NDA Space & AI Privacy Gateway verified "
-                "(STRICT_NDA masking, Salmon LoRA hook, fail-closed 423, 2nd-pass DENY, "
-                "cross-tenant ACL 403 & scoped rehydration, SHA-256 approval 409, NoRedirectHandler 403, "
-                "Decimal multi-currency math, grounded citations, OpenAI /v1 proxy JSON+SSE, "
-                "policy versioning, supersede non-double-counting, conflicts+correction, C-level SQL authorizer, "
-                "Anthropic /v1/messages + compare, global LOCAL_ONLY egress, CSRF Origin + single-use ticket backup, "
-                "source delete, master key rotation, REDACTOR_SECURE_DEFAULTS=1, zero-plaintext-at-rest, and tamper-evident audit chain)!"
+                "(STRICT_NDA masking, real model_chunks + 2-char contract, mandatory local-model fail-closed, "
+                "anti-replay execution, fail-closed 423, 2nd-pass DENY, cross-tenant ACL 403 & scoped rehydration, "
+                "SHA-256 approval 409, NoRedirectHandler 403, Decimal multi-currency math, grounded citations, "
+                "OpenAI /v1 proxy JSON+SSE, policy versioning, supersede non-double-counting, conflicts+correction, "
+                "C-level SQL authorizer, Anthropic /v1/messages + compare, global LOCAL_ONLY egress, CSRF Origin + "
+                "single-use ticket backup, source delete, master key rotation, REDACTOR_SECURE_DEFAULTS=1, "
+                "zero-plaintext-at-rest, and tamper-evident audit chain)!"
             )
         finally:
             httpd.shutdown()
@@ -758,6 +761,264 @@ def check():
             server.HOST, server.PORT = old_host, old_port
             hub._DEFAULT_HUB = old_hub
             vault.close()
+
+
+def check_layer3_contract_and_fail_closed() -> None:
+    """P0 regressions: real server.model_chunks() contract (incl. 2-char lines) & fail-closed local LLM failure."""
+    orig_model_available = server.model_available
+    orig_ask_model = server._ask_model
+
+    with TemporaryDirectory() as tmp:
+        h = hub.KnowledgeHub(Path(tmp) / "p0_model_contract.db")
+        try:
+            gw = h.gateway
+            assert gw.local_model_fn is None, "Production default must use real server.model_chunks + ask_model"
+            p_admin = {"role": "ADMIN", "actor": "p0-auditor", "permissions": security.ROLE_PERMISSIONS["ADMIN"]}
+
+            # Configure STRICT_NDA and STANDARD_PII workspaces BOTH with requireApproval=False
+            gw.create_or_update_workspace(
+                "strict-no-confirm", "Strict No Manual Confirm",
+                policy_mode="STRICT_NDA", mask_orgs=True, mask_contracts=True,
+                require_approval=False, allowed_providers=["local", "mock"],
+            )
+            gw.create_or_update_workspace(
+                "std-no-confirm", "Standard No Manual Confirm",
+                policy_mode="STANDARD_PII", mask_orgs=False, mask_contracts=False,
+                require_approval=False, allowed_providers=["local", "mock"],
+            )
+
+            dispatched_payloads: list[str] = []
+            orig_dispatch = gw.router.dispatch
+
+            def spy_dispatch(provider_row: dict, payload_bytes: bytes, expected_sha256: str) -> dict:
+                if provider_row["name"] != "local":
+                    dispatched_payloads.append(payload_bytes.decode("utf-8", errors="replace"))
+                return orig_dispatch(provider_row, payload_bytes, expected_sha256)
+
+            gw.router.dispatch = spy_dispatch
+
+            # --- 1. Real server.model_chunks() + mocked server._ask_model() + 2-character line preservation ---
+            captured_chunks: list[dict] = []
+
+            def mocked_ask_model_ok(chunk: dict) -> list[dict]:
+                captured_chunks.append(dict(chunk))
+                out = []
+                for lid, text in chunk.items():
+                    if text == "Ås":
+                        out.append({"line": int(lid), "quote": "Ås", "kind": "address"})
+                    if text == "K9":
+                        out.append({"line": int(lid), "quote": "K9", "kind": "nda"})
+                    if "Astrid Solbakken" in text:
+                        out.append({"line": int(lid), "quote": "Astrid Solbakken", "kind": "name"})
+                    if "Havnegata 19B" in text:
+                        out.append({"line": int(lid), "quote": "Havnegata 19B", "kind": "address"})
+                return out
+
+            server.model_available = lambda: True
+            server._ask_model = mocked_ask_model_ok
+
+            prompt_2char = "Ås\nK9\nKontaktperson: Astrid Solbakken\nAdresse: Havnegata 19B"
+            prep_ok = gw.prepare_request(
+                p_admin, prompt_2char,
+                workspace_id="strict-no-confirm", provider="mock",
+                include_rag=False, use_local_model=True,
+            )
+            assert captured_chunks, "Real server.model_chunks() -> _ask_model() was not invoked!"
+            flat_lines = {int(k): v for ch in captured_chunks for k, v in ch.items()}
+            assert flat_lines[1] == "Ås", f"Two-character line 'Ås' corrupted: {flat_lines}"
+            assert flat_lines[2] == "K9", f"Two-character line 'K9' corrupted: {flat_lines}"
+            assert prep_ok["decision"] == "MASK", prep_ok
+            assert "local_model_inspected" in prep_ok["inspection"]["inspectorNotes"]
+            assert prep_ok["inspection"]["localModelFailed"] is False
+            wire_ok = json.dumps(prep_ok["outboundPayload"], ensure_ascii=False)
+            for secret_val in ("Ås", "K9", "Astrid Solbakken", "Havnegata 19B"):
+                assert secret_val not in wire_ok, f"Detected value '{secret_val}' was not pseudonymized: {wire_ok}"
+
+            exec_ok = gw.execute_request(p_admin, prep_ok["requestId"])
+            assert exec_ok["provider"] == "mock" and len(dispatched_payloads) == 1
+            for secret_val in ("Ås", "K9", "Astrid Solbakken", "Havnegata 19B"):
+                assert secret_val not in dispatched_payloads[0]
+
+            # Repeated execution on an already EXECUTED request MUST be blocked with zero extra dispatch
+            try:
+                gw.execute_request(p_admin, prep_ok["requestId"], approved_payload_hash=prep_ok["payloadSha256"])
+                raise AssertionError("Repeated execute_request on already EXECUTED packet must fail!")
+            except security.SecurityError as err:
+                assert getattr(err, "status", 0) == 409
+            try:
+                gw.compare_providers(p_admin, prep_ok["requestId"], ["mock"], approved_payload_hash=prep_ok["payloadSha256"])
+                raise AssertionError("compare_providers on already EXECUTED packet must fail!")
+            except security.SecurityError as err:
+                assert getattr(err, "status", 0) == 409
+            assert len(dispatched_payloads) == 1
+
+            # --- 2. Mandatory local model failure: unavailable, exceptions, and malformed responses ---
+            dispatched_payloads.clear()
+            synth_prompt = (
+                "Vurder rapport for AstridNy Solbakken på Fjordgata 44C "
+                "med e-post synthetic.audit@example.invalid"
+            )
+
+            failure_cases = [
+                ("unavailable_daemon", False, mocked_ask_model_ok),
+                ("connection_exception", True, lambda _c: (_ for _ in ()).throw(ConnectionError("local llama down"))),
+                ("runtime_exception", True, lambda _c: (_ for _ in ()).throw(RuntimeError("OOM"))),
+                ("malformed_non_list", True, lambda _c: {"matches": []}),
+                ("malformed_none", True, lambda _c: None),
+                ("malformed_item_not_dict", True, lambda _c: ["AstridNy Solbakken"]),
+                ("malformed_empty_quote", True, lambda _c: [{"line": 1, "quote": "   ", "kind": "name"}]),
+                ("malformed_missing_kind", True, lambda _c: [{"line": 1, "quote": "AstridNy Solbakken"}]),
+                ("malformed_bad_line_type", True, lambda _c: [{"line": "1", "quote": "AstridNy Solbakken", "kind": "name"}]),
+            ]
+
+            residual_report: dict[str, dict] = {}
+            for label, avail_flag, ask_fn in failure_cases:
+                server.model_available = (lambda flag=avail_flag: flag)
+                server._ask_model = ask_fn
+
+                # A) STRICT_NDA (even with requireApproval=False) -> MUST DENY
+                prep_strict = gw.prepare_request(
+                    p_admin, f"{synth_prompt} [{label}-strict]",
+                    workspace_id="strict-no-confirm", provider="mock",
+                    include_rag=False, use_local_model=True,
+                )
+                assert prep_strict["decision"] == "DENY", f"{label} STRICT_NDA expected DENY, got {prep_strict['decision']}"
+                assert prep_strict["decision"] not in ("ALLOW", "MASK")
+                assert "local_model_inspection_failed" in prep_strict["reasons"]
+                assert prep_strict["inspection"]["localModelFailed"] is True
+                assert "local_model_inspected" not in prep_strict["inspection"]["inspectorNotes"]
+
+                # Separate accounting of remaining unmasked values in the UN-DISPATCHED payload
+                undispatched_strict = json.dumps(prep_strict["outboundPayload"], ensure_ascii=False)
+                residual_report[f"{label}:STRICT_NDA"] = {
+                    "ruleEmailMasked": "synthetic.audit@example.invalid" not in undispatched_strict,
+                    "contextNameRemainingInUndispatched": "AstridNy Solbakken" in undispatched_strict,
+                    "contextAddrRemainingInUndispatched": "Fjordgata 44C" in undispatched_strict,
+                    "externalDispatches": 0,
+                }
+                assert residual_report[f"{label}:STRICT_NDA"]["ruleEmailMasked"] is True
+                assert residual_report[f"{label}:STRICT_NDA"]["contextNameRemainingInUndispatched"] is True
+
+                # Prevent execute_request (repeated) and compare_providers in STRICT_NDA
+                for _attempt in range(2):
+                    try:
+                        gw.execute_request(
+                            p_admin, prep_strict["requestId"],
+                            approved_payload_hash=prep_strict["payloadSha256"],
+                        )
+                        raise AssertionError(f"{label} STRICT_NDA execute_request must fail!")
+                    except security.AccessDeniedError:
+                        pass
+                try:
+                    gw.compare_providers(
+                        p_admin, prep_strict["requestId"], ["mock"],
+                        approved_payload_hash=prep_strict["payloadSha256"],
+                    )
+                    raise AssertionError(f"{label} STRICT_NDA compare_providers must fail!")
+                except security.AccessDeniedError:
+                    pass
+
+                # B) STANDARD_PII (other mode, even with requireApproval=False) -> MUST REVIEW & block external dispatch
+                prep_std = gw.prepare_request(
+                    p_admin, f"{synth_prompt} [{label}-std]",
+                    workspace_id="std-no-confirm", provider="mock",
+                    include_rag=False, use_local_model=True,
+                )
+                assert prep_std["decision"] == "REVIEW", f"{label} STANDARD_PII expected REVIEW, got {prep_std['decision']}"
+                assert prep_std["decision"] not in ("ALLOW", "MASK")
+                assert "local_model_inspection_failed" in prep_std["reasons"]
+                assert prep_std["inspection"]["localModelFailed"] is True
+
+                # Even with manual confirmation disabled AND explicit approved_payload_hash, external dispatch is blocked!
+                for _attempt in range(2):
+                    try:
+                        gw.execute_request(p_admin, prep_std["requestId"])
+                        raise AssertionError(f"{label} STANDARD_PII execute_request without hash must fail!")
+                    except security.SecurityError as err:
+                        assert getattr(err, "status", 0) == 409
+                    try:
+                        gw.execute_request(
+                            p_admin, prep_std["requestId"],
+                            approved_payload_hash=prep_std["payloadSha256"],
+                        )
+                        raise AssertionError(f"{label} STANDARD_PII execute_request with hash must still block until check succeeds!")
+                    except security.SecurityError as err:
+                        assert getattr(err, "status", 0) == 409
+                try:
+                    gw.compare_providers(
+                        p_admin, prep_std["requestId"], ["mock"],
+                        approved_payload_hash=prep_std["payloadSha256"],
+                    )
+                    raise AssertionError(f"{label} STANDARD_PII compare_providers must block until check succeeds!")
+                except security.SecurityError as err:
+                    assert getattr(err, "status", 0) == 409
+                try:
+                    gw.handle_openai_chat(
+                        p_admin,
+                        {"model": "salmon-nda/std-no-confirm", "messages": [{"role": "user", "content": synth_prompt}]},
+                        workspace_id="std-no-confirm", provider="mock",
+                        approve_hash=prep_std["payloadSha256"],
+                    )
+                    raise AssertionError(f"{label} handle_openai_chat must block external dispatch!")
+                except security.SecurityError:
+                    pass
+
+            assert len(dispatched_payloads) == 0, f"Zero external dispatches allowed during model failures, got {len(dispatched_payloads)}"
+            assert len(residual_report) == len(failure_cases)
+            assert all(r["ruleEmailMasked"] and r["contextNameRemainingInUndispatched"] and r["externalDispatches"] == 0 for r in residual_report.values())
+
+            # Verify custom local_model_fn hook exceptions & malformed responses fail closed identically
+            for bad_hook in (
+                lambda _ch: (_ for _ in ()).throw(RuntimeError("hook crash")),
+                lambda _ch: "not-a-list",
+                lambda _ch: [{"quote": "", "kind": "nda"}],
+            ):
+                gw.local_model_fn = bad_hook
+                p_st = gw.prepare_request(p_admin, synth_prompt, workspace_id="strict-no-confirm", provider="mock", include_rag=False, use_local_model=True)
+                p_sd = gw.prepare_request(p_admin, synth_prompt, workspace_id="std-no-confirm", provider="mock", include_rag=False, use_local_model=True)
+                assert p_st["decision"] == "DENY" and p_sd["decision"] == "REVIEW"
+                try:
+                    gw.execute_request(p_admin, p_sd["requestId"], approved_payload_hash=p_sd["payloadSha256"])
+                    raise AssertionError("Expected fail-closed block on malformed local_model_fn")
+                except security.SecurityError as err:
+                    assert getattr(err, "status", 0) == 409
+            gw.local_model_fn = None
+            assert len(dispatched_payloads) == 0
+
+            print(
+                f"  [P0 Residual Audit] failureCases={len(residual_report)}, "
+                f"ruleLayerMaskedInUndispatched={sum(1 for r in residual_report.values() if r['ruleEmailMasked'])}/{len(residual_report)}, "
+                f"contextValuesRemainingInBlockedUndispatched={sum(1 for r in residual_report.values() if r['contextNameRemainingInUndispatched'])}/{len(residual_report)}, "
+                f"externalDispatches={len(dispatched_payloads)}"
+            )
+
+            # --- 3. Recovery: once local model succeeds again, STANDARD_PII prepares MASK and dispatches cleanly ---
+            def mocked_ask_recovered(chunk: dict) -> list[dict]:
+                hits = []
+                for lid, text in chunk.items():
+                    if "AstridNy Solbakken" in text:
+                        hits.append({"line": int(lid), "quote": "AstridNy Solbakken", "kind": "name"})
+                    if "Fjordgata 44C" in text:
+                        hits.append({"line": int(lid), "quote": "Fjordgata 44C", "kind": "address"})
+                return hits
+
+            server.model_available = lambda: True
+            server._ask_model = mocked_ask_recovered
+            prep_rec = gw.prepare_request(
+                p_admin, synth_prompt,
+                workspace_id="std-no-confirm", provider="mock",
+                include_rag=False, use_local_model=True,
+            )
+            assert prep_rec["decision"] == "MASK" and prep_rec["inspection"]["localModelFailed"] is False
+            exec_rec = gw.execute_request(p_admin, prep_rec["requestId"])
+            assert exec_rec["provider"] == "mock" and len(dispatched_payloads) == 1
+            for secret_val in ("AstridNy Solbakken", "Fjordgata 44C", "synthetic.audit@example.invalid"):
+                assert secret_val not in dispatched_payloads[0]
+            assert h.gateway.verify_audit_chain()["valid"] is True
+        finally:
+            server.model_available = orig_model_available
+            server._ask_model = orig_ask_model
+            h.close()
 
 
 if __name__ == "__main__":
