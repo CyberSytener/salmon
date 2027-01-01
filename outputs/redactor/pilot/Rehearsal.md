@@ -1,11 +1,11 @@
-# Техническая репетиция
+# Technical Rehearsal
 
-На текущем Windows-ПК редактор с GPU обработал все шесть файлов. Использовалась схема 1. В вариантах A скрипт наносил ручные маски по известной ему разметке. В вариантах B он ждал автоматический поиск, затем добавлял пропущенные маски и снимал лишние. После открытия результата независимая проверка оценивала маски, сохранность контрольного текста, метаданные и звуковую дорожку. Все шесть экспортов прошли проверку.
+On the reference GPU-equipped Windows workstation, Redactor processed all six A/B fixtures under Schedule 1. For Variant A, an automated browser script placed manual masks at pre-known coordinates; for Variant B, it waited for automatic detection, added any missing masks, and unchecked false positives. An independent post-export check verified mask coverage, control-text legibility, metadata stripping, and audio-track removal. All six exports passed verification.
 
-| Формат | Вручную, A | С поиском, B | Правок в варианте B |
+| Format | Manual (Variant A) | Assisted (Variant B) | Adjustments in Variant B |
 | --- | ---: | ---: | ---: |
-| PDF | 3,10 с | 16,20 с | 2 |
-| Фото | 3,00 с | 9,46 с | 0 |
-| Видео | 4,42 с | 6,86 с | 0 |
+| PDF | 3.10 s | 16.20 s | 2 |
+| Photo | 3.00 s | 9.46 s | 0 |
+| Video | 4.42 s | 6.86 s | 0 |
 
-Ручное время здесь измеряет работу браузерного скрипта с заранее известными координатами. Скорость чтения, поиск данных глазами и принятие решений войдут в замер с участниками. Чистый запуск проверяется отдельно по протоколу. [Журнал репетиции](Rehearsal.csv)
+Manual durations above reflect scripted coordinate placement rather than human visual scanning and decision-making, which are measured during live operator trials. Clean-machine cold-start behavior is verified separately under the pilot protocol. [Rehearsal Log](Rehearsal.csv)

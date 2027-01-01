@@ -1,35 +1,35 @@
-# Пилот на чистой Windows
+# Clean-Machine Windows Pilot Guide
 
-Набор содержит шесть учебных файлов. Два варианта каждого формата предназначены для парного сравнения. Имена, адреса, номера и контакты вымышлены.
+This kit contains six synthetic training/evaluation files (two A/B variants across three media formats) designed for paired timing comparisons. All names, street addresses, plate numbers, and contact details are fictional.
 
-[Дополнительные случаи для OCR](Challenges/README.md) проверяют мелкий текст, наклон и низкий контраст.
+[Additional OCR Challenge Fixtures](Challenges/README.md) test small print, skew, and faded low-contrast scans.
 
-## Первый запуск
+## First-Run Verification
 
-1. Перенесите всю папку Redactor Windows на чистую Windows x64. Оставьте сеть выключенной, если проверяете работу офлайн. Запишите версию Windows, доступную память, режим CPU или GPU и тип среды. При работе в песочнице отмечайте её отдельно от физического ПК.
-2. Запустите **Diagnostics.cmd** в корне сборки. Зафиксируйте сообщения об отсутствующих компонентах или ошибках загрузки. Запустите **Start.cmd**. Отдельно запишите время от запуска до появления статуса «DeepSeek доступен». Для CPU используйте **Start.cmd -CpuOnly**.
-3. Проверьте первое открытие PDF, PNG и MP4, затем закройте окно запуска и запустите его повторно. При проверке офлайн сеть остаётся выключенной на обоих запусках. К парному замеру переходите, когда модель доступна и файлы открываются.
+1. Copy the entire `Redactor Windows` directory onto a clean 64-bit Windows machine. Disconnect external network access when verifying offline operation. Record the Windows build, installed RAM, CPU vs. GPU mode, and host type (distinguishing Windows Sandbox / VM runs from bare-metal PCs).
+2. Run **Diagnostics.cmd** from the bundle root and record any missing-component or import warnings. Launch **Start.cmd** (or **Start.cmd -CpuOnly** for CPU-only hosts) and record cold-start time until the local model reports ready.
+3. Verify initial opening of one PDF, PNG, and MP4 file, close the launcher window, and perform a second cold/warm launch check (keeping networking disabled throughout offline validation). Proceed to paired operator timing once the model is ready and all three formats open cleanly.
 
-### Чистая среда через Windows Sandbox
+### Clean Environment via Windows Sandbox
 
-Если Windows Sandbox уже доступна, запустите **Sandbox.cmd**. Он создаёт конфигурацию с выключенной сетью и 12 ГБ памяти, затем запускает песочницу. Папка сборки подключается только для чтения, а её рабочая копия создаётся на рабочем столе внутри песочницы. Для журнала и экспортов доступна отдельная папка **C:\PilotResults**. Перед закрытием песочницы сохраните туда результаты. В песочнице запускайте редактор с **-CpuOnly**. Отчёт можно собрать на основном компьютере после закрытия песочницы. [Параметры Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file)
+If Windows Sandbox is enabled on the host, run **Sandbox.cmd**. It generates an offline `.wsb` configuration with networking disabled and 12 GB RAM, mounts the bundle folder read-only, copies a working instance onto the Sandbox desktop, and maps **C:\PilotResults** for saving logs and exported files before closing the sandbox. Inside Windows Sandbox, launch Redactor with **-CpuOnly**. Aggregate reports on the host after closing the sandbox. [Windows Sandbox configuration reference](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file)
 
-## Сравнение времени
+## Paired Time-Savings Protocol
 
-Ручной сценарий в этом пилоте использует тот же редактор с выключенными категориями поиска. Одинаковый экспорт и одинаковые средства разметки позволяют измерить вклад автоматического поиска. Для сравнения с действующим процессом организации проведите отдельный замер с её обычными инструментами.
+In this pilot, the manual baseline uses the exact same Redactor UI and export pipeline with automatic search categories unchecked, isolating the net time contribution of automated detection. To benchmark against an organization's legacy workflow, run a separate timing pass with their existing tools.
 
-1. Дайте участнику освоить открытие файла, маску и скачивание на отдельном примере. Пилотные файлы оставьте на сам замер. Присвойте код вроде **P01** и чередуйте схемы 1–4 между участниками. Схемы меняют порядок режимов и распределяют варианты A/B. Оба режима одного участника проходят на одном компьютере.
-2. Откройте **Pilot.cmd**. Для задания «Вручную» заранее снимите все галочки в «Профиле поиска». Для задания «С поиском» заранее нажмите «Выбрать все» и «Применить». При смене режима обновляйте вкладку редактора перед настройкой профиля, чтобы предыдущий файл был закрыт.
-3. Нажмите «Начать» непосредственно перед открытием исходника. Время включает ожидание поиска, разметку, исправления, экспорт и открытие скачанной копии. Нажмите «Завершить», когда участник сам проверил копию. Сохраняйте копии с кодом участника, форматом и вариантом, чтобы их можно было сопоставить с журналом.
-4. Проверяющий отдельно проставляет «Принято» или «Есть ошибка» по [ключу проверки](Review.md). На этапе замера участник пользуется заданиями ниже. Скачайте окончательный CSV и поместите его в **Pilot/Results**. Храните один итоговый журнал на участника.
-5. Запустите **Summary.cmd**. Отчёт сравнит медианы времени по формату, среде и режиму CPU/GPU среди пар с двумя принятыми копиями. Ошибки и незавершённые пары видны отдельно. Цель пилота — от 30% экономии времени при сохранении качества копий.
+1. Let each participant practice opening a file, drawing a mask, and exporting on a separate warm-up sample, reserving the A/B pilot files for timed trials. Assign a participant ID (e.g., **P01**) and rotate schedules 1–4 across participants to counterbalance mode order and A/B variants on the same machine.
+2. Open **Pilot.cmd**. Before a **Manual** trial, uncheck all categories in the Search Profile. Before an **Assisted** trial, click **Select All** and **Apply**. Reload the Redactor browser tab whenever switching modes so the prior file is closed cleanly.
+3. Click **Start** immediately before opening the source file. Elapsed time covers detection wait, mask review/editing, export, and visual inspection of the downloaded output. Click **Finish** once the participant confirms the exported copy. Save exported files named by participant ID, format, and variant so they link unambiguously to the CSV log.
+4. An independent reviewer grades each output as **Accepted** or **Error** against the [Reviewer Answer Key](Review.md). Place each participant's final downloaded CSV log into **Pilot/Results** (one final log per participant).
+5. Run **Summary.cmd** to compare median completion times by format, environment, and CPU/GPU mode across pairs where both outputs passed review (errors and incomplete pairs are tallied separately). Target pilot threshold: **≥ 30% time savings** with zero quality regressions.
 
-## Задания участника
+## Participant Tasks
 
-| Исходник | Что подготовить к передаче подрядчику |
+| Source File | Redaction Objective Prior to External Sharing |
 | --- | --- |
-| document.pdf | Скрыть имя, адрес и контакты на обеих страницах. Оставить читаемыми описание неисправности и статус. Сохранить PDF. |
-| photo.png | Размыть лицо и номер автомобиля, закрыть email сплошной заливкой. Оставить читаемым статус. Сохранить PNG. |
-| video.mp4 | Закрыть лицо и номер непрозрачными масками на протяжении ролика, сохранить видимой строку статуса и скачать MP4 без звука. |
+| `document.pdf` | Redact full name, street address, and contact details on both pages while keeping the defect description and status line legible. Save PDF. |
+| `photo.png` | Blur the person's face and vehicle license plate; cover the email address with a solid fill while keeping the status line legible. Save PNG. |
+| `video.mp4` | Cover the face and license plate with opaque masks throughout the clip, keep the status line legible, and export MP4 without audio. |
 
-[Техническая репетиция](Rehearsal.md) показывает результаты проверки таймера, редактора и экспорта на одном ПК.
+[Technical Rehearsal](Rehearsal.md) documents end-to-end automated verification of the timer, editor, and export pipeline on a single workstation.

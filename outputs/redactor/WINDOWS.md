@@ -1,29 +1,29 @@
-# Обезличивание файлов для Windows
+# Salmon Redactor for Windows (Portable Bundle)
 
-Для приёмки на чистой Windows откройте [пилотный набор](Pilot/README.md). В нём есть файлы A/B, таймер, ключ проверки и сборщик результатов.
+For clean-machine Windows acceptance testing, open the [pilot kit](Pilot/README.md), which includes A/B test files, a task timer, a reviewer answer key, and a results aggregator.
 
-Откройте **Start.cmd** в папке сборки. Редактор откроется в браузере по адресу `http://127.0.0.1:8870`. Оставьте окно запуска открытым. Чтобы остановить редактор, нажмите в нём Ctrl+C.
+Launch **Start.cmd** in the bundle root. Redactor opens in your browser at `http://127.0.0.1:8870`. Leave the console window open while working and press `Ctrl+C` in that window to stop the server.
 
-Папку можно перенести целиком. В ней лежат Python, медиакомпоненты и Salmon LoRA 4B и обучаемый адаптер в `resources/models/salmon-4b/adapter`. Запускатель сверяет SHA-256 весов с закреплённым значением до загрузки модели. Для обработки достаточно локального подключения браузера к редактору. Требуется 64-разрядная Windows и браузер с поддержкой MP4. Для видео временно нужно свободное место в папке `resources`.
+The bundle directory is self-contained and portable. It includes an embedded Python runtime, media binaries, and **Salmon LoRA 4B** together with its trainable PEFT adapter in `resources/models/salmon-4b/adapter`. Before loading the model, the launcher verifies the GGUF SHA-256 digest against the pinned manifest value. Only a loopback browser connection is required. Requires 64-bit Windows and a browser with MP4 playback support; video redaction temporarily uses free disk space inside `resources`.
 
-Видео с расчётной длиной до 360 кадров проверяется покадрово на частоте экспорта. Для более длинных роликов редактор показывает, что поиск шёл с частотой 6 кадров/с.
+Videos up to 360 estimated frames are inspected frame-by-frame at export frame rate; for longer clips, the UI indicates that detection ran at 6 fps.
 
-Запустите **Diagnostics.cmd**, чтобы проверить наличие и размер компонентов, загрузку библиотек Python и состояние портов. Сообщение `in use` ожидаемо, когда редактор уже запущен. Библиотеки Visual C++ x64 находятся внутри сборки. Если диагностика сообщает об отсутствующих DLL, перенесите папку сборки целиком и повторите проверку.
+Run **Diagnostics.cmd** to verify component presence and file sizes, Python library imports, and loopback port status (`in use` is expected when Redactor is already running). App-local Visual C++ x64 runtime DLLs ship inside the bundle; if diagnostics report missing DLLs, re-copy the entire bundle folder intact and re-run the check.
 
-Если модель сообщает об ошибке Vulkan, закройте окно запуска и выполните в папке сборки `Start.cmd -CpuOnly`. Анализ на процессоре может занимать больше времени. Для работы с правилами, OCR, детекторами объектов и ручными масками можно сразу запустить `Start.cmd -WithoutModel`.
+If the model reports a Vulkan initialization error, close the launcher and run `Start.cmd -CpuOnly` from the bundle folder (CPU inference takes longer). To work immediately with deterministic rules, OCR, ONNX object detectors, and manual masks without loading the LLM, run `Start.cmd -WithoutModel` (or **Rules.cmd**).
 
-Лицензии и происхождение входящих в сборку компонентов описаны в `THIRD_PARTY.txt` и папке `licenses`. Контрольные суммы весов и локальных исполняемых файлов записаны в `portable.json`.
+Component licenses and provenance notices are provided in `THIRD_PARTY.txt` and the `licenses` folder. SHA-256 digests for model weights and bundled executables are recorded in `portable.json`.
 
-## Проверка мелких ФИО на изображениях
+## Inspecting Small Names on Images
 
-В профиле поиска включите «ФИО». В разделе «Словари» выберите «ФИО», добавьте полные имена по одному на строку и включите «Предлагать похожие ФИО на сканах». Примените профиль и откройте JPG или PNG.
+In the Search Profile, enable **Full Name**. Under **Dictionaries**, select **Full Name**, enter full names one per line, enable **Suggest Similar Names on Scans**, apply the profile, and open a JPG or PNG file.
 
-Для мелких светлых надписей на тёмном фоне редактор может увеличить отдельную область снимка. На светлых бланках с линиями и латинскими именами он дополнительно проверяет временную копию без линий. Дополнительные совпадения требуют подтверждения. Сверьте обе границы каждой маски с оригиналом. На заполненных бланках проверьте все повторения имени, даже если первое уже выделено. При пропуске закройте текст вручную.
+For small light-colored captions on dark backgrounds, Redactor may upscale candidate crops. On light-background forms with ruled lines and Latin-script names, it also inspects a temporary line-suppressed copy. Auxiliary matches remain unchecked review suggestions until confirmed. Verify both lateral edges of each mask against the original image, check every repeated occurrence of a name across filled forms, and draw a manual mask over any remaining miss.
 
-Проверяйте сохранённый PNG. Если не отметить подсказку, её область останется видимой, пока её не закрывает другая маска.
+Always inspect the exported PNG: any unconfirmed suggestion remains visible unless covered by another active mask.
 
-## Уточнение краёв масок в SAL-041
+## Lateral Mask Edge Refinement (SAL-041)
 
-При включённой проверке похожих ФИО на фото редактор проверяет, не обрывается ли штрих буквы у бокового края небольшой прямоугольной маски. Рамка может расшириться до ближайшего промежутка в пределах 30% её высоты. Проверьте соседние слова и при необходимости поправьте рамку вручную.
+When photo name-variant checking is enabled, Redactor checks whether a glyph stroke is clipped at the left or right boundary of a compact rectangular mask and may expand the box to the nearest inter-glyph gap within 30% of box height. Verify adjacent words and adjust bounds manually if needed.
 
-При повторном распознавании бланка редактор может предложить сверить имя с искажённой диакритикой или с двоеточием между словами. Эти подсказки выключены до подтверждения. Если совпадений нет, проверьте документ вручную.
+During secondary form OCR, Redactor may also surface review suggestions for names with degraded diacritics or a colon separator between tokens. These suggestions stay inactive until explicitly confirmed; inspect the page manually if no match is proposed.
