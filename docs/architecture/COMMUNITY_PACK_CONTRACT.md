@@ -1,34 +1,34 @@
 # Community Pack Contract (`Salmon Pack v1`)
 
-Реализация: [`outputs/redactor/salmon_packs.py`](../../outputs/redactor/salmon_packs.py).  
-Встроенные пакеты: [`packs/`](../../packs/README.md).
+Implementation: [`outputs/redactor/salmon_packs.py`](../../outputs/redactor/salmon_packs.py).  
+Built-in packs: [`packs/`](../../packs/README.md).
 
-## Назначение
-Расширение поддержки стран, языков, отраслей и типов документов **без переобучения нейросетей** и без выполнения произвольного кода.
+## Purpose
+Extend country, language, industry, and document-type coverage **without retraining neural models** and **without executing arbitrary code**.
 
-## Обязательные поля схемы `1.0`
+## Required Fields in Schema `1.0`
 - `schemaVersion`: `"1.0"`
 - `id`, `version` (semver), `name`
 - `origin`: `"COMMUNITY"` | `"VERIFIED"` | `"SALMON_VERIFIED"`
-- `license` (временно `"PENDING_DEPENDENCY_AUDIT"` до завершения аудита зависимостей и решения владельца проекта)
+- `license` (temporarily `"PENDING_DEPENDENCY_AUDIT"` until the dependency audit and project-owner licensing decision are finalized)
 - `countries`, `languages`, `industries`, `applicability` (`anyMarkers`)
-- `rules[]`: `id`, `category`, `labels`, `pattern`, `validator` (allowlist), `spatialDirections` (`inline`/`right`/`left`/`below`/`above`), `contextTerms`, `allowedDetectors`, `reviewOnly`, `suggestRecovery`, `description`
-- `tests`: непустые массивы `positive` и `negative`
+- `rules[]`: `id`, `category`, `labels`, `pattern`, `validator` (allowlist), `spatialDirections` (`inline` / `right` / `left` / `below` / `above`), `contextTerms`, `allowedDetectors`, `reviewOnly`, `suggestRecovery`, `description`
+- `tests`: non-empty `positive` and `negative` arrays
 
-## Запреты (fail-closed)
-Пакет **отклоняется**, если содержит любой запрещённый ключ (`code`, `exec`, `eval`, `python`, `script`, `allowExport`, `disableMandatory`, `removeMandatory`, `overridePolicy`, `network`, `url`, `workspaces`, `sql`), небезопасные regex (вложенные квантификаторы, обратные ссылки, lookarounds), превышает лимиты или не проходит встроенные/независимые тесты.
+## Fail-Closed Prohibitions
+A pack is **rejected** if it contains any forbidden key (`code`, `exec`, `eval`, `python`, `script`, `allowExport`, `disableMandatory`, `removeMandatory`, `overridePolicy`, `network`, `url`, `workspaces`, `sql`), unsafe regular expressions (nested quantifiers, backreferences, lookarounds), exceeds resource limits, or fails either its embedded self-tests or independent verification checks.
 
-## Лимиты
-- Размер пакета: `262 144` байт
-- Правил на пакет: `64`
-- Длина шаблона: `256` символов
-- Подписей на правило: `32`
-- Операций на документ: `10 000`
-- Время выполнения: `150 мс`
-- Находок на документ: `500`
+## Resource Limits
+- Pack file size: `262,144` bytes
+- Rules per pack: `64`
+- Pattern length: `256` characters
+- Labels per rule: `32`
+- Operations per document: `10,000`
+- Execution time budget: `150 ms`
+- Findings per document: `500`
 
-## Подпись происхождения (`Ed25519`)
-Цифровая подпись над каноническим JSON (`sort_keys=True`) удостоверяет **только происхождение** (`signatureProvenanceOnly: true`), но сама по себе **не доказывает** корректность правил.
+## Provenance Signature (`Ed25519`)
+A digital signature over canonical JSON (`sort_keys=True`) attests **provenance only** (`signatureProvenanceOnly: true`) and does **not** by itself certify rule correctness or disclosure safety.
 
-## Совместимость с Presidio
-`import_presidio_recognizer()` безопасно конвертирует декларативные JSON/упрощённые YAML-описания шаблонов Presidio в формат `Salmon Pack v1` с последующей обязательной валидацией и тестами.
+## Presidio Compatibility
+`import_presidio_recognizer()` safely converts declarative JSON or simplified YAML Presidio recognizer definitions into `Salmon Pack v1` format, followed by mandatory schema validation and positive/negative test execution.

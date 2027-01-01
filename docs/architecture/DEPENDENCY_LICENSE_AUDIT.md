@@ -1,50 +1,52 @@
 # Dependency & License Audit Matrix (Public Alpha Prep)
 
-**Статус:** `PENDING_DEPENDENCY_AUDIT` — финальные файлы `LICENSE` и `packs/LICENSE` **намеренно не созданы** до отдельного решения владельца проекта.  
-**Автопроверка:** `python3 -B tools/license_audit.py --check` (или `--json`).
+**Status:** `PENDING_DEPENDENCY_AUDIT` — root `LICENSE` and `packs/LICENSE` files are **intentionally omitted** pending a dedicated licensing decision by the project owner.  
+**Automated check:** `python3 -B tools/license_audit.py --check` (or `--json`).
 
 ---
 
-## 1. Обязательные зависимости (`outputs/redactor/requirements.txt`)
+## 1. Core Runtime Dependencies (`outputs/redactor/requirements.txt`)
 
-| Пакет | Версия | Лицензия | Тип | Примечание |
+| Package | Version | License | Category | Notes |
 |---|---|---|---|---|
-| `PyMuPDF` | `1.28.2` | **AGPL-3.0 / Commercial** | Сильный copyleft (dual) | Ключевой ограничитель для лицензии ядра Salmon при распространении |
-| `Pillow` | `12.3.0` | `MIT-CMU` | Пермиссивная | Работа с изображениями и проверка пикселей |
-| `numpy` | `2.4.4` | `BSD-3-Clause` | Пермиссивная | Матрицы/полигоны и проверка растров |
-| `opencv-python` | `5.0.0.93` | `Apache-2.0` | Пермиссивная | Геометрия/видео/ONNX (проверить notice-файлы wheel) |
+| `PyMuPDF` | `1.28.2` | **AGPL-3.0 / Commercial** | Strong copyleft (dual) | Primary licensing constraint for distributing Salmon core |
+| `Pillow` | `12.3.0` | `MIT-CMU` | Permissive | Image handling and pixel verification |
+| `numpy` | `2.4.4` | `BSD-3-Clause` | Permissive | Matrix/polygon geometry and raster checks |
+| `opencv-python` | `5.0.0.93` | `Apache-2.0` | Permissive | Geometry, video, and ONNX (`opencv-python-headless==5.0.0.93` in CI; verify wheel notices) |
 
-## 2. Опциональные зависимости режима Hub / Gateway / Dev
+## 2. Optional Hub / Gateway / CI Dependencies (`evaluation/requirements-ci.txt`)
 
-| Пакет | Лицензия | Назначение |
-|---|---|---|
-| `cryptography` | `Apache-2.0 OR BSD-3-Clause` | `AES-256-GCM`, `PBKDF2`, подпись `Ed25519` для пакетов |
-| `onnxruntime` | `MIT` | Вспомогательные локальные ONNX-детекторы |
-| `rapidfuzz` | `MIT` | Нечёткое сопоставление сущностей в Hub/Foundry |
+| Package | Version | License | Purpose |
+|---|---|---|---|
+| `cryptography` | `50.0.2` | `Apache-2.0 OR BSD-3-Clause` | `AES-256-GCM`, `PBKDF2`, `Ed25519` pack provenance signatures |
+| `onnxruntime` | `1.32.0` | `MIT` | Local auxiliary ONNX detectors |
+| `rapidfuzz` | `4.0.1` | `MIT` | Fuzzy entity matching in Hub/Foundry |
+| `jsonschema` | `4.26.0` | `MIT` | Benchmark and contract JSON Schema validation in CI |
+| `psutil` | `7.2.2` | `BSD-3-Clause` | Process RSS memory and resource telemetry in CI/diagnostics |
 
-> Внимание: при сборке Windows portable необходимо явно проверить, включается ли `cryptography` в поставку для работы Hub/Gateway/подписей пакетов, не ломая минимальный Redactor-режим.
+> Note: when building the Windows portable bundle, explicitly verify whether `cryptography` is bundled for Hub, Gateway, and pack-signature support without breaking minimal standalone Redactor operation.
 
-## 3. Компоненты Windows Portable (`package_windows.py` / `THIRD_PARTY.txt`)
+## 3. Windows Portable Bundle Components (`package_windows.py` / `THIRD_PARTY.txt`)
 
-| Компонент | Лицензия | Файл уведомления |
+| Component | License | Notice File |
 |---|---|---|
 | Python 3.12.10 embeddable | `PSF-2.0` | `runtime/python/Lib/site-packages/*.dist-info` |
-| Microsoft VC++ x64 app-local CRT | Proprietary redistributable | Ссылка в `THIRD_PARTY.txt` |
+| Microsoft VC++ x64 app-local CRT | Proprietary redistributable | Referenced in `THIRD_PARTY.txt` |
 | `llama.cpp` b13146 Vulkan | `MIT` | `docs/portable-build/licenses/llama.cpp.txt`, `LICENSE-LLVM-OpenMP` |
 | `Qwen3-4B` + Salmon LoRA v4 | `Apache-2.0` | `salmon-4b.json`, `THIRD_PARTY.txt` |
 | `tesseract-ocr/tessdata_fast` (`eng`, `nor`, `rus`) | `Apache-2.0` | `docs/portable-build/licenses/Tesseract-tessdata.txt` |
 | `YuNet` (`yunet.onnx`) | `MIT` | `docs/portable-build/licenses/YuNet.txt` |
 | `YOLOX-tiny` plate detector (`plates.onnx`) | `Apache-2.0` | `docs/portable-build/licenses/YOLOX-tiny-attribution.md` |
-| `FFmpeg` Essentials 9.1 | **GPL-3.0 / LGPL-2.1+** (зависит от флагов сборки) | `FFmpeg-LICENSE`, `FFmpeg-README.txt` (`ffmpeg.exe -buildconf`) |
-| `packs/*.salmonpack.json` (3 пакета) | `PENDING_DEPENDENCY_AUDIT` | Требуется утверждение владельца |
+| `FFmpeg` Essentials 9.1 | **GPL-3.0 / LGPL-2.1+** (depends on build flags) | `FFmpeg-LICENSE`, `FFmpeg-README.txt` (`ffmpeg.exe -buildconf`) |
+| `packs/*.salmonpack.json` (3 packs) | `PENDING_DEPENDENCY_AUDIT` | Requires project-owner sign-off |
 
 ---
 
-## 4. Матрица решений для владельца проекта
+## 4. Decision Matrix for the Project Owner
 
-| Вариант | Ядро Salmon | Декларативные `packs/` | Влияние на коммерческую стратегию |
+| Option | Salmon Core | Declarative `packs/` | Impact on Commercial Strategy |
 |---|---|---|---|
-| **Вариант 1 (рекомендуемый при открытом коде без платной лицензии PyMuPDF)** | `GNU AGPL-3.0` | `Apache-2.0` (данные/правила отдельно от кода ядра) | Полная совместимость с `PyMuPDF` AGPL-3.0; защищает ядро от закрытых форков; позволяет коммерческую подписку/поддержку и двойное лицензирование |
-| **Вариант 2 (пермиссивное ядро Apache-2.0 / MIT)** | `Apache-2.0` | `Apache-2.0` | Требует **либо** покупки коммерческой лицензии Artifex PyMuPDF (для всех пользователей? нет, только для распространяемой сборки при совместимых условиях — нужен юрист), **либо** замены/изоляции `PyMuPDF` (напр. `pypdfium2` BSD/Apache) |
+| **Option 1 (recommended for open-source distribution without a paid PyMuPDF license)** | `GNU AGPL-3.0` | `Apache-2.0` (declarative rules/data separated from core engine) | Full compatibility with `PyMuPDF` AGPL-3.0; protects core against proprietary forks; compatible with paid support/integration subscriptions and dual licensing |
+| **Option 2 (permissive `Apache-2.0` / `MIT` core)** | `Apache-2.0` | `Apache-2.0` | Requires **either** an Artifex commercial `PyMuPDF` distribution agreement (subject to legal counsel review) **or** replacing/isolating `PyMuPDF` behind a permissive PDF backend (e.g., `pypdfium2` BSD/Apache) |
 
-**Дополнительно перед Public Alpha:** проверить флаги `ffmpeg.exe -buildconf` в Windows-архиве, убедиться в наличии `Qwen3.txt` в `docs/portable-build/licenses/` (сейчас скачивается при сборке через `NOTICE_URLS`), и подтвердить, что `packs/` распространяются как независимые декларативные JSON-артефакты.
+**Pre-Public-Alpha Checklist:** inspect `ffmpeg.exe -buildconf` flags in the Windows portable archive, confirm `Qwen3.txt` presence under `docs/portable-build/licenses/` (fetched at build time via `NOTICE_URLS`), and confirm that `packs/` are distributed as standalone declarative JSON artifacts.
