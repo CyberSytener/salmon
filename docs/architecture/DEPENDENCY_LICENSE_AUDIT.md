@@ -42,7 +42,19 @@
 
 ---
 
-## 4. Decision Matrix for the Project Owner
+## 4. Evaluated Research Candidates (Not Bundled — Deferred Licensing Clearance)
+
+Evaluated exclusively on the isolated research branch `origin/research/norway-document-intelligence` (`b3bbcc2cf9ffa78fa6f985405512cb8230f5da54`); **zero weights or upstream code from these candidates are included in Salmon**:
+
+| Candidate | Evaluated Revision | Declared Upstream Terms | Unresolved Redistribution & Packaging Blockers |
+|---|---|---|---|
+| `rizzo-pii-0.3B` (CPU ONNX NER) | HF `8cc0815c` / GitHub `2f3fc39d` (`1,265.2 MB`) | `MIT` model card & `onnx_ner.py` source; `AGPL-3.0` upstream desktop binaries | Exclude AGPL binaries; clarify redistribution terms for derived ONNX exports, Gemma-derived tokenizer chain, training-data mixture, DeepMount rights, Ai4Privacy attribution, and Llama-related clauses before any bundling |
+| `privaite-pii-minilm` (int8 ONNX) | HF `e5f6a01d` / PrivAiTe `105dac77` (`135.2 MB`) | `BSD-3-Clause` model card & PrivAiTe wrapper | Retain copyright, disclaimer, and non-endorsement clauses; audit base tokenizer/training provenance and validate standalone ONNX parity if stripped from PrivAiTe + Presidio |
+| `GLiNER multi PII` (reference arm) | HF `1fcf13e8` (`1,155.9 MB`) | `Apache-2.0` | Auxiliary `mDeBERTa` tokenizer terms require separate check; reference arm only (not selected) |
+
+---
+
+## 5. Decision Matrix for the Project Owner
 
 | Option | Salmon Core | Declarative `packs/` | Impact on Commercial Strategy |
 |---|---|---|---|
