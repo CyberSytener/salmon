@@ -1,0 +1,49 @@
+{
+ "arithmeticReview": [
+  true,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "history": {
+  "anthropic": {
+   "en": [
+    0,
+    1
+   ],
+   "nn": [
+    1,
+    1
+   ],
+   "rag": [
+    1,
+    1
+   ],
+   "summary": [
+    1,
+    5
+   ]
+  },
+  "openai_compatible": {
+   "en": [
+    0,
+    1
+   ],
+   "nn": [
+    1,
+    1
+   ],
+   "rag": [
+    1,
+    1
+   ],
+   "summary": [
+    1,
+    5
+   ]
+  }
+ }
+}
