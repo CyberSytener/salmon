@@ -1,26 +1,26 @@
 # Salmon — Private Context Engine & NDA AI Privacy Gateway
 
-Локальный слой корпоративных знаний и шлюз приватности между документами компании и внешними LLM-провайдерами, позволяющий работать с ИИ в рамках изолированных NDA-пространств без бесконтрольной передачи чувствительных данных. Локальный редактор обезличивания PDF, фото и видео **Redactor**, исходники, сценарии сборки и тестовые файлы находятся в [outputs/redactor](outputs/redactor). [Карта работ](outputs/product-roadmap.docx) · [Видение и roadmap](docs/SALMON_VISION_ROADMAP.md) · [Модель угроз](docs/THREAT_MODEL.md)
+Local corporate knowledge layer and privacy gateway positioned between an organization's documents and external LLM providers, enabling AI-assisted analysis inside isolated NDA workspaces without uncontrolled disclosure of sensitive data. The local PDF, photo, and video redaction tool **Redactor**, source code, packaging scripts, and verification suites live in [outputs/redactor](outputs/redactor). [Work Plan (.docx)](outputs/product-roadmap.docx) · [Vision & Roadmap](docs/SALMON_VISION_ROADMAP.md) · [Threat Model](docs/THREAT_MODEL.md)
 
-## Архитектура NDA Space & AI Privacy Gateway
+## NDA Space & AI Privacy Gateway Architecture
 
-- **Изолированные пространства (`nda_workspaces`):** отдельные клиентские дела со своей политикой раскрытия (`STRICT_NDA`, `STANDARD_PII`, `LOCAL_ONLY`), версионированием политик (`nda_policy_history`), зашифрованным словарём NDA-терминов и Workspace ACL на поиске, SQL (`TEMP VIEW` + `set_authorizer`), экспорте и расшифровке псевдонимов.
-- **Шифрование и контроль доступа:** `AES-256-GCM` + `HMAC-SHA256` blind index, конверт ключа DPAPI/PBKDF2, блокировка ключа в ОЗУ (`423`), ротация мастер-ключа, зашифрованные бэкапы, одноразовые download-тикеты, CSRF-проверка `Origin`, строгий режим `REDACTOR_SECURE_DEFAULTS=1` и неизменяемая цепочка аудита `SHA-256`.
-- **Инспекция и роутинг запросов:** детерминированные валидаторы (ИНН/Org.nr/IBAN/карты/email/договоры) + хук локальной модели **Salmon LoRA 4B**, двухпроходная проверка исходящего JSON, ручное подтверждение по хешу `SHA-256`, глобальный egress-режим (`STRICT_ALLOWLIST` / `LOCAL_ONLY`), единый роутер (`local`, `mock`, `openai_compatible`, `gemini_openai`, `anthropic`) и сравнение провайдеров (`/api/gateway/compare`).
-- **Локальный OpenAI-совместимый прокси:** `POST /v1/chat/completions` (JSON + SSE) с авторизацией `Bearer slmn_...`, проверкой цитируемых `[Source #N]`, точными локальными `Decimal`-расчётами в Foundry и локальной расшифровкой псевдонимов только внутри разрешённого пространства.
-- **Честные ограничения:** система снижает риск утечки идентификаторов и поддерживает полностью локальный режим `LOCAL_ONLY`, но не гарантирует абсолютную анонимность или автоматическое юридическое соблюдение любого NDA/GDPR; подробности и известные ограничения (CPython RAM, SSD wear leveling, косвенная идентификация) описаны в [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+- **Isolated workspaces (`nda_workspaces`):** dedicated client matters with per-workspace disclosure policies (`STRICT_NDA`, `STANDARD_PII`, `LOCAL_ONLY`), policy version history (`nda_policy_history`), encrypted NDA custom-term dictionaries, and workspace ACL enforcement across search, SQL (`TEMP VIEW` + `set_authorizer`), exports, and pseudonym rehydration.
+- **Encryption and access control:** `AES-256-GCM` + `HMAC-SHA256` blind index, DPAPI/PBKDF2 key envelope, in-memory key lock (`HTTP 423`), master-key rotation, encrypted backups, single-use download tickets, CSRF `Origin` checks, `REDACTOR_SECURE_DEFAULTS=1` hardened mode, and a tamper-evident `SHA-256` audit hash chain.
+- **Request inspection and routing:** deterministic validators (tax IDs / Org.nr / IBAN / payment cards / email / contract IDs) + local **Salmon LoRA 4B** model hook, second-pass inspection of serialized outbound JSON, manual approval bound to payload `SHA-256`, global egress mode (`STRICT_ALLOWLIST` / `LOCAL_ONLY`), unified provider router (`local`, `mock`, `openai_compatible`, `gemini_openai`, `anthropic`), and multi-provider comparison (`/api/gateway/compare`).
+- **Local OpenAI-compatible proxy:** `POST /v1/chat/completions` (JSON + SSE) with `Bearer slmn_...` authentication, grounded `[Source #N]` citation verification, exact local `Decimal` financial calculations in Foundry, and local pseudonym rehydration restricted to the authorized workspace.
+- **Explicit limitations:** the system reduces identifier leakage risk and supports a strictly local `LOCAL_ONLY` mode, but it does not guarantee absolute anonymity or automatic legal compliance with every NDA or GDPR obligation; detailed scope and known constraints (CPython RAM buffers, SSD wear leveling, indirect re-identification) are documented in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
-## Проверка и бенчмарки (CI)
+## Verification & Benchmarks (CI)
 
 ```bash
 python3 -B evaluation/run_ci.py
 ```
 
-Прогон выполняет проверку синтаксиса `outputs/redactor/app.js`, наборы `verify_security.py`, `verify_hub.py`, `verify_foundry.py`, `verify_gateway.py`, модульные тесты `evaluation/test_*.py`, adversarial-бенчмарк [evaluation/gateway_leakage_bench.py](evaluation/gateway_leakage_bench.py) (1 050 проверок утечек) и сквозной пилот [evaluation/pilot_e2e_bench.py](evaluation/pilot_e2e_bench.py) (1 000 документов, 2 пространства, 100 вопросов). Отчёты сохраняются в `evaluation/results/gateway-leakage-1000.{json,md}` и `evaluation/results/pilot-e2e-1000.{json,md}`.
+The CI runner executes syntax checks on `outputs/redactor/app.js`, regression suites (`verify_security.py`, `verify_hub.py`, `verify_foundry.py`, `verify_gateway.py`, and PDF/Evidence/SAAP verifiers), unit tests in `evaluation/test_*.py`, the adversarial leakage benchmark [evaluation/gateway_leakage_bench.py](evaluation/gateway_leakage_bench.py) (1,050 disclosure probes), and the end-to-end pilot benchmark [evaluation/pilot_e2e_bench.py](evaluation/pilot_e2e_bench.py) (1,000 documents, 2 workspaces, 100 questions), as well as unassisted detection checks (`--suite detection`). Benchmark reports are written to `evaluation/results/gateway-leakage-1000.{json,md}` and `evaluation/results/pilot-e2e-1000.{json,md}`.
 
-## Рабочие веса
+## Model Weights
 
-Переносимая сборка использует **Salmon LoRA 4B v4**. Репозиторий содержит её GGUF в двух частях Git LFS, исходный обучаемый адаптер PEFT, токенизатор и протокол обучения. SHA-256 GGUF — `94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3`. Сборщик проверяет GGUF и файлы адаптера, запускатель сверяет GGUF перед запуском модели. [Манифест весов](weights/salmon-4b.json) · [Адаптер](weights/salmon-4b/adapter)
+The portable Windows build uses **Salmon LoRA 4B v4**. The repository stores its GGUF split across two Git LFS parts alongside the trainable PEFT adapter, tokenizer, and training manifest. The GGUF SHA-256 is `94af1faeffd21caeb806ec5c754682c9f5c0687cc219f46e6d0ea41fbd9891f3`. The packager verifies both the GGUF and adapter files, and the launcher verifies the GGUF digest before starting the model server. [Weights Manifest](weights/salmon-4b.json) · [PEFT Adapter](weights/salmon-4b/adapter)
 
 ```powershell
 git lfs install
@@ -28,26 +28,26 @@ git lfs pull
 python weights/restore.py --model salmon-4b
 ```
 
-Скрипт проверяет SHA-256 каждой части и итогового файла в `work/models`. Для воспроизведения предыдущего пилота с DeepSeek 8B используйте `python weights/restore.py --model deepseek`. [Манифест DeepSeek](weights/manifest.json)
+The script verifies the SHA-256 digest of each part and the reassembled file in `work/models`. To reproduce the earlier pilot with DeepSeek 8B, run `python weights/restore.py --model deepseek`. [DeepSeek Manifest](weights/manifest.json)
 
-## Доработка модели
+## Fine-Tuning the Model
 
-Для продолжения обучения Salmon загрузите базовый Qwen3-4B и адаптер `weights/salmon-4b/adapter`. Три SHA-256 исходных шардов записаны в протоколе. [Протокол](weights/salmon-4b/training.json) · [Обучение, экспорт и проверка в офлайн-VM](training/README.md)
+To continue training Salmon, load the base `Qwen3-4B` checkpoint together with the adapter in `weights/salmon-4b/adapter`. The three base shard SHA-256 digests are recorded in the training log. [Training Log](weights/salmon-4b/training.json) · [Training, GGUF Export & Offline VM Acceptance](training/README.md)
 
-## Запуск и сборка
+## Running & Packaging
 
-Установите зависимости Python 3.12, распакуйте llama.cpp и FFmpeg из ссылок в инструкции проекта. OCR-языки и ONNX-детекторы лежат в `work`. Для запуска из исходников используйте `outputs/redactor/start.cmd`. Для переносимой сборки выполните `python outputs/redactor/package_windows.py`. Сборщик использует распакованный FFmpeg и исходный архив `work/ffmpeg-essentials.zip` для включения лицензии. [Инструкция проекта](outputs/redactor/README.md), [состав проверенной сборки](docs/portable-build/THIRD_PARTY.txt)
+Install Python 3.12 dependencies and unpack `llama.cpp` and FFmpeg from the pinned links in the Redactor guide. OCR language packs and ONNX detectors reside under `work`. To launch from source on Windows, run `outputs/redactor/start.cmd`. To assemble the portable distribution, run `python outputs/redactor/package_windows.py`. The packager uses the unpacked FFmpeg binaries and the original `work/ffmpeg-essentials.zip` archive to bundle license notices. [Redactor Guide](outputs/redactor/README.md) · [Verified Portable Build Inventory](docs/portable-build/THIRD_PARTY.txt)
 
-## Пилот
+## Pilots
 
-- [Пилотный набор A/B](outputs/redactor/pilot/README.md)
-- [Синтетический 2-workspace пилот для норвежской бухгалтерии](outputs/redactor/pilot/nda-pilot/README.md)
-- [Сложные PDF и фото](outputs/redactor/pilot/Challenges/README.md)
-- [Автоматический прогон шести исходных файлов](outputs/pilot-offline-automatic/Отчёт.md)
-- [Salmon LoRA v4, восемь автоматических экспортов и сравнение трёх моделей на 1000 документах](evaluation/results/salmon-v4/README.md)
-- [Предыдущая проверка восьми сложных исходников](outputs/pilot-ocr-challenges-label/Отчёт.md)
+- [Pilot Set A/B](outputs/redactor/pilot/README.md)
+- [Synthetic 2-Workspace Norwegian Accounting Pilot](outputs/redactor/pilot/nda-pilot/README.md)
+- [OCR & Layout Challenge PDFs and Photos](outputs/redactor/pilot/Challenges/README.md)
+- [Unattended Run on Six Source Files (historical snapshot)](outputs/pilot-offline-automatic/Отчёт.md)
+- [Salmon LoRA v4 — Eight Unattended Exports & Three-Model 1,000-Document Comparison](evaluation/results/salmon-v4/README.md)
+- [Earlier Verification of Eight Challenge Sources (historical snapshot)](outputs/pilot-ocr-challenges-label/Отчёт.md)
 
-## Самодиагностика, CLI и аудит лицензий
+## Self-Diagnostics, CLI & Dependency License Audit
 
 ```bash
 python3 -B tools/license_audit.py --check
@@ -55,4 +55,4 @@ PYTHONPATH=outputs/redactor python3 -B outputs/redactor/diagnose.py
 PYTHONPATH=outputs/redactor python3 -B outputs/redactor/salmon_cli.py pilot-rehearsal
 ```
 
-Минимальный офлайн-CLI [salmon_cli.py](outputs/redactor/salmon_cli.py) поддерживает `diagnose`, `redact-pdf`, `gateway-prepare` и `pilot-rehearsal` (отчёты без PII). Матрица лицензий зависимостей (ожидает решения владельца, `PENDING_DEPENDENCY_AUDIT`): [DEPENDENCY_LICENSE_AUDIT.md](docs/architecture/DEPENDENCY_LICENSE_AUDIT.md).
+The minimal offline CLI [salmon_cli.py](outputs/redactor/salmon_cli.py) supports `diagnose`, `redact-pdf`, `gateway-prepare`, and `pilot-rehearsal` (emitting PII-free reports). Dependency license matrix (awaiting project owner sign-off, `PENDING_DEPENDENCY_AUDIT`): [DEPENDENCY_LICENSE_AUDIT.md](docs/architecture/DEPENDENCY_LICENSE_AUDIT.md).
