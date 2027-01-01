@@ -1067,6 +1067,11 @@ def export_pdf(data, items):
                 target = cleaned.new_page(width=page.rect.width, height=page.rect.height)
                 target.insert_image(target.rect, stream=raw.getvalue())
             cleaned.set_metadata({})
+            cat = cleaned.pdf_catalog()
+            if cat:
+                pages_ref = cleaned.xref_get_key(cat, "Pages")[1]
+                cleaned.update_object(cat, f"<</Type/Catalog/Pages {pages_ref}>>")
+            cleaned.xref_set_key(-1, "Info", "null")
             output = cleaned.tobytes(garbage=4, deflate=True)
         with perf_metrics.PERF_TRACKER.measure("verification", operation="export_pdf"):
             pdf_verify.verify_exported_pdf(output, len(original), masks)
@@ -1185,6 +1190,12 @@ class Handler(BaseHTTPRequestHandler):
         for key in ("includeRag", "useLocalModel"):
             if key in options and not isinstance(options[key], bool):
                 raise ValueError("Expected a boolean Gateway option")
+        for key in ("question", "text"):
+            if key in options and not isinstance(options[key], str):
+                raise ValueError(f"Expected a string {key}")
+        for key in ("provider", "referenceDate", "approvedPayloadHash"):
+            if key in options and options[key] is not None and (not isinstance(options[key], str) or not options[key].strip()):
+                raise ValueError(f"Expected a non-empty string {key}")
         if "messages" in options and options["messages"] is None:
             raise ValueError("Expected a messages array")
         return options
@@ -2169,9 +2180,12 @@ class Handler(BaseHTTPRequestHandler):
         elif route == ["api", "gateway", "execute"] and self.command == "POST":
             options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
                                             "useLocalModel", "requestId", "approvedPayloadHash"})
-            if "requestId" in options and set(options) - {"requestId", "approvedPayloadHash", "workspaceId"}:
-                raise ValueError("A stored request cannot be combined with new payload fields")
-            req_id = str(options.get("requestId") or "").strip()
+            if "requestId" in options:
+                if not isinstance(options["requestId"], str) or not options["requestId"].strip():
+                    raise ValueError("Expected a non-empty string requestId")
+                if set(options) - {"requestId", "approvedPayloadHash", "workspaceId"}:
+                    raise ValueError("A stored request cannot be combined with new payload fields")
+            req_id = options["requestId"].strip() if "requestId" in options else ""
             approved = options.get("approvedPayloadHash")
             if not req_id:
                 ws_id = self.gateway_workspace(options) or "default"
@@ -2195,30 +2209,32 @@ class Handler(BaseHTTPRequestHandler):
             ))
         elif route == ["api", "gateway", "compare"] and self.command == "POST":
             options = self.gateway_options({"workspaceId", "requestId", "providers", "approvedPayloadHash"})
-            if not isinstance(options, dict) or not str(options.get("requestId", "")).strip():
+            if not isinstance(options.get("requestId"), str) or not options["requestId"].strip():
                 raise ValueError("Укажите requestId подготовленного пакета.")
             principal = self.hub_auth("read:declassified")
             self.json(hub.default_hub().gateway.compare_providers(
                 principal,
-                str(options["requestId"]),
+                options["requestId"].strip(),
                 options.get("providers", ["mock", "local"]),
                 approved_payload_hash=options.get("approvedPayloadHash"), expected_workspace=self.gateway_workspace(options),
             ))
         elif route == ["api", "gateway", "rehydrate"] and self.command == "POST":
-            options = json.loads(self.body(64 * 1024))
-            if not isinstance(options, dict):
-                raise ValueError("Некорректный запрос расшифровки псевдонимов.")
-            ws_id = str(options.get("workspaceId") or "default")
+            options = self.gateway_options({"workspaceId", "text", "requestId"})
+            if "requestId" in options and options["requestId"] is not None and (
+                not isinstance(options["requestId"], str) or not options["requestId"].strip()
+            ):
+                raise ValueError("Expected a non-empty string requestId")
+            ws_id = self.gateway_workspace(options) or "default"
             principal, _ = self.hub_ws_auth("read:classified", ws_id, wants_classified=True)
             self.json(hub.default_hub().gateway.rehydrate_scoped(
                 ws_id,
-                str(options.get("text", "")),
+                options.get("text", ""),
                 request_id=options.get("requestId"),
                 principal=principal,
             ))
         elif route == ["api", "gateway", "audit"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
-            ws_id = query.get("workspace", [None])[0]
+            ws_id = self.gateway_workspace({}) or query.get("workspace", [None])[0]
             self.hub_auth("lineage:read")
             self.json(hub.default_hub().gateway.list_audit(workspace_id=ws_id, limit=int(query.get("limit", ["100"])[0])))
         # --- OpenAI-compatible Local NDA Proxy (/v1/models, /v1/chat/completions) ---
@@ -2236,9 +2252,18 @@ class Handler(BaseHTTPRequestHandler):
             principal = self.hub_auth("read:declassified", require_token=require_tok)
             options = json.loads(self.body(256 * 1024))
             ws_hdr = self.gateway_workspace({})
-            prov_hdr = (self.headers.get("X-Salmon-Provider") or "").strip() or None
-            rag_hdr = (self.headers.get("X-Salmon-RAG") or "").strip() == "1"
-            approve_hdr = (self.headers.get("X-Salmon-Approve-Hash") or "").strip() or None
+            prov_vals = [v.strip() for v in self.headers.get_all("X-Salmon-Provider", [])]
+            if any(not v for v in prov_vals) or len({v.lower() for v in prov_vals}) > 1:
+                raise ValueError("Invalid X-Salmon-Provider header")
+            prov_hdr = prov_vals[0] if prov_vals else None
+            rag_vals = [v.strip() for v in self.headers.get_all("X-Salmon-RAG", [])]
+            if any(v not in ("0", "1") for v in rag_vals) or len(set(rag_vals)) > 1:
+                raise ValueError("Invalid X-Salmon-RAG header")
+            rag_hdr = bool(rag_vals and rag_vals[0] == "1")
+            app_vals = [v.strip() for v in self.headers.get_all("X-Salmon-Approve-Hash", [])]
+            if any(not v for v in app_vals) or len({v.lower() for v in app_vals}) > 1:
+                raise ValueError("Invalid X-Salmon-Approve-Hash header")
+            approve_hdr = app_vals[0] if app_vals else None
             completion = hub.default_hub().gateway.handle_openai_chat(
                 principal, options, workspace_id=ws_hdr, provider=prov_hdr,
                 include_rag=rag_hdr, approve_hash=approve_hdr,

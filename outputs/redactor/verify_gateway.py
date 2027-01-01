@@ -1158,9 +1158,115 @@ def check_wire_approvals():
                 denied(lambda: gw.prepare_request(principal, "", workspace_id="review", messages=bad))
             denied(lambda: gw.handle_openai_chat(principal, {"model": "salmon-rag/other", "messages": [
                 {"role": "user", "content": "x"}]}, workspace_id="review"))
+
+            # Same-tick clock freeze: configure_provider must advance revision and invalidate prior approvals.
+            opener.return_value.open.side_effect = capture
+            for name in providers:
+                configure(name, "one", "synthetic-model")
+                stale_tick = prepare(name, providers)
+                frozen_ts = gw._get_provider_row(name)["updated_at"]
+                with patch.object(nda_gateway.time, "time", return_value=frozen_ts - 10.0):
+                    gw.configure_provider(name, max_payload_bytes=32768)
+                assert gw._get_provider_row(name)["updated_at"] > frozen_ts
+                denied(lambda: execute(stale_tick))
+                denied(lambda: compare(stale_tick, providers))
+
+                # Reject external base_url containing query, fragment, or userinfo credentials.
+                for bad_url in (
+                    f"https://{name.replace('_', '-')}.invalid/v1?leak=1",
+                    f"https://{name.replace('_', '-')}.invalid/v1#frag",
+                    f"https://user:secret@{name.replace('_', '-')}.invalid/v1",
+                ):
+                    denied(lambda: gw.configure_provider(
+                        name, base_url=bad_url, allowed_hosts=[name.replace("_", "-") + ".invalid"], enabled=True,
+                    ))
+
+            # Global LOCAL_ONLY switch after prepare must refuse compare(["mock", external]) before any dispatch.
+            mixed_targets = ["mock", providers[0]]
+            pkt_egress = prepare(providers[0], mixed_targets)
+            h.rbac.set_egress_mode("LOCAL_ONLY")
+            try:
+                denied(lambda: gw.compare_providers(
+                    principal, pkt_egress["requestId"], mixed_targets,
+                    approved_payload_hash=pkt_egress["comparisonSha256"],
+                ))
+                denied(lambda: execute(pkt_egress))
+                # RegistrySync & Planner must also fail closed under LOCAL_ONLY.
+                denied(lambda: h.registry.enable(True))
+                denied(lambda: h.registry.run(manual=True))
+                denied(lambda: h.registry.planner.enable(True))
+                denied(lambda: h.registry.complete())
+            finally:
+                h.rbac.set_egress_mode("STRICT_ALLOWLIST")
+
+            # Portable mode on a pre-existing DB with enabled=1 external providers:
+            # external providers appear disabled, auto-selection chooses offline mock, and external dispatch is blocked.
+            pkt_pre_portable = prepare(providers[0], providers)
+            with patch.object(security, "PORTABLE", True):
+                assert h.rbac.get_egress_mode() == "LOCAL_ONLY"
+                denied(lambda: h.rbac.set_egress_mode("STRICT_ALLOWLIST"))
+                assert all(not p["enabled"] for p in gw.list_providers() if p["name"] not in ("local", "mock"))
+                assert gw._get_provider_row(providers[0])["enabled"] == 0
+                auto_ext_only = gw.prepare_request(principal, "Portable external-only ws", workspace_id="review",
+                                                   provider=None, include_rag=False, use_local_model=False)
+                assert auto_ext_only["provider"] == "local" and auto_ext_only["decision"] == "DENY"
+                gw.create_or_update_workspace("review-mixed", "Review Mixed",
+                                              allowed_providers=["local", "mock", providers[0]], require_approval=False)
+                auto_pkt = gw.prepare_request(principal, "Portable fallback check", workspace_id="review-mixed",
+                                              provider=None, include_rag=False, use_local_model=False)
+                assert auto_pkt["provider"] == "mock"
+                ext_pkt = gw.prepare_request(principal, "Portable external request", workspace_id="review",
+                                             provider=providers[0], include_rag=False, use_local_model=True)
+                assert ext_pkt["approvalSha256"] is None
+                denied(lambda: execute(pkt_pre_portable))
+                denied(lambda: h.registry.enable(True))
         finally:
             h.close()
-    print("OK: all three wire adapters, approval scopes, inspection, replay and uncertain delivery")
+
+    # HTTP endpoint validation: /api/gateway/rehydrate selector agreement, blank requestId rejection, /v1 headers.
+    with TemporaryDirectory() as tmp2:
+        orig_hub = hub._DEFAULT_HUB
+        temp_hub = hub.KnowledgeHub(Path(tmp2) / "http_rc.db")
+        hub._DEFAULT_HUB = temp_hub
+        temp_hub.gateway.create_or_update_workspace("ws-one", "One", require_approval=False)
+        temp_hub.gateway.create_or_update_workspace("ws-two", "Two", require_approval=False)
+        srv = server.LocalServer(("127.0.0.1", 0), server.Handler)
+        port = srv.server_address[1]
+        old_port = server.PORT
+        server.PORT = port
+        t = Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        client = build_opener(ProxyHandler({}))
+        base = f"http://127.0.0.1:{port}"
+        try:
+            expect_http_error(client, "POST", f"{base}/api/gateway/rehydrate", 403,
+                              {"workspaceId": "ws-two", "text": "[NDA_001]"},
+                              headers={"X-Salmon-Workspace": "ws-one"})
+            expect_http_error(client, "POST", f"{base}/api/gateway/rehydrate", 400,
+                              {"workspaceId": "ws-one", "text": "[NDA_001]", "unexpected": True})
+            expect_http_error(client, "POST", f"{base}/api/gateway/execute", 400, {"requestId": ""})
+            expect_http_error(client, "POST", f"{base}/api/gateway/execute", 400, {"requestId": None})
+            expect_http_error(client, "POST", f"{base}/api/gateway/prepare", 400,
+                              {"workspaceId": "ws-one", "question": "hi", "provider": 123})
+            # Conflicting duplicate X-Salmon-Provider or invalid X-Salmon-RAG on /v1/chat/completions -> 400
+            bad_v1 = Request(
+                f"{base}/v1/chat/completions",
+                data=json.dumps({"model": "salmon-nda/ws-one", "messages": [{"role": "user", "content": "hi"}]}).encode(),
+                headers={"Content-Type": "application/json", "X-Redactor": "local", "X-Salmon-RAG": "invalid"},
+                method="POST",
+            )
+            try:
+                client.open(bad_v1, timeout=5)
+                raise AssertionError("Expected 400 on invalid X-Salmon-RAG header")
+            except HTTPError as err:
+                assert err.code == 400
+        finally:
+            server.PORT = old_port
+            srv.shutdown()
+            srv.server_close()
+            temp_hub.close()
+            hub._DEFAULT_HUB = orig_hub
+    print("OK: all three wire adapters, approval scopes, inspection, replay, uncertain delivery, portable LOCAL_ONLY, and HTTP strictness")
 
 
 if __name__ == "__main__":

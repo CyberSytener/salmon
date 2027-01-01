@@ -84,6 +84,8 @@ class RegistrySync:
     def enable(self,flag):
         if type(flag)!=bool:
             raise ValueError("Выберите режим синхронизации.")
+        if flag:
+            self.hub.rbac.check_external_egress("registry_sync", FEED)
         with self.hub.lock,self.db:
             self.db.execute("UPDATE registry_sync SET enabled=?,due=0",(flag,))
 
@@ -186,6 +188,10 @@ class RegistrySync:
             self.busy.release()
 
     def run(self,manual=False):
+        if manual:
+            self.hub.rbac.check_external_egress("registry_sync", FEED)
+        elif self.hub.rbac.get_egress_mode() == "LOCAL_ONLY":
+            return self.status()
         if not self.busy.acquire(False):
             return self.status()
         try:

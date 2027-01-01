@@ -64,6 +64,19 @@ def _tamper_pdf_bytes(pdf_bytes: bytes, mode: str, mask_box: list[float]) -> byt
             doc.set_metadata({mode: "synthetic"})
         elif mode == "custom_info":
             doc.xref_set_key(-1, "Info", "<</VendorField(Synthetic)>>")
+        elif mode == "catalog_info":
+            doc.xref_set_key(doc.pdf_catalog(), "Info", "<</Producer(Synthetic)>>")
+        elif mode == "piece_info":
+            doc.xref_set_key(page.xref, "PieceInfo", "<</VendorPiece(Synthetic)>>")
+        elif mode == "outline":
+            doc.set_toc([[1, "LEAK", 1]])
+        elif mode == "open_action":
+            doc.xref_set_key(doc.pdf_catalog(), "OpenAction", "<</S/JavaScript/JS(1)>>")
+        elif mode == "page_xml":
+            xmp = doc.get_new_xref()
+            doc.update_object(xmp, "<</Type/Metadata/Subtype/XML>>")
+            doc.update_stream(xmp, b"<x:xmpmeta>LEAK</x:xmpmeta>")
+            doc.xref_set_key(page.xref, "Metadata", f"{xmp} 0 R")
         elif mode == "metadata":
             doc.set_metadata({"author": "Alice"})
         elif mode == "white_pixel_rect":
@@ -97,6 +110,7 @@ def test_v01_to_v04_clean_rotations_and_polygons() -> None:
     for rot in (0, 90, 180, 270):
         src, masks = _make_pdf(1, rotation=rot, add_annot=True, add_embfile=True, author="HiddenAuthor")
         out = server.export_pdf(src, masks)
+        assert b"/Info" not in out and b"Producer" not in out
         info = pdf_verify.verify_exported_pdf(out, 1, {0: [(tuple(masks[0]["box"]), None)]})
         assert info["ok"] and info["masksVerified"] == 1
 
@@ -144,7 +158,10 @@ def test_v05_negative_controls_and_privacy_safe_errors() -> None:
         "annot": "ANNOTATIONS_PRESENT",
         "embfile": "EMBEDDED_FILES_PRESENT",
         "metadata": "INFO_METADATA_PRESENT",
-        **dict.fromkeys(("producer", "creationDate", "modDate", "custom_info"), "INFO_METADATA_PRESENT"),
+        **dict.fromkeys(("producer", "creationDate", "modDate", "custom_info", "catalog_info", "piece_info"), "INFO_METADATA_PRESENT"),
+        "outline": "OUTLINES_PRESENT",
+        "open_action": "ACTIVE_CONTENT_PRESENT",
+        "page_xml": "XML_METADATA_PRESENT",
         "white_pixel_rect": "UNCOVERED_RECT_PIXEL",
         "drawing": "DRAWINGS_PRESENT",
     }

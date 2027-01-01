@@ -304,6 +304,8 @@ class Planner:
         return {(s,f,i):(n,h) for s,f,i,n,h in self.db.execute("SELECT * FROM org_yield")}
 
     def enable(self,flag):
+        if flag:
+            self.mem.hub.rbac.check_external_egress("org_evidence", "https://data.brreg.no")
         with self.mem.hub.lock,self.db:
             self.db.execute("UPDATE org_policy SET enabled=?,due=0 WHERE id=1",(int(flag),))
 
@@ -338,6 +340,10 @@ class Planner:
                         item["checked"] = probe["reason"]
 
     def run(self,manual=False,request=None):
+        if manual and request is None:
+            self.mem.hub.rbac.check_external_egress("org_evidence", "https://data.brreg.no")
+        elif request is None and self.mem.hub.rbac.get_egress_mode() == "LOCAL_ONLY":
+            return
         from registry_sync import request as get
         mem = self.mem
         now = int(time.time())

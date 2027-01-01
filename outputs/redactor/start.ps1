@@ -146,7 +146,8 @@ if ($Diagnose) {
         if (!$missing) { Write-Host '[OK] Portable component sizes' }
     }
     if ($python -and (Test-Path -LiteralPath $python -PathType Leaf)) {
-        & $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
+        $depCheck = if ($portable) { 'import cryptography, cv2, numpy, pymupdf; from PIL import Image' } else { 'import cv2, numpy, pymupdf; from PIL import Image' }
+        & $python -B -c $depCheck
         if ($LASTEXITCODE) {
             Write-Host '[FAILED] Python dependencies'
             $missing = $true
@@ -180,7 +181,8 @@ if (Test-Listener $Port) {
 if (!$python -or !(Test-Path -LiteralPath $python -PathType Leaf)) {
     throw 'Python is missing. Run the diagnostic launcher.'
 }
-& $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
+$startupDepCheck = if ($portable) { 'import cryptography, cv2, numpy, pymupdf; from PIL import Image' } else { 'import cv2, numpy, pymupdf; from PIL import Image' }
+& $python -B -c $startupDepCheck
 if ($LASTEXITCODE) { throw 'Install the dependencies from requirements.txt.' }
 
 Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY,Env:REDACTOR_EMBED_URL,Env:REDACTOR_EMBED_KEY -ErrorAction SilentlyContinue

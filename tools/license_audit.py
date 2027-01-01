@@ -30,6 +30,8 @@ PYTHON_PACKAGE_KEYS = (
     "opencv-python",
     "opencv-python-headless",
     "cryptography",
+    "cffi",
+    "pycparser",
     "onnxruntime",
     "rapidfuzz",
     "jsonschema",
@@ -75,9 +77,23 @@ KNOWN_LICENSES: dict[str, dict[str, Any]] = {
     "cryptography": {
         "license": "Apache-2.0 OR BSD-3-Clause",
         "category": "permissive",
-        "bundled": False,
+        "bundled": True,
         "expectedTokens": ("apache-2.0", "bsd-3-clause"),
-        "notes": "Optional/Hub & Gateway mode (AES-256-GCM, PBKDF2, Ed25519 pack signing).",
+        "notes": "Bundled in Windows portable runtime for Hub/Gateway (AES-256-GCM, PBKDF2, Ed25519 pack signing).",
+    },
+    "cffi": {
+        "license": "MIT-0",
+        "category": "permissive",
+        "bundled": True,
+        "expectedTokens": ("mit-0", "mit"),
+        "notes": "Pinned CPython runtime wheel required by cryptography==50.0.2 in package_windows.py.",
+    },
+    "pycparser": {
+        "license": "BSD-3-Clause",
+        "category": "permissive",
+        "bundled": True,
+        "expectedTokens": ("bsd-3-clause", "bsd"),
+        "notes": "Pinned pure-Python C parser wheel required by cffi==2.1.1 in package_windows.py.",
     },
     "onnxruntime": {
         "license": "MIT",
@@ -250,9 +266,30 @@ def build_report() -> dict[str, Any]:
         import package_windows  # type: ignore
         app_files = list(package_windows.APP_FILES)
         resource_files = list(package_windows.RESOURCE_FILES)
+        raw_portable_pins = list(getattr(package_windows, "PORTABLE_EXTRA_PINS", ()))
     finally:
         if sys.path and sys.path[0] == str(REDACTOR):
             sys.path.pop(0)
+
+    portable_extra_pins: list[dict[str, Any]] = []
+    for raw in raw_portable_pins:
+        if "==" in raw:
+            pname, pver = raw.split("==", 1)
+            pinned = True
+        else:
+            pname, pver = raw, ""
+            pinned = False
+        clean_name, clean_ver = pname.strip(), pver.strip()
+        meta = KNOWN_LICENSES.get(clean_name, {})
+        entry: dict[str, Any] = {
+            "name": clean_name,
+            "version": clean_ver,
+            "pinnedExact": pinned and bool(clean_ver),
+            "license": meta.get("license", "UNKNOWN"),
+            "category": meta.get("category", "unknown"),
+        }
+        entry.update(_inspect_installed_metadata(clean_name, tuple(meta.get("expectedTokens") or ())))
+        portable_extra_pins.append(entry)
 
     missing_app_files = [f for f in app_files if not (REDACTOR / f).is_file()]
     root_license_exists = (ROOT / "LICENSE").exists()
@@ -263,10 +300,11 @@ def build_report() -> dict[str, Any]:
         "rootLicensePresent": root_license_exists,
         "packsLicensePresent": packs_license_exists,
         "requirementsPinned": reqs,
+        "portableRuntimeExtraPins": portable_extra_pins,
         "ciRequirementsPinned": ci_reqs,
         "optionalHubGatewayDeps": [
             {"name": k, **{ kk: vv for kk, vv in KNOWN_LICENSES[k].items() if kk != "expectedTokens" }}
-            for k in ("cryptography", "onnxruntime", "rapidfuzz")
+            for k in ("cryptography", "cffi", "pycparser", "onnxruntime", "rapidfuzz")
         ],
         "ciAndBenchmarkDeps": [
             {"name": k, **{ kk: vv for kk, vv in KNOWN_LICENSES[k].items() if kk != "expectedTokens" }}
@@ -299,6 +337,29 @@ def check_report(report: dict[str, Any]) -> list[str]:
             issues.append(f"Undocumented license for requirement: {item['name']}")
         core_versions[item["name"]] = item["version"]
 
+    portable_extra = report.get("portableRuntimeExtraPins") or []
+    portable_by_name = {item["name"]: item for item in portable_extra}
+    for req_portable in ("cryptography", "cffi", "pycparser"):
+        if req_portable not in portable_by_name:
+            issues.append(f"Missing pinned portable runtime wheel in package_windows.py: {req_portable}")
+    for item in portable_extra:
+        name = item["name"]
+        if not item.get("pinnedExact"):
+            issues.append(f"Unpinned portable runtime wheel in package_windows.py: {name}")
+        if item["license"] == "UNKNOWN":
+            issues.append(f"Undocumented license for portable runtime wheel: {name}")
+        if item.get("installed"):
+            if item.get("installedVersion") != item["version"]:
+                issues.append(
+                    f"Installed version mismatch for portable wheel {name}: "
+                    f"installed={item.get('installedVersion')} != pinned={item['version']}"
+                )
+            if not item.get("metadataVerified"):
+                issues.append(
+                    f"Installed wheel license metadata mismatch for {name}=={item['version']}: "
+                    f"expected={item['license']}, wheel={item.get('wheelLicense')!r}"
+                )
+
     ci_items = report.get("ciRequirementsPinned") or []
     if not ci_items:
         issues.append("Missing or empty evaluation/requirements-ci.txt")
@@ -313,12 +374,17 @@ def check_report(report: dict[str, Any]) -> list[str]:
             issues.append(f"Unpinned CI dependency in evaluation/requirements-ci.txt: {name}")
         if item["license"] == "UNKNOWN":
             issues.append(f"Undocumented license for CI dependency: {name}")
-        # Ensure core versions in CI match outputs/redactor/requirements.txt
+        # Ensure core and portable versions in CI match requirements.txt / package_windows.py
         sync_target = "opencv-python" if name == "opencv-python-headless" else name
         if sync_target in core_versions and item["version"] != core_versions[sync_target]:
             issues.append(
                 f"Version drift between requirements-ci.txt ({name}=={item['version']}) "
                 f"and requirements.txt ({sync_target}=={core_versions[sync_target]})"
+            )
+        if name in portable_by_name and item["version"] != portable_by_name[name]["version"]:
+            issues.append(
+                f"Version drift between requirements-ci.txt ({name}=={item['version']}) "
+                f"and package_windows.py ({name}=={portable_by_name[name]['version']})"
             )
         if item.get("installed"):
             if item.get("installedVersion") != item["version"]:

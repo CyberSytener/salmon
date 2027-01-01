@@ -141,6 +141,17 @@ def _image_covers_page_upright(img_info: dict[str, Any], page_rect: pymupdf.Rect
     return True
 
 
+def _has_dict_payload(doc: pymupdf.Document, xref: int, key: str) -> bool:
+    kind, raw = doc.xref_get_key(xref, key)
+    if kind == "null":
+        return False
+    if kind == "xref":
+        return bool(doc.xref_get_keys(int(raw.split()[0])))
+    if kind == "dict":
+        return raw.replace(" ", "") != "<<>>"
+    return True
+
+
 def verify_exported_pdf(
     output_bytes: bytes,
     expected_pages: int,
@@ -162,17 +173,28 @@ def verify_exported_pdf(
             raise PDFVerificationError("EMBEDDED_FILES_PRESENT")
         if doc.get_xml_metadata():
             raise PDFVerificationError("XML_METADATA_PRESENT")
-        # The fresh raster-only writer has no need for an Info dictionary.
-        # Inspect the trailer itself so vendor-defined fields are covered too.
-        info_type, info = doc.xref_get_key(-1, "Info")
-        if info_type == "xref":
-            if doc.xref_get_keys(int(info.split()[0])):
+        cat = doc.pdf_catalog()
+        # Inspect both the trailer (-1) and Catalog (PDF 2.0 / MuPDF 1.28 attaches /Info to Catalog).
+        for holder in (-1, cat):
+            if holder and (_has_dict_payload(doc, holder, "Info") or _has_dict_payload(doc, holder, "PieceInfo")):
                 raise PDFVerificationError("INFO_METADATA_PRESENT")
-        elif info_type != "null" and (info_type != "dict" or info.replace(" ", "") != "<<>>"):
-            raise PDFVerificationError("INFO_METADATA_PRESENT")
+        if cat:
+            if doc.xref_get_key(cat, "Metadata")[0] != "null":
+                raise PDFVerificationError("XML_METADATA_PRESENT")
+            if doc.get_toc() or _has_dict_payload(doc, cat, "Outlines"):
+                raise PDFVerificationError("OUTLINES_PRESENT")
+            for active_key in ("OpenAction", "AA", "AcroForm", "Names"):
+                if _has_dict_payload(doc, cat, active_key):
+                    raise PDFVerificationError("ACTIVE_CONTENT_PRESENT")
 
         for idx, page in enumerate(doc):
             p1 = idx + 1
+            if doc.xref_get_key(page.xref, "Metadata")[0] != "null":
+                raise PDFVerificationError("XML_METADATA_PRESENT", p1)
+            if _has_dict_payload(doc, page.xref, "PieceInfo"):
+                raise PDFVerificationError("INFO_METADATA_PRESENT", p1)
+            if _has_dict_payload(doc, page.xref, "AA"):
+                raise PDFVerificationError("ACTIVE_CONTENT_PRESENT", p1)
             if page.get_text():
                 raise PDFVerificationError("TEXT_LAYER_PRESENT", p1)
             if page.get_links():

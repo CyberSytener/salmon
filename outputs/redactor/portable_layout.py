@@ -10,5 +10,5 @@ APP_FILES = ("portable_layout.py", "app.js", "diagnose.py", "foundry.py", "hub.p
              "russian_words.json", "verify_reading.py", "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_norway.py", "verify_security.py")
 
 APP = Path(__file__).resolve().parent
-PORTABLE = APP.name == "app" and (APP.parent / "runtime" / "python").is_dir()
+PORTABLE = (APP.name == "app" and (APP.parent / "runtime" / "python").is_dir()) or (APP.parent / "portable.json").is_file()
 PILOT = APP.parent / "Pilot" if PORTABLE else APP / "pilot"

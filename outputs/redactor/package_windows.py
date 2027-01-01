@@ -22,6 +22,7 @@ PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
 from portable_layout import APP_FILES
 
+PORTABLE_EXTRA_PINS = ("cryptography==50.0.2", "cffi==2.1.1", "pycparser==3.12")
 SALMON = json.loads((APP / "salmon-4b.json").read_text(encoding="utf-8"))
 MODEL = "models/" + SALMON["file"]
 ADAPTER_ROOT = APP.parents[1] / "weights/salmon-4b"
@@ -61,9 +62,9 @@ def package_runtime(bundle):
     paths.write_text("python312.zip\n.\nLib\\site-packages\n..\\..\\app\n", encoding="ascii")
     pending = CACHE / "wheels"
     pip = [sys.executable, "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-cache-dir"]
-    pins = ["-r", str(APP / "requirements.txt"), "cryptography==50.0.2"]
-    subprocess.run(pip + ["download", "--only-binary=:all:", "--dest", str(pending)] + pins, check=True)
-    subprocess.run(pip + ["install", "--no-index", "--find-links", str(pending), "--no-compile",
+    pins = ["-r", str(APP / "requirements.txt"), *PORTABLE_EXTRA_PINS]
+    subprocess.run(pip + ["download", "--no-deps", "--only-binary=:all:", "--dest", str(pending)] + pins, check=True)
+    subprocess.run(pip + ["install", "--no-deps", "--no-index", "--find-links", str(pending), "--no-compile",
                           "--target", str(runtime / "Lib" / "site-packages")] + pins, check=True)
     return runtime / "python.exe"
 

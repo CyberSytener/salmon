@@ -451,13 +451,13 @@ class ProviderRouter:
     def __init__(self, gateway: "NDAGateway"):
         self.gateway = gateway
 
-    def _validate_external_url(self, base_url: str, allowed_hosts: list[str]) -> str:
+    def _validate_external_url(self, base_url: str, allowed_hosts: list[str], *, suffix_mode: str = "openai") -> str:
         clean = (base_url or "").strip().rstrip("/")
         if not clean:
             raise ValueError("URL внешнего LLM-провайдера не настроен.")
         parts = urlsplit(clean)
         host = (parts.hostname or "").lower()
-        if not host:
+        if not host or parts.username or parts.password or parts.query or parts.fragment:
             raise ValueError("Некорректный URL внешнего LLM-провайдера.")
         allow = {h.strip().lower() for h in (allowed_hosts or []) if h and h.strip()}
         if host not in allow:
@@ -470,6 +470,8 @@ class ProviderRouter:
             )
         if parts.scheme not in ("https", "http"):
             raise security.AccessDeniedError(f"Недопустимая схема egress: {parts.scheme}")
+        if suffix_mode == "anthropic":
+            return clean if clean.endswith("/messages") else (f"{clean}/messages" if clean.endswith("/v1") else f"{clean}/v1/messages")
         if clean.endswith("/chat/completions"):
             return clean
         if clean.endswith("/v1"):
@@ -485,19 +487,7 @@ class ProviderRouter:
         wire = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
         if name == "anthropic":
             allowed_hosts = json.loads(provider_row["allowed_hosts_json"] or "[]")
-            raw_url = (provider_row["base_url"] or "").strip().rstrip("/")
-            if not raw_url:
-                raise ValueError("URL провайдера anthropic не настроен.")
-            parts = urlsplit(raw_url)
-            host = (parts.hostname or "").lower()
-            allow = {h.strip().lower() for h in allowed_hosts if h and h.strip()}
-            if host not in allow:
-                raise security.AccessDeniedError(f"Хост '{host}' отсутствует в allowlist разрешённых направлений egress.")
-            if parts.scheme == "http" and not _is_loopback_host(host):
-                raise security.AccessDeniedError("Незашифрованный HTTP запрещён для внешних LLM-провайдеров (требуется HTTPS).")
-            if parts.scheme not in ("https", "http"):
-                raise security.AccessDeniedError(f"Недопустимая схема egress: {parts.scheme}")
-            endpoint = raw_url if raw_url.endswith("/messages") else (f"{raw_url}/messages" if raw_url.endswith("/v1") else f"{raw_url}/v1/messages")
+            endpoint = self._validate_external_url(provider_row["base_url"], allowed_hosts, suffix_mode="anthropic")
             sys_parts = [str(m.get("content", "")) for m in payload.get("messages", []) if m.get("role") == "system"]
             conv_msgs = [
                 {"role": str(m["role"]), "content": str(m.get("content", ""))}
@@ -510,7 +500,7 @@ class ProviderRouter:
             }
             if sys_parts:
                 anth_body["system"] = "\n\n".join(sys_parts)
-            wire = json.dumps(anth_body, ensure_ascii=False).encode("utf-8")
+            wire = json.dumps(anth_body, ensure_ascii=False, sort_keys=True).encode("utf-8")
         elif name in ("openai_compatible", "gemini_openai"):
             endpoint = self._validate_external_url(provider_row["base_url"], json.loads(provider_row["allowed_hosts_json"]))
         elif name == "local":
@@ -1228,7 +1218,10 @@ class NDAGateway:
             row = self.hub.conn.execute("SELECT * FROM gateway_providers WHERE name = ?", (clean,)).fetchone()
             if not row:
                 raise ValueError(f"Провайдер '{clean}' не настроен.")
-            return dict(row)
+            d = dict(row)
+        if security.PORTABLE and clean not in ("mock", "local"):
+            d["enabled"] = 0
+        return d
 
     def list_providers(self) -> list[dict]:
         with self.hub.lock:
@@ -1270,12 +1263,7 @@ class NDAGateway:
         if clean in ("openai_compatible", "gemini_openai") and new_enabled:
             self.router._validate_external_url(new_url, new_hosts)
         elif clean == "anthropic" and new_enabled:
-            parts = urlsplit((new_url or "").strip())
-            host = (parts.hostname or "").lower()
-            if not host or host not in set(new_hosts):
-                raise security.AccessDeniedError(f"Хост '{host}' отсутствует в allowlist разрешённых направлений egress.")
-            if parts.scheme == "http" and not _is_loopback_host(host):
-                raise security.AccessDeniedError("Незашифрованный HTTP запрещён для внешних LLM-провайдеров (требуется HTTPS).")
+            self.router._validate_external_url(new_url, new_hosts, suffix_mode="anthropic")
         enc_key = cur["encrypted_api_key"]
         if api_key is not None:
             if api_key == "":
@@ -1285,7 +1273,7 @@ class NDAGateway:
                 enc_key = self.hub.vault.encrypt_text(api_key)
         new_timeout = float(cur["timeout_sec"]) if timeout_sec is None else max(1.0, min(180.0, float(timeout_sec)))
         new_max = int(cur["max_payload_bytes"]) if max_payload_bytes is None else max(1024, min(512 * 1024, int(max_payload_bytes)))
-        now = time.time()
+        now = max(time.time(), float(cur["updated_at"] or 0.0) + 1e-6)
         with self.hub.lock:
             self.hub.conn.execute(
                 """
@@ -2000,19 +1988,24 @@ class NDAGateway:
 
     def _choose_provider(self, ws: dict, requested: str | None) -> str:
         allowed = ws["allowedProviders"]
-        if requested:
+        if requested is not None:
+            if not isinstance(requested, str) or not requested.strip():
+                raise ValueError("Expected a non-empty provider name")
             clean = requested.strip().lower()
             if clean not in PROVIDER_NAMES:
                 raise ValueError(f"Неизвестный провайдер: {requested}")
             return clean
         if ws["policyMode"] == "LOCAL_ONLY":
             return "local"
-        if "openai_compatible" in allowed:
+        local_only_egress = self.hub.rbac.get_egress_mode() == "LOCAL_ONLY" or security.PORTABLE
+        if not local_only_egress and "openai_compatible" in allowed:
             prov = self._get_provider_row("openai_compatible")
             if prov["enabled"]:
                 return "openai_compatible"
         if "mock" in allowed:
             return "mock"
+        if local_only_egress:
+            return "local"
         return allowed[0] if allowed else "local"
 
     @staticmethod
@@ -2044,6 +2037,7 @@ class NDAGateway:
     def _claim(self, row, principal, providers, operation, approved):
         """Commit consumption before releasing any bytes. An interrupted send stays consumed."""
         with self.hub.lock:
+            self.hub.vault._require_unlocked()
             ws = self.authorize_workspace(principal, row["workspace_id"])
             self._assert_request_policy_current(row, ws, principal)
             inspection = json.loads(row["inspection_json"])
@@ -2051,6 +2045,8 @@ class NDAGateway:
             if any(name not in ws["allowedProviders"] or
                    (ws["policyMode"] == "LOCAL_ONLY" and name != "local") for name in providers):
                 raise security.AccessDeniedError("Provider outside workspace policy")
+            if external and self.hub.rbac.get_egress_mode() == "LOCAL_ONLY":
+                raise security.AccessDeniedError("External delivery blocked by global LOCAL_ONLY egress policy")
             if external and (security.PORTABLE or inspection.get("passed") is not True
                              or inspection.get("localModelFailed") is not False
                              or inspection.get("localModelRequired") is not True
