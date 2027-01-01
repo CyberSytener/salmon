@@ -1,0 +1,98 @@
+[
+ {
+  "case": "unavailable",
+  "decision": "DENY",
+  "dispatch": 0,
+  "policy": "STRICT_NDA",
+  "provider": "openai_compatible",
+  "status": 403
+ },
+ {
+  "case": "malformed",
+  "decision": "DENY",
+  "dispatch": 0,
+  "policy": "STRICT_NDA",
+  "provider": "openai_compatible",
+  "status": 403
+ },
+ {
+  "case": "timeout",
+  "decision": "DENY",
+  "dispatch": 0,
+  "policy": "STRICT_NDA",
+  "provider": "openai_compatible",
+  "status": 403
+ },
+ {
+  "case": "unavailable",
+  "decision": "REVIEW",
+  "dispatch": 0,
+  "policy": "STANDARD_PII",
+  "provider": "openai_compatible",
+  "status": 409
+ },
+ {
+  "case": "malformed",
+  "decision": "REVIEW",
+  "dispatch": 0,
+  "policy": "STANDARD_PII",
+  "provider": "openai_compatible",
+  "status": 409
+ },
+ {
+  "case": "timeout",
+  "decision": "REVIEW",
+  "dispatch": 0,
+  "policy": "STANDARD_PII",
+  "provider": "openai_compatible",
+  "status": 409
+ },
+ {
+  "case": "unavailable",
+  "decision": "DENY",
+  "dispatch": 0,
+  "policy": "STRICT_NDA",
+  "provider": "anthropic",
+  "status": 403
+ },
+ {
+  "case": "malformed",
+  "decision": "DENY",
+  "dispatch": 0,
+  "policy": "STRICT_NDA",
+  "provider": "anthropic",
+  "status": 403
+ },
+ {
+  "case": "timeout",
+  "decision": "DENY",
+  "dispatch": 0,
+  "policy": "STRICT_NDA",
+  "provider": "anthropic",
+  "status": 403
+ },
+ {
+  "case": "unavailable",
+  "decision": "REVIEW",
+  "dispatch": 0,
+  "policy": "STANDARD_PII",
+  "provider": "anthropic",
+  "status": 409
+ },
+ {
+  "case": "malformed",
+  "decision": "REVIEW",
+  "dispatch": 0,
+  "policy": "STANDARD_PII",
+  "provider": "anthropic",
+  "status": 409
+ },
+ {
+  "case": "timeout",
+  "decision": "REVIEW",
+  "dispatch": 0,
+  "policy": "STANDARD_PII",
+  "provider": "anthropic",
+  "status": 409
+ }
+]

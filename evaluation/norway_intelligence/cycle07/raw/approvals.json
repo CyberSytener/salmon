@@ -1,0 +1,92 @@
+[
+ {
+  "case": "wrong",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 0,
+  "provider": "openai_compatible",
+  "sameHash": false,
+  "status": 409
+ },
+ {
+  "case": "stale",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 0,
+  "provider": "openai_compatible",
+  "sameHash": false,
+  "status": 409
+ },
+ {
+  "case": "replay",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 0,
+  "provider": "openai_compatible",
+  "sameHash": false,
+  "status": 409
+ },
+ {
+  "case": "destination",
+  "changedEndpoint": true,
+  "changedModel": false,
+  "dispatch": 1,
+  "provider": "openai_compatible",
+  "sameHash": true,
+  "status": 200
+ },
+ {
+  "case": "model",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 1,
+  "provider": "openai_compatible",
+  "sameHash": true,
+  "status": 200
+ },
+ {
+  "case": "wrong",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 0,
+  "provider": "anthropic",
+  "sameHash": false,
+  "status": 409
+ },
+ {
+  "case": "stale",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 0,
+  "provider": "anthropic",
+  "sameHash": false,
+  "status": 409
+ },
+ {
+  "case": "replay",
+  "changedEndpoint": false,
+  "changedModel": false,
+  "dispatch": 0,
+  "provider": "anthropic",
+  "sameHash": false,
+  "status": 409
+ },
+ {
+  "case": "destination",
+  "changedEndpoint": true,
+  "changedModel": false,
+  "dispatch": 1,
+  "provider": "anthropic",
+  "sameHash": false,
+  "status": 200
+ },
+ {
+  "case": "model",
+  "changedEndpoint": false,
+  "changedModel": true,
+  "dispatch": 1,
+  "provider": "anthropic",
+  "sameHash": false,
+  "status": 200
+ }
+]
