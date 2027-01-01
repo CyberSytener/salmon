@@ -134,7 +134,9 @@ def package_notices(bundle):
             (folder / f"FFmpeg-{name}").write_bytes(source.read(member))
     (bundle / "THIRD_PARTY.txt").write_text(
         "Python 3.12.10: https://www.python.org/downloads/release/python-31210/\n"
-        "Python dependencies and licenses: runtime/python/Lib/site-packages/*.dist-info.\n"
+        "Python runtime wheels (see runtime/python/Lib/site-packages/*.dist-info): "
+        "PyMuPDF 1.28.2, Pillow 12.3.0, numpy 2.4.4, opencv-python 5.0.0.93, "
+        "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12.\n"
         "Visual C++ x64 app-local libraries: https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files\n"
         "PyMuPDF 1.28.2: https://pypi.org/project/PyMuPDF/1.28.2/\n"
         "PyMuPDF license options: https://pymupdf.io/licensing\n"
@@ -143,7 +145,7 @@ def package_notices(bundle):
         "Tesseract language files: https://github.com/tesseract-ocr/tessdata_fast\n"
         "YuNet: https://github.com/opencv/opencv_zoo/tree/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet\n"
         "YOLOX-tiny plate detector: https://huggingface.co/Dominevo/dominevo-models/tree/97525ec7338a110d4303f500e9314ded8a29fbaa/plateDetection/yolox-tiny-plate\n"
-        "FFmpeg 9.1 Essentials as supplied by https://www.gyan.dev/ffmpeg/builds/\n"
+        "FFmpeg 9.1 Essentials (GPL-3.0, source commit 74e4393595) as supplied by https://www.gyan.dev/ffmpeg/builds/\n"
         "FFmpeg build configuration: resources/ffmpeg/ffmpeg.exe -buildconf\n"
         "FFmpeg licensing: https://ffmpeg.org/legal.html\n",
         encoding="utf-8",

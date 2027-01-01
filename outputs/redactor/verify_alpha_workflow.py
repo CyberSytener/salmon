@@ -352,11 +352,53 @@ def test_offline_pilot_and_cli() -> None:
         assert r4["ok"] is True and r4["pdfExportVerified"] is True and (tdir / "pilot-out" / "fjord-bygg-redacted.pdf").is_file()
 
 
+def test_staged_portable_bundle_layout() -> None:
+    """Validate staged Redactor Windows/{app,Pilot,runtime/python,resources,portable.json} layout."""
+    import shutil
+    import portable_layout
+    import package_windows
+
+    with tempfile.TemporaryDirectory() as tmp:
+        bundle = Path(tmp) / "Redactor Windows"
+        app = bundle / "app"
+        app.mkdir(parents=True)
+        for name in portable_layout.APP_FILES:
+            shutil.copy2(REDACTOR / name, app / name)
+        shutil.copytree(ROOT / "packs", app / "packs")
+        shutil.copytree(REDACTOR / "pilot", bundle / "Pilot", ignore=shutil.ignore_patterns("Results", "__pycache__"))
+        (bundle / "runtime" / "python").mkdir(parents=True)
+        tess = bundle / "resources" / "tessdata"
+        tess.mkdir(parents=True)
+        src_tess = Path(server.TESSDATA)
+        for lang in ("eng", "nor", "rus"):
+            shutil.copy2(src_tess / f"{lang}.traineddata", tess / f"{lang}.traineddata")
+        (bundle / "portable.json").write_text(
+            json.dumps({"defaultModel": package_windows.MODEL, "platform": "Windows x64"}),
+            encoding="utf-8",
+        )
+        env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
+        d = subprocess.run(
+            [sys.executable, "-B", str(app / "salmon_cli.py"), "diagnose", "--json"],
+            cwd=str(app), env=env, capture_output=True, text=True, check=True,
+        )
+        d_json = json.loads(d.stdout)
+        assert d_json["ok"] is True and d_json["portableManifest"]["isPortableBundle"] is True
+        assert d_json["portableManifest"]["appFilesCount"] == len(portable_layout.APP_FILES)
+        p = subprocess.run(
+            [sys.executable, "-B", str(app / "salmon_cli.py"), "pilot-rehearsal"],
+            cwd=str(app), env=env, capture_output=True, text=True, check=True,
+        )
+        p_json = json.loads(p.stdout)
+        assert p_json["ok"] is True and p_json["leaksDetected"] == 0 and p_json["pdfExportVerified"] is True
+
+
 def main() -> None:
     test_license_audit_and_diagnostics()
     test_gateway_packs_api_and_non_weakening()
     test_offline_pilot_and_cli()
-    print("OK: verify_alpha_workflow.py (license audit, diagnostics, packs+non-weakening, policy-drift P0, Norwegian pilot offline, 4-command fail-closed CLI)")
+    test_staged_portable_bundle_layout()
+    print("OK: verify_alpha_workflow.py (license audit, diagnostics, packs+non-weakening, policy-drift P0, Norwegian pilot offline, staged portable layout, 4-command fail-closed CLI)")
 
 
 if __name__ == "__main__":
