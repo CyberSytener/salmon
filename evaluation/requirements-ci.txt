@@ -1,12 +1,15 @@
 # Pinned CI & benchmark dependencies for Salmon (Python 3.12)
-# Synchronized with outputs/redactor/requirements.txt core versions,
-# using opencv-python-headless on Linux CI runners without X11/GUI.
+# Synchronized with outputs/redactor/requirements.txt core versions
+# and package_windows.py PORTABLE_EXTRA_PINS, using opencv-python-headless
+# on Linux CI runners without X11/GUI.
 PyMuPDF==1.28.2
 Pillow==12.3.0
 numpy==2.4.4
 opencv-python-headless==5.0.0.93
 onnxruntime==1.32.0
 cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12
 rapidfuzz==4.0.1
 jsonschema==4.26.0
 psutil==7.2.2
