@@ -8,6 +8,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+from portable_layout import PORTABLE
 import secrets
 import sys
 import time
@@ -631,6 +632,8 @@ class RBACManager:
             init_security_schema(self.hub.conn)
 
     def get_egress_mode(self) -> str:
+        if PORTABLE:
+            return "LOCAL_ONLY"
         env_override = os.environ.get("REDACTOR_EGRESS_MODE", "").strip().upper()
         if env_override in EGRESS_MODES:
             return env_override
@@ -642,6 +645,8 @@ class RBACManager:
 
     def set_egress_mode(self, mode: str, *, actor: str = "admin") -> dict:
         clean = (mode or "").strip().upper()
+        if PORTABLE and clean != "LOCAL_ONLY":
+            raise AccessDeniedError("Offline alpha requires LOCAL_ONLY")
         if clean not in EGRESS_MODES:
             raise ValueError(f"Допустимые режимы egress: {', '.join(EGRESS_MODES)}.")
         with self.hub.lock:

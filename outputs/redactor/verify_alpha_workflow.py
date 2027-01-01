@@ -25,7 +25,8 @@ import pymupdf
 
 REDACTOR = Path(__file__).resolve().parent
 ROOT = REDACTOR.parents[1]
-PILOT_DIR = REDACTOR / "pilot" / "nda-pilot"
+from portable_layout import PILOT
+PILOT_DIR = PILOT / "nda-pilot"
 
 if str(REDACTOR) not in sys.path:
     sys.path.insert(0, str(REDACTOR))

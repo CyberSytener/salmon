@@ -157,7 +157,8 @@ if ($Diagnose) {
         if (Test-Path -LiteralPath $diagScript -PathType Leaf) {
             & $python -B $diagScript
             if ($LASTEXITCODE) {
-                Write-Host '[WARN] diagnose.py reported incomplete checks'
+                Write-Host '[FAILED] diagnose.py reported incomplete checks'
+                $missing = $true
             }
         }
     }

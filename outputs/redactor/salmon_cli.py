@@ -227,7 +227,8 @@ def _cmd_gateway_prepare(args: argparse.Namespace) -> int:
 
 
 def _cmd_pilot_rehearsal(args: argparse.Namespace) -> int:
-    pilot_dir = HERE / "pilot" / "nda-pilot"
+    from portable_layout import PILOT
+    pilot_dir = PILOT / "nda-pilot"
     if str(pilot_dir) not in sys.path:
         sys.path.insert(0, str(pilot_dir))
     import run_pilot_rehearsal  # type: ignore

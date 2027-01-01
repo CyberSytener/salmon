@@ -20,7 +20,9 @@ import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 
-WORK = Path(os.environ.get("REDACTOR_RESOURCES", Path(__file__).resolve().parent / "../../work")).resolve()
+from portable_layout import APP, PORTABLE
+
+WORK = (APP.parent / "resources" if PORTABLE else Path(os.environ.get("REDACTOR_RESOURCES", APP / "../../work"))).resolve()
 FFMPEG = WORK / "ffmpeg" / "ffmpeg.exe"
 FFPROBE = WORK / "ffmpeg" / "ffprobe.exe"
 MODEL_DIR = WORK / "media-models"

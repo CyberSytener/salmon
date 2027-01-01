@@ -9,7 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
-import resource
+from perf_metrics import peak_rss_mib
 import sys
 import threading
 import time
@@ -26,16 +26,8 @@ import pdf_verify
 import server
 
 
-def _font_path() -> Path:
-    win = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "arial.ttf"
-    if win.exists():
-        return win
-    return Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
-
-
 def _make_pdf(pages: int = 1, *, rotation: int = 0, add_secret: str = "SECRET-TOKEN-9941",
               add_annot: bool = False, add_embfile: bool = False, author: str = "") -> tuple[bytes, list[dict]]:
-    font = _font_path()
     masks: list[dict] = []
     with pymupdf.open() as doc:
         if add_embfile:
@@ -44,9 +36,8 @@ def _make_pdf(pages: int = 1, *, rotation: int = 0, add_secret: str = "SECRET-TO
             doc.set_metadata({"author": author, "title": "Confidential"})
         for pno in range(pages):
             page = doc.new_page(width=560, height=720)
-            page.insert_font(fontname="f0", fontfile=str(font))
-            page.insert_text((48, 80), f"Page {pno + 1} header", fontsize=14, fontname="f0")
-            page.insert_text((48, 140), f"Value: {add_secret}", fontsize=16, fontname="f0")
+            page.insert_text((48, 80), f"Page {pno + 1} header", fontsize=14, fontname="helv")
+            page.insert_text((48, 140), f"Value: {add_secret}", fontsize=16, fontname="helv")
             if add_annot and pno == 0:
                 page.add_text_annot((48, 220), "sensitive-note")
             if rotation:
@@ -69,6 +60,10 @@ def _tamper_pdf_bytes(pdf_bytes: bytes, mode: str, mask_box: list[float]) -> byt
             page.add_text_annot((20, 20), "LEAK")
         elif mode == "embfile":
             doc.embfile_add("a.bin", b"LEAK")
+        elif mode in ("producer", "creationDate", "modDate"):
+            doc.set_metadata({mode: "synthetic"})
+        elif mode == "custom_info":
+            doc.xref_set_key(-1, "Info", "<</VendorField(Synthetic)>>")
         elif mode == "metadata":
             doc.set_metadata({"author": "Alice"})
         elif mode == "white_pixel_rect":
@@ -149,6 +144,7 @@ def test_v05_negative_controls_and_privacy_safe_errors() -> None:
         "annot": "ANNOTATIONS_PRESENT",
         "embfile": "EMBEDDED_FILES_PRESENT",
         "metadata": "INFO_METADATA_PRESENT",
+        **dict.fromkeys(("producer", "creationDate", "modDate", "custom_info"), "INFO_METADATA_PRESENT"),
         "white_pixel_rect": "UNCOVERED_RECT_PIXEL",
         "drawing": "DRAWINGS_PRESENT",
     }
@@ -172,7 +168,7 @@ def test_v06_v07_scale_and_memory() -> None:
         dt = (time.perf_counter() - t0) * 1000.0
         assert out.startswith(b"%PDF-")
         timings[count] = round(dt, 1)
-    rss_mib = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
+    rss_mib = peak_rss_mib()
     print(f"PDF export+verify timings ms: {timings}, peak_rss_mib={rss_mib}")
 
 

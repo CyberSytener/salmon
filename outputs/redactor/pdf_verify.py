@@ -21,7 +21,6 @@ import numpy as np
 from PIL import Image
 import pymupdf
 
-_EMPTY_INFO_KEYS = ("author", "title", "subject", "keywords", "creator")
 _RECT_TOL_PT = 1.5
 _POLY_INSET_PX = 0.75
 
@@ -163,11 +162,14 @@ def verify_exported_pdf(
             raise PDFVerificationError("EMBEDDED_FILES_PRESENT")
         if doc.get_xml_metadata():
             raise PDFVerificationError("XML_METADATA_PRESENT")
-        meta = doc.metadata or {}
-        for key in _EMPTY_INFO_KEYS:
-            val = meta.get(key)
-            if val is not None and str(val).strip():
+        # The fresh raster-only writer has no need for an Info dictionary.
+        # Inspect the trailer itself so vendor-defined fields are covered too.
+        info_type, info = doc.xref_get_key(-1, "Info")
+        if info_type == "xref":
+            if doc.xref_get_keys(int(info.split()[0])):
                 raise PDFVerificationError("INFO_METADATA_PRESENT")
+        elif info_type != "null" and (info_type != "dict" or info.replace(" ", "") != "<<>>"):
+            raise PDFVerificationError("INFO_METADATA_PRESENT")
 
         for idx, page in enumerate(doc):
             p1 = idx + 1

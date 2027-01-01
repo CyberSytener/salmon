@@ -2,7 +2,7 @@ name: Salmon CI
 
 on:
   push:
-    branches: ["main", "feat/*", "integration/*"]
+    branches: ["main", "feat/*", "integration/*", "fix/alpha-release-safety"]
   pull_request:
 
 jobs:

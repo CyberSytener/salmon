@@ -20,12 +20,8 @@ WORK = OUTPUTS.parent / "work"
 CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
-APP_FILES = ("app.js", "diagnose.py", "foundry.py", "hub.py", "index.html", "media.py", "nda_gateway.py", "norway_open_data.py", "norway_graph.py", "registry_snapshot.py", "registry_index.py", "public_links.py", "gleif_snapshot.py", "security.py", "server.py", "document_modules.py", "phrase_index.py", "indirect.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "evidence_contract.py", "pdf_verify.py", "salmon_cli.py", "salmon_packs.py", "einvoice.py", "saap_hooks.py", "perf_metrics.py", "resource_dispatch.py", "model_contract.py",
-             "setup_runtime.py", "salmon-4b.json", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py", "verify_gateway.py",
-             "verify_dictionary.py", "verify_indirect.py", "verify_photo_names.py", "verify_spatial.py", "verify_variants.py",
-             "verify_alpha_workflow.py", "verify_pdf_export.py", "verify_evidence_contract.py", "verify_saap_and_packs.py",
-             "handwriting.py", "locate.onnx", "reading.onnx", "form_fields.py", "lines.onnx", "norwegian.onnx", "word_hints.py",
-             "russian_words.json", "verify_reading.py", "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_norway.py", "verify_security.py")
+from portable_layout import APP_FILES
+
 SALMON = json.loads((APP / "salmon-4b.json").read_text(encoding="utf-8"))
 MODEL = "models/" + SALMON["file"]
 ADAPTER_ROOT = APP.parents[1] / "weights/salmon-4b"
@@ -65,7 +61,7 @@ def package_runtime(bundle):
     paths.write_text("python312.zip\n.\nLib\\site-packages\n..\\..\\app\n", encoding="ascii")
     pending = CACHE / "wheels"
     pip = [sys.executable, "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-cache-dir"]
-    pins = ["-r", str(APP / "requirements.txt")]
+    pins = ["-r", str(APP / "requirements.txt"), "cryptography==50.0.2"]
     subprocess.run(pip + ["download", "--only-binary=:all:", "--dest", str(pending)] + pins, check=True)
     subprocess.run(pip + ["install", "--no-index", "--find-links", str(pending), "--no-compile",
                           "--target", str(runtime / "Lib" / "site-packages")] + pins, check=True)
@@ -217,7 +213,7 @@ def main():
         package_notices(bundle)
         resources = package_resources(bundle, model)
         crt = package_vc_runtime(bundle, vc)
-        subprocess.run([str(python), "-B", "-c", "import cv2, numpy, pymupdf, server; from PIL import Image"],
+        subprocess.run([str(python), "-B", "-c", "import cv2, numpy, pymupdf, server; from PIL import Image; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey"],
                        cwd=bundle, check=True)
         write_manifest(bundle, [python, *resources, *crt])
         for name, launcher_args, closing in (

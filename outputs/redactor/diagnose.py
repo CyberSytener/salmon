@@ -29,7 +29,8 @@ def _check_python() -> dict[str, Any]:
             1 for ln in req_path.read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
         )
-    core_ok = all(mods[k] for k in ("pymupdf", "PIL", "numpy", "cv2"))
+    from portable_layout import PORTABLE
+    core_ok = all(mods.values()) if PORTABLE else all(mods[k] for k in ("pymupdf", "PIL", "numpy", "cv2"))
     return {
         "ok": core_ok and pinned == 4,
         "version": platform.python_version(),
@@ -115,8 +116,8 @@ def _check_saap_hooks() -> dict[str, Any]:
 
 def _check_portable_manifest() -> dict[str, Any]:
     try:
-        import package_windows
-        missing_app = [name for name in package_windows.APP_FILES if not (HERE / name).is_file()]
+        from portable_layout import APP_FILES
+        missing_app = [name for name in APP_FILES if not (HERE / name).is_file()]
     except Exception as exc:
         return {"ok": False, "errorCode": type(exc).__name__}
     portable_packs = HERE / "packs"
@@ -125,7 +126,7 @@ def _check_portable_manifest() -> dict[str, Any]:
     pack_files = sorted(p.name for p in packs_dir.glob("*.salmonpack.json")) if packs_dir.is_dir() else []
     return {
         "ok": not missing_app and len(pack_files) >= 3,
-        "appFilesCount": len(package_windows.APP_FILES),
+        "appFilesCount": len(APP_FILES),
         "missingAppFiles": missing_app,
         "packFiles": pack_files,
         "isPortableBundle": (HERE.parent / "portable.json").is_file(),

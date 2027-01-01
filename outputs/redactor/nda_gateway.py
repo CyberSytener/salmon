@@ -487,6 +487,8 @@ class ProviderRouter:
             raise ValueError(f"Размер исходящего пакета ({len(payload_bytes)} Б) превышает лимит ({max_bytes} Б).")
 
         name = provider_row["name"]
+        if security.PORTABLE and name not in ("mock", "local"):
+            raise security.AccessDeniedError("External providers disabled in offline alpha")
         payload = json.loads(payload_bytes.decode("utf-8"))
 
         if name == "mock":
@@ -1221,7 +1223,7 @@ class NDAGateway:
                 "allowedHosts": json.loads(r["allowed_hosts_json"] or "[]"),
                 "timeoutSec": r["timeout_sec"],
                 "maxPayloadBytes": r["max_payload_bytes"],
-                "enabled": bool(r["enabled"]),
+                "enabled": bool(r["enabled"]) and (not security.PORTABLE or r["name"] in ("mock", "local")),
                 "updatedAt": r["updated_at"],
             }
             for r in rows
@@ -1234,6 +1236,8 @@ class NDAGateway:
         clean = (name or "").strip().lower()
         if clean not in PROVIDER_NAMES:
             raise ValueError(f"Недопустимый провайдер: {name}")
+        if security.PORTABLE and enabled and clean not in ("mock", "local"):
+            raise security.AccessDeniedError("External providers disabled in offline alpha")
         cur = self._get_provider_row(clean)
         new_url = cur["base_url"] if base_url is None else base_url.strip()
         new_model = cur["model_name"] if model_name is None else model_name.strip()
