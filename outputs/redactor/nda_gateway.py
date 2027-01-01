@@ -476,6 +476,51 @@ class ProviderRouter:
             return f"{clean}/chat/completions"
         return f"{clean}/v1/chat/completions"
 
+    def wire_target(self, provider_row: dict, payload_json: str) -> tuple[dict, bytes]:
+        """Resolve one adapter snapshot. Dispatch receives these exact bytes and endpoint."""
+        name = provider_row["name"]
+        payload = json.loads(payload_json)
+        model = provider_row["model_name"] or payload["model"]
+        payload["model"] = model
+        wire = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        if name == "anthropic":
+            allowed_hosts = json.loads(provider_row["allowed_hosts_json"] or "[]")
+            raw_url = (provider_row["base_url"] or "").strip().rstrip("/")
+            if not raw_url:
+                raise ValueError("URL провайдера anthropic не настроен.")
+            parts = urlsplit(raw_url)
+            host = (parts.hostname or "").lower()
+            allow = {h.strip().lower() for h in allowed_hosts if h and h.strip()}
+            if host not in allow:
+                raise security.AccessDeniedError(f"Хост '{host}' отсутствует в allowlist разрешённых направлений egress.")
+            if parts.scheme == "http" and not _is_loopback_host(host):
+                raise security.AccessDeniedError("Незашифрованный HTTP запрещён для внешних LLM-провайдеров (требуется HTTPS).")
+            if parts.scheme not in ("https", "http"):
+                raise security.AccessDeniedError(f"Недопустимая схема egress: {parts.scheme}")
+            endpoint = raw_url if raw_url.endswith("/messages") else (f"{raw_url}/messages" if raw_url.endswith("/v1") else f"{raw_url}/v1/messages")
+            sys_parts = [str(m.get("content", "")) for m in payload.get("messages", []) if m.get("role") == "system"]
+            conv_msgs = [
+                {"role": str(m["role"]), "content": str(m.get("content", ""))}
+                for m in payload.get("messages", []) if m.get("role") in ("user", "assistant")
+            ]
+            anth_body = {
+                "model": provider_row["model_name"] or "claude-3-5-sonnet-latest",
+                "max_tokens": 1024,
+                "messages": conv_msgs or [{"role": "user", "content": ""}],
+            }
+            if sys_parts:
+                anth_body["system"] = "\n\n".join(sys_parts)
+            wire = json.dumps(anth_body, ensure_ascii=False).encode("utf-8")
+        elif name in ("openai_compatible", "gemini_openai"):
+            endpoint = self._validate_external_url(provider_row["base_url"], json.loads(provider_row["allowed_hosts_json"]))
+        elif name == "local":
+            import server
+            base = (provider_row["base_url"] or server.MODEL_URL).rstrip("/")
+            endpoint = base if base.endswith("/chat/completions") else base + "/chat/completions"
+        else:
+            endpoint = "mock://offline-analyst"
+        return dict(provider_row, endpoint=endpoint), wire
+
     def dispatch(self, provider_row: dict, payload_bytes: bytes, expected_sha256: str) -> dict:
         actual_sha = hashlib.sha256(payload_bytes).hexdigest()
         if actual_sha != expected_sha256:
@@ -500,8 +545,7 @@ class ProviderRouter:
         if name in ("openai_compatible", "gemini_openai"):
             if not provider_row["enabled"]:
                 raise security.AccessDeniedError(f"Внешний провайдер {name} отключён.")
-            allowed_hosts = json.loads(provider_row["allowed_hosts_json"] or "[]")
-            endpoint = self._validate_external_url(provider_row["base_url"], allowed_hosts)
+            endpoint = provider_row["endpoint"]
             self.gateway.hub.rbac.check_external_egress(f"llm:{name}", endpoint)
             api_key = ""
             if provider_row["encrypted_api_key"]:
@@ -531,38 +575,13 @@ class ProviderRouter:
         if name == "anthropic":
             if not provider_row["enabled"]:
                 raise security.AccessDeniedError("Внешний провайдер anthropic отключён.")
-            allowed_hosts = json.loads(provider_row["allowed_hosts_json"] or "[]")
-            raw_url = (provider_row["base_url"] or "").strip().rstrip("/")
-            if not raw_url:
-                raise ValueError("URL провайдера anthropic не настроен.")
-            parts = urlsplit(raw_url)
-            host = (parts.hostname or "").lower()
-            allow = {h.strip().lower() for h in allowed_hosts if h and h.strip()}
-            if host not in allow:
-                raise security.AccessDeniedError(f"Хост '{host}' отсутствует в allowlist разрешённых направлений egress.")
-            if parts.scheme == "http" and not _is_loopback_host(host):
-                raise security.AccessDeniedError("Незашифрованный HTTP запрещён для внешних LLM-провайдеров (требуется HTTPS).")
-            if parts.scheme not in ("https", "http"):
-                raise security.AccessDeniedError(f"Недопустимая схема egress: {parts.scheme}")
-            endpoint = raw_url if raw_url.endswith("/messages") else (f"{raw_url}/messages" if raw_url.endswith("/v1") else f"{raw_url}/v1/messages")
+            endpoint = provider_row["endpoint"]
             self.gateway.hub.rbac.check_external_egress("llm:anthropic", endpoint)
-            sys_parts = [str(m.get("content", "")) for m in payload.get("messages", []) if m.get("role") == "system"]
-            conv_msgs = [
-                {"role": str(m["role"]), "content": str(m.get("content", ""))}
-                for m in payload.get("messages", []) if m.get("role") in ("user", "assistant")
-            ]
-            anth_body = {
-                "model": provider_row["model_name"] or "claude-3-5-sonnet-latest",
-                "max_tokens": 1024,
-                "messages": conv_msgs or [{"role": "user", "content": ""}],
-            }
-            if sys_parts:
-                anth_body["system"] = "\n\n".join(sys_parts)
             api_key = self.gateway.hub.vault.decrypt_text(provider_row["encrypted_api_key"]) if provider_row["encrypted_api_key"] else ""
             headers = {"Content-Type": "application/json", "anthropic-version": "2023-06-01"}
             if api_key:
                 headers["x-api-key"] = api_key
-            req = Request(endpoint, data=json.dumps(anth_body, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
+            req = Request(endpoint, data=payload_bytes, headers=headers, method="POST")
             opener = build_opener(ProxyHandler({}), NoRedirectHandler())
             timeout = max(1.0, min(120.0, float(provider_row["timeout_sec"] or 30.0)))
             try:
@@ -602,7 +621,7 @@ class ProviderRouter:
         import server as srv
         if not srv.MODEL_KEY or not srv.model_available():
             raise security.SecurityError("Локальная модель недоступна (llama-server не запущен). Автопереход в облако запрещён.")
-        base = (provider_row["base_url"] or srv.MODEL_URL).rstrip("/")
+        base = provider_row["endpoint"]
         parts = urlsplit(base)
         if not _is_loopback_host(parts.hostname or ""):
             raise security.AccessDeniedError("Провайдер 'local' ограничен loopback-адресами.")
@@ -1996,11 +2015,78 @@ class NDAGateway:
             return "mock"
         return allowed[0] if allowed else "local"
 
+    @staticmethod
+    def validate_messages(messages):
+        if not isinstance(messages, list) or not messages:
+            raise ValueError("Expected a non-empty messages array")
+        for message in messages:
+            if (not isinstance(message, dict) or set(message) != {"role", "content"}
+                    or message["role"] not in ("user", "assistant", "system")
+                    or not isinstance(message["content"], str) or not message["content"].strip()):
+                raise ValueError("Only text system, user and assistant messages are supported")
+
+    @staticmethod
+    def _approval_digest(request_id, workspace, policy_hash, operation, targets):
+        scope = [request_id, workspace, policy_hash, operation, targets]
+        return hashlib.sha256(json.dumps(scope, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+    def _wire_plan(self, providers, payload_json):
+        snapshots = []
+        review = []
+        for name in providers:
+            config, wire = self.router.wire_target(self._get_provider_row(name), payload_json)
+            digest = hashlib.sha256(wire).hexdigest()
+            snapshots.append((config, wire, digest))
+            review.append({"provider": name, "endpoint": config["endpoint"], "model": json.loads(wire)["model"],
+                           "revision": config["updated_at"], "bodySha256": digest})
+        return snapshots, review
+
+    def _claim(self, row, principal, providers, operation, approved):
+        """Commit consumption before releasing any bytes. An interrupted send stays consumed."""
+        with self.hub.lock:
+            ws = self.authorize_workspace(principal, row["workspace_id"])
+            self._assert_request_policy_current(row, ws, principal)
+            inspection = json.loads(row["inspection_json"])
+            external = any(name not in ("local", "mock") for name in providers)
+            if any(name not in ws["allowedProviders"] or
+                   (ws["policyMode"] == "LOCAL_ONLY" and name != "local") for name in providers):
+                raise security.AccessDeniedError("Provider outside workspace policy")
+            if external and (security.PORTABLE or inspection.get("passed") is not True
+                             or inspection.get("localModelFailed") is not False
+                             or inspection.get("localModelRequired") is not True
+                             or "local_model_inspected" not in inspection.get("inspectorNotes", ())):
+                raise security.AccessDeniedError("External delivery requires verified local inspection")
+            if hashlib.sha256(row["payload_json"].encode()).hexdigest() != row["payload_sha256"]:
+                raise security.AccessDeniedError("Stored payload integrity failure")
+            snapshots, review = self._wire_plan(providers, row["payload_json"])
+            digest = self._approval_digest(row["request_id"], ws["id"], ws["policyHash"], operation, review)
+            if (digest != inspection.get("approvals", {}).get(operation)
+                    or ((external or row["decision"] == "REVIEW" or ws["requireApproval"]) and approved != digest)):
+                err = security.SecurityError("Approval scope changed or missing. Prepare and review again.")
+                err.status = 409
+                raise err
+            if any(not config["enabled"] for config, _, _ in snapshots):
+                raise security.AccessDeniedError("Provider disabled")
+            claimed = self.hub.conn.execute(
+                "UPDATE gateway_requests SET status='CONSUMED' WHERE request_id=? AND status='PREPARED'",
+                (row["request_id"],),
+            ).rowcount
+            self.hub.conn.commit()
+            if claimed != 1:
+                err = security.SecurityError("Approval already consumed")
+                err.status = 409
+                raise err
+        return snapshots
+
     def prepare_request(self, principal: dict, question: str, *, workspace_id: str = "default",
                         provider: str | None = None, messages: list[dict] | None = None,
                         include_rag: bool = True, use_local_model: bool = True,
-                        reference_date: str | None = None) -> dict:
+                        reference_date: str | None = None, compare_providers: list[str] | None = None) -> dict:
         """Build, sanitize, calculate locally, and 2nd-pass inspect an outbound ContextPackage."""
+        if messages is not None:
+            self.validate_messages(messages)
+        if not isinstance(question, str):
+            raise ValueError("Expected text question")
         ws = self.authorize_workspace(principal, workspace_id)
         # Fail-closed: NEVER assemble or send outbound payloads when Vault is locked.
         self.hub.vault._require_unlocked()
@@ -2008,6 +2094,17 @@ class NDAGateway:
         target_provider = self._choose_provider(ws, provider)
         prov_row = self._get_provider_row(target_provider)
         request_id = f"req_{secrets.token_hex(8)}"
+
+        comparison = [target_provider] if compare_providers is None else compare_providers
+        if (not isinstance(comparison, list) or not 1 <= len(comparison) <= 4
+                or any(not isinstance(n, str) or n not in PROVIDER_NAMES for n in comparison)
+                or len(set(comparison)) != len(comparison)):
+            raise ValueError("Expected one to four distinct comparison providers")
+        external = any(n not in ("local", "mock") for n in [target_provider, *comparison])
+        if external:
+            if not question.strip() and not messages:
+                raise ValueError("External inspection requires text")
+            use_local_model = True
 
         # Gather texts to inspect
         raw_texts: list[str] = []
@@ -2139,6 +2236,23 @@ class NDAGateway:
         custom_exc = getattr(apply_pseudonyms, "_exceptions", None)
         inspection = self._inspect_serialized_payload(payload_json, replacements, ws, custom_exceptions=custom_exc)
 
+        approvals = {}
+        previews = {}
+        for operation, names in (("execute", [target_provider]), ("compare", comparison)):
+            if any(n not in ws["allowedProviders"] or (ws["policyMode"] == "LOCAL_ONLY" and n != "local")
+                   or not self._get_provider_row(n)["enabled"] for n in names):
+                continue
+            snapshots, review = self._wire_plan(names, payload_json)
+            previews[operation] = []
+            for target, (_, wire, _) in zip(review, snapshots):
+                body = wire.decode("utf-8")
+                checked = self._inspect_serialized_payload(body, replacements, ws, custom_exceptions=custom_exc)
+                if not checked["passed"]:
+                    inspection.update(checked)
+                previews[operation].append(dict(target, body=body))
+            approvals[operation] = self._approval_digest(request_id, ws_id, ws["policyHash"], operation, review)
+        inspection["approvals"] = approvals
+
         # Indirect quasi-identifier review (reuses Document Redactor's indirect.suggestions)
         indirect_hits = 0
         for txt in raw_texts:
@@ -2196,7 +2310,7 @@ class NDAGateway:
         elif ws["requireModelVerified"] and quality_warnings:
             decision = "REVIEW"
             reasons.append("source_quality_warning_requires_review")
-        elif ws["requireApproval"]:
+        elif ws["requireApproval"] or target_provider not in ("local", "mock"):
             decision = "REVIEW"
             reasons.append("hash_bound_approval_required")
         elif issued_aliases:
@@ -2247,6 +2361,9 @@ class NDAGateway:
             "decision": decision,
             "reasons": reasons,
             "payloadSha256": payload_sha256,
+            "approvalSha256": approvals.get("execute"),
+            "comparisonSha256": approvals.get("compare"),
+            "reviewTargets": previews,
             "outboundPayload": outbound_payload,
             "maskedCount": len(issued_aliases),
             "issuedAliases": issued_aliases,
@@ -2312,7 +2429,7 @@ class NDAGateway:
             or "local_model_invalid_response" in notes
         )
 
-    def execute_request(self, principal: dict, request_id: str, *, approved_payload_hash: str | None = None) -> dict:
+    def execute_request(self, principal: dict, request_id: str, *, approved_payload_hash: str | None = None, expected_workspace: str | None = None) -> dict:
         """Dispatch a previously prepared ContextPackage after verifying policy and SHA-256 approval."""
         with self.hub.lock:
             row = self.hub.conn.execute(
@@ -2320,13 +2437,14 @@ class NDAGateway:
             ).fetchone()
         if not row:
             raise ValueError("Подготовленный пакет не найден.")
+        if expected_workspace is not None and expected_workspace != row["workspace_id"]:
+            raise security.AccessDeniedError("Request belongs to another workspace")
         ws = self.authorize_workspace(principal, row["workspace_id"])
         self.hub.vault._require_unlocked()
 
         payload_sha256 = row["payload_sha256"]
         decision = row["decision"]
         provider_name = row["provider"]
-        payload_bytes = row["payload_json"].encode("utf-8")
 
         self._assert_request_policy_current(row, ws, principal)
 
@@ -2367,16 +2485,8 @@ class NDAGateway:
             )
             err.status = 409
             raise err
-        if decision == "REVIEW" or ws["requireApproval"]:
-            if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
-                err = security.SecurityError(
-                    f"Требуется ручное подтверждение SHA-256 пакета ({payload_sha256[:16]}…)."
-                )
-                err.status = 409
-                raise err
-
-        prov_row = self._get_provider_row(provider_name)
-        llm_resp = self.router.dispatch(prov_row, payload_bytes, payload_sha256)
+        (dispatch_args,) = self._claim(row, principal, [provider_name], "execute", approved_payload_hash)
+        llm_resp = self.router.dispatch(*dispatch_args)
         declassified_answer = llm_resp["content"]
 
         source_refs = json.loads(row["source_refs_json"] or "[]")
@@ -2424,7 +2534,7 @@ class NDAGateway:
         }
 
     def compare_providers(self, principal: dict, request_id: str, providers: list[str],
-                          *, approved_payload_hash: str | None = None) -> dict:
+                          *, approved_payload_hash: str | None = None, expected_workspace: str | None = None) -> dict:
         """Dispatch the exact same SHA-256-approved declassified payload to 2-4 providers and compare quality/latency/cost."""
         if not isinstance(providers, list) or not 1 <= len(providers) <= 4:
             raise ValueError("Укажите от 1 до 4 провайдеров для сравнения.")
@@ -2434,6 +2544,8 @@ class NDAGateway:
             ).fetchone()
         if not row:
             raise ValueError("Подготовленный пакет не найден.")
+        if expected_workspace is not None and expected_workspace != row["workspace_id"]:
+            raise security.AccessDeniedError("Request belongs to another workspace")
         ws = self.authorize_workspace(principal, row["workspace_id"])
         self.hub.vault._require_unlocked()
         self._assert_request_policy_current(row, ws, principal)
@@ -2469,31 +2581,19 @@ class NDAGateway:
             )
             err.status = 409
             raise err
-        if row["decision"] == "REVIEW" or ws["requireApproval"]:
-            if not approved_payload_hash or approved_payload_hash.strip().lower() != payload_sha256.lower():
-                err = security.SecurityError(
-                    f"Требуется подтверждение SHA-256 пакета ({payload_sha256[:16]}…) для сравнения провайдеров."
-                )
-                err.status = 409
-                raise err
-        payload_bytes = row["payload_json"].encode("utf-8")
+        if any(not isinstance(n, str) or n not in PROVIDER_NAMES for n in providers) or len(set(providers)) != len(providers):
+            raise ValueError("Invalid comparison providers")
+        targets = self._claim(row, principal, providers, "compare", approved_payload_hash)
         source_refs = json.loads(row["source_refs_json"] or "[]")
         auth_source_ids = [int(r["sourceId"]) for r in source_refs]
         can_classify = "read:classified" in principal.get("permissions", ())
 
         results = []
-        for pname in providers:
-            clean = str(pname).strip().lower()
-            if clean not in ws["allowedProviders"]:
-                results.append({"provider": clean, "status": "BLOCKED", "error": "provider_not_allowed_by_workspace"})
-                continue
-            if ws["policyMode"] == "LOCAL_ONLY" and clean != "local":
-                results.append({"provider": clean, "status": "BLOCKED", "error": "workspace_policy_local_only"})
-                continue
+        for prov_row, wire, digest in targets:
+            clean = prov_row["name"]
             t0 = time.perf_counter()
             try:
-                prov_row = self._get_provider_row(clean)
-                llm_resp = self.router.dispatch(prov_row, payload_bytes, payload_sha256)
+                llm_resp = self.router.dispatch(prov_row, wire, digest)
                 ms = round((time.perf_counter() - t0) * 1000, 2)
                 decl = llm_resp["content"]
                 grounding = self.verify_grounded_response(decl, auth_source_ids)
@@ -2534,14 +2634,18 @@ class NDAGateway:
     def handle_openai_chat(self, principal: dict, body: dict, *, workspace_id: str | None = None,
                            provider: str | None = None, include_rag: bool = False,
                            approve_hash: str | None = None) -> dict:
-        if not isinstance(body, dict) or not isinstance(body.get("messages"), list) or not body["messages"]:
-            raise ValueError("Требуется непустой массив messages.")
-        model_param = str(body.get("model") or "salmon-nda/default").strip()
-        if not workspace_id:
-            if "/" in model_param and model_param.startswith(("salmon-nda/", "salmon-rag/")):
-                workspace_id = model_param.split("/", 1)[1]
-            else:
-                workspace_id = "default"
+        if not isinstance(body, dict) or set(body) - {"model", "messages", "retrieve", "stream"}:
+            raise ValueError("Unsupported chat payload")
+        self.validate_messages(body.get("messages"))
+        if any(key in body and not isinstance(body[key], bool) for key in ("stream", "retrieve")):
+            raise ValueError("Expected boolean chat options")
+        model_param = body.get("model", "salmon-nda/" + (workspace_id or "default"))
+        if not isinstance(model_param, str) or not model_param.startswith(("salmon-nda/", "salmon-rag/")):
+            raise ValueError("Unsupported workspace model")
+        model_workspace = validate_workspace_id(model_param.split("/", 1)[1])
+        if workspace_id is not None and validate_workspace_id(workspace_id) != model_workspace:
+            raise security.AccessDeniedError("Conflicting workspace selectors")
+        workspace_id = model_workspace
         if model_param.startswith("salmon-rag/"):
             include_rag = True
         if body.get("retrieve") is True:
@@ -2563,15 +2667,15 @@ class NDAGateway:
                 f"Запрос заблокирован NDA-шлюзом ({prepared['decision']}: {', '.join(prepared['reasons'])})."
             )
         if prepared["decision"] == "REVIEW":
-            if not approve_hash or approve_hash.strip().lower() != prepared["payloadSha256"].lower():
-                err = security.SecurityError(json.dumps({
-                    "error": "Требуется подтверждение SHA-256 пакета (X-Salmon-Approve-Hash) или отключение requireApproval для этого NDA-пространства.",
-                    "requestId": prepared["requestId"],
-                    "payloadSha256": prepared["payloadSha256"],
-                    "decision": prepared["decision"],
-                }, ensure_ascii=False))
-                err.status = 409
-                raise err
+            # Each preparation has a distinct approval. Resume this request via /execute.
+            err = security.SecurityError(json.dumps({
+                "error": "Review this packet and submit its approval to /api/gateway/execute",
+                "requestId": prepared["requestId"], "approvalSha256": prepared["approvalSha256"],
+                "payloadSha256": prepared["payloadSha256"], "reviewTargets": prepared["reviewTargets"],
+                "decision": prepared["decision"],
+            }, ensure_ascii=False))
+            err.status = 409
+            raise err
 
         executed = self.execute_request(principal, prepared["requestId"], approved_payload_hash=approve_hash)
         final_text = (

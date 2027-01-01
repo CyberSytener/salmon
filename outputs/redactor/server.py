@@ -1178,6 +1178,30 @@ class Handler(BaseHTTPRequestHandler):
                 return grants[0]["workspaceId"]
         return None
 
+    def gateway_options(self, allowed):
+        options = json.loads(self.body(64 * 1024))
+        if not isinstance(options, dict) or set(options) - allowed:
+            raise ValueError("Unsupported Gateway request fields")
+        for key in ("includeRag", "useLocalModel"):
+            if key in options and not isinstance(options[key], bool):
+                raise ValueError("Expected a boolean Gateway option")
+        if "messages" in options and options["messages"] is None:
+            raise ValueError("Expected a messages array")
+        return options
+
+    def gateway_workspace(self, options):
+        from nda_gateway import validate_workspace_id
+        values = [*self.headers.get_all("X-Salmon-Workspace", []),
+                  *parse_qs(urlsplit(self.path).query, keep_blank_values=True).get("workspace", [])]
+        if "workspaceId" in options:
+            values.append(options["workspaceId"])
+        if any(not isinstance(v, str) or not v.strip() for v in values):
+            raise ValueError("Invalid workspace selector")
+        scopes = {validate_workspace_id(v) for v in values}
+        if len(scopes) > 1:
+            raise security.AccessDeniedError("Conflicting workspace selectors")
+        return next(iter(scopes), None)
+
     def request_workspace(self):
         hdr = (self.headers.get("X-Salmon-Workspace") or "").strip()
         if hdr:
@@ -2127,33 +2151,34 @@ class Handler(BaseHTTPRequestHandler):
                 actor=principal["actor"],
             ))
         elif route == ["api", "gateway", "prepare"] and self.command == "POST":
-            options = json.loads(self.body(64 * 1024))
-            if not isinstance(options, dict):
-                raise ValueError("Некорректный запрос к NDA-шлюзу.")
-            ws_id = str(options.get("workspaceId") or "default")
+            options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
+                                            "useLocalModel", "referenceDate", "compareProviders"})
+            ws_id = self.gateway_workspace(options) or "default"
             principal, _ = self.hub_ws_auth("read:declassified", ws_id)
             self.json(hub.default_hub().gateway.prepare_request(
                 principal,
-                str(options.get("question", "")),
+                options.get("question", ""),
                 workspace_id=ws_id,
                 provider=options.get("provider"),
                 messages=options.get("messages"),
                 include_rag=options.get("includeRag", True) is not False,
                 use_local_model=options.get("useLocalModel", True) is not False,
                 reference_date=options.get("referenceDate"),
+                compare_providers=options.get("compareProviders"),
             ))
         elif route == ["api", "gateway", "execute"] and self.command == "POST":
-            options = json.loads(self.body(64 * 1024))
-            if not isinstance(options, dict):
-                raise ValueError("Некорректный запрос отправки в LLM.")
+            options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
+                                            "useLocalModel", "requestId", "approvedPayloadHash"})
+            if "requestId" in options and set(options) - {"requestId", "approvedPayloadHash", "workspaceId"}:
+                raise ValueError("A stored request cannot be combined with new payload fields")
             req_id = str(options.get("requestId") or "").strip()
             approved = options.get("approvedPayloadHash")
             if not req_id:
-                ws_id = str(options.get("workspaceId") or "default")
+                ws_id = self.gateway_workspace(options) or "default"
                 principal, _ = self.hub_ws_auth("read:declassified", ws_id)
                 prep = hub.default_hub().gateway.prepare_request(
                     principal,
-                    str(options.get("question", "")),
+                    options.get("question", ""),
                     workspace_id=ws_id,
                     provider=options.get("provider"),
                     messages=options.get("messages"),
@@ -2162,22 +2187,22 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 req_id = prep["requestId"]
                 if approved is None and prep["decision"] in ("ALLOW", "MASK"):
-                    approved = prep["payloadSha256"]
+                    approved = prep["approvalSha256"]
             else:
                 principal = self.hub_auth("read:declassified")
             self.json(hub.default_hub().gateway.execute_request(
-                principal, req_id, approved_payload_hash=approved
+                principal, req_id, approved_payload_hash=approved, expected_workspace=self.gateway_workspace(options)
             ))
         elif route == ["api", "gateway", "compare"] and self.command == "POST":
-            options = json.loads(self.body(64 * 1024))
+            options = self.gateway_options({"workspaceId", "requestId", "providers", "approvedPayloadHash"})
             if not isinstance(options, dict) or not str(options.get("requestId", "")).strip():
                 raise ValueError("Укажите requestId подготовленного пакета.")
             principal = self.hub_auth("read:declassified")
             self.json(hub.default_hub().gateway.compare_providers(
                 principal,
                 str(options["requestId"]),
-                options.get("providers") or ["mock", "local"],
-                approved_payload_hash=options.get("approvedPayloadHash"),
+                options.get("providers", ["mock", "local"]),
+                approved_payload_hash=options.get("approvedPayloadHash"), expected_workspace=self.gateway_workspace(options),
             ))
         elif route == ["api", "gateway", "rehydrate"] and self.command == "POST":
             options = json.loads(self.body(64 * 1024))
@@ -2210,7 +2235,7 @@ class Handler(BaseHTTPRequestHandler):
             require_tok = self.headers.get("X-Redactor") != "local"
             principal = self.hub_auth("read:declassified", require_token=require_tok)
             options = json.loads(self.body(256 * 1024))
-            ws_hdr = (self.headers.get("X-Salmon-Workspace") or "").strip() or None
+            ws_hdr = self.gateway_workspace({})
             prov_hdr = (self.headers.get("X-Salmon-Provider") or "").strip() or None
             rag_hdr = (self.headers.get("X-Salmon-RAG") or "").strip() == "1"
             approve_hdr = (self.headers.get("X-Salmon-Approve-Hash") or "").strip() or None

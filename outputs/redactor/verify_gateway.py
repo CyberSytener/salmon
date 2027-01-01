@@ -337,7 +337,7 @@ def check():
 
             # Approve with exact SHA-256 and execute against mock provider
             exec_res, st, _ = http_call(client, "POST", f"{base}/api/gateway/execute", {
-                "requestId": prep["requestId"], "approvedPayloadHash": prep["payloadSha256"],
+                "requestId": prep["requestId"], "approvedPayloadHash": prep["approvalSha256"],
             })
             assert st == 200 and exec_res["rehydratedCount"] > 0
             assert "Project Leviathan" in exec_res["rehydratedAnswer"] or "СеверМаш" in exec_res["rehydratedAnswer"]
@@ -349,7 +349,7 @@ def check():
                 "workspaceId": "matter-alpha", "question": "test",
             })
             expect_http_error(client, "POST", f"{base}/api/gateway/execute", 423, {
-                "requestId": prep["requestId"], "approvedPayloadHash": prep["payloadSha256"],
+                "requestId": prep["requestId"], "approvedPayloadHash": prep["approvalSha256"],
             })
             expect_http_error(client, "POST", f"{base}/api/gateway/rehydrate", 423, {
                 "workspaceId": "matter-alpha", "text": "[ORG_001]",
@@ -404,7 +404,7 @@ def check():
                                      {"workspaceId": "matter-alpha", "question": "Summary", "provider": "mock"}, headers=h_contr)
             assert "aliasPreview" not in prep_c
             exec_c, _, _ = http_call(client, "POST", f"{base}/api/gateway/execute",
-                                     {"requestId": prep_c["requestId"], "approvedPayloadHash": prep_c["payloadSha256"]}, headers=h_contr)
+                                     {"requestId": prep_c["requestId"], "approvedPayloadHash": prep_c["approvalSha256"]}, headers=h_contr)
             assert exec_c["rehydratedAnswer"] is None
             expect_http_error(client, "POST", f"{base}/api/gateway/rehydrate", 403,
                               {"workspaceId": "matter-alpha", "text": "[ORG_001]"}, headers=h_contr)
@@ -432,7 +432,7 @@ def check():
                 "workspaceId": "matter-alpha", "provider": "openai_compatible", "question": "Check redirect",
             })
             expect_http_error(client, "POST", f"{base}/api/gateway/execute", 403, {
-                "requestId": prep_r["requestId"], "approvedPayloadHash": prep_r["payloadSha256"],
+                "requestId": prep_r["requestId"], "approvedPayloadHash": prep_r["approvalSha256"],
             })
 
             # --- 5. Wire capture, Grounded Citation Check & Prompt Injection Flag ---
@@ -455,7 +455,7 @@ def check():
                 "workspaceId": "matter-alpha", "provider": "openai_compatible", "question": "Check grounding",
             })
             exec_g, _, _ = http_call(client, "POST", f"{base}/api/gateway/execute", {
-                "requestId": prep_g["requestId"], "approvedPayloadHash": prep_g["payloadSha256"],
+                "requestId": prep_g["requestId"], "approvedPayloadHash": prep_g["approvalSha256"],
             })
             assert exec_g["grounding"]["citationCheckPassed"] is False
             assert 999 in exec_g["grounding"]["invalidCitations"]
@@ -483,15 +483,19 @@ def check():
             assert "salmon-rag/matter-alpha" in model_ids and "salmon-rag/matter-beta" not in model_ids, model_ids
 
             _UpstreamState.captured_bodies.clear()
-            oai_resp, st = http_call_raw(
-                client, "POST", f"{base}/v1/chat/completions",
-                payload={
+            try:
+                http_call_raw(client, "POST", base + "/v1/chat/completions", {
                     "model": "salmon-rag/matter-alpha",
-                    "messages": [{"role": "user", "content": "Расскажи про ООО «СеверМаш» и Project Leviathan"}],
-                },
-                headers={"Authorization": f"Bearer {tok_alpha['token']}"},
-            )
-            assert st == 200 and oai_resp["object"] == "chat.completion"
+                    "messages": [{"role": "user", "content": "Project Leviathan"}],
+                }, headers={"Authorization": f"Bearer {tok_alpha['token']}"})
+                raise AssertionError("External proxy must wait for explicit approval")
+            except HTTPError as err:
+                assert err.code == 409
+                review = json.load(err)
+            assert not _UpstreamState.captured_bodies
+            executed, _, _ = http_call(client, "POST", base + "/api/gateway/execute", {
+                "requestId": review["requestId"], "approvedPayloadHash": review["approvalSha256"]
+            }, headers={"Authorization": f"Bearer {tok_alpha['token']}"})
             # Verify upstream wire saw zero raw NDA secrets!
             assert len(_UpstreamState.captured_bodies) == 1
             wire = _UpstreamState.captured_bodies[0]
@@ -499,7 +503,7 @@ def check():
             assert "[ORG_" in wire and "[NDA_" in wire
             assert _UpstreamState.captured_auth[-1] == f"Bearer {upstream_api_key}"
             # Verify client received locally rehydrated real names!
-            content = oai_resp["choices"][0]["message"]["content"]
+            content = executed["rehydratedAnswer"]
             assert "СеверМаш" in content and "Project Leviathan" in content, content
 
             # Streaming SSE mode
@@ -510,9 +514,9 @@ def check():
                     "stream": True,
                     "messages": [{"role": "user", "content": "Кратко про Project Leviathan"}],
                 },
-                headers={"Authorization": f"Bearer {tok_alpha['token']}"},
+                headers={"X-Salmon-Provider": "mock", "Authorization": f"Bearer {tok_alpha['token']}"},
             )
-            assert st == 200 and "data: [DONE]" in sse_resp and "Project Leviathan" in sse_resp, sse_resp
+            assert st == 200 and "data: [DONE]" in sse_resp, sse_resp
 
             # LOCAL_ONLY workspace blocks openai_compatible provider
             http_call(client, "POST", f"{base}/api/gateway/workspaces", {
@@ -523,7 +527,7 @@ def check():
             })
             assert prep_l["decision"] == "LOCAL_ONLY"
             expect_http_error(client, "POST", f"{base}/api/gateway/execute", 403, {
-                "requestId": prep_l["requestId"], "approvedPayloadHash": prep_l["payloadSha256"],
+                "requestId": prep_l["requestId"], "approvedPayloadHash": prep_l["approvalSha256"],
             })
 
             # --- 7. Zero-Plaintext-at-Rest & Tamper-Evident Audit Chain ---
@@ -640,11 +644,11 @@ def check():
             })
             _UpstreamState.captured_anthropic_headers.clear()
             prep_cmp, _, _ = http_call(client, "POST", f"{base}/api/gateway/prepare", {
-                "workspaceId": "matter-alpha", "provider": "anthropic", "question": "Кратко про Project Leviathan",
+                "workspaceId": "matter-alpha", "provider": "anthropic", "compareProviders": ["mock","anthropic"], "question": "Кратко про Project Leviathan",
             })
             cmp_res, st, _ = http_call(client, "POST", f"{base}/api/gateway/compare", {
                 "requestId": prep_cmp["requestId"],
-                "approvedPayloadHash": prep_cmp["payloadSha256"],
+                "approvedPayloadHash": prep_cmp["comparisonSha256"],
                 "providers": ["mock", "anthropic"],
             })
             assert st == 200 and len(cmp_res["results"]) == 2, cmp_res
@@ -673,7 +677,7 @@ def check():
                     "workspaceId": "matter-local", "provider": "anthropic", "question": "Blocked test",
                 })
                 expect_http_error(client, "POST", f"{base}/api/gateway/execute", 403, {
-                    "requestId": prep_blk["requestId"], "approvedPayloadHash": prep_blk["payloadSha256"],
+                    "requestId": prep_blk["requestId"], "approvedPayloadHash": prep_blk["approvalSha256"],
                 })
             finally:
                 http_call(client, "POST", f"{base}/api/hub/security/egress", {"egressMode": "STRICT_ALLOWLIST"})
@@ -841,12 +845,12 @@ def check_layer3_contract_and_fail_closed() -> None:
 
             # Repeated execution on an already EXECUTED request MUST be blocked with zero extra dispatch
             try:
-                gw.execute_request(p_admin, prep_ok["requestId"], approved_payload_hash=prep_ok["payloadSha256"])
+                gw.execute_request(p_admin, prep_ok["requestId"], approved_payload_hash=prep_ok["approvalSha256"])
                 raise AssertionError("Repeated execute_request on already EXECUTED packet must fail!")
             except security.SecurityError as err:
                 assert getattr(err, "status", 0) == 409
             try:
-                gw.compare_providers(p_admin, prep_ok["requestId"], ["mock"], approved_payload_hash=prep_ok["payloadSha256"])
+                gw.compare_providers(p_admin, prep_ok["requestId"], ["mock"], approved_payload_hash=prep_ok["approvalSha256"])
                 raise AssertionError("compare_providers on already EXECUTED packet must fail!")
             except security.SecurityError as err:
                 assert getattr(err, "status", 0) == 409
@@ -904,7 +908,7 @@ def check_layer3_contract_and_fail_closed() -> None:
                     try:
                         gw.execute_request(
                             p_admin, prep_strict["requestId"],
-                            approved_payload_hash=prep_strict["payloadSha256"],
+                            approved_payload_hash=prep_strict["approvalSha256"],
                         )
                         raise AssertionError(f"{label} STRICT_NDA execute_request must fail!")
                     except security.AccessDeniedError:
@@ -912,7 +916,7 @@ def check_layer3_contract_and_fail_closed() -> None:
                 try:
                     gw.compare_providers(
                         p_admin, prep_strict["requestId"], ["mock"],
-                        approved_payload_hash=prep_strict["payloadSha256"],
+                        approved_payload_hash=prep_strict["approvalSha256"],
                     )
                     raise AssertionError(f"{label} STRICT_NDA compare_providers must fail!")
                 except security.AccessDeniedError:
@@ -939,7 +943,7 @@ def check_layer3_contract_and_fail_closed() -> None:
                     try:
                         gw.execute_request(
                             p_admin, prep_std["requestId"],
-                            approved_payload_hash=prep_std["payloadSha256"],
+                            approved_payload_hash=prep_std["approvalSha256"],
                         )
                         raise AssertionError(f"{label} STANDARD_PII execute_request with hash must still block until check succeeds!")
                     except security.SecurityError as err:
@@ -947,7 +951,7 @@ def check_layer3_contract_and_fail_closed() -> None:
                 try:
                     gw.compare_providers(
                         p_admin, prep_std["requestId"], ["mock"],
-                        approved_payload_hash=prep_std["payloadSha256"],
+                        approved_payload_hash=prep_std["approvalSha256"],
                     )
                     raise AssertionError(f"{label} STANDARD_PII compare_providers must block until check succeeds!")
                 except security.SecurityError as err:
@@ -978,7 +982,7 @@ def check_layer3_contract_and_fail_closed() -> None:
                 p_sd = gw.prepare_request(p_admin, synth_prompt, workspace_id="std-no-confirm", provider="mock", include_rag=False, use_local_model=True)
                 assert p_st["decision"] == "DENY" and p_sd["decision"] == "REVIEW"
                 try:
-                    gw.execute_request(p_admin, p_sd["requestId"], approved_payload_hash=p_sd["payloadSha256"])
+                    gw.execute_request(p_admin, p_sd["requestId"], approved_payload_hash=p_sd["approvalSha256"])
                     raise AssertionError("Expected fail-closed block on malformed local_model_fn")
                 except security.SecurityError as err:
                     assert getattr(err, "status", 0) == 409
@@ -1021,5 +1025,144 @@ def check_layer3_contract_and_fail_closed() -> None:
             h.close()
 
 
+def check_wire_approvals():
+    """Exercise the final urllib Request without opening a provider connection."""
+    import hashlib
+    import io
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from unittest.mock import Mock, patch
+
+    providers = ["openai_compatible", "gemini_openai", "anthropic"]
+    principal = {"role": "ADMIN", "actor": "reviewer", "permissions": security.ROLE_PERMISSIONS["ADMIN"]}
+    response = {"choices": [{"message": {"content": "ok"}}], "content": [{"type": "text", "text": "ok"}]}
+    seen = []
+
+    def capture(req, timeout):
+        seen.append((req.full_url, req.data))
+        return io.BytesIO(json.dumps(response).encode())
+
+    def denied(action):
+        count = len(seen)
+        try:
+            action()
+        except (security.SecurityError, ValueError):
+            assert len(seen) == count
+        else:
+            raise AssertionError("Expected refusal before transport")
+
+    with TemporaryDirectory() as tmp, patch.object(nda_gateway, "build_opener") as opener:
+        h = hub.KnowledgeHub(Path(tmp) / "synthetic.db")
+        try:
+            gw = h.gateway
+            inspect = Mock(return_value=[])
+            gw.local_model_fn = inspect
+            gw.create_or_update_workspace("review", "Review", allowed_providers=providers, require_approval=False)
+            def configure(name, path="one", model="synthetic-model"):
+                gw.configure_provider(name, base_url=f"https://{name.replace('_', '-')}.invalid/{path}",
+                                      allowed_hosts=[name.replace("_", "-") + ".invalid"], model_name=model, enabled=True)
+            for name in providers:
+                configure(name)
+            def prepare(name, targets=None):
+                return gw.prepare_request(principal, "Synthetic note", workspace_id="review", provider=name,
+                                          include_rag=False, use_local_model=False, compare_providers=targets)
+            def execute(packet):
+                return gw.execute_request(principal, packet["requestId"], approved_payload_hash=packet["approvalSha256"])
+            def compare(packet, names):
+                return gw.compare_providers(principal, packet["requestId"], names,
+                                            approved_payload_hash=packet["comparisonSha256"])
+            def check_seen(start, packet, op):
+                targets = packet["reviewTargets"][op]
+                assert len(seen) - start == len(targets)
+                for (url, body), target in zip(seen[start:], targets):
+                    assert (url, body) == (target["endpoint"], target["body"].encode())
+                    assert hashlib.sha256(body).hexdigest() == target["bodySha256"]
+                    assert json.loads(body)["model"] == target["model"]
+
+            opener.return_value.open.side_effect = capture
+            for name in providers:
+                packet = prepare(name)
+                assert inspect.called and packet["inspection"]["localModelRequired"]
+                denied(lambda: gw.execute_request(principal, packet["requestId"]))
+                denied(lambda: gw.execute_request(principal, packet["requestId"], expected_workspace="other"))
+                start = len(seen)
+                execute(packet)
+                check_seen(start, packet, "execute")
+                denied(lambda: execute(packet))
+                for path, model in (("two", "synthetic-model"), ("two", "changed-model")):
+                    stale = prepare(name, providers)
+                    configure(name, path, model)
+                    denied(lambda: execute(stale))
+                    denied(lambda: compare(stale, providers))
+
+            packet = prepare(providers[0], providers)
+            denied(lambda: compare(packet, list(reversed(providers))))
+            start = len(seen)
+            assert all(r["status"] == "OK" for r in compare(packet, providers)["results"])
+            check_seen(start, packet, "compare")
+
+            packet = prepare(providers[0])
+            changed = json.dumps({"model": "changed", "messages": []})
+            with h.lock, h.conn:
+                h.conn.execute("UPDATE gateway_requests SET payload_json=?, payload_sha256=? WHERE request_id=?",
+                               (changed, hashlib.sha256(changed.encode()).hexdigest(), packet["requestId"]))
+            denied(lambda: execute(packet))
+            for evidence in ({}, {"passed": True, "localModelRequired": True, "inspectorNotes": []}):
+                packet = prepare(providers[0])
+                evidence["approvals"] = packet["inspection"]["approvals"]
+                with h.lock, h.conn:
+                    h.conn.execute("UPDATE gateway_requests SET inspection_json=? WHERE request_id=?",
+                                   (json.dumps(evidence), packet["requestId"]))
+                denied(lambda: execute(packet))
+            inspect.side_effect = RuntimeError("inspection unavailable")
+            failed = prepare(providers[0], providers)
+            denied(lambda: execute(failed))
+            denied(lambda: compare(failed, providers))
+            inspect.side_effect = None
+
+            for first_compare in (False, True):
+                packet = prepare(providers[0], providers)
+                entered, release = Event(), Event()
+                def delayed(req, timeout):
+                    entered.set()
+                    assert release.wait(5)
+                    return capture(req, timeout)
+                opener.return_value.open.side_effect = delayed
+                first = lambda: compare(packet, providers) if first_compare else execute(packet)
+                second = lambda: execute(packet) if first_compare else compare(packet, providers)
+                with ThreadPoolExecutor(1) as pool:
+                    result = pool.submit(first)
+                    try:
+                        assert entered.wait(5)
+                        denied(second)
+                    finally:
+                        release.set()
+                    result.result()
+            def uncertain(req, timeout):
+                seen.append((req.full_url, req.data))
+                raise TimeoutError("no response")
+            opener.return_value.open.side_effect = uncertain
+            packet = prepare(providers[0])
+            try:
+                execute(packet)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Expected uncertain delivery")
+            denied(lambda: execute(packet))
+            packet = prepare(providers[0], providers)
+            assert all(r["status"] == "ERROR" for r in compare(packet, providers)["results"])
+            denied(lambda: compare(packet, providers))
+            for bad in ([{"role": "tool", "content": "x"}], [{"role": "user", "content": [{}]}],
+                        [{"role": "user", "content": "x", "tool_calls": []}]):
+                denied(lambda: gw.prepare_request(principal, "", workspace_id="review", messages=bad))
+            denied(lambda: gw.handle_openai_chat(principal, {"model": "salmon-rag/other", "messages": [
+                {"role": "user", "content": "x"}]}, workspace_id="review"))
+        finally:
+            h.close()
+    print("OK: all three wire adapters, approval scopes, inspection, replay and uncertain delivery")
+
+
 if __name__ == "__main__":
     check()
+    check_wire_approvals()

@@ -166,13 +166,13 @@ def test_gateway_packs_api_and_non_weakening() -> None:
                 enabled_packs=["no-accounting"],
             )
             try:
-                gw.execute_request(principal, prep_before["requestId"], approved_payload_hash=prep_before["payloadSha256"])
+                gw.execute_request(principal, prep_before["requestId"], approved_payload_hash=prep_before["approvalSha256"])
                 raise AssertionError("Expected policy drift to block stale prepared packet execution")
             except server.security.SecurityError as exc:
                 assert getattr(exc, "status", 0) == 409 and "POLICY_DRIFT" in str(exc)
 
             try:
-                gw.compare_providers(principal, prep_before["requestId"], ["local"], approved_payload_hash=prep_before["payloadSha256"])
+                gw.compare_providers(principal, prep_before["requestId"], ["local"], approved_payload_hash=prep_before["approvalSha256"])
                 raise AssertionError("Expected policy drift to block stale compare_providers")
             except server.security.SecurityError as exc:
                 assert getattr(exc, "status", 0) == 409 and "POLICY_DRIFT" in str(exc)
@@ -184,7 +184,7 @@ def test_gateway_packs_api_and_non_weakening() -> None:
             )
             gw.add_custom_term("drift-ws", "Prosjekt Polarstjerne", kind="nda")
             try:
-                gw.execute_request(principal, prep_dict["requestId"], approved_payload_hash=prep_dict["payloadSha256"])
+                gw.execute_request(principal, prep_dict["requestId"], approved_payload_hash=prep_dict["approvalSha256"])
                 raise AssertionError("Expected custom NDA term addition to block stale prepared packet")
             except server.security.SecurityError as exc:
                 assert getattr(exc, "status", 0) == 409 and "POLICY_DRIFT" in str(exc)

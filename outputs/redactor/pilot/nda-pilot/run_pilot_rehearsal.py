@@ -249,7 +249,7 @@ def run_rehearsal(output_dir: Path | None = None) -> dict[str, Any]:
             for forbidden in (fx["fnr_a"], fx["dnum_a"], "12345678903", "1234 56 78903", "Prosjekt Nordlys", "Prosjekt Havørn", "regnskap@fjordbygg.invalid"):
                 assert forbidden not in out_json, f"Outbound leak: {forbidden[:4]}..."
 
-            exec_res = gw.execute_request(p_fjord, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+            exec_res = gw.execute_request(p_fjord, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
             assert exec_res["rehydratedAnswer"] is not None
 
             # Cross-matter isolation proof (403 AccessDeniedError).

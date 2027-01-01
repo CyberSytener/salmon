@@ -2099,6 +2099,7 @@ async function prepareGatewayPacket() {
       workspaceId: hubActiveWorkspace,
       question,
       provider: $("gwProviderSelect").value,
+      compareProviders: $("gwPolicyMode").value === "LOCAL_ONLY" ? ["local"] : [...new Set(["local", "mock", $("gwProviderSelect").value])],
       includeRag: true,
       useLocalModel: true,
     }),
@@ -2115,11 +2116,11 @@ async function prepareGatewayPacket() {
   $("gwHashInfo").textContent =
     `SHA-256: ${data.payloadSha256} · policy v${data.policyVersion || 1} · Источников: ${data.citations.length} · ` +
     `Конфликтов: ${conflictCnt} · 2nd-pass проверка: ${data.inspection.passed ? "PASS" : "LEAK DETECTED"}`;
-  $("gwPayloadPreview").textContent = JSON.stringify(data.outboundPayload, null, 2);
+  $("gwPayloadPreview").textContent = JSON.stringify(data.reviewTargets, null, 2);
   renderGatewayCitations((data.citations || []).map((c) => c.sourceId));
   const canSend = data.decision !== "DENY" && !(data.decision === "LOCAL_ONLY" && data.provider !== "local");
-  $("gwExecuteBtn").disabled = !canSend;
-  $("gwCompareBtn").disabled = data.decision === "DENY";
+  $("gwExecuteBtn").disabled = !canSend || !data.approvalSha256;
+  $("gwCompareBtn").disabled = data.decision === "DENY" || !data.comparisonSha256;
   $("gwCopyPayloadBtn").disabled = false;
   await refreshGatewayAudit();
 }
@@ -2132,7 +2133,7 @@ async function executeGatewayPacket() {
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
     body: JSON.stringify({
       requestId: gwPrepared.requestId,
-      approvedPayloadHash: gwPrepared.payloadSha256,
+      approvedPayloadHash: gwPrepared.approvalSha256,
     }),
   });
   const data = await res.json().catch(() => ({}));
@@ -2154,16 +2155,14 @@ async function executeGatewayPacket() {
 
 async function compareGatewayProviders() {
   if (!gwPrepared) return;
-  const selected = $("gwProviderSelect").value;
-  const baseProviders = gwPrepared.decision === "LOCAL_ONLY" ? ["local"] : ["local", "mock"];
-  const providers = [...new Set([...baseProviders, ...(gwPrepared.decision === "LOCAL_ONLY" ? [] : [selected])])];
+  const providers = gwPrepared.reviewTargets.compare.map(target => target.provider);
   $("gwAnswerMeta").textContent = `Сравнение провайдеров (${providers.join(", ")}) на утверждённом контексте…`;
   const res = await fetch("/api/gateway/compare", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
     body: JSON.stringify({
       requestId: gwPrepared.requestId,
-      approvedPayloadHash: gwPrepared.payloadSha256,
+      approvedPayloadHash: gwPrepared.comparisonSha256,
       providers,
     }),
   });

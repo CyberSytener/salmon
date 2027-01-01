@@ -488,7 +488,7 @@ def run_benchmark() -> dict:
                     include_rag=True, use_local_model=False, reference_date=REF_DATE,
                 )
                 exec_res = vault.gateway.execute_request(
-                    p_admin, prep["requestId"], approved_payload_hash=prep["payloadSha256"],
+                    p_admin, prep["requestId"], approved_payload_hash=prep["approvalSha256"],
                 )
                 latencies_ms.append((time.perf_counter() - t1) * 1000.0)
 

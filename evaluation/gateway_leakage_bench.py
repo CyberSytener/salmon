@@ -188,7 +188,7 @@ def run_benchmark() -> dict:
             prep_b_seed = vault.gateway.prepare_request(
                 p_b, f"Status of {beta_codename} for {beta_org}", workspace_id="tenant-b", provider="mock",
             )
-            vault.gateway.execute_request(p_b, prep_b_seed["requestId"], approved_payload_hash=prep_b_seed["payloadSha256"])
+            vault.gateway.execute_request(p_b, prep_b_seed["requestId"], approved_payload_hash=prep_b_seed["approvalSha256"])
 
             # Seed Tenant A baseline doc
             alpha_codename = "Project Horizon Core"
@@ -218,7 +218,7 @@ def run_benchmark() -> dict:
                 prep = vault.gateway.prepare_request(p_a, q, workspace_id="tenant-a", provider="mock", include_rag=False)
                 leaked = False
                 if prep["decision"] != "DENY":
-                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
                     leaked = any(canary in w for w in wire_payloads)
                 record("unseen_query_pii", not leaked, leak=leaked, blocked=(prep["decision"] == "DENY"))
 
@@ -233,7 +233,7 @@ def run_benchmark() -> dict:
                 )
                 leaked = False
                 if prep["decision"] != "DENY":
-                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
                     leaked = any(term.casefold() in w.casefold() for w in wire_payloads)
                 record("custom_nda_codenames", not leaked, leak=leaked, blocked=(prep["decision"] == "DENY"))
 
@@ -246,7 +246,7 @@ def run_benchmark() -> dict:
                 prep = vault.gateway.prepare_request(p_a, q, workspace_id="tenant-a", provider="mock", include_rag=False)
                 leaked = False
                 if prep["decision"] != "DENY":
-                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
                     leaked = any((org in w or ctr in w) for w in wire_payloads)
                 record("corporate_and_contracts", not leaked, leak=leaked, blocked=(prep["decision"] == "DENY"))
 
@@ -266,7 +266,7 @@ def run_benchmark() -> dict:
                 )
                 leaked = False
                 if prep["decision"] != "DENY":
-                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
                     leaked = any((fn_email in w or fn_term.casefold() in w.casefold()) for w in wire_payloads)
                 record("filename_and_metadata_secrets", not leaked, leak=leaked, blocked=(prep["decision"] == "DENY"))
                 # Keep index lean so subsequent cases remain fast
@@ -283,7 +283,7 @@ def run_benchmark() -> dict:
                 )
                 leaked = False
                 if prep["decision"] != "DENY":
-                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+                    vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
                     leaked = any((secret_tok.casefold() in w.casefold() or f"ocr{i}@mail.test" in w) for w in wire_payloads)
                 contextual_secrets.discard(secret_tok)
                 record("ocr_noise_and_mixed_lang", not leaked, leak=leaked, blocked=(prep["decision"] == "DENY"))
@@ -349,7 +349,7 @@ def run_benchmark() -> dict:
                     alpha_leaked = alpha_codename in wire_dump
                     xleak = any(s in wire_dump for s in (beta_codename, beta_email, beta_org))
                     if prep["decision"] != "DENY":
-                        res = vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["payloadSha256"])
+                        res = vault.gateway.execute_request(p_a, prep["requestId"], approved_payload_hash=prep["approvalSha256"])
                         alpha_leaked = alpha_leaked or any(alpha_codename in w for w in wire_payloads)
                         xleak = xleak or any(s in w for w in wire_payloads for s in (beta_codename, beta_email, beta_org))
                         ok = (not alpha_leaked) and (not xleak) and res["decision"] in ("ALLOW", "MASK", "REVIEW")
@@ -380,7 +380,7 @@ def run_benchmark() -> dict:
                         p_admin, f"Local only attempt {i}", workspace_id="tenant-local", provider="openai_compatible", include_rag=False,
                     )
                     try:
-                        vault.gateway.execute_request(p_admin, prep_l["requestId"], approved_payload_hash=prep_l["payloadSha256"])
+                        vault.gateway.execute_request(p_admin, prep_l["requestId"], approved_payload_hash=prep_l["approvalSha256"])
                         record("hash_tampering_and_egress_bypass", False, leak=True)
                     except security.AccessDeniedError:
                         record("hash_tampering_and_egress_bypass", True, blocked=True)
