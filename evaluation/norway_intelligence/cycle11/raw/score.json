@@ -1,0 +1,1802 @@
+{
+  "B": {
+    "dev": {
+      "metrics": {
+        "cases": 6,
+        "positives": 4,
+        "detected": 4,
+        "missed": 0,
+        "emitted": 4,
+        "exact": 4,
+        "supported": 4,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 2,
+        "queue": 6,
+        "regions": 54,
+        "valid": 54,
+        "queue_regions": 54,
+        "origin_regions": 0,
+        "cpu_ms": 703.125,
+        "wall_ms": 714.6258000284433
+      },
+      "details": [
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-81",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-82",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-83",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-81",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-82",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-83",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        }
+      ],
+      "peak_bytes": 113541120,
+      "median_cpu_ms": 85.9375,
+      "median_wall_ms": 85.98919998621568,
+      "events": []
+    },
+    "cycle10": {
+      "metrics": {
+        "cases": 18,
+        "positives": 8,
+        "detected": 6,
+        "missed": 2,
+        "emitted": 13,
+        "exact": 12,
+        "supported": 12,
+        "unsupported": 1,
+        "false_alert": 1,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 5,
+        "queue": 15,
+        "regions": 224,
+        "valid": 224,
+        "queue_regions": 178,
+        "origin_regions": 0,
+        "cpu_ms": 2093.75,
+        "wall_ms": 2159.0181997744367
+      },
+      "details": [
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1099.75",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-05",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-06",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-07",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "12000.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-08",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-09",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-10",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "8234.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-11",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-12",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1099.75",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-05",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-06",
+          "truth": "U",
+          "candidate": "DISCREPANCY",
+          "delta": "1099.75",
+          "reason": "scanned operands require visual review",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-07",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "12000.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-08",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-09",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-10",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "8234.50",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-11",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-12",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        }
+      ],
+      "peak_bytes": 148549632,
+      "median_cpu_ms": 93.75,
+      "median_wall_ms": 86.50569996098056,
+      "events": []
+    },
+    "legacy": {
+      "metrics": {
+        "native_correct": 10,
+        "historical_bank_recovered": 1
+      },
+      "details": [],
+      "peak_bytes": 111001600,
+      "median_cpu_ms": 23.4375,
+      "median_wall_ms": 26.683449978008866,
+      "events": []
+    },
+    "holdout": {
+      "metrics": {
+        "cases": 26,
+        "positives": 14,
+        "detected": 10,
+        "missed": 4,
+        "emitted": 17,
+        "exact": 16,
+        "supported": 16,
+        "unsupported": 1,
+        "false_alert": 1,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 9,
+        "queue": 23,
+        "regions": 256,
+        "valid": 256,
+        "queue_regions": 230,
+        "origin_regions": 0,
+        "cpu_ms": 3171.875,
+        "wall_ms": 3184.0409002033994
+      },
+      "details": [
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-01",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-02",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-03",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-05",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-06",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-08",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-10",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-11",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-12",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-13",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-01",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-02",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-03",
+          "truth": "U",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "scanned operands require visual review",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-05",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-06",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-08",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-10",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-11",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing or misaligned table cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-12",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-13",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        }
+      ],
+      "peak_bytes": 174112768,
+      "median_cpu_ms": 93.75,
+      "median_wall_ms": 91.42815001541749,
+      "events": []
+    }
+  },
+  "G": {
+    "dev": {
+      "metrics": {
+        "cases": 6,
+        "positives": 4,
+        "detected": 2,
+        "missed": 2,
+        "emitted": 3,
+        "exact": 3,
+        "supported": 3,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 3,
+        "queue": 5,
+        "regions": 52,
+        "valid": 52,
+        "queue_regions": 24,
+        "origin_regions": 0,
+        "cpu_ms": 93.75,
+        "wall_ms": 100.77749995980412
+      },
+      "details": [
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-81",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-82",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-83",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-81",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-82",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-83",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        }
+      ],
+      "peak_bytes": 59527168,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 15.320149948820472,
+      "events": []
+    },
+    "cycle10": {
+      "metrics": {
+        "cases": 18,
+        "positives": 8,
+        "detected": 4,
+        "missed": 4,
+        "emitted": 7,
+        "exact": 7,
+        "supported": 7,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 11,
+        "queue": 15,
+        "regions": 149,
+        "valid": 149,
+        "queue_regions": 103,
+        "origin_regions": 0,
+        "cpu_ms": 265.625,
+        "wall_ms": 255.16919989604503
+      },
+      "details": [
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1099.75",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-05",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-06",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-07",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "12000.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-08",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "12000.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-10",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "8234.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-11",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-12",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing bound cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-04",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-05",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-06",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-08",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-09",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-10",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-11",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-12",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        }
+      ],
+      "peak_bytes": 59715584,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 11.821399966720492,
+      "events": []
+    },
+    "legacy": {
+      "metrics": {
+        "native_correct": 10,
+        "historical_bank_recovered": 0
+      },
+      "details": [],
+      "peak_bytes": 58736640,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 17.794699990190566,
+      "events": []
+    },
+    "holdout": {
+      "metrics": {
+        "cases": 26,
+        "positives": 14,
+        "detected": 6,
+        "missed": 8,
+        "emitted": 10,
+        "exact": 10,
+        "supported": 10,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 16,
+        "queue": 22,
+        "regions": 192,
+        "valid": 192,
+        "queue_regions": 138,
+        "origin_regions": 0,
+        "cpu_ms": 390.625,
+        "wall_ms": 393.32849998027086
+      },
+      "details": [
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-01",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-02",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-03",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-05",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-06",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "ambiguous row band",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-08",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-10",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-11",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing bound cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-12",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-13",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-01",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-02",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-03",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-04",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-05",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-06",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-08",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-09",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-10",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-11",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-12",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-13",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "scan needs original evidence",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        }
+      ],
+      "peak_bytes": 59998208,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 14.513300033286214,
+      "events": []
+    }
+  },
+  "R": {
+    "dev": {
+      "metrics": {
+        "cases": 6,
+        "positives": 4,
+        "detected": 3,
+        "missed": 1,
+        "emitted": 5,
+        "exact": 5,
+        "supported": 5,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 1,
+        "queue": 5,
+        "regions": 84,
+        "valid": 84,
+        "queue_regions": 56,
+        "origin_regions": 34,
+        "cpu_ms": 156.25,
+        "wall_ms": 177.7472001267597
+      },
+      "details": [
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-81",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-82",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/dev/native/packs/DEMO-83",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-81",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-82",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/dev/raster/packs/DEMO-83",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        }
+      ],
+      "peak_bytes": 87478272,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 23.143500031437725,
+      "events": []
+    },
+    "cycle10": {
+      "metrics": {
+        "cases": 18,
+        "positives": 8,
+        "detected": 4,
+        "missed": 4,
+        "emitted": 7,
+        "exact": 7,
+        "supported": 7,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 11,
+        "queue": 15,
+        "regions": 149,
+        "valid": 149,
+        "queue_regions": 103,
+        "origin_regions": 0,
+        "cpu_ms": 250.0,
+        "wall_ms": 257.05720018595457
+      },
+      "details": [
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1099.75",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-05",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-06",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-07",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "12000.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-08",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "12000.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-10",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "8234.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-11",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle10/panel/holdout/native/packs/FIRM-12",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing bound cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-04",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-05",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-06",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-08",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-09",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-10",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-11",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle10/panel/holdout/raster/packs/FIRM-12",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        }
+      ],
+      "peak_bytes": 59670528,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 12.061399989761412,
+      "events": []
+    },
+    "legacy": {
+      "metrics": {
+        "native_correct": 10,
+        "historical_bank_recovered": 0
+      },
+      "details": [],
+      "peak_bytes": 58290176,
+      "median_cpu_ms": 15.625,
+      "median_wall_ms": 17.921999969985336,
+      "events": []
+    },
+    "holdout": {
+      "metrics": {
+        "cases": 26,
+        "positives": 14,
+        "detected": 9,
+        "missed": 5,
+        "emitted": 16,
+        "exact": 16,
+        "supported": 16,
+        "unsupported": 0,
+        "false_alert": 0,
+        "wrong_match": 0,
+        "confirmations": 0,
+        "unresolved": 10,
+        "queue": 22,
+        "regions": 286,
+        "valid": 286,
+        "queue_regions": 232,
+        "origin_regions": 103,
+        "cpu_ms": 750.0,
+        "wall_ms": 744.6589999599382
+      },
+      "details": [
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-01",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-02",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-03",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-04",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-05",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-06",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "ambiguous row band",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-08",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-10",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-11",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing bound cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-12",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/native/packs/DEMO-13",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "explicitly bound native operands",
+          "supported": true,
+          "queue": false,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-01",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "1001.05",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-02",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-03",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "unreadable numeric occurrence",
+          "supported": false,
+          "queue": true,
+          "regions": 8
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-04",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "full-page pixels differ",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-05",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "15500.50",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-06",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 28
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-07",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "ambiguous row band",
+          "supported": false,
+          "queue": true,
+          "regions": 9
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-08",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "no bound native original",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-09",
+          "truth": "D",
+          "candidate": "DISCREPANCY",
+          "delta": "6251.55",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-10",
+          "truth": "M",
+          "candidate": "MATCH",
+          "delta": "0.00",
+          "reason": "scanned operands require visual review",
+          "supported": true,
+          "queue": true,
+          "regions": 10
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-11",
+          "truth": "U",
+          "candidate": null,
+          "delta": null,
+          "reason": "missing bound cell",
+          "supported": false,
+          "queue": true,
+          "regions": 3
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-12",
+          "truth": "D",
+          "candidate": null,
+          "delta": null,
+          "reason": "full-page pixels differ",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        },
+        {
+          "workspace": "cycle11/panel/holdout/raster/packs/DEMO-13",
+          "truth": "M",
+          "candidate": null,
+          "delta": null,
+          "reason": "non-visible or unsupported text paint",
+          "supported": false,
+          "queue": true,
+          "regions": 2
+        }
+      ],
+      "peak_bytes": 138670080,
+      "median_cpu_ms": 31.25,
+      "median_wall_ms": 24.718300031963736,
+      "events": []
+    }
+  }
+}
