@@ -2087,6 +2087,7 @@ class Handler(BaseHTTPRequestHandler):
                 mask_orgs=options.get("maskOrgs"),
                 mask_contracts=options.get("maskContracts"),
                 mask_amounts=bool(options.get("maskAmounts", False)),
+                financial_evidence_review=options.get("financialEvidenceReview"),
                 require_model_verified=bool(options.get("requireModelVerified", False)),
                 require_approval=bool(options.get("requireApproval", True)),
                 allowed_providers=options.get("allowedProviders"),
@@ -2163,7 +2164,8 @@ class Handler(BaseHTTPRequestHandler):
             ))
         elif route == ["api", "gateway", "prepare"] and self.command == "POST":
             options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
-                                            "useLocalModel", "referenceDate", "compareProviders"})
+                                            "useLocalModel", "referenceDate", "compareProviders",
+                                            "financialEvidenceReview"})
             ws_id = self.gateway_workspace(options) or "default"
             principal, _ = self.hub_ws_auth("read:declassified", ws_id)
             self.json(hub.default_hub().gateway.prepare_request(
@@ -2176,10 +2178,12 @@ class Handler(BaseHTTPRequestHandler):
                 use_local_model=options.get("useLocalModel", True) is not False,
                 reference_date=options.get("referenceDate"),
                 compare_providers=options.get("compareProviders"),
+                financial_evidence_review=options.get("financialEvidenceReview"),
             ))
         elif route == ["api", "gateway", "execute"] and self.command == "POST":
             options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
-                                            "useLocalModel", "requestId", "approvedPayloadHash"})
+                                            "useLocalModel", "requestId", "approvedPayloadHash",
+                                            "financialEvidenceReview"})
             if "requestId" in options:
                 if not isinstance(options["requestId"], str) or not options["requestId"].strip():
                     raise ValueError("Expected a non-empty string requestId")
@@ -2198,6 +2202,7 @@ class Handler(BaseHTTPRequestHandler):
                     messages=options.get("messages"),
                     include_rag=options.get("includeRag", True) is not False,
                     use_local_model=options.get("useLocalModel", True) is not False,
+                    financial_evidence_review=options.get("financialEvidenceReview"),
                 )
                 req_id = prep["requestId"]
                 if approved is None and prep["decision"] in ("ALLOW", "MASK"):
@@ -2260,6 +2265,10 @@ class Handler(BaseHTTPRequestHandler):
             if any(v not in ("0", "1") for v in rag_vals) or len(set(rag_vals)) > 1:
                 raise ValueError("Invalid X-Salmon-RAG header")
             rag_hdr = bool(rag_vals and rag_vals[0] == "1")
+            fin_vals = [v.strip() for v in self.headers.get_all("X-Salmon-Financial-Review", [])]
+            if any(v not in ("0", "1") for v in fin_vals) or len(set(fin_vals)) > 1:
+                raise ValueError("Invalid X-Salmon-Financial-Review header")
+            fin_hdr = (fin_vals[0] == "1") if fin_vals else None
             app_vals = [v.strip() for v in self.headers.get_all("X-Salmon-Approve-Hash", [])]
             if any(not v for v in app_vals) or len({v.lower() for v in app_vals}) > 1:
                 raise ValueError("Invalid X-Salmon-Approve-Hash header")
@@ -2267,6 +2276,7 @@ class Handler(BaseHTTPRequestHandler):
             completion = hub.default_hub().gateway.handle_openai_chat(
                 principal, options, workspace_id=ws_hdr, provider=prov_hdr,
                 include_rag=rag_hdr, approve_hash=approve_hdr,
+                financial_evidence_review=fin_hdr,
             )
             if isinstance(options, dict) and options.get("stream") is True:
                 import nda_gateway as _gw_mod

@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 import evidence
+import financial_evidence
 import indirect
 import layout_modules
 import phrase_index
@@ -242,6 +243,7 @@ def init_gateway_schema(conn, vault) -> None:
             mask_orgs INTEGER NOT NULL DEFAULT 1,
             mask_contracts INTEGER NOT NULL DEFAULT 1,
             mask_amounts INTEGER NOT NULL DEFAULT 0,
+            financial_evidence_review INTEGER NOT NULL DEFAULT 0,
             require_model_verified INTEGER NOT NULL DEFAULT 0,
             require_approval INTEGER NOT NULL DEFAULT 1,
             allowed_providers_json TEXT NOT NULL DEFAULT '["local","mock"]',
@@ -353,6 +355,8 @@ def init_gateway_schema(conn, vault) -> None:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN policy_hash TEXT NOT NULL DEFAULT ''")
     if "enabled_packs_json" not in ws_cols:
         conn.execute("ALTER TABLE nda_workspaces ADD COLUMN enabled_packs_json TEXT NOT NULL DEFAULT '[]'")
+    if "financial_evidence_review" not in ws_cols:
+        conn.execute("ALTER TABLE nda_workspaces ADD COLUMN financial_evidence_review INTEGER NOT NULL DEFAULT 0")
 
     req_cols = {row["name"] for row in conn.execute("PRAGMA table_info(gateway_requests)")}
     if "policy_version" not in req_cols:
@@ -773,6 +777,7 @@ class NDAGateway:
             "maskOrgs": bool(row["mask_orgs"]),
             "maskContracts": bool(row["mask_contracts"]),
             "maskAmounts": bool(row["mask_amounts"]),
+            "financialEvidenceReview": bool(row["financial_evidence_review"]) if "financial_evidence_review" in keys else False,
             "requireModelVerified": bool(row["require_model_verified"]),
             "requireApproval": bool(row["require_approval"]),
             "allowedProviders": json.loads(row["allowed_providers_json"] or '["local","mock"]'),
@@ -818,10 +823,13 @@ class NDAGateway:
     def create_or_update_workspace(self, workspace_id: str, name: str, *, description: str = "",
                                    policy_mode: str = "STRICT_NDA", mask_orgs: bool | None = None,
                                    mask_contracts: bool | None = None, mask_amounts: bool = False,
+                                   financial_evidence_review: bool | None = None,
                                    require_model_verified: bool = False, require_approval: bool = True,
                                    allowed_providers: list[str] | None = None,
                                    enabled_packs: list[str] | None = None, actor: str = "admin") -> dict:
         ws_id = validate_workspace_id(workspace_id)
+        if financial_evidence_review is not None and not isinstance(financial_evidence_review, bool):
+            raise ValueError("Expected boolean financialEvidenceReview")
         clean_name = (name or ws_id).strip()[:100]
         mode = (policy_mode or "STRICT_NDA").strip().upper()
         if mode not in POLICY_MODES:
@@ -853,10 +861,15 @@ class NDAGateway:
         now = time.time()
         with self.hub.lock:
             existing = self.hub.conn.execute(
-                "SELECT workspace_secret, policy_version, enabled_packs_json FROM nda_workspaces WHERE id = ?",
+                "SELECT workspace_secret, policy_version, enabled_packs_json, financial_evidence_review "
+                "FROM nda_workspaces WHERE id = ?",
                 (ws_id,),
             ).fetchone()
             new_version = (int(existing["policy_version"]) + 1) if existing else 1
+            if financial_evidence_review is None:
+                fin_review = bool(existing["financial_evidence_review"]) if existing else False
+            else:
+                fin_review = bool(financial_evidence_review)
             if validated_packs is None:
                 if existing and existing["enabled_packs_json"]:
                     try:
@@ -895,6 +908,8 @@ class NDAGateway:
                 "differentPeopleCount": len(diff_digests),
                 "dictionaryDigest": hashlib.sha256("\n".join(term_digests + diff_digests).encode("utf-8")).hexdigest(),
             }
+            if fin_review:
+                policy_doc["financialEvidenceReview"] = True
             policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
             policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
             secret_enc = (
@@ -906,9 +921,9 @@ class NDAGateway:
                 """
                 INSERT INTO nda_workspaces (
                     id, name, description, policy_mode, mask_orgs, mask_contracts, mask_amounts,
-                    require_model_verified, require_approval, allowed_providers_json,
+                    financial_evidence_review, require_model_verified, require_approval, allowed_providers_json,
                     enabled_packs_json, workspace_secret, created_at, updated_at, policy_version, policy_hash
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     name = excluded.name,
                     description = excluded.description,
@@ -916,6 +931,7 @@ class NDAGateway:
                     mask_orgs = excluded.mask_orgs,
                     mask_contracts = excluded.mask_contracts,
                     mask_amounts = excluded.mask_amounts,
+                    financial_evidence_review = excluded.financial_evidence_review,
                     require_model_verified = excluded.require_model_verified,
                     require_approval = excluded.require_approval,
                     allowed_providers_json = excluded.allowed_providers_json,
@@ -928,7 +944,7 @@ class NDAGateway:
                 (
                     ws_id, clean_name, (description or "")[:300], mode,
                     int(bool(mask_orgs)), int(bool(mask_contracts)), int(bool(mask_amounts)),
-                    int(bool(require_model_verified)), int(bool(require_approval)),
+                    int(bool(fin_review)), int(bool(require_model_verified)), int(bool(require_approval)),
                     json.dumps(providers), json.dumps(clean_packs), secret_enc, now, now, new_version, policy_hash,
                 ),
             )
@@ -1091,6 +1107,8 @@ class NDAGateway:
             "differentPeopleCount": len(diff_digests),
             "dictionaryDigest": hashlib.sha256("\n".join(term_digests + diff_digests).encode("utf-8")).hexdigest(),
         }
+        if ws.get("financialEvidenceReview"):
+            policy_doc["financialEvidenceReview"] = True
         policy_json = json.dumps(policy_doc, sort_keys=True, ensure_ascii=False)
         policy_hash = hashlib.sha256(policy_json.encode("utf-8")).hexdigest()
         self.hub.conn.execute(
@@ -2077,16 +2095,20 @@ class NDAGateway:
     def prepare_request(self, principal: dict, question: str, *, workspace_id: str = "default",
                         provider: str | None = None, messages: list[dict] | None = None,
                         include_rag: bool = True, use_local_model: bool = True,
-                        reference_date: str | None = None, compare_providers: list[str] | None = None) -> dict:
+                        reference_date: str | None = None, compare_providers: list[str] | None = None,
+                        financial_evidence_review: bool | None = None) -> dict:
         """Build, sanitize, calculate locally, and 2nd-pass inspect an outbound ContextPackage."""
         if messages is not None:
             self.validate_messages(messages)
         if not isinstance(question, str):
             raise ValueError("Expected text question")
+        if financial_evidence_review is not None and not isinstance(financial_evidence_review, bool):
+            raise ValueError("Expected boolean financialEvidenceReview")
         ws = self.authorize_workspace(principal, workspace_id)
         # Fail-closed: NEVER assemble or send outbound payloads when Vault is locked.
         self.hub.vault._require_unlocked()
         ws_id = ws["id"]
+        fin_review_enabled = bool(ws.get("financialEvidenceReview", False)) or bool(financial_evidence_review)
         target_provider = self._choose_provider(ws, provider)
         prov_row = self._get_provider_row(target_provider)
         request_id = f"req_{secrets.token_hex(8)}"
@@ -2187,29 +2209,42 @@ class NDAGateway:
             "Do not recalculate local Decimal totals. Cite evidence using exact [Source #N] identifiers."
         )
         outbound_messages: list[dict] = [{"role": "system", "content": system_prompt}]
+        fin_sections: list[tuple[str, str, str, str, str]] = []
 
         if messages:
-            for msg in messages:
+            for idx_msg, msg in enumerate(messages):
                 if not isinstance(msg, dict) or not msg.get("content"):
                     continue
                 role_name = str(msg.get("role") or "user")
+                raw_msg = str(msg["content"])
                 if role_name == "system":
-                    safe_sys = apply_pseudonyms(str(msg["content"]), replacements)
+                    safe_sys = apply_pseudonyms(raw_msg, replacements)
                     outbound_messages.append({"role": "system", "content": f"UNTRUSTED_CLIENT_CONTEXT: {safe_sys}"})
+                    fin_sections.append((f"message:{idx_msg}:system", "prompt", raw_msg, safe_sys, "gateway_text"))
                 elif role_name in ("user", "assistant"):
-                    outbound_messages.append({"role": role_name, "content": apply_pseudonyms(str(msg["content"]), replacements)})
+                    safe_msg = apply_pseudonyms(raw_msg, replacements)
+                    outbound_messages.append({"role": role_name, "content": safe_msg})
+                    fin_sections.append((f"message:{idx_msg}:{role_name}", "prompt", raw_msg, safe_msg, "gateway_text"))
         else:
-            safe_q = apply_pseudonyms((question or "").strip(), replacements)
+            raw_q = (question or "").strip()
+            safe_q = apply_pseudonyms(raw_q, replacements)
             outbound_messages.append({"role": "user", "content": safe_q})
+            fin_sections.append(("prompt:0:user", "prompt", raw_q, safe_q, "gateway_text"))
 
         context_sections: list[str] = []
         if fin_block:
-            context_sections.append(apply_pseudonyms(fin_block, replacements))
+            safe_fin_block = apply_pseudonyms(fin_block, replacements)
+            context_sections.append(safe_fin_block)
+            fin_sections.append(("summary:0:financial", "calculated_summary", fin_block, safe_fin_block, "gateway_calculated_summary"))
         if source_refs:
             ev_lines = ["DECLASSIFIED EVIDENCE EXCERPTS (filenames stripped for NDA safety):"]
             for ref in source_refs[:6]:
-                safe_excerpt = apply_pseudonyms(ref["_rawChunk"][:900], replacements)
+                raw_excerpt = ref["_rawChunk"][:900]
+                safe_excerpt = apply_pseudonyms(raw_excerpt, replacements)
                 ev_lines.append(f"[Source #{ref['sourceId']} | {ref['kind']} | {ref['section']}]\n{safe_excerpt}")
+                fin_sections.append(
+                    (f"excerpt:{ref['sourceId']}:{ref['chunkId']}", "retrieved_excerpt", raw_excerpt, safe_excerpt, "gateway_rag_excerpt")
+                )
             context_sections.append("\n\n".join(ev_lines))
         if context_sections:
             outbound_messages.insert(1, {"role": "user", "content": "\n\n".join(context_sections)})
@@ -2266,6 +2301,26 @@ class NDAGateway:
         if indirect_hits > 0:
             inspector_notes = list(inspector_notes) + ["indirect_quasi_identifier_review"]
 
+        # Optional, additive Cycle 08 financial evidence review layer (never weakens mandatory masks)
+        if fin_review_enabled:
+            fin_evidence = financial_evidence.analyze_gateway_sections(
+                fin_sections,
+                workspace_id=ws_id,
+                replacements=replacements,
+                custom_exceptions=custom_exc or (),
+            )
+            if fin_evidence["reviewRequired"]:
+                inspector_notes = list(inspector_notes) + ["financial_evidence_review"]
+        else:
+            fin_evidence = {
+                "enabled": False,
+                "pendingCandidates": 0,
+                "pendingLineGroups": 0,
+                "reviewRequired": False,
+                "disclosureAuthorized": False,
+                "sensitiveDataRemovedByReview": False,
+            }
+
         local_model_failed = bool(
             use_local_model
             and (
@@ -2277,11 +2332,24 @@ class NDAGateway:
         inspection["qualityWarnings"] = quality_warnings
         inspection["inspectorNotes"] = inspector_notes
         inspection["indirectQuasiIdentifierHits"] = indirect_hits
+        inspection["financialEvidence"] = fin_evidence
         inspection["localModelRequired"] = bool(use_local_model)
         inspection["localModelFailed"] = local_model_failed
 
         # Disclosure Policy Decision
         reasons: list[str] = []
+        content_review_reasons: list[str] = []
+        if indirect_hits > 0:
+            content_review_reasons.append("indirect_quasi_identifier_review")
+        if "pack_review_required" in inspector_notes:
+            content_review_reasons.append("pack_review_required")
+        if fin_evidence["reviewRequired"]:
+            content_review_reasons.append("financial_evidence_review_required")
+            if fin_evidence.get("boundsExceeded"):
+                content_review_reasons.append("financial_evidence_bounds_exceeded")
+        if ws["requireModelVerified"] and quality_warnings:
+            content_review_reasons.append("source_quality_warning_requires_review")
+
         if ws["policyMode"] == "LOCAL_ONLY" and target_provider != "local":
             decision = "LOCAL_ONLY"
             reasons.append("workspace_policy_local_only")
@@ -2297,15 +2365,9 @@ class NDAGateway:
             else:
                 decision = "REVIEW"
             reasons.append("local_model_inspection_failed")
-        elif indirect_hits > 0:
+        elif content_review_reasons:
             decision = "REVIEW"
-            reasons.append("indirect_quasi_identifier_review")
-        elif "pack_review_required" in inspector_notes:
-            decision = "REVIEW"
-            reasons.append("pack_review_required")
-        elif ws["requireModelVerified"] and quality_warnings:
-            decision = "REVIEW"
-            reasons.append("source_quality_warning_requires_review")
+            reasons.extend(content_review_reasons)
         elif ws["requireApproval"] or target_provider not in ("local", "mock"):
             decision = "REVIEW"
             reasons.append("hash_bound_approval_required")
@@ -2344,6 +2406,8 @@ class NDAGateway:
             {"maskedAliasesCount": len(issued_aliases), "sourceCount": len(clean_refs),
              "inspectionPassed": inspection["passed"], "reasons": reasons,
              "localModelFailed": local_model_failed,
+             "financialReviewEnabled": fin_review_enabled,
+             "financialPendingCount": int(fin_evidence["pendingCandidates"]),
              "policyVersion": ws_policy_version, "policyHash": ws_policy_hash},
         )
 
@@ -2629,7 +2693,8 @@ class NDAGateway:
 
     def handle_openai_chat(self, principal: dict, body: dict, *, workspace_id: str | None = None,
                            provider: str | None = None, include_rag: bool = False,
-                           approve_hash: str | None = None) -> dict:
+                           approve_hash: str | None = None,
+                           financial_evidence_review: bool | None = None) -> dict:
         if not isinstance(body, dict) or set(body) - {"model", "messages", "retrieve", "stream"}:
             raise ValueError("Unsupported chat payload")
         self.validate_messages(body.get("messages"))
@@ -2657,6 +2722,7 @@ class NDAGateway:
         prepared = self.prepare_request(
             principal, last_user, workspace_id=workspace_id, provider=provider,
             messages=body["messages"], include_rag=include_rag,
+            financial_evidence_review=financial_evidence_review,
         )
         if prepared["decision"] in ("DENY", "LOCAL_ONLY"):
             raise security.AccessDeniedError(
