@@ -30,6 +30,7 @@ def prepare(download=False):
     from saxonche import PySaxonProcessor
     p=PySaxonProcessor(license=False)
     compiler=p.new_xslt30_processor()
+    compiler.set_parameter("schxslt.compile.metadata",p.make_boolean_value(False))
     for name in ("cen","peppol"):
         compiler.transform_to_file(source_file=str(CACHE/(name+".sch")),
             stylesheet_file=str(CACHE/"compiler/xslt/2.0/pipeline-for-svrl.xsl"),output_file=str(CACHE/(name+".xsl")))
