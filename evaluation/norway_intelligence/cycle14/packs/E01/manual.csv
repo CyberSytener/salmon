@@ -1,0 +1,12 @@
+document,kind,field,value
+source-1.xml,invoice,id,INV-E01
+source-1.xml,invoice,date,2026-12-03
+source-1.xml,invoice,currency,NOK
+source-1.xml,invoice,amount_currency,NOK
+source-1.xml,invoice,entity,990000018
+source-1.xml,invoice,party,990000026
+source-1.xml,invoice,amount,125.00
+source-1.xml,invoice,customization,urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0
+source-1.xml,invoice,profile,urn:fdc:peppol.eu:2017:poacc:billing:01:1.0
+source-1.xml,invoice,type,380
+source-1.xml,invoice,due,2026-12-15

@@ -1,0 +1,2 @@
+kind,id,date,amount,currency,reference,entity,party,control,due
+open_invoice,INV-C08,2026-12-03,125.00,NOK,INV-C08,990000018,990000026,1500,2026-12-15

@@ -1,0 +1,2 @@
+kind,id,date,amount,currency,reference,entity,party,control,due
+statement,TEST-BANK,2026-12-31,125.00,NOK,INV-S01,990000018,990000026,1500,

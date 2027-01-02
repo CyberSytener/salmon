@@ -1,0 +1,22 @@
+{
+  "family": "S",
+  "entity": "990000018",
+  "party": "990000026",
+  "currency": "NOK",
+  "control": "1500",
+  "bank": "TEST-BANK",
+  "start": "2026-12-01",
+  "close": "2026-12-31",
+  "reference": "INV-S03",
+  "opening_basis": "complete_unapplied_at_issue",
+  "direct_authorizations": [
+    [
+      "PAY-INV-S03",
+      "INV-S03"
+    ],
+    [
+      "CN-INV-S03",
+      "INV-S03"
+    ]
+  ]
+}

@@ -1,0 +1,2 @@
+kind,id,date,amount,currency,reference,entity,party,control,due
+receipt,PAY-INV-E05,2026-12-22,125.00,NOK,INV-E05,990000018,990000026,1500,
