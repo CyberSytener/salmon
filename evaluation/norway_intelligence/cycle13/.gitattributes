@@ -1,0 +1,4 @@
+packs/** -text
+dev/** -text
+*.json -text
+truth.tsv -text

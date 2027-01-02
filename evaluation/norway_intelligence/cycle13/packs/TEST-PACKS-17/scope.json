@@ -1,0 +1,13 @@
+{
+  "entity": "TEST-PACKS-17",
+  "party": "TEST-NORD",
+  "account": "CTRL-1500",
+  "currency": "NOK",
+  "period": "2026-12",
+  "start": "2026-12-01",
+  "close": "2026-12-31",
+  "events": [
+    "P",
+    "Q"
+  ]
+}

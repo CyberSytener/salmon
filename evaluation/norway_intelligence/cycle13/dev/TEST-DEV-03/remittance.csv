@@ -1,0 +1,2 @@
+id;revision;entity;party;account;currency;period;event;date;mode;refs;parts
+ADV-D;1;TEST-DEV-03;TEST-NORD;CTRL-1500;NOK;2026-12;D;2026-12-21;WHOLE;F-X|F-Y;
