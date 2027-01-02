@@ -20,7 +20,9 @@ import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 
-WORK = Path(os.environ.get("REDACTOR_RESOURCES", Path(__file__).resolve().parent / "../../work")).resolve()
+from portable_layout import APP, PORTABLE
+
+WORK = (APP.parent / "resources" if PORTABLE else Path(os.environ.get("REDACTOR_RESOURCES", APP / "../../work"))).resolve()
 FFMPEG = WORK / "ffmpeg" / "ffmpeg.exe"
 FFPROBE = WORK / "ffmpeg" / "ffprobe.exe"
 MODEL_DIR = WORK / "media-models"
@@ -401,11 +403,13 @@ def checked_masks(items, duration=None):
             box = checked_box(item.get("box"))
             polygon = item.get("polygon")
             if polygon is not None:
-                if (item["effect"] != "solid" or not isinstance(polygon, list) or len(polygon) != 4
+                if (item["effect"] != "solid" or not isinstance(polygon, list) or not 3 <= len(polygon) <= 64
                         or any(not isinstance(point, list) or len(point) != 2
-                               or any(type(value) not in (int, float) or not -1 <= value <= 2 for value in point)
-                               for point in polygon)
-                        or not cv2.isContourConvex(np.asarray(polygon, dtype=np.float32))):
+                               or any(type(value) not in (int, float) or not math.isfinite(value) or not -1 <= value <= 2 for value in point)
+                               for point in polygon)):
+                    raise ValueError("Некорректная форма маски.")
+                pts = np.asarray(polygon, dtype=np.float32)
+                if not cv2.isContourConvex(pts) or cv2.contourArea(pts) <= 1e-7:
                     raise ValueError("Некорректная форма маски.")
                 masks.append((item["effect"], polygon))
             else:

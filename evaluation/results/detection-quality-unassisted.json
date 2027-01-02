@@ -1,0 +1,51 @@
+{
+  "benchmark": "salmon-unassisted-detection-quality",
+  "testClass": "detection_quality_unassisted",
+  "measuresDetectionRecall": true,
+  "mockModelUsed": false,
+  "realLocalModelAvailable": false,
+  "mode": "RULES_AND_PACKS_ONLY_NO_MODEL",
+  "sealedPredictionSha256": "2a8e3f6e722eb9db375ebcf361a8128f18525eeb97330b862bb5b041caac4362",
+  "allExportsPixelVerified": true,
+  "containsPii": false,
+  "durationSec": 2.83,
+  "scores": {
+    "totalTargets": 16,
+    "strict100Covered": 12,
+    "substantial98Covered": 13,
+    "ocrEdgePartialCount": 1,
+    "missedTargets": 3,
+    "strict100Recall": 0.75,
+    "substantial98Recall": 0.8125,
+    "byStratum": {
+      "structured_checksum": {
+        "targets": 8,
+        "strict100Covered": 8,
+        "substantial98Covered": 8,
+        "ocrEdgePartial": 0,
+        "missed": 0
+      },
+      "structured_contact": {
+        "targets": 3,
+        "strict100Covered": 3,
+        "substantial98Covered": 3,
+        "ocrEdgePartial": 0,
+        "missed": 0
+      },
+      "spatial_label": {
+        "targets": 2,
+        "strict100Covered": 1,
+        "substantial98Covered": 2,
+        "ocrEdgePartial": 1,
+        "missed": 0
+      },
+      "unlabelled_context": {
+        "targets": 3,
+        "strict100Covered": 0,
+        "substantial98Covered": 0,
+        "ocrEdgePartial": 0,
+        "missed": 3
+      }
+    }
+  }
+}

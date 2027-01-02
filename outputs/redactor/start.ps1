@@ -128,6 +128,13 @@ if ($Diagnose) {
         }
     }
     if ($portable) {
+        $packFile = Join-Path $PSScriptRoot 'packs\no-accounting.salmonpack.json'
+        if (Test-Path -LiteralPath $packFile -PathType Leaf) {
+            Write-Host '[OK] Built-in Community Packs'
+        } else {
+            Write-Host '[MISSING] Built-in Community Packs'
+            $missing = $true
+        }
         $manifest = Get-Content -LiteralPath (Join-Path $root 'portable.json') -Raw | ConvertFrom-Json
         foreach ($entry in $manifest.components.PSObject.Properties) {
             $file = Get-Item -LiteralPath (Join-Path $root $entry.Name) -ErrorAction SilentlyContinue
@@ -139,12 +146,21 @@ if ($Diagnose) {
         if (!$missing) { Write-Host '[OK] Portable component sizes' }
     }
     if ($python -and (Test-Path -LiteralPath $python -PathType Leaf)) {
-        & $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
+        $depCheck = if ($portable) { 'import cryptography, cv2, numpy, pymupdf; from PIL import Image' } else { 'import cv2, numpy, pymupdf; from PIL import Image' }
+        & $python -B -c $depCheck
         if ($LASTEXITCODE) {
             Write-Host '[FAILED] Python dependencies'
             $missing = $true
         } else {
             Write-Host '[OK] Python dependencies'
+        }
+        $diagScript = Join-Path $PSScriptRoot 'diagnose.py'
+        if (Test-Path -LiteralPath $diagScript -PathType Leaf) {
+            & $python -B $diagScript
+            if ($LASTEXITCODE) {
+                Write-Host '[FAILED] diagnose.py reported incomplete checks'
+                $missing = $true
+            }
         }
     }
     foreach ($servicePort in @($Port, $ModelPort)) {
@@ -165,7 +181,8 @@ if (Test-Listener $Port) {
 if (!$python -or !(Test-Path -LiteralPath $python -PathType Leaf)) {
     throw 'Python is missing. Run the diagnostic launcher.'
 }
-& $python -B -c 'import cv2, numpy, pymupdf; from PIL import Image'
+$startupDepCheck = if ($portable) { 'import cryptography, cv2, numpy, pymupdf; from PIL import Image' } else { 'import cv2, numpy, pymupdf; from PIL import Image' }
+& $python -B -c $startupDepCheck
 if ($LASTEXITCODE) { throw 'Install the dependencies from requirements.txt.' }
 
 Remove-Item Env:LLAMA_API_KEY,Env:REDACTOR_MODEL_KEY,Env:REDACTOR_EMBED_URL,Env:REDACTOR_EMBED_KEY -ErrorAction SilentlyContinue

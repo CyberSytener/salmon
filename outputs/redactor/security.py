@@ -8,6 +8,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+from portable_layout import PORTABLE
 import secrets
 import sys
 import time
@@ -411,6 +412,46 @@ class VaultCrypto:
             raise ValueError("Допустимые режимы защиты ключа: 'dpapi' или 'passphrase'.")
         return self.status()
 
+    def generate_rotated_keys(self) -> tuple[bytes, bytes, bytes]:
+        """Generate a fresh 32-byte DEK and derived (enc_key, idx_key) without mutating disk yet."""
+        new_dek = secrets.token_bytes(32)
+        enc_key, idx_key = _derive_subkeys(new_dek)
+        return new_dek, enc_key, idx_key
+
+    def commit_rotated_keys(self, new_dek: bytes, passphrase: str = "") -> dict:
+        """Persist rotated master DEK using the current envelope protection mode and switch active memory keys."""
+        if self.mode == "passphrase":
+            if not passphrase:
+                raise AuthError("Для ротации ключа в режиме passphrase укажите парольную фразу.")
+            self._write_passphrase_envelope(new_dek, passphrase)
+        elif self.mode == "dpapi":
+            if not dpapi_Available():
+                raise ValueError("Windows DPAPI недоступен на данной ОС.")
+            sealed = dpapi_protect(new_dek)
+            payload = {
+                "version": 1,
+                "cipher": "AES-256-GCM",
+                "mode": "dpapi",
+                "updatedAt": time.time(),
+                "sealedDek": base64.b64encode(sealed).decode("ascii"),
+            }
+            self.key_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        else:
+            payload = {
+                "version": 1,
+                "cipher": "AES-256-GCM",
+                "mode": "file",
+                "updatedAt": time.time(),
+                "rawDek": base64.b64encode(new_dek).decode("ascii"),
+            }
+            self.key_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            try:
+                os.chmod(self.key_path, 0o600)
+            except OSError:
+                pass
+        self._set_dek(new_dek)
+        return self.status()
+
     def lock(self):
         """Wipe active DEK and subkeys from process memory; CLASSIFIED decryption becomes impossible until unlock()."""
         self._dek = None
@@ -517,6 +558,9 @@ class VaultCrypto:
 
 # --- Zero-Trust Role-Based Access Control (RBAC) ---
 
+EGRESS_MODES = ("STRICT_ALLOWLIST", "LOCAL_ONLY")
+
+
 def init_security_schema(conn):
     conn.executescript(
         """
@@ -540,12 +584,20 @@ def init_security_schema(conn):
         CREATE INDEX IF NOT EXISTS idx_rbac_hash ON rbac_tokens(token_hash);
         """
     )
-    default_role = os.environ.get("REDACTOR_RBAC_DEFAULT_ROLE", "ADMIN").strip().upper()
+    fallback_role = "NONE" if os.environ.get("REDACTOR_SECURE_DEFAULTS") == "1" else "ADMIN"
+    default_role = os.environ.get("REDACTOR_RBAC_DEFAULT_ROLE", fallback_role).strip().upper()
     if default_role not in (*ROLES, "NONE"):
-        default_role = "ADMIN"
+        default_role = fallback_role
     conn.execute(
         "INSERT OR IGNORE INTO security_settings (key, value) VALUES ('anonymous_role', ?)",
         (default_role,),
+    )
+    default_egress = os.environ.get("REDACTOR_EGRESS_MODE", "STRICT_ALLOWLIST").strip().upper()
+    if default_egress not in EGRESS_MODES:
+        default_egress = "STRICT_ALLOWLIST"
+    conn.execute(
+        "INSERT OR IGNORE INTO security_settings (key, value) VALUES ('egress_mode', ?)",
+        (default_egress,),
     )
     conn.commit()
 
@@ -554,13 +606,92 @@ def _hash_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
+def _is_loopback_target(url_or_host: str) -> bool:
+    import ipaddress
+    from urllib.parse import urlsplit
+    raw = (url_or_host or "").strip()
+    if not raw:
+        return True
+    host = urlsplit(raw).hostname if "://" in raw else raw
+    host = (host or "").strip().lower().strip("[]")
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 class RBACManager:
-    """Manages API bearer tokens, anonymous localhost posture, and clearance enforcement."""
+    """Manages API bearer tokens, anonymous localhost posture, egress policy, single-use tickets, and clearance."""
 
     def __init__(self, hub_instance):
         self.hub = hub_instance
+        self._tickets: dict[str, tuple[dict, str, float]] = {}
         with self.hub.lock:
             init_security_schema(self.hub.conn)
+
+    def get_egress_mode(self) -> str:
+        if PORTABLE:
+            return "LOCAL_ONLY"
+        env_override = os.environ.get("REDACTOR_EGRESS_MODE", "").strip().upper()
+        if env_override in EGRESS_MODES:
+            return env_override
+        with self.hub.lock:
+            row = self.hub.conn.execute(
+                "SELECT value FROM security_settings WHERE key = 'egress_mode'"
+            ).fetchone()
+            return row["value"] if row and row["value"] in EGRESS_MODES else "STRICT_ALLOWLIST"
+
+    def set_egress_mode(self, mode: str, *, actor: str = "admin") -> dict:
+        clean = (mode or "").strip().upper()
+        if PORTABLE and clean != "LOCAL_ONLY":
+            raise AccessDeniedError("Offline alpha requires LOCAL_ONLY")
+        if clean not in EGRESS_MODES:
+            raise ValueError(f"Допустимые режимы egress: {', '.join(EGRESS_MODES)}.")
+        with self.hub.lock:
+            self.hub.conn.execute(
+                "INSERT INTO security_settings (key, value) VALUES ('egress_mode', ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (clean,),
+            )
+            self.hub.conn.commit()
+        self.hub.foundry.log_audit("EGRESS_SET_POLICY", f"egress_mode={clean}", actor=actor, clearance="CLASSIFIED")
+        return {"egressMode": clean}
+
+    def check_external_egress(self, channel: str, url_or_host: str, *, actor: str = "system") -> None:
+        mode = self.get_egress_mode()
+        if mode == "LOCAL_ONLY" and not _is_loopback_target(url_or_host):
+            self.hub.foundry.log_audit(
+                "EGRESS_BLOCKED", f"{channel}:{str(url_or_host)[:80]}", actor=actor, clearance="CLASSIFIED",
+                details={"egressMode": mode, "channel": channel},
+            )
+            raise AccessDeniedError(
+                f"Исходящий канал '{channel}' заблокирован глобальной политикой egress (LOCAL_ONLY)."
+            )
+
+    def create_download_ticket(self, principal: dict, target_path: str, *, ttl_sec: float = 60.0) -> dict:
+        """Issue a short-lived single-use download ticket so bearer tokens never need to appear in URL query strings."""
+        now = time.time()
+        # Prune expired tickets
+        self._tickets = {k: v for k, v in self._tickets.items() if v[2] > now}
+        raw_ticket = "tkt_" + secrets.token_urlsafe(24)
+        exp = now + max(5.0, min(300.0, float(ttl_sec)))
+        self._tickets[_hash_token(raw_ticket)] = (dict(principal), target_path.strip(), exp)
+        return {"ticket": raw_ticket, "target": target_path.strip(), "expiresAt": exp}
+
+    def consume_download_ticket(self, raw_ticket: str, target_path: str) -> dict:
+        now = time.time()
+        th = _hash_token((raw_ticket or "").strip())
+        entry = self._tickets.pop(th, None)
+        if not entry:
+            raise AuthError("Одноразовый тикет скачивания недействителен или уже использован.")
+        principal, expected_target, expires_at = entry
+        if expires_at <= now:
+            raise AuthError("Срок действия тикета скачивания истёк.")
+        if expected_target and not target_path.startswith(expected_target):
+            raise AccessDeniedError("Тикет скачивания не соответствует запрашиваемому ресурсу.")
+        return principal
 
     def get_anonymous_role(self) -> str:
         env_override = os.environ.get("REDACTOR_RBAC_DEFAULT_ROLE", "").strip().upper()

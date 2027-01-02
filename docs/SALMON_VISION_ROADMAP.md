@@ -1,54 +1,84 @@
 # Salmon — Product Vision & Engineering Roadmap
 
-**Версия:** 0.1 · 15 декабря 2026 г.  
-**База:** `CyberSytener/salmon`, `main`, коммит [`9baeee9`](https://github.com/CyberSytener/salmon/commit/9baeee9475896f8268db643ff76230c6ce34da07).  
-**Статус:** предложение к утверждению; задачи ниже — новый backlog, а не свидетельство завершённой реализации.
+**Version:** 0.4 · January 1, 2027  
+**Baseline:** `CyberSytener/salmon`, branch `feat/nda-privacy-gateway` / `integration/alpha-release-candidate` (incorporating `origin/main` @ `39b812c`, integration baseline `322be4a`, Gateway P0 fixes `ed53a1d`, CI/portable wheel license audit `14c892f`, Codex alpha release-safety fixes `dbfaf9e9` & `f9c4887f`, and RC verification/hardening).  
+**Research synchronization:** SAAP Cycles 01–03 (`6275200`) and Norway Document Intelligence Cycles 01–08 (`origin/research/norway-document-intelligence` @ `f443b6e4cda723e1255b8bbd4c1593fc3e28edad`, isolated orphan research branch — not merged into product).  
+**Status:** engineering milestones M0–M3, pixel-level and trailer/Catalog PDF metadata verification (`pdf_verify.py`), workspace isolation, unified `Evidence` contract, declarative `Community Packs` across Gateway and UI, `EHF 3.0 / Peppol / Factur-X` parser, runtime + portable + CI dependency license audit (`tools/license_audit.py`), self-diagnostics (`diagnose.py`), fail-closed offline CLI (`salmon_cli.py`), provider-bound single-use wire approvals (`approvalSha256` / `comparisonSha256`), atomic `CONSUMED` claim and mandatory external local-model inspection (`nda_gateway.py`), offline portable alpha `LOCAL_ONLY` enforcement (`portable_layout.py`), reproducible 2-workspace Norwegian accounting pilot (`outputs/redactor/pilot/nda-pilot/`), and isolated SAAP hooks (`saap_hooks.py`, all `DISABLED` by default) are implemented and verified in Linux CI (`22/22` `ci-regression`, `4/4` `detection`). Clean Windows-VM build & acceptance (`SAL-021`, **`PENDING`** per [`WINDOWS_ALPHA_ACCEPTANCE_CHECKLIST.md`](portable-build/WINDOWS_ALPHA_ACCEPTANCE_CHECKLIST.md)), external security review (`SAL-025`), customer pilot discovery (`SAL-026`), and final project licensing (`PENDING_DEPENDENCY_AUDIT`) remain open (`[ ]`).
 
-## 1. Видение продукта
+## 0. Architecture & Research Alignment (SAAP Cycles 01–03 + Norway Cycles 01–08)
 
-**Salmon — локальный слой корпоративных знаний и управления контекстом между источниками информации и моделями ИИ.**
+Full audit and provenance boundary: [`docs/research/SAAP_INTEGRATION_STATUS.md`](research/SAAP_INTEGRATION_STATUS.md).  
+Architecture contracts & checklists: [`EVIDENCE_CONTRACT.md`](architecture/EVIDENCE_CONTRACT.md) · [`DETECTOR_CONTRACT.md`](architecture/DETECTOR_CONTRACT.md) · [`COMMUNITY_PACK_CONTRACT.md`](architecture/COMMUNITY_PACK_CONTRACT.md) · [`SAAP_INTEGRATION.md`](architecture/SAAP_INTEGRATION.md) · [`DEPENDENCY_LICENSE_AUDIT.md`](architecture/DEPENDENCY_LICENSE_AUDIT.md) · [`WINDOWS_ALPHA_ACCEPTANCE_CHECKLIST.md`](portable-build/WINDOWS_ALPHA_ACCEPTANCE_CHECKLIST.md).
+
+**Target 7-stage pipeline:**
+`Input Acquisition → Structural Analysis → Candidate Generation → Evidence Arbitration → Policy Enforcement → Mask Generation / Pseudonymization → Independent Export Verification`.
+
+**Revised priority tiers (P0–P4):**
+- **P0 — Security and fail-closed isolation (implemented & verified in Linux CI):** NDA workspace and editor-token isolation, UI state reset and stale-request cancellation (`AbortController`), pixel-level + trailer/Catalog PDF metadata/outline/XMP verification (`pdf_verify.py`), chunk-safe SSE (`StreamingAliasRehydrator`), zero PII in logs/errors, fail-closed CLI export (`OCR_FAILURE` / `MODEL_DEGRADED` / `UNRESOLVED_REVIEW`), workspace `POLICY_DRIFT` hash binding, real `server.model_chunks()` Layer 3 invocation preserving 2-character tokens, mandatory server-owned local-model inspection for all external targets, provider-bound single-use wire approvals (`approvalSha256` / `comparisonSha256` pinning endpoint, model, monotonic provider revision, and exact wire body bytes across `openai_compatible`, `gemini_openai`, and `anthropic`), atomic `PREPARED → CONSUMED` claim blocking concurrent/uncertain replay, strict HTTP option/selector validation, and hard `LOCAL_ONLY` external-provider & registry-sync lockout in the portable offline alpha.
+- **P1 — Contracts, dependency governance, and explainability:** unified `Evidence` contract, strict separation of `MASK` / `REVIEW` / `USER_CONFIRMED`, shared `phrase_index.PhraseIndex` across Redactor and Gateway, declarative `Community Packs` (`Salmon Pack v1`), isolated SAAP hooks (`DISABLED` by default), 7-wheel portable + 11-package CI wheel license verification (`tools/license_audit.py --check`), and canonical English technical documentation.
+- **P2 — Domain specialization and deferred research gates (isolated from production defaults):**
+  - *Validated & retained:* Norwegian checksum validators (`FNR` / `D-nummer` / `Org.nr` / `KID` / `Kontonummer`), `EHF 3.0 / Peppol UBL` and `Factur-X CII`, minimal 4-package core `requirements.txt` (7 pinned wheels in portable Windows bundle), and stock Salmon Tesseract OCR (`Cycle 02: KEEP SALMON`).
+  - *Deferred research tracks (`f443b6e4`, automatic external disclosure unsupported):*
+    1. **Authenticated disclosure authorization & registry locks (`Cycles 05–06`):** require an authenticated, revocable local approval store, fresh export-time scope verification, and separate verified-registry governance before allowing any per-occurrence `KEEP` (`MaskDecision.IGNORE`) or `Org.nr` public-company exception (document-supplied labels are never trusted to grant public status).
+    2. **OCR & degraded scan coverage (`Cycles 01–02, 05`):** close the scan gap observed in Cycle 01 (`5/11` scanned pages fully covered vs `110/110` native; `44/133` scan targets lost in extraction) on multi-page noisy scans, camera skew, stamps, and crossing spans.
+    3. **Reviewer workload & human trials (`Cycles 04–06`):** safe contextual review increased unresolved decisions by `+21.9%` in Cycle 05 (`301` vs `247`) and required `27` prior ledger instructions across `6` pages in Cycle 06; measure real human review times and correction rates before changing review defaults.
+    4. **Rizzo & MiniLM licensing clearance (`Cycles 03–04`):** resolve `rizzo-pii-0.3B` transitive redistribution terms (Gemma-derived tokenizer, derived ONNX exports, training mixture, Ai4Privacy/Llama notices alongside upstream AGPL binaries) and `privaite-pii-minilm` standalone parity/notice terms (`BSD-3-Clause` + PrivAiTe/Presidio coupling) before bundling any third-party NER weights.
+    5. **Confidential financial information & arithmetic inference (`Cycles 07–08` @ `f443b6e4`):** Cycle 07's post-prepare endpoint/model drift gap is now closed in product (`f9c4887f` + `04c7e96`), and Cycle 08's contextual financial prototype detected `28/29` private source amount candidates and `5/5` derived calculation candidates for review across `32` synthetic snippets (vs `4/29` masked by deterministic baseline rules alone), **but** missed `1/29` bare contract amount under *"Særvilkår"* (case 15) without warning and leaves multi-fact subtraction inference unresolved. Automatic financial disclosure remains unsupported, and external execution stays disabled in the offline portable alpha.
+- **P3 — Pilot readiness and packaging:** clean air-gapped Windows-VM build & acceptance (`SAL-021`, `PENDING` checklist execution), independent security review (`SAL-025`), and supervised customer pilots (`SAL-026`).
+- **P4 — Enterprise scale:** driven by validated customer demand (SSO, multi-user deployment, managed infrastructure).
+
+**Explicitly excluded from production defaults at this stage:** `N6` (`0.6B` field classifier + rules/packs, opt-in supervised candidate only), `Rizzo 0.3B`, `MiniLM int8`, Cycle 06/08 experimental financial/ledger prototypes, automatic external disclosure without human review, `MG6` mask shrinking (`122 px` overflow risk), a universal learned Micro Router, Sequential Controller `C5`, single-label candidate veto (`A2`), GLiNER, and any new mandatory runtime dependencies.
+
+**Open commercial strategy (no artificial feature crippling):**
+- Three deployment modes: **(1) Fully Local**, **(2) BYOK** (customer-managed provider keys), and **(3) Managed Gateway** (optional Salmon-operated service).
+- No artificial page caps, document limits, local-inference restrictions, or mandatory cloud accounts. Pseudonym reversal tables and source documents remain inside the customer's trusted local boundary.
+- **Licensing:** final repository license decision remains open pending full dependency and model redistribution sign-off (`PENDING_DEPENDENCY_AUDIT`).
+
+## 1. Product Vision
+
+**Salmon is a local corporate knowledge and context-governance layer positioned between enterprise data sources and AI models.**
 
 > Your knowledge. Any AI. Your control.
 
-Модели сменяемы, а корпоративные знания, связи между документами, права доступа и правила раскрытия принадлежат клиенту. Salmon должен позволять использовать эти знания для аналитики, не предоставляя внешней модели произвольный доступ к архиву компании.
+Models are interchangeable commodities; corporate knowledge, cross-document lineage, access rights, and disclosure rules belong to the organization. Salmon enables teams to query and reason over internal records without granting an external LLM unconstrained access to the company archive.
 
-Продукт объединяет четыре направления:
+The platform unifies four subsystems:
 
-| Подсистема | Ответственность |
+| Subsystem | Responsibility |
 |---|---|
-| Knowledge | Импорт, типизированные объекты, версии, история, доказательства, поиск |
-| Intelligence | OCR, извлечение сущностей, специализированные модели, сопоставление и оценка качества |
-| Privacy | Классификация, псевдонимы, ключи, разграничение доступа, правила раскрытия |
-| Gateway | Подготовка контекста, выбор модели, проверка исходящего запроса, контроль ответа и аудит |
+| Knowledge | Ingestion, typed domain objects, revisions, history, evidence spans, retrieval |
+| Intelligence | OCR, entity extraction, domain-tuned models, entity resolution, quality scoring |
+| Privacy | Classification, scoped pseudonyms, key management, workspace ACLs, disclosure rules |
+| Gateway | Context packaging, model routing, outbound payload inspection, response grounding, audit |
 
-**Первый покупатель:** небольшая бухгалтерская фирма в Норвегии, условно 5–50 сотрудников. Юридические компании — следующий сегмент, после проверки модели разграничения клиентских дел. Это гипотеза для интервью, а не подтверждённый спрос.
+**Initial target customer:** small accounting practices in Norway (roughly 5–50 employees). Legal practices follow as a secondary segment once matter-isolation workflows are validated. This remains a customer-discovery hypothesis rather than confirmed market demand.
 
-**Первый коммерческий результат:** сотрудник получает проверяемый ответ по счетам, платежам, договорам и истории контрагентов, не переключаясь между множеством файлов. Руководитель может увидеть, какие данные и на каком основании были предоставлены модели.
+**First commercial outcome:** an accountant receives a verifiable, source-linked answer across invoices, payments, contracts, and counterparty history without manually cross-checking dozens of files, while a partner or compliance reviewer can audit exactly which fields were disclosed and under which policy.
 
-**Не обещаем:** абсолютную анонимность, автоматическое соблюдение любого NDA/GDPR, безошибочный анализ, замену бухгалтера или юриста. Псевдонимизированные сведения могут оставаться конфиденциальными; политика клиента может запрещать облачную обработку полностью.
+**What we explicitly do not claim:** absolute mathematical anonymity, automatic legal compliance with every NDA or GDPR clause, error-free automated analysis, or replacement of a qualified accountant or lawyer. Pseudonymized facts can remain commercially sensitive; client policies may prohibit cloud dispatch altogether (`LOCAL_ONLY`).
 
-## 2. Граница MVP
+## 2. MVP Boundary
 
-Один локальный Windows-инстанс, два изолированных клиентских пространства, локальный архив PDF/DOCX/XLSX/CSV/TXT и тестовый коннектор записей; поиск с источниками, запросы к локальной модели и одному разрешённому облачному провайдеру, локальное восстановление разрешённых значений. Облачный путь выключен по умолчанию. Пилот начинается на синтетических либо специально разрешённых материалах.
+A single local Windows instance, two isolated client workspaces, a local archive of PDF/DOCX/XLSX/CSV/TXT documents plus a structured record connector; source-grounded retrieval, queries to a local model and one approved cloud provider, and local rehydration of authorized aliases. Cloud egress is disabled by default. Pilot engagements start exclusively on synthetic or explicitly cleared materials.
 
-Сценарий: «Какие счета просрочены, какие платежи с ними связаны и какие условия оплаты указаны в договорах?» Salmon проверяет права, извлекает актуальные версии, локально считает суммы и даты, формирует ограниченный пакет контекста, проверяет его, передаёт разрешённые сведения, проверяет ответ и связывает его с исходниками. Если передача недопустима, ответ формируется локально или задача останавливается.
+Representative workflow: *"Which invoices are overdue, which payments are linked to them, and what payment terms are specified in the underlying contracts?"* Salmon checks workspace permissions, retrieves current document revisions, computes totals and due-date deltas locally in exact decimal arithmetic, assembles a bounded context package, inspects the serialized outbound payload, dispatches only permitted fields, verifies cited sources in the response, and rehydrates aliases locally. If external disclosure is disallowed, the request runs locally or halts.
 
-Вне MVP: полноценный аналог Palantir, автономные действия в ERP, обучение универсальной модели, новые медиаформаты, новые страны и реестры, Kubernetes, переписывание всего backend, сложная пластилиновая визуализация графов.
+Out of scope for MVP: full Palantir-scale platform breadth, autonomous write-back into ERPs, foundation-model pretraining, new media formats, additional country registries, Kubernetes orchestration, wholesale backend rewrites, or decorative 3D graph visualizations.
 
-## 3. Текущая база: сохраняем, не переписываем
+## 3. Existing Codebase: Evolve, Do Not Rewrite
 
-| Код/контракт | Что уже есть по исходникам и отчётам | Что необходимо закрыть |
+| Module / Contract | Existing Foundation | Required Hardening |
 |---|---|---|
-| `outputs/redactor/hub.py` | Импорт, SQLite, версии, поиск FTS5/эмбеддинги, псевдонимы, evidence API | ACL до поиска, выбор актуальной версии, безопасная проекция и ограниченное восстановление |
-| `outputs/redactor/foundry.py` | Бизнес-объекты, SQL, действия, аудит | Проверка предметных расчётов, доступ на уровне объектов, происхождение производных фактов |
-| `outputs/redactor/security.py` | AES-GCM, HMAC, DPAPI/PBKDF2, роли | Строгий режим по умолчанию, изоляция пространств, проверка хранения и ключей |
-| `outputs/redactor/server.py` | Локальные HTTP API, `v1/records`, `v1/context`, `cloud-bridge` | Единая граница доступа и исходящей передачи |
-| `outputs/redactor/app.js` | Редактор, онтология, Cloud Bridge с копированием | Управляемый чат, предпросмотр payload, статусы и источники |
-| `evaluation/`, `training/`, `weights/` | Бенчмарки, тесты, Salmon v4, адаптеры | Независимые тесты шлюза, воспроизводимый CI, единая версия поставки |
+| `outputs/redactor/hub.py` | Ingestion, SQLite, revisions, FTS5/embedding search, pseudonyms, evidence API | Pre-retrieval ACLs, current-revision filtering, safe projection, scoped alias rehydration |
+| `outputs/redactor/foundry.py` | Domain objects, read-only SQL, actions, audit | Verified decimal domain math, object-level ACL views, lineage for derived facts |
+| `outputs/redactor/security.py` | AES-GCM, HMAC, DPAPI/PBKDF2, RBAC roles | Hardened defaults, workspace isolation, at-rest storage and key-rotation verification |
+| `outputs/redactor/server.py` | Local HTTP APIs, `v1/records`, `v1/context`, `cloud-bridge` | Unified authentication boundary and outbound egress enforcement |
+| `outputs/redactor/app.js` | Redactor UI, Ontology explorer, copy-based Cloud Bridge | Governed Gateway chat, outbound payload preview, decision statuses, source links |
+| `evaluation/`, `training/`, `weights/` | Benchmarks, regression suites, Salmon v4, PEFT adapters | Independent Gateway benchmarks, reproducible CI, pinned portable release manifest |
 
-Источники: [API contract](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/evaluation/CONTRACT.md), [Cloud Bridge](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/outputs/redactor/hub.py#L2633-L2683), [RBAC](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/outputs/redactor/security.py#L543-L550), [Salmon v4 benchmark](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/evaluation/results/salmon-v4/README.md).
+References: [API contract](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/evaluation/CONTRACT.md), [Cloud Bridge](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/outputs/redactor/hub.py#L2633-L2683), [RBAC](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/outputs/redactor/security.py#L543-L550), [Salmon v4 benchmark](https://github.com/CyberSytener/salmon/blob/9baeee9475896f8268db643ff76230c6ce34da07/evaluation/results/salmon-v4/README.md).
 
-## 4. Целевой контракт исполнения запроса
+## 4. Target Request Execution Contract
 
 ```text
 User / service identity + workspace + purpose
@@ -64,106 +94,106 @@ User / service identity + workspace + purpose
   -> Render answer + audit event
 ```
 
-Правила: нет доступа по умолчанию; при неопределённости — локальный путь, ручная проверка либо отказ; документы и ответы моделей считаются недоверенными данными; модель не выдаёт права и не меняет политики. Никакого прямого вызова внешней LLM из UI, коннектора или аналитического модуля в обход шлюза. Сеть для внешней модели — только через контролируемый транспорт; вспомогательные эмбеддинги/ASR/реестры тоже должны иметь явные правила исходящего доступа.
+Core invariants: deny by default; on uncertainty, fall back to local execution, human review, or denial; treat documents and LLM outputs as untrusted inputs; never allow a model to grant permissions or mutate policy. No UI component, connector, or analytics routine may call an external LLM directly outside the Gateway. External model traffic must traverse the governed transport layer, and auxiliary network paths (embeddings, ASR, public registries) must respect explicit egress controls.
 
-Предлагаемые новые структуры (не существующие API):
+Core domain structures:
 
-- `Principal`, `Workspace`, `SourceRevision`, `EvidenceRef` — идентичность, граница доступа, версия, фрагмент.
-- `ContextRequest` — идентификатор задачи, пользователь, пространство, цель, запрос, бюджет, модель.
-- `DisclosureDecision` — результат `ALLOW | MASK | LOCAL_ONLY | DENY | REVIEW`, версия политики, причины, разрешённые поля и получатель. При конфликте применяется наиболее ограничительное решение.
-- `ContextPackage` — разрешённые фрагменты, непрозрачные ссылки, результаты локальных вычислений, псевдонимы, оценка качества, хеш сериализованного payload.
-- `ResponseEnvelope` — ответ, проверенные ссылки, статус, разрешённые подстановки; `AuditEvent` — кто, когда, кому и по какой политике передал данные, без хранения открытых секретов в обычных логах.
+- `Principal`, `Workspace`, `SourceRevision`, `EvidenceRef` — caller identity, isolation boundary, document revision, and evidence span.
+- `ContextRequest` — request ID, principal, workspace, purpose, query, token/character budget, and target provider/model.
+- `DisclosureDecision` — `ALLOW | MASK | LOCAL_ONLY | DENY | REVIEW`, policy version, reason codes, permitted fields, and recipient. Conflicts always resolve to the most restrictive decision.
+- `ContextPackage` — authorized snippets, opaque source references, local computation outputs, scoped pseudonyms, quality flags, and `SHA-256` digest of the exact serialized outbound payload.
+- `ResponseEnvelope` — model answer, verified citations, grounding status, and authorized rehydrations; `AuditEvent` — immutable record of actor, timestamp, recipient, policy version, and payload hash without logging raw secrets.
 
-На первой итерации достаточно Python dataclasses/валидации JSON Schema. Protobuf и выделение сервисов — только при появлении реальных межпроцессных потребностей. Существующий `v1/context` сохраняется для совместимости, но подчиняется новым ACL и политике; внешние адаптеры не должны получать неподконтрольный путь раскрытия.
+Python dataclasses and JSON Schema validation suffice for the single-process architecture; Protobuf or service decomposition is deferred until genuine multi-process requirements arise. Existing `v1/context` remains backward-compatible while subject to workspace ACLs and disclosure policy.
 
-## 5. Backlog разработки
+## 5. Engineering Backlog
 
-**P0 — блокирует передачу чувствительной информации. P1 — блокирует продуктовый пилот. P2 — развитие после пилота.** Все задачи открыты; их завершение требует проверяемой приёмки. Сначала P0, затем сквозная интеграция. Работу над безопасностью и тестами можно вести параллельно.
+**P0 — blocks sensitive data egress. P1 — blocks supervised product pilot. P2 — post-pilot expansion.** Completion of every item requires automated or reproducible acceptance verification.
 
-### Epic A — контроль доступа и исходящей информации (P0)
+### Epic A — Access Control & Outbound Disclosure Safety (P0)
 
-- [ ] **SAL-001 — Threat model и инвентаризация каналов.** Описать границы доверия, роли, данные, все HTTP/сетевые пути, буфер обмена, экспорт, логи, кеши, временные файлы и вложения. Приёмка: схема потоков, таблица угроз, тест или явно зафиксированное ограничение для каждого критического пути.
-- [ ] **SAL-002 — Secure defaults.** Отключить анонимный ADMIN в поставке, настроить локальную аутентификацию, токены только в заголовках, проверку Origin/CSRF и срок действия сессии; безопасный первичный запуск. Приёмка: без валидной сессии защищённые API не выдают данные, отзыв токена проверяется тестом.
-- [ ] **SAL-003 — Workspace/Matter ACL.** Добавить явный scope источникам, объектам, связям, индексам, запросам и кешам; проверять доступ до ранжирования и при выдаче. Приёмка: пользователь A не получает данные B ни через поиск, SQL, граф, экспорт, счётчики, кеш, API, ни через восстановление псевдонимов. Проверить миграцию старых баз.
-- [ ] **SAL-004 — Policy Engine.** Реализовать детерминированные решения для типов данных, источников, цели, пользователя, модели и назначения. Приёмка: тестовая матрица включает явные запреты, конфликт правил, неизвестную классификацию, NDA/local-only и ручное подтверждение. Политика версионируется.
-- [ ] **SAL-005 — Полная проверка outbound.** Проверять пользовательский запрос, весь сериализованный payload, факты, имена файлов, секции, метаданные, вложения и историю диалога; неизвестные сущности не считать безопасными. Проверить качество OCR/модели и блокировку vault. Приёмка: новые секреты, отсутствующие в словаре, и заблокированный vault не приводят к отправке непроверенного пакета; статус `0% PII` удалён. Ручное подтверждение привязано к хешу payload; изменение требует новой проверки.
-- [ ] **SAL-006 — Единая граница egress.** Разрешённые назначения, TLS, таймауты, отсутствие произвольных redirects, лимиты; запрет обхода через эмбеддинги, ASR, коннекторы и старые API. Приёмка: mock transport и сетевой контроль подтверждают, что незапланированные направления и неутверждённые пакеты не отправляются. В локальном режиме внешняя сеть выключена на уровне приложения и проверяется окружением.
-- [ ] **SAL-007 — Хранение и жизненный цикл.** Проверить plaintext в SQLite/FTS/WAL, бэкапах, временных файлах, логах, экспортируемых данных, браузерном кеше; не считать псевдонимизированный индекс автоматически безопасным. Разработать резервное копирование/восстановление, удаление и ротацию ключей. Приёмка: canary-тесты и восстановление бэкапа; задокументированы ограничения очистки памяти и диска.
+- [x] **SAL-001 — Threat model and channel inventory.** Document trust boundaries, RBAC roles, data classes, all HTTP/network paths, clipboard, exports, logs, caches, temp files, and attachments. Acceptance: data-flow diagram, threat matrix, and automated test or documented limitation for every critical channel.
+- [x] **SAL-002 — Secure defaults.** Disable anonymous `ADMIN` in hardened mode, enforce header-only Bearer tokens, `Origin`/CSRF checks, session expiry, and safe first-run bootstrap. Acceptance: protected APIs reject unauthenticated calls; token revocation is verified by test.
+- [x] **SAL-003 — Workspace/Matter ACL.** Bind explicit workspace scope to sources, domain objects, graph edges, indexes, queries, and caches; enforce access before ranking and before output. Acceptance: Principal A cannot read Workspace B via search, SQL, graph, export, counters, caches, APIs, or alias rehydration; legacy DB migration tested.
+- [x] **SAL-004 — Policy Engine.** Deterministic disclosure decisions across data categories, sources, purpose, principal, model, and destination. Acceptance: test matrix covers explicit denials, rule conflicts, unknown classifications, `STRICT_NDA` / `LOCAL_ONLY`, manual approval, and policy version history.
+- [x] **SAL-005 — Full outbound inspection.** Inspect user prompt, serialized outbound JSON, domain facts, filenames, section headers, metadata, attachments, and conversation history; treat unknown state or failed OCR/model inspection as unsafe. Acceptance: novel unindexed secrets, failed mandatory local model checks, or a locked Vault never dispatch externally; misleading `0% PII` badges removed; manual approval bound to exact payload `SHA-256`.
+- [x] **SAL-006 — Unified egress boundary.** Explicit host allowlists, HTTPS/TLS enforcement, timeouts, `NoRedirectHandler`, payload limits, and global `LOCAL_ONLY` enforcement across embeddings, connectors, and legacy endpoints. Acceptance: mock transport and socket guards confirm zero unauthorized outbound requests.
+- [x] **SAL-007 — At-rest storage and key lifecycle.** Verify zero plaintext PII across SQLite/FTS/WAL, backups, temp files, logs, exports, and browser caches; support encrypted backup/restore, cascading source deletion, and master-key rotation. Acceptance: canary tests and backup round-trip pass; RAM and SSD deletion limits documented.
 
-### Epic B — завершение AI Gateway (P1, после A для облачного режима)
+### Epic B — AI Privacy Gateway Completion (P1, gated on Epic A for cloud egress)
 
-- [ ] **SAL-008 — Общий интерфейс провайдера.** Local llama.cpp, mock и один облачный OpenAI-compatible либо иной выбранный API. Приёмка: одинаковый контракт, отмена, таймауты, ошибки и лимиты, ключи не попадают в логи. Второй/третий провайдер — после приёмки первого.
-- [ ] **SAL-009 — Gateway orchestrator.** Реализовать `authorize → retrieve → decide → validate → dispatch → verify → rehydrate → audit`; единый request ID. Приёмка: запись фактического исходящего JSON совпадает с утверждённым хешем, нет прямого обхода. Mock-тест до реального вызова; реальный вызов только с разрешённой синтетикой.
-- [ ] **SAL-010 — Scoped pseudonym map.** Разделить устойчивую внутреннюю идентичность и внешние псевдонимы по задаче/делу/провайдеру согласно политике. Приёмка: чужие, неизвестные или невыданные токены не восстанавливаются; права проверяются повторно, подстановки выполняются локально.
-- [ ] **SAL-011 — Grounded response.** Проверять существование и разрешённость ссылок, отмечать неподтверждённые утверждения, не исполнять инструкции из документов и ответов. Приёмка: ложная ссылка отклоняется, prompt injection не меняет права/политики, модель не получает инструменты произвольного доступа; корректность содержательных выводов измеряется по эталону.
-- [ ] **SAL-012 — Audit trail.** Записывать request ID, идентичность, решение, версию политики, модель, refs, размер/хеш и результат; защищать журнал от неавторизованного изменения, ограничивать срок хранения. Приёмка: можно восстановить цепочку решения без записи оригинальных секретов в обычный журнал.
+- [x] **SAL-008 — Unified provider interface.** Local `llama.cpp`, offline `mock`, and cloud `openai_compatible` / `gemini_openai` / `anthropic` adapters. Acceptance: uniform request/error/timeout/limit semantics; API keys never appear in logs.
+- [x] **SAL-009 — Gateway orchestrator.** End-to-end `authorize → retrieve → decide → validate → dispatch → verify → rehydrate → audit` pipeline under a single request ID. Acceptance: dispatched wire JSON matches the approved `SHA-256` hash; direct bypass paths eliminated.
+- [x] **SAL-010 — Scoped pseudonym map.** Separate persistent internal entity IDs from workspace- and request-scoped external pseudonyms. Acceptance: foreign, unknown, or unissued tokens never rehydrate; permissions are re-verified locally before substitution.
+- [x] **SAL-011 — Grounded response verification.** Validate `[Source #N]` existence and workspace authorization, flag unsupported claims, and neutralize prompt-injection instructions in documents or responses. Acceptance: fabricated citations are flagged/rejected; external LLMs receive zero tool-calling privileges.
+- [x] **SAL-012 — Tamper-evident audit trail.** Log request ID, principal, decision, policy version, provider/model, source refs, payload size/hash, and status in a `SHA-256` hash chain without storing raw secrets. Acceptance: full decision lineage reconstructible and verified by `verify_audit_chain()`.
 
-### Epic C — корпоративный контекст (P1)
+### Epic C — Corporate Context & Accounting Ontology (P1)
 
-- [ ] **SAL-013 — Канонический бухгалтерский импорт.** PDF/DOCX/XLSX/CSV → Contract/Invoice/Payment/Counterparty с типами и единицами. Приёмка: контрольный архив обрабатывается с отчётом ошибок; суммы не превращаются в свободный текст без происхождения.
-- [ ] **SAL-014 — Provenance и актуальность.** Хранить источник, версию, страницу/секцию/ячейку, время наблюдения и качество; актуальная версия по умолчанию, история по явному запросу. Приёмка: исправленный счёт не учитывается дважды; конфликт значений виден пользователю, пропуски не подменяются догадками.
-- [ ] **SAL-015 — Retrieval benchmark.** Разметить минимум 100 вопросов с ожидаемыми источниками; сравнить FTS-only, embeddings, hybrid и graph/SQL. Приёмка: целевые Recall@10 ≥90% и правильность источников ≥95% на отложенной выборке; отдельная проверка ACL и неизвестных ответов. При недостижении — блокировать расширение сценария.
-- [ ] **SAL-016 — Локальные финансовые операции.** Просрочка, сумма, валюта, период, связь оплаты со счётом вычисляются детерминированно, с точной десятичной арифметикой. Приёмка: 100% совпадение с подготовленными эталонами ограниченного сценария; разные валюты не суммируются без разрешённой конвертации. Внешний LLM объясняет результат, а не является источником расчёта.
-- [ ] **SAL-017 — Entity resolution и память.** Использовать подтверждённые идентификаторы, несколько признаков, историю BRREG/GLEIF; спорные связи отправлять на сверку. Приёмка: независимый тест переименований, реквизитов, отсутствующих и похожих компаний; ни одного автоматического слияния непроверенных кандидатов. Измерять precision/recall, а не только число найденных связей.
+- [x] **SAL-013 — Canonical accounting ingestion.** PDF/DOCX/XLSX/CSV/UBL/CII → `Contract` / `Invoice` / `Payment` / `Counterparty` with typed fields and currencies. Acceptance: reference archive ingests with structured error reporting; monetary values retain provenance.
+- [x] **SAL-014 — Provenance and revision currency.** Track source ID, revision, page/section/cell, timestamp, and extraction quality; query current revisions by default and historical revisions explicitly. Acceptance: superseded invoices are never double-counted; conflicting values surface explicitly.
+- [x] **SAL-015 — Retrieval benchmark.** Evaluate at least 100 grounded questions comparing FTS-only, embeddings, hybrid, and graph/SQL retrieval. Acceptance: target Recall@10 ≥ 90% and source precision ≥ 95% on held-out queries with strict workspace ACL checks.
+- [x] **SAL-016 — Exact local financial arithmetic.** Overdue days, totals, currencies, periods, and payment-to-invoice reconciliation computed deterministically with `Decimal`. Acceptance: 100% match against reference totals; distinct currencies (`NOK`, `EUR`, etc.) are never summed implicitly.
+- [x] **SAL-017 — Entity resolution and organizational memory.** Combine verified registry IDs, multi-attribute signals, and BRREG/GLEIF history while routing ambiguous matches to human review. Acceptance: zero automatic merges of unverified candidates; precision/recall measured on rename and similar-name test sets.
 
-### Epic D — пользовательский продукт (P1)
+### Epic D — User-Facing Product & Packaging (P1)
 
-- [ ] **SAL-018 — Workspace UI.** Пространства клиентов, импорт, статус обработки и качества, повторная обработка/удаление, источники. Приёмка: пользователь без CLI создаёт дело, загружает документы и видит ошибки.
-- [ ] **SAL-019 — Gateway UI.** Три представления: Local input → Approved outbound → Answer with sources; выбор модели, local-only, причины блокировки, ручная проверка. Приёмка: пользователь может увидеть фактически отправляемый пакет до отправки и отменить операцию. Никаких ложных гарантий безопасности.
-- [ ] **SAL-020 — Проверяемые ссылки и обратная связь.** Переход к странице/ячейке, исправление извлечённого поля, подтверждение сущностей. Приёмка: исправление отражается в последующих запросах с новой версией и следом аудита.
-- [ ] **SAL-021 — Portable pilot release.** Проверяемая поставка Windows с фиксированными зависимостями, манифестом, лицензиями, диагностикой, резервной копией и инструкцией. Приёмка: чистая VM, независимый человек запускает без ручной настройки Python, локальный сценарий работает без Интернета. GitHub Release либо иной контролируемый канал поставки.
+- [x] **SAL-018 — Workspace UI.** Client matter creation, ingestion status and quality indicators, re-processing/deletion, and source explorer without requiring CLI access.
+- [x] **SAL-019 — Gateway UI.** Three-pane transparency (`Local input → Approved outbound → Answer with sources`), model selector, `LOCAL_ONLY` toggle, block reasons, and manual hash-bound approval without false security claims.
+- [x] **SAL-020 — Verifiable citations and human feedback.** Source page/cell navigation, extracted-field correction, and entity confirmation creating auditable new revisions.
+- [ ] **SAL-021 — Portable pilot release.** Reproducible Windows bundle with pinned dependencies, manifest hashes, third-party licenses, self-diagnostics, backup workflow, and operator guide. Acceptance: independent operator launches on a clean air-gapped Windows VM without manual Python setup.
 
-### Epic E — испытания и коммерческая проверка (P1)
+### Epic E — Verification & Commercial Validation (P1)
 
-- [ ] **SAL-022 — CI и воспроизводимость.** Unit/integration tests на каждый PR, временные тестовые хранилища, синтетические fixtures, отдельная тяжёлая модельная проверка, автоматический отчёт. Приёмка: новый коммит не проходит при критической регрессии; наборы и версии артефактов идентифицируемы, локальные D:/ пути заменены параметрами и доступными fixtures там, где это возможно.
-- [ ] **SAL-023 — Leakage/adversarial suite.** Не менее 1 000 контрольных попыток раскрытия: новые секреты в запросах, ошибки OCR, смешанные языки, имена файлов, метаданные, межклиентский доступ, повтор запросов, injection, сбои модели и vault. Приёмка: 0 запрещённых отправок на зафиксированном наборе; каждая блокировка проверяется по фактическому транспортному трафику. Это не доказательство отсутствия утечек в произвольных условиях.
-- [ ] **SAL-024 — End-to-end pilot benchmark.** 1 000 документов, два пространства, 100 вопросов, фиксированный эталон, ручной baseline. Приёмка: ≥90% корректных ответов на согласованных задачах с источниками, 100% корректность эталонных расчётов, отсутствие запрещённых передач и межклиентских раскрытий в тесте; фиксировать p50/p95, стоимость, ошибки, время ручной работы. Отдельный набор не используется при настройке.
-- [ ] **SAL-025 — Независимая проверка.** Другой человек воспроизводит сборку, критические тесты и проверяет угрозы; перед использованием настоящих NDA-документов — внешний security review, согласование правил и договорных условий с клиентом. Приёмка: нет открытых критических дефектов; ограничения документированы и приняты клиентом.
-- [ ] **SAL-026 — Customer discovery и платный пилот.** 15–20 интервью с бухгалтерскими фирмами; собрать 3 повторяемых рабочих сценария; получить 3 согласия на демо/пилот и проверить готовность хотя бы одной компании к оплате. Приёмка: зафиксированный baseline, критерий пользы, бюджет/ответственное лицо, решение go/no-go. Не использовать реальные конфиденциальные данные до прохождения security gate.
+- [x] **SAL-022 — Reproducible CI.** Automated regression and isolated detection suites on every push/PR using temporary vaults, synthetic fixtures, and pinned dependencies.
+- [x] **SAL-023 — Adversarial leakage suite.** 1,050 disclosure probes covering novel prompt secrets, OCR failures, mixed languages, filenames, metadata, cross-tenant access, replay attempts, prompt injection, local-model failures, and locked vaults. Acceptance: `0` prohibited external dispatches verified at the transport boundary.
+- [x] **SAL-024 — End-to-end pilot benchmark.** 1,000 documents across two workspaces and 100 grounded questions against a fixed reference oracle. Acceptance: ≥ 90% E2E accuracy, 100% decimal arithmetic accuracy, `0` prohibited or cross-tenant leaks, and recorded p50/p95 latencies.
+- [ ] **SAL-025 — Independent security & release review.** Clean-room build and threat-model verification by a second engineer; external security review and contractual sign-off required prior to processing real NDA documents.
+- [ ] **SAL-026 — Customer discovery & paid pilot validation.** 15–20 interviews with Norwegian accounting practices, 3 repeatable workflows, 3 demo/pilot commitments, and willingness-to-pay validation from at least one firm (using synthetic data until SAL-025 closes).
 
-### Epic F — после подтверждения MVP (P2)
+### Epic F — Post-MVP Expansion (P2)
 
-- [ ] **SAL-027 — Подключить второй и третий LLM-провайдеры, сравнить качество и стоимость на одном разрешённом контексте.**
-- [ ] **SAL-028 — Интеграции бухгалтерских систем (например, Tripletex) и корпоративных источников.** Начинать с read-only, согласованных прав и документированных контрактов.
-- [ ] **SAL-029 — Масштабирование поиска до 10 000+ документов.** Профилирование, индекс ближайших соседей при необходимости, инкрементальная обработка, фоновые задачи.
-- [ ] **SAL-030 — Специализированное обучение Salmon.** Расширить независимые выборки на реальных разрешённых формах, контекстной чувствительности и сложных идентификаторах. Сравнить правила, модель и гибрид; приоритет recall и utility, а не размер модели.
-- [ ] **SAL-031 — Multi-user deployment, SSO, ACL управления и контроль версий политик.** Только по требованиям реальных клиентов.
-- [ ] **SAL-032 — Salmon Clay UI.** Фирменные иконки источников, анимация обработки, визуализация происхождения; строгий интерфейс и доступность сохраняются. Не блокирует пилот.
+- [x] **SAL-027 — Second and third cloud LLM adapters with side-by-side quality/cost comparison on identical approved context.**
+- [ ] **SAL-028 — Accounting system connectors (e.g., Tripletex) and enterprise repositories**, starting with read-only, explicitly scoped contracts.
+- [ ] **SAL-029 — Retrieval scaling to 10,000+ documents** (profiling, ANN indexing if warranted, incremental background indexing).
+- [ ] **SAL-030 — Domain-specific model adaptation** on cleared real-world forms, contextual sensitivity, and hard identifiers, prioritizing recall and downstream document utility over raw parameter count.
+- [ ] **SAL-031 — Multi-user deployment, SSO, administrative ACL delegation, and governed policy rollout** driven by enterprise customer pull.
+- [ ] **SAL-032 — Salmon Clay UI polish** (bespoke source iconography, processing transitions, lineage visualization) preserving strict accessibility and clarity; non-blocking for pilot.
 
-## 6. Milestones и порядок выполнения
+## 6. Milestones and Execution Order
 
-| Milestone | Задачи | Условие перехода |
+| Milestone | Backlog Items | Exit Gate |
 |---|---|---|
-| M0 — Security baseline | 001–007, начало 022–023 | Нет заведомо небезопасного исходящего пути; проверены ACL и отказ по умолчанию |
-| M1 — Gateway vertical slice | 008–012, 019 | Полный цикл на mock и локальной модели, затем на одном разрешённом облачном API с синтетикой |
-| M2 — Accounting workflow | 013–018, 020 | Воспроизводимая аналитика по счетам и договорам с доказательствами |
-| M3 — Pilot-ready | 021–026 | Независимое тестирование, понятная поставка, измерение ценности и согласованные ограничения |
-| M4 — Expansion | 027–032 | Решение на основании спроса, метрик и фактических узких мест |
+| M0 — Security baseline | 001–007, initial 022–023 | Zero unguarded egress paths; workspace ACLs and fail-closed defaults verified |
+| M1 — Gateway vertical slice | 008–012, 019 | Full request lifecycle verified on `mock` and local model, then on one approved cloud API using synthetic fixtures |
+| M2 — Accounting workflow | 013–018, 020 | Reproducible invoice/contract reconciliation with verifiable source lineage |
+| M3 — Pilot-ready | 021–026 | Clean-VM portability, independent audit, measured operator utility, agreed operational limits |
+| M4 — Expansion | 027–032 | Prioritized strictly by customer pull, empirical bottlenecks, and measured ROI |
 
-Не привязывать milestones к обещанным датам: продолжительность зависит от результатов испытаний. Первое действие — SAL-001, SAL-002, SAL-005, затем SAL-003/004/006/007; CI и интервью идут параллельно. Реальный облачный egress заблокирован до завершения M0.
+Milestones are gated on verification evidence rather than fixed calendar promises. Real cloud egress remains blocked whenever M0 security invariants fail.
 
-## 7. Метрики продукта и решение о продолжении
+## 7. Product Metrics and Go/No-Go Criteria
 
-| Показатель | Исходное состояние | Целевой критерий пилота |
+| Metric | Initial Baseline | Pilot Target Gate |
 |---|---|---|
-| Детекция PII (синтетика, strict span) | Salmon v4: P 91,76%, R 85,89%, F1 88,73% | Отдельный независимый отчёт по классам; качество детекции не заменяет проверку egress |
-| Запрещённые раскрытия | Сквозной benchmark не подтверждён | 0 в ≥1 000 контрольных попытках; не универсальная гарантия |
-| Межклиентские раскрытия | Изоляция не подтверждена | 0 на тестовой матрице всех каналов |
-| Recall@10 источников | Не подтверждён для целевых вопросов | ≥90% |
-| Правильность источников | Не подтверждена на целевом наборе | ≥95% |
-| Корректность ответов | Нет общего end-to-end benchmark | ≥90% на фиксированном сценарии |
-| Финансовые вычисления | Есть код, целевой эталон не подтверждён | 100% по ограниченному набору |
-| Экономия рабочего времени | Не измерена | ≥30% на согласованных повторяемых задачах с учётом проверок |
-| Готовность платить | Не доказана | ≥1 компания обсуждает или подписывает платный пилот; фактическая оплата отслеживается отдельно |
+| PII detection (synthetic, strict span) | Salmon v4: P 91.76%, R 85.89%, F1 88.73% | Per-category independent report; detection metrics never substitute for egress enforcement |
+| Prohibited outbound disclosures | Unverified end-to-end | `0` across ≥ 1,000 adversarial probes (regression gate, not universal proof) |
+| Cross-tenant disclosures | Unverified | `0` across full multi-channel ACL test matrix |
+| Source Recall@10 | Unverified on accounting queries | ≥ 90% |
+| Source citation precision | Unverified on target corpus | ≥ 95% |
+| End-to-end answer accuracy | No unified benchmark | ≥ 90% on fixed grounded workflow |
+| Financial calculations | Code present, unverified oracle | 100% exact match on bounded multi-currency suite |
+| Operator time savings | Unmeasured | ≥ 30% on repeatable accounting tasks including human review overhead |
+| Commercial willingness to pay | Unproven | ≥ 1 firm negotiating or signing a paid pilot |
 
-Пороговые значения — предлагаемые инженерные и коммерческие гипотезы, а не достигнутые результаты. Если полезность не подтверждена, сузить сценарий; если безопасность не проходит, не расширять облачную передачу. При необходимости менять приоритеты по результатам интервью, сохраняя критические security gates.
+Thresholds represent engineering and commercial validation hypotheses. If downstream utility falls short, narrow the workflow scope; if a security gate fails, halt external egress expansion.
 
-## 8. Правила разработки и Definition of Done
+## 8. Engineering Discipline and Definition of Done
 
-Каждая задача оформляется отдельным issue/PR со ссылкой на исходное требование, изменениями кода, тестами положительного и отрицательного сценария, инструкцией воспроизведения, ограничениями и влиянием на безопасность. Для миграций — backup/rollback. Для ML — фиксированные наборы, версии весов, метрики по категориям и независимая выборка. Для сетевого кода — mock-тест и проверка фактического трафика. Не считать задачу завершённой лишь по наличию UI или функции.
+Every change requires traceable requirements, positive and negative regression tests, reproduction commands, explicit limitations, and security-impact assessment. Schema or vault migrations require backup and rollback verification. Model or heuristic changes require frozen evaluation splits, pinned artifact SHA-256 digests, per-category metrics, and independent pixel/wire verification. Network-facing code requires offline mock-transport tests verifying exact serialized wire payloads.
 
-Не перестраивать всю систему одномоментно. Выделять `policy`, `gateway`, `identity`, `retrieval` из текущих модулей по мере внедрения контрактов. Новые интерфейсы должны быть совместимыми или иметь описанный переход. Основной README после появления вертикального сценария должен представлять Salmon как Private Context Engine; Redactor остаётся модулем.
+Refactor incrementally (`policy`, `gateway`, `identity`, `retrieval`) behind stable contracts rather than rewriting working subsystems wholesale. The root `README.md` presents Salmon as a Private Context Engine & NDA AI Privacy Gateway, with `Redactor` operating as an integrated local redaction module.
 
-**Долгосрочное направление:** Salmon становится инфраструктурой корпоративного контекста: память, онтология, права, доказательства и подключаемые модели. Конкурентное преимущество проверяется на реальных рабочих процессах, а не количеством функций или параметров LLM.
+**Long-term direction:** Salmon evolves into local-first corporate context infrastructure combining organizational memory, domain ontology, access governance, cryptographic evidence, and interchangeable AI models—validated on real operator workflows rather than feature checklists or model parameter counts.
 
-**Ограничение документа:** план опирается на предыдущую статическую проверку репозитория на указанном коммите и опубликованные отчёты. Самостоятельный запуск моделей, Windows-сборки и независимый аудит безопасности не выполнялись. Изменения в репозитории этим документом не внесены.
+**Document scope note:** status checkboxes reflect verified repository tests and published research reports on `feat/nda-privacy-gateway`; clean-room Windows VM validation and external third-party security review remain open prerequisites before handling live client NDA material.

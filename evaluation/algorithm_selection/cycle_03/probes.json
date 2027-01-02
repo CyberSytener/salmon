@@ -1,0 +1,2142 @@
+[
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 7005,
+      "control": 258591,
+      "export_ms": 269.7028999682516,
+      "verify_ms": 59.12650004029274,
+      "refused": 0,
+      "ms": 0.023999949917197227,
+      "area": 0.04058229352346998
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258591,
+      "export_ms": 267.785600037314,
+      "verify_ms": 58.60390001907945,
+      "refused": 0,
+      "ms": 7.999100023880601,
+      "area": 0.003299663299663293
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 6964,
+      "control": 258591,
+      "export_ms": 262.45170005131513,
+      "verify_ms": 58.03329998161644,
+      "refused": 0,
+      "ms": 9.911100030876696,
+      "area": 0.03199148346207166
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258591,
+      "export_ms": 260.8760000439361,
+      "verify_ms": 57.086899993009865,
+      "refused": 0,
+      "ms": 6.416499963961542,
+      "area": 0.003299663299663293
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 224,
+      "control": 258591,
+      "export_ms": 260.52250002976507,
+      "verify_ms": 57.786399964243174,
+      "refused": 0,
+      "ms": 17.521800007671118,
+      "area": 0.0032871195616293565
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 456,
+      "control": 258591,
+      "export_ms": 264.4250000594184,
+      "verify_ms": 58.08670003898442,
+      "refused": 0,
+      "ms": 6.8486001109704375,
+      "area": 0.004029840892585983
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 870,
+      "control": 258591,
+      "export_ms": 260.8006000518799,
+      "verify_ms": 56.96489999536425,
+      "refused": 0,
+      "ms": 7.1094000013545156,
+      "area": 0.005477322242028125
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258591,
+      "export_ms": 264.6551999496296,
+      "verify_ms": 56.892900029197335,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 75.5625000456348,
+          "ms": 92.3793000401929
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 40.87929998058826,
+          "ms": 52.22979991231114
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258591,
+      "export_ms": 263.08499998413026,
+      "verify_ms": 57.60480009485036,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 89.37599998898804,
+          "ms": 106.03680007625371
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 44.64799992274493,
+          "ms": 56.63190002087504
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258591,
+      "export_ms": 263.7923000147566,
+      "verify_ms": 58.565299957990646,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 90.03750002011657,
+          "ms": 107.69569990225136
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 45.08120007812977,
+          "ms": 56.92370003089309
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258591,
+      "export_ms": 264.6783000091091,
+      "verify_ms": 57.32910009101033,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 212.47089991811663,
+          "ms": 229.86870002932847
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 130.34650008194149,
+          "ms": 142.4758000066504
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 6908,
+      "control": 258916,
+      "export_ms": 425.0119000207633,
+      "verify_ms": 60.2223000023514,
+      "refused": 0,
+      "ms": 0.02319994382560253,
+      "area": 0.04167293853568363
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 224,
+      "control": 258916,
+      "export_ms": 426.71510006766766,
+      "verify_ms": 59.5571999438107,
+      "refused": 0,
+      "ms": 6.323800073005259,
+      "area": 0.003378226711560037
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 6904,
+      "control": 258916,
+      "export_ms": 426.8826999468729,
+      "verify_ms": 59.86010003834963,
+      "refused": 0,
+      "ms": 7.2963000275194645,
+      "area": 0.03153627781078759
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 224,
+      "control": 258916,
+      "export_ms": 429.28330006543547,
+      "verify_ms": 60.134800034575164,
+      "refused": 0,
+      "ms": 6.7140000173822045,
+      "area": 0.003378226711560037
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 450,
+      "control": 258916,
+      "export_ms": 429.47969993110746,
+      "verify_ms": 60.008900007233024,
+      "refused": 0,
+      "ms": 17.447100020945072,
+      "area": 0.0035099359609163452
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 456,
+      "control": 258916,
+      "export_ms": 426.8910998944193,
+      "verify_ms": 60.385200078599155,
+      "refused": 0,
+      "ms": 7.747200084850192,
+      "area": 0.004111045091437241
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 1049,
+      "control": 258916,
+      "export_ms": 425.70540006272495,
+      "verify_ms": 59.562799986451864,
+      "refused": 0,
+      "ms": 7.194999954663217,
+      "area": 0.005497788340925596
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258916,
+      "export_ms": 432.7234000666067,
+      "verify_ms": 61.36899988632649,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 85.47709998674691,
+          "ms": 96.54309996403754
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 15.096500050276518,
+          "ms": 22.89969997946173
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258916,
+      "export_ms": 427.71179997362196,
+      "verify_ms": 60.036900104023516,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 88.59299996402115,
+          "ms": 100.28459993191063
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 48.2651999918744,
+          "ms": 56.63859995547682
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258916,
+      "export_ms": 431.15359998773783,
+      "verify_ms": 60.011600027792156,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 87.16419991105795,
+          "ms": 98.7015999853611
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 48.311399994418025,
+          "ms": 56.888599996455014
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 258916,
+      "export_ms": 428.7700999993831,
+      "verify_ms": 59.786299942061305,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 253.03240003995597,
+          "ms": 264.5813000854105
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 149.61800002492964,
+          "ms": 157.95239992439747
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 5509,
+      "control": 140657,
+      "export_ms": 196.7043000040576,
+      "verify_ms": 56.48469994775951,
+      "refused": 0,
+      "ms": 0.01950003206729889,
+      "area": 0.04688090050835145
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 194.41150000784546,
+      "verify_ms": 56.2950000166893,
+      "refused": 0,
+      "ms": 5.53069997113198,
+      "area": 0.0033811975968838677
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 5509,
+      "control": 140657,
+      "export_ms": 196.97009993251413,
+      "verify_ms": 58.04790009278804,
+      "refused": 0,
+      "ms": 6.733500049449503,
+      "area": 0.04152538456460022
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 196.60829997155815,
+      "verify_ms": 56.34869995992631,
+      "refused": 0,
+      "ms": 5.802299943752587,
+      "area": 0.0033811975968838677
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 194.54300007782876,
+      "verify_ms": 56.24589999206364,
+      "refused": 0,
+      "ms": 9.644500096328557,
+      "area": 0.0035109262560242905
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 193.77930008340627,
+      "verify_ms": 56.21449998579919,
+      "refused": 0,
+      "ms": 6.463999976404011,
+      "area": 0.004121938337624602
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 505,
+      "control": 140657,
+      "export_ms": 195.64409996382892,
+      "verify_ms": 57.60429997462779,
+      "refused": 0,
+      "ms": 6.483400007709861,
+      "area": 0.0056984881494685415
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 198.41730000916868,
+      "verify_ms": 56.434999918565154,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 44.53219997230917,
+          "ms": 55.72289996780455
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 14.940400025807321,
+          "ms": 24.34120001271367
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 25.170700042508543,
+          "ms": 35.98159993998706
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 197.84829998388886,
+      "verify_ms": 56.39419995713979,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 52.22479999065399,
+          "ms": 64.32310002855957
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 16.572900000028312,
+          "ms": 25.96779994200915
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 26.6332000028342,
+          "ms": 37.87380002904683
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 196.61290000658482,
+      "verify_ms": 56.1396999983117,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 16.315000015310943,
+          "ms": 26.392500032670796
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 26.743400027044117,
+          "ms": 37.306300015188754
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 51.04059993755072,
+          "ms": 62.77369998861104
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 140657,
+      "export_ms": 194.741899962537,
+      "verify_ms": 56.4507000381127,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 127.15109996497631,
+          "ms": 138.95450008567423
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 24.482800043188035,
+          "ms": 33.577000023797154
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 36.7587999207899,
+          "ms": 47.43959999177605
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 101,
+      "control": 141604,
+      "export_ms": 267.3306999495253,
+      "verify_ms": 57.51940002664924,
+      "refused": 0,
+      "ms": 0.02080004196614027,
+      "area": 0.04729220307651681
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 268.6954999808222,
+      "verify_ms": 57.56149999797344,
+      "refused": 0,
+      "ms": 5.419000051915646,
+      "area": 0.0035132369446094986
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 101,
+      "control": 141604,
+      "export_ms": 267.3870000289753,
+      "verify_ms": 58.063299977220595,
+      "refused": 0,
+      "ms": 6.323800073005259,
+      "area": 0.0352016901036509
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 267.5798999844119,
+      "verify_ms": 57.470800005830824,
+      "refused": 0,
+      "ms": 5.832099937833846,
+      "area": 0.0035132369446094986
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 268.7263999832794,
+      "verify_ms": 57.74980003479868,
+      "refused": 0,
+      "ms": 9.52980003785342,
+      "area": 0.0036030237010629042
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 267.98170001711696,
+      "verify_ms": 58.25599993113428,
+      "refused": 0,
+      "ms": 6.4486999763175845,
+      "area": 0.004260579652736515
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 37,
+      "control": 141604,
+      "export_ms": 272.6779000367969,
+      "verify_ms": 58.590800035744905,
+      "refused": 0,
+      "ms": 6.505499943159521,
+      "area": 0.00584010034990428
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 269.78979993145913,
+      "verify_ms": 57.854300015605986,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 44.22050004359335,
+          "ms": 51.80600006133318
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 14.840799965895712,
+          "ms": 20.373799954541028
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 22.990299970842898,
+          "ms": 29.26029998343438
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 272.5654999958351,
+      "verify_ms": 57.67270002979785,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 53.768299985677004,
+          "ms": 61.345100053586066
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 16.37299999129027,
+          "ms": 22.09499990567565
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 25.057999999262393,
+          "ms": 31.73030004836619
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 270.9863999625668,
+      "verify_ms": 58.230799972079694,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 15.452200081199408,
+          "ms": 22.07119995728135
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 24.288400076329708,
+          "ms": 30.640500015579164
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 53.08950005564839,
+          "ms": 59.85810002312064
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 141604,
+      "export_ms": 271.08370000496507,
+      "verify_ms": 58.54300002101809,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 135.60219993814826,
+          "ms": 143.038299982436
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 30.7479000184685,
+          "ms": 36.426000064238906
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 59.76039997767657,
+          "ms": 66.66289991699159
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 9086,
+      "control": 290474,
+      "export_ms": 275.4785999422893,
+      "verify_ms": 58.33590007387102,
+      "refused": 0,
+      "ms": 0.025499961338937283,
+      "area": 0.04534924407473428
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 1529,
+      "control": 290474,
+      "export_ms": 273.4494999749586,
+      "verify_ms": 58.346300036646426,
+      "refused": 0,
+      "ms": 6.58719998318702,
+      "area": 0.00436324024559319
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 9086,
+      "control": 290474,
+      "export_ms": 273.73250003438443,
+      "verify_ms": 59.30699990130961,
+      "refused": 0,
+      "ms": 8.135300013236701,
+      "area": 0.037767874826698314
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 1529,
+      "control": 290474,
+      "export_ms": 274.14560003671795,
+      "verify_ms": 57.75329994503409,
+      "refused": 0,
+      "ms": 6.749499938450754,
+      "area": 0.00436324024559319
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 1894,
+      "control": 290474,
+      "export_ms": 272.64039998408407,
+      "verify_ms": 59.46709995623678,
+      "refused": 0,
+      "ms": 22.16900000348687,
+      "area": 0.004535551594375128
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 2275,
+      "control": 290474,
+      "export_ms": 272.7327999891713,
+      "verify_ms": 63.80800006445497,
+      "refused": 0,
+      "ms": 7.448999909684062,
+      "area": 0.005308641975308645
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 2626,
+      "control": 290474,
+      "export_ms": 272.8558999951929,
+      "verify_ms": 58.27040004078299,
+      "refused": 0,
+      "ms": 7.5088000157848,
+      "area": 0.007179639532580707
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1529,
+      "control": 290474,
+      "export_ms": 273.81080004852265,
+      "verify_ms": 57.87389993201941,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 27.702199993655086,
+          "ms": 40.93309992458671
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 22.749199997633696,
+          "ms": 34.36320007313043
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 117.13939998298883,
+          "ms": 133.64459993317723
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1529,
+      "control": 290474,
+      "export_ms": 274.4113999651745,
+      "verify_ms": 57.95609997585416,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 30.03519994672388,
+          "ms": 44.29140000138432
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 25.32240003347397,
+          "ms": 37.70530002657324
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 124.99809998553246,
+          "ms": 142.82359997741878
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1529,
+      "control": 290474,
+      "export_ms": 274.2584999650717,
+      "verify_ms": 57.970200083218515,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 25.386399938724935,
+          "ms": 38.48569991532713
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 125.50429999828339,
+          "ms": 143.40770000126213
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 86.74189995508641,
+          "ms": 102.43349999655038
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1529,
+      "control": 290474,
+      "export_ms": 274.04370007570833,
+      "verify_ms": 57.852900004945695,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 53.141599986702204,
+          "ms": 67.39550002384931
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 43.73539995867759,
+          "ms": 55.80480000935495
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 319.63769998401403,
+          "ms": 337.3962000478059
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 6502,
+      "control": 295135,
+      "export_ms": 471.0577999940142,
+      "verify_ms": 61.1411000136286,
+      "refused": 0,
+      "ms": 0.026999972760677338,
+      "area": 0.04622895622895627
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 1701,
+      "control": 295135,
+      "export_ms": 474.62009999435395,
+      "verify_ms": 61.99600000400096,
+      "refused": 0,
+      "ms": 6.494999979622662,
+      "area": 0.004525318544926392
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 6500,
+      "control": 295135,
+      "export_ms": 469.94860004633665,
+      "verify_ms": 60.48500002361834,
+      "refused": 0,
+      "ms": 7.4544999515637755,
+      "area": 0.03571862414999668
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 1701,
+      "control": 295135,
+      "export_ms": 472.880500019528,
+      "verify_ms": 60.29000005219132,
+      "refused": 0,
+      "ms": 7.056499947793782,
+      "area": 0.004525318544926392
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 1929,
+      "control": 295135,
+      "export_ms": 475.71230004541576,
+      "verify_ms": 60.48240000382066,
+      "refused": 0,
+      "ms": 23.144999984651804,
+      "area": 0.004698950287185577
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 2161,
+      "control": 295135,
+      "export_ms": 473.3348999870941,
+      "verify_ms": 60.19180000294,
+      "refused": 0,
+      "ms": 7.447000010870397,
+      "area": 0.005481283422459898
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 2,
+      "lost": 2503,
+      "control": 295135,
+      "export_ms": 472.3272999981418,
+      "verify_ms": 61.619400046765804,
+      "refused": 0,
+      "ms": 7.703299983404577,
+      "area": 0.007336106159635571
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1693,
+      "control": 295135,
+      "export_ms": 475.4231999395415,
+      "verify_ms": 60.451800003647804,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 120.5439999466762,
+          "ms": 132.77909997850657
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 88.09179998934269,
+          "ms": 98.27469999436289
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 99.34039996005595,
+          "ms": 110.70820002350956
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1693,
+      "control": 295135,
+      "export_ms": 475.8656000485644,
+      "verify_ms": 60.43029995635152,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 128.1769999768585,
+          "ms": 140.730099985376
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 90.36609996110201,
+          "ms": 100.93079996295273
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 104.5905000064522,
+          "ms": 116.63229996338487
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1693,
+      "control": 295135,
+      "export_ms": 476.62620001938194,
+      "verify_ms": 60.73140003718436,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 127.93680001050234,
+          "ms": 141.37749990914017
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 89.65979993809015,
+          "ms": 100.26060009840876
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 104.01839995756745,
+          "ms": 115.94889999832958
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 2,
+      "lost": 1693,
+      "control": 295135,
+      "export_ms": 475.91719997581095,
+      "verify_ms": 60.42140000499785,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 358.853799989447,
+          "ms": 371.35479995049536
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 276.43309999257326,
+          "ms": 287.1358999982476
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 285.83990002516657,
+          "ms": 297.9283999884501
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 2144,
+      "control": 195381,
+      "export_ms": 216.50660003069788,
+      "verify_ms": 57.54970002453774,
+      "refused": 0,
+      "ms": 0.025699962861835957,
+      "area": 0.028136924803591465
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 219.8181999847293,
+      "verify_ms": 57.277799933217466,
+      "refused": 0,
+      "ms": 5.575600080192089,
+      "area": 0.004152637485970819
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 2114,
+      "control": 195381,
+      "export_ms": 216.79850004147738,
+      "verify_ms": 56.77969998214394,
+      "refused": 0,
+      "ms": 6.8786999909207225,
+      "area": 0.01601307189542483
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 217.53040002658963,
+      "verify_ms": 57.08469997625798,
+      "refused": 0,
+      "ms": 6.11910002771765,
+      "area": 0.004152637485970819
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 421,
+      "control": 195381,
+      "export_ms": 216.80679998826236,
+      "verify_ms": 56.34479993022978,
+      "refused": 1,
+      "ms": 12.987400055862963,
+      "area": 0.0073747276688453135
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 216.3735000649467,
+      "verify_ms": 56.3612999394536,
+      "refused": 0,
+      "ms": 6.2049999833106995,
+      "area": 0.005092757641777254
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 80,
+      "control": 195381,
+      "export_ms": 217.07749995402992,
+      "verify_ms": 56.53239996172488,
+      "refused": 0,
+      "ms": 6.65969995316118,
+      "area": 0.007079289628309234
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 217.53780008293688,
+      "verify_ms": 57.28479998651892,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 20.629500038921833,
+          "ms": 31.16969997063279
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 34.7802999895066,
+          "ms": 45.688599930144846
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 92.21030003391206,
+          "ms": 103.25550008565187
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 216.25729999504983,
+      "verify_ms": 56.29930004943162,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 20.030500018037856,
+          "ms": 31.57430002465844
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 36.68000001925975,
+          "ms": 48.92059997655451
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 88.07680010795593,
+          "ms": 100.24450009223074
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 217.0406999066472,
+      "verify_ms": 57.01190000399947,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 48.454999923706055,
+          "ms": 62.674099928699434
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 28.76100002322346,
+          "ms": 39.5839000120759
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 19.609799957834184,
+          "ms": 30.09140002541244
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 195381,
+      "export_ms": 218.44990004319698,
+      "verify_ms": 56.45929998718202,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 33.41419994831085,
+          "ms": 44.786599930375814
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 73.28130002133548,
+          "ms": 85.40280000306666
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 252.82159994821995,
+          "ms": 264.94530006311834
+        }
+      ]
+    }
+  },
+  {
+    "MG0": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 2049,
+      "control": 186849,
+      "export_ms": 353.6902000196278,
+      "verify_ms": 60.349500039592385,
+      "refused": 0,
+      "ms": 0.02489995677024126,
+      "area": 0.0286050042912788
+    },
+    "MG1": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 354.2404000181705,
+      "verify_ms": 59.08609996549785,
+      "refused": 0,
+      "ms": 5.7604999747127295,
+      "area": 0.004313395391826765
+    },
+    "MG2": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 2033,
+      "control": 186849,
+      "export_ms": 350.41549999732524,
+      "verify_ms": 60.05640001967549,
+      "refused": 0,
+      "ms": 6.591200013644993,
+      "area": 0.016522743777645732
+    },
+    "MG3": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 352.8745999792591,
+      "verify_ms": 58.939100010320544,
+      "refused": 0,
+      "ms": 5.6865999940782785,
+      "area": 0.004313395391826765
+    },
+    "MG4": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 355,
+      "control": 186849,
+      "export_ms": 356.0299000237137,
+      "verify_ms": 59.02819999027997,
+      "refused": 1,
+      "ms": 13.581199920736253,
+      "area": 0.007480359147025812
+    },
+    "MG5": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 354.4069000054151,
+      "verify_ms": 59.41850005183369,
+      "refused": 0,
+      "ms": 6.352500058710575,
+      "area": 0.005265399088928503
+    },
+    "MG6": {
+      "hits": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 90,
+      "control": 186849,
+      "export_ms": 363.88330010231584,
+      "verify_ms": 59.58899995312095,
+      "refused": 0,
+      "ms": 6.38859998434782,
+      "area": 0.0072271736977619315
+    },
+    "roi_240_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 363.66300005465746,
+      "verify_ms": 62.23609996959567,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 21.087300032377243,
+          "ms": 28.933900059200823
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 42.232299922034144,
+          "ms": 49.828500021249056
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 240,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 115.01579999458045,
+          "ms": 123.33779991604388
+        }
+      ]
+    },
+    "roi_300_1_eng": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 357.88919997867197,
+      "verify_ms": 60.52499997895211,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 20.962900016456842,
+          "ms": 32.39860001485795
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 44.24009996000677,
+          "ms": 52.07079998217523
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 123.42700001318008,
+          "ms": 132.40769994445145
+        }
+      ]
+    },
+    "roi_300_0_eng": {
+      "hits": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 353.7851999280974,
+      "verify_ms": 59.670899994671345,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 20.965700037777424,
+          "ms": 29.05430004466325
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 50.194400013424456,
+          "ms": 58.42080002184957
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "eng",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 44.642900000326335,
+          "ms": 52.46669996995479
+        }
+      ]
+    },
+    "roi_300_1_rus+eng+nor": {
+      "hits": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "extra": 0,
+      "lost": 0,
+      "control": 186849,
+      "export_ms": 348.82879990618676,
+      "verify_ms": 59.205700061284006,
+      "events": [
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": true,
+          "calls": 1,
+          "ocr_ms": 44.60050002671778,
+          "ms": 52.52299993298948
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 106.97449999861419,
+          "ms": 115.0665000313893
+        },
+        {
+          "reason": "label_or_broken_digits",
+          "dpi": 300,
+          "language": "rus+eng+nor",
+          "review": false,
+          "calls": 1,
+          "ocr_ms": 363.74249996151775,
+          "ms": 372.7686000056565
+        }
+      ]
+    }
+  }
+]

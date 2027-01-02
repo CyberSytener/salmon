@@ -1,0 +1,7 @@
+# Evidence arbitration • NO GO for automatic rejection
+
+General replay on 1000 documents. EA0 14/107, EA1 4/327, EA2 4/98. EA3 requires a short known public status and no disagreement before suggesting rejection. It retains all 327 extras here. EA4 keeps C masks and recommends checks on 379 documents. EA5 reorders the same queue using logistic regression on other language groups, with exact field and reconstructed training overlaps purged. Number of true sensitive candidates in first 20 changed from 3 to 20 in Cyrillic, 20 to 20 English and 0 to 20 Norwegian. This retrospective order neither saves a review nor establishes real time savings. No EA5 deployment.
+
+12 artificial controls cover names, addresses, telephone, ID, unknown input, broken labels, multiple values, multiline, language mix and conflicting signals. These inject the conflict signal rather than estimating its frequency. EA2 would discard 11 optional candidates including sensitive values. EA3 discards only a known public status without conflict. The remaining risk of misleading values is why PUBLIC_HINT is informational only. EA4 asks for 11 checks. Mandatory entries always yield MASK.
+
+New native GPU subset, 10 originals. EA1, EA2 and P4 all 5 FN and 80 out-of-target masks. P4 produces 62 review hints over all ten pages. In particular there is no evidence that the old A2 advantage survives. shadow.py is pure, review_adapter.py preserves the supplied list unchanged. No live calls or data logging. No actual human decision was measured.

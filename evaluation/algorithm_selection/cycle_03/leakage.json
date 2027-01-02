@@ -1,0 +1,17 @@
+{
+  "previous_overlap": {
+    "service_label": 134,
+    "bare_cyr": 404,
+    "bare_latin": 95
+  },
+  "unique_strings": 5,
+  "affected_docs": 358,
+  "new": {
+    "train_target_overlap": 0,
+    "train_common_lines": 0,
+    "train_common_line_docs": 0,
+    "general_target_overlap": 0,
+    "general_common_lines": 0,
+    "general_common_line_docs": 0
+  }
+}

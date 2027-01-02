@@ -1,0 +1,17 @@
+[
+  {
+    "document_id": "demo",
+    "masks": [
+      {
+        "page": 0,
+        "bounding_box": [
+          0.2,
+          0.2,
+          0.6,
+          0.3
+        ],
+        "category": "PERSON"
+      }
+    ]
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "tier": "COMMUNITY",
+  "documents": [
+    {
+      "document_id": "demo",
+      "source_id": "demo",
+      "supplier_id": "demo",
+      "original_id": "demo",
+      "family_id": "demo",
+      "language": "en",
+      "country": "XX",
+      "document_type": "fixture",
+      "modality": "png",
+      "license": "CC0-1.0",
+      "source_reference": "synthetic:demo",
+      "content_sha256": "2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea",
+      "split": "DEVELOPMENT",
+      "annotation_version": "1.0",
+      "annotation_method": "programmatic",
+      "annotation_quality": "unconfirmed",
+      "pages": [
+        {
+          "width": 100,
+          "height": 100
+        }
+      ],
+      "entities": [
+        {
+          "page": 0,
+          "bounding_box": [
+            0.2,
+            0.2,
+            0.6,
+            0.3
+          ],
+          "entity_id": "e1",
+          "category": "PERSON",
+          "subcategory": "full",
+          "polygon": null,
+          "text_span": null,
+          "sensitivity": "test",
+          "required_action": "MASK",
+          "annotation_confidence": 1,
+          "provenance": "fixture"
+        }
+      ],
+      "protected_regions": [
+        {
+          "page": 0,
+          "bounding_box": [
+            0.2,
+            0.2,
+            0.6,
+            0.3
+          ]
+        }
+      ],
+      "public_regions": []
+    }
+  ]
+}

@@ -56,10 +56,13 @@ def check():
             assert c_src["build"]["status"] == "SUCCEEDED"
 
             # 2. Ingest CSV Invoice Register: two invoices (300k overdue + 250k = 550k > 500k contract limit!).
+            from datetime import date, timedelta
+            due_soon = (date.today() + timedelta(days=15)).isoformat()
+            due_alt = (date.today() + timedelta(days=10)).isoformat()
             invoices_csv = (
                 "счет;договор;контрагент;инн;сумма;валюта;срок;статус\n"
                 "СЧ-901;ДГ-2026-55;СеверМаш;7707083893;300000;RUB;2026-05-01;не оплачен\n"
-                "СЧ-902;ДГ-2026-55;СеверМаш;7707083893;250000;RUB;2026-12-28;не оплачен\n"
+                f"СЧ-902;ДГ-2026-55;СеверМаш;7707083893;250000;RUB;{due_soon};не оплачен\n"
             ).encode("utf-8")
             api_post(
                 client, f"{base}/api/hub/ingest", invoices_csv,
@@ -169,7 +172,7 @@ def check():
             ext_inv = tmp_path / "crm_feed.csv"
             ext_inv.write_text(
                 "invoice_no,customer_name,total_amount,currency,due_date\n"
-                "INV-777,Nordic Pump AS,180000,RUB,2026-12-25\n",
+                f"INV-777,Nordic Pump AS,180000,RUB,{due_alt}\n",
                 encoding="utf-8",
             )
             api_post(client, f"{base}/api/hub/vtabs", {"name": "crm_feed", "path": str(ext_inv)})

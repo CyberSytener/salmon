@@ -20,10 +20,9 @@ WORK = OUTPUTS.parent / "work"
 CACHE = WORK / "windows-build"
 PYTHON_ARCHIVE = "python-3.12.10-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/3.12.10/{PYTHON_ARCHIVE}"
-APP_FILES = ("app.js", "foundry.py", "hub.py", "index.html", "media.py", "norway_open_data.py", "norway_graph.py", "registry_snapshot.py", "registry_index.py", "public_links.py", "gleif_snapshot.py", "security.py", "server.py", "document_modules.py", "phrase_index.py", "indirect.py", "layout_modules.py", "discovery.py", "form_learning.py", "org_memory.py", "registry_sync.py", "evidence.py", "resource_dispatch.py", "model_contract.py",
-             "setup_runtime.py", "salmon-4b.json", "start.ps1", "requirements.txt", "verify.py", "verify_foundry.py",
-             "handwriting.py", "locate.onnx", "reading.onnx", "form_fields.py", "lines.onnx", "norwegian.onnx", "word_hints.py",
-             "russian_words.json", "verify_reading.py", "verify_gpu_stack.py", "verify_hub.py", "verify_media.py", "verify_norway.py", "verify_security.py")
+from portable_layout import APP_FILES
+
+PORTABLE_EXTRA_PINS = ("cryptography==50.0.2", "cffi==2.1.1", "pycparser==3.12")
 SALMON = json.loads((APP / "salmon-4b.json").read_text(encoding="utf-8"))
 MODEL = "models/" + SALMON["file"]
 ADAPTER_ROOT = APP.parents[1] / "weights/salmon-4b"
@@ -63,9 +62,9 @@ def package_runtime(bundle):
     paths.write_text("python312.zip\n.\nLib\\site-packages\n..\\..\\app\n", encoding="ascii")
     pending = CACHE / "wheels"
     pip = [sys.executable, "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-cache-dir"]
-    pins = ["-r", str(APP / "requirements.txt")]
-    subprocess.run(pip + ["download", "--only-binary=:all:", "--dest", str(pending)] + pins, check=True)
-    subprocess.run(pip + ["install", "--no-index", "--find-links", str(pending), "--no-compile",
+    pins = ["-r", str(APP / "requirements.txt"), *PORTABLE_EXTRA_PINS]
+    subprocess.run(pip + ["download", "--no-deps", "--only-binary=:all:", "--dest", str(pending)] + pins, check=True)
+    subprocess.run(pip + ["install", "--no-deps", "--no-index", "--find-links", str(pending), "--no-compile",
                           "--target", str(runtime / "Lib" / "site-packages")] + pins, check=True)
     return runtime / "python.exe"
 
@@ -135,7 +134,9 @@ def package_notices(bundle):
             (folder / f"FFmpeg-{name}").write_bytes(source.read(member))
     (bundle / "THIRD_PARTY.txt").write_text(
         "Python 3.12.10: https://www.python.org/downloads/release/python-31210/\n"
-        "Python dependencies and licenses: runtime/python/Lib/site-packages/*.dist-info.\n"
+        "Python runtime wheels (see runtime/python/Lib/site-packages/*.dist-info): "
+        "PyMuPDF 1.28.2, Pillow 12.3.0, numpy 2.4.4, opencv-python 5.0.0.93, "
+        "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12.\n"
         "Visual C++ x64 app-local libraries: https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files\n"
         "PyMuPDF 1.28.2: https://pypi.org/project/PyMuPDF/1.28.2/\n"
         "PyMuPDF license options: https://pymupdf.io/licensing\n"
@@ -144,7 +145,7 @@ def package_notices(bundle):
         "Tesseract language files: https://github.com/tesseract-ocr/tessdata_fast\n"
         "YuNet: https://github.com/opencv/opencv_zoo/tree/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet\n"
         "YOLOX-tiny plate detector: https://huggingface.co/Dominevo/dominevo-models/tree/97525ec7338a110d4303f500e9314ded8a29fbaa/plateDetection/yolox-tiny-plate\n"
-        "FFmpeg 9.1 Essentials as supplied by https://www.gyan.dev/ffmpeg/builds/\n"
+        "FFmpeg 9.1 Essentials (GPL-3.0, source commit 74e4393595) as supplied by https://www.gyan.dev/ffmpeg/builds/\n"
         "FFmpeg build configuration: resources/ffmpeg/ffmpeg.exe -buildconf\n"
         "FFmpeg licensing: https://ffmpeg.org/legal.html\n",
         encoding="utf-8",
@@ -196,6 +197,14 @@ def main():
         app.mkdir(parents=True)
         for name in APP_FILES:
             shutil.copy2(APP / name, app)
+        repo_packs = APP.parents[1] / "packs"
+        if repo_packs.is_dir():
+            target_packs = app / "packs"
+            target_packs.mkdir(parents=True, exist_ok=True)
+            for pf in sorted(repo_packs.glob("*.salmonpack.json")):
+                shutil.copy2(pf, target_packs / pf.name)
+            if (repo_packs / "README.md").is_file():
+                shutil.copy2(repo_packs / "README.md", target_packs / "README.md")
         shutil.copy2(APP / "WINDOWS.md", bundle / "README.md")
         pilot = APP / "pilot"
         if pilot.is_dir():
@@ -207,7 +216,7 @@ def main():
         package_notices(bundle)
         resources = package_resources(bundle, model)
         crt = package_vc_runtime(bundle, vc)
-        subprocess.run([str(python), "-B", "-c", "import cv2, numpy, pymupdf, server; from PIL import Image"],
+        subprocess.run([str(python), "-B", "-c", "import cv2, numpy, pymupdf, server; from PIL import Image; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey"],
                        cwd=bundle, check=True)
         write_manifest(bundle, [python, *resources, *crt])
         for name, launcher_args, closing in (

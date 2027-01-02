@@ -1,10 +1,10 @@
-# Дообучение и офлайн-приёмка
+# Fine-Tuning & Offline VM Acceptance
 
-Сценарий загружает зафиксированный чекпойнт DeepSeek из `safetensors`, обучает LoRA-адаптер, объединяет его с исходными весами и выпускает GGUF Q4_K_M. Пилот проверяет результат автоматического экспорта в редакторе на восьми исходниках. [Закреплённая ревизия DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/tree/6e8885a6ff5c1dc5201574c8fd700323f23c25fa)
+This pipeline downloads a pinned base checkpoint from `safetensors`, trains a QLoRA / PEFT adapter, merges the adapter on CPU in FP16, and exports a `Q4_K_M` GGUF artifact. Offline VM acceptance verifies unattended Redactor exports across the eight challenge fixtures. [Pinned DeepSeek Base Revision](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B/tree/6e8885a6ff5c1dc5201574c8fd700323f23c25fa)
 
-## Среда и данные
+## Environment & Training Data
 
-На хосте нужны Windows x64, Python 3.12, PyTorch с поддержкой CUDA для QLoRA, Node.js и Git. Используйте исходники llama.cpp и бинарный `llama-quantize` из того же релиза. Слияние выполняется на CPU из неквантованных весов FP16. Оставьте на хосте порядка 32 ГБ ОЗУ и 80 ГБ свободного диска для исходника, промежуточных файлов и образа VM. Размер доступной VRAM для 8B зависит от длины последовательностей и окружения. [QLoRA](https://huggingface.co/docs/bitsandbytes/quickstart), [llama.cpp b13146](https://github.com/ggml-org/llama.cpp/releases/tag/b13146), [бинарные сборки PyTorch](https://pytorch.org/get-started/previous-versions/)
+The training host requires 64-bit Windows, Python 3.12, CUDA-enabled PyTorch for QLoRA, Node.js, and Git. Use matching `llama.cpp` sources and the `llama-quantize` binary from the same release tag. Adapter merging runs on CPU over unquantized FP16 weights; reserve roughly 32 GB RAM and 80 GB free disk space for base weights, intermediate checkpoints, and VM media. Required VRAM depends on model size, sequence length, and batch settings. [QLoRA Quickstart](https://huggingface.co/docs/bitsandbytes/quickstart) · [llama.cpp b13146](https://github.com/ggml-org/llama.cpp/releases/tag/b13146) · [PyTorch Wheels](https://pytorch.org/get-started/previous-versions/)
 
 ```powershell
 python -m venv .venv
@@ -16,23 +16,23 @@ git clone --depth 1 --branch b13146 https://github.com/ggml-org/llama.cpp.git tr
 npm ci --prefix work
 ```
 
-Подготовьте два утверждённых файла JSONL в `training-data/`. Одна строка описывает пронумерованный текст для модели и ожидаемые находки. Цитата должна буквально встречаться в указанной строке. Для примеров без чувствительных данных используйте пустой массив `matches`.
+Prepare two approved JSONL splits inside `training-data/`. Each record specifies numbered input lines presented to the model and the expected `matches` array. Every `quote` must appear verbatim on its referenced `line`; negative examples use `"matches": []`.
 
 ```jsonl
-{"lines":{"1":"Контакт подрядчика: sample@example.invalid","2":"Статус — требуется осмотр"},"matches":[{"line":1,"quote":"sample@example.invalid","kind":"contact"}]}
+{"lines":{"1":"Contractor contact: sample@example.invalid","2":"Status - inspection required"},"matches":[{"line":1,"quote":"sample@example.invalid","kind":"contact"}]}
 ```
 
-Приведённая запись показывает формат. Данные для обучения и валидации указываются явно. Сценарий отклоняет дубликаты между наборами, известные email восьми файлов пилота и записи, которые вышли бы за лимит токенов. Адаптер обучается на ответе в формате редактора. Утверждённые рабочие данные и веса прогонов хранятся локально.
+Training and validation files are passed explicitly. The pipeline rejects cross-split duplicates, known emails from the eight challenge acceptance files, and records exceeding the token budget. Approved training datasets and run checkpoints remain local.
 
-Для воспроизводимого синтетического прогона сгенерируйте обе выборки:
+To generate reproducible synthetic splits:
 
 ```powershell
 & $py training/make_synthetic.py training-data --extra-verified verified-training.jsonl --overwrite
 ```
 
-Генератор создаёт 160 обучающих и 40 валидационных мультиязычных примеров (`EN` / `RU` / `NO`, включая многострочные адреса с сохранением префиксов `ул.`/`пер.`/`пр.`, таблицы `Leveringssted` и бизнес-документы Foundry с негативным контролем кодов оборудования `CH-204`) и при наличии флага `--extra-verified` объединяет их с человеко-подтверждёнными (`VERIFIED`) записями, выгруженными из `/api/hub/dataset/training`. Восемь файлов пилота остаются отдельным набором приёмки.
+The generator builds 160 training and 40 validation multilingual examples (`EN` / `RU` / `NO`, including multi-line street addresses, `Leveringssted` tables, and Foundry business records with negative equipment-code controls such as `CH-204`), optionally merging human-confirmed (`VERIFIED`) exports from `/api/hub/dataset/training` via `--extra-verified`. The eight challenge files remain strictly isolated for final acceptance.
 
-## Обучение, экспорт и сравнительный замер (`Qwen3-4B`)
+## Training, GGUF Export & Comparative Evaluation (`Qwen3-4B`)
 
 ```powershell
 & $py training/pipeline.py fetch training-runs/qwen3-4b-base --preset qwen3-4b
@@ -41,11 +41,11 @@ npm ci --prefix work
 & $py training/eval_gguf.py --model work/models/Qwen3-4B-Q4_K_M.gguf --model training-runs/run-qwen3-4b/export/candidate.gguf --validation-data training-data/validation.jsonl
 ```
 
-`training.json` фиксирует хеши входов и итоговую ошибку на валидации. Экспорт сверяет хеши базовых `safetensors`, сохраняет отдельный `candidate.gguf` и записывает его размер и SHA-256 в `candidate.json`. Для небольшого прогона на целевом GPU используйте `--max-steps 1` и подберите `--max-length` под размеченные записи.
+`training.json` records input SHA-256 digests and final validation loss. The export stage re-verifies base `safetensors` hashes, writes `candidate.gguf`, and records its byte size and SHA-256 in `candidate.json`. For a quick target-GPU smoke test, pass `--max-steps 1` and size `--max-length` to fit your annotated records.
 
-## Проверка восьми экспортов в VM
+## Offline Eight-Fixture VM Acceptance
 
-При подготовке диска с кандидатом интернет на хосте доступен для установки инструментов. Для проверки нужна подготовленная Windows VM пилота с Edge и переносимой сборкой Redactor на рабочем столе. Используйте существующий каталог VM с QEMU, `windows.qcow2`, `uefi-vars.fd` и диском результатов `results.img` с меткой `PILOTRES`. Виртуальная NIC отключена. Запускатель ожидает ту же конфигурацию QEMU/WHPX, что и проверенная VM пилота.
+Internet access on the build host is used only during toolchain setup prior to staging the candidate ISO. Acceptance runs inside a pre-provisioned air-gapped Windows pilot VM equipped with Microsoft Edge and the portable Redactor bundle on the guest desktop (`QEMU/WHPX`, `windows.qcow2`, `uefi-vars.fd`, and a `PILOTRES`-labeled `results.img` disk with virtual NIC disabled).
 
 ```powershell
 $candidate = 'training-runs/run-01/export/candidate.gguf'
@@ -54,21 +54,20 @@ $vm = 'C:\path\to\windows-pilot'
 & .\training\start_vm.ps1 -VmDirectory $vm -Iso 'training-runs/run-01/candidate.iso'
 ```
 
-В гостевой Windows запустите `Run-QA.cmd` с диска `SALMON_QA`. Сценарий проверяет SHA-256 собранного GGUF и запускает отдельный экземпляр редактора с кандидатом на CPU. В Edge он открывает четыре PDF и четыре JPEG, дожидается поиска и выгружает копии без редактирования масок. После завершения выключите гостевую Windows, чтобы диск результатов был доступен для чтения на хосте.
+Inside the Windows guest, run `Run-QA.cmd` from the mounted `SALMON_QA` volume. The guest script verifies the candidate GGUF SHA-256, launches an isolated CPU Redactor instance against the candidate model, drives Edge across four PDFs and four JPEGs, waits for automatic detection, and downloads unattended exports without manual mask edits. Shut down the guest cleanly so `results.img` can be mounted read-only on the host:
 
 ```powershell
 & $py training/accept.py --model $candidate --results-disk "$vm\results.img" --output training-runs/run-01/acceptance
 ```
 
-Приёмка связывает журнал с SHA-256 кандидата, проверяет все восемь автоматических экспортов повторно и записывает `acceptance.json`. Нужны полное покрытие email по разметке и сохранность строк о дефекте и статусе. На фото с наклоном 8° отдельно проверяется подпись поля «Email:». Результат приёмки измеряет прохождение этого пилота.
+The acceptance script binds the guest run log to the candidate GGUF SHA-256, re-verifies all eight unattended exports, and emits `acceptance.json`, requiring full annotated email coverage plus preservation of both defect and status control lines (and the `Email:` field label on the 8° skewed photo).
 
-## Проверка пайплайна
+## Pipeline Smoke Verification
 
-Обучение, слияние и квантование проверены на миниатюрной Qwen3 с тестовыми записями и одним шагом LoRA на CPU. Для проверки сценария VM текущий рабочий GGUF прошёл весь путь от отдельного ISO до проверки выгруженных копий на хосте. Результат базовой модели — 8 из 8 без ручных правок. [Приёмка базовых весов](baseline-acceptance.json)
+Training, FP16 merge, and GGUF quantization were smoke-tested on a miniature Qwen3 checkpoint with a single CPU LoRA step, and the offline VM ISO-to-host acceptance harness was verified end-to-end against the baseline GGUF (**8/8** unattended exports accepted). [Baseline Acceptance Record](baseline-acceptance.json)
 
+## Restoring & Packaging Salmon LoRA 4B v4
 
-## Поставка Salmon LoRA 4B v4
+After `git lfs pull`, run `python weights/restore.py --model salmon-4b` to reassemble `work/models` and verify every part and final GGUF SHA-256. Trainable PEFT weights and configuration live in `weights/salmon-4b/adapter`; to resume training, pass that folder to `PeftModel.from_pretrained(base, adapter_dir, is_trainable=True)` after verifying the three `Qwen/Qwen3-4B` base shard digests listed in `weights/salmon-4b/training.json`.
 
-После `git lfs pull` выполните `python weights/restore.py --model salmon-4b`. Команда восстановит точный GGUF в `work/models` и проверит каждую часть и итоговый SHA-256. В `weights/salmon-4b/adapter` находятся исходные веса PEFT и конфигурация. Для продолжения обучения передайте каталог в `PeftModel.from_pretrained(base, adapter_dir, is_trainable=True)`, загрузив Qwen/Qwen3-4B со сверкой хешей трёх шардов из `weights/salmon-4b/training.json`.
-
-Сборщик `python outputs/redactor/package_windows.py --name "Salmon Windows v4"` включает GGUF, адаптер, токенизатор и протокол обучения. Для существующего каталога ресурсов используйте `--resources`, при другом расположении GGUF — `--model`. Хеши проверяются при сборке, а GGUF также при каждом запуске модели.
+Running `python outputs/redactor/package_windows.py --name "Salmon Windows v4"` bundles the GGUF, PEFT adapter, tokenizer, and training manifest (accepting `--resources` for an existing resource tree or `--model` for an alternate GGUF path). Digests are verified at build time and re-checked on every model launch.

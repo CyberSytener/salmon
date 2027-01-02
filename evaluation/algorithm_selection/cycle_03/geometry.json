@@ -1,0 +1,1447 @@
+{
+  "rows": [
+    {
+      "id": "00e0da5c2f6548af",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 27.31169993057847,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5701,
+          "covered": 5701,
+          "extra": 0,
+          "lost": 5759,
+          "control": 142248,
+          "masks": 7,
+          "export_ms": 186.11510004848242,
+          "verify_ms": 58.12940001487732,
+          "stage_ms": 152.75620005559176,
+          "ms": 424.31240004952997,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5701,
+          "covered": 5701,
+          "extra": 0,
+          "lost": 0,
+          "control": 142248,
+          "masks": 7,
+          "export_ms": 187.4983999878168,
+          "verify_ms": 63.37109999731183,
+          "stage_ms": 164.54909997992218,
+          "ms": 442.7302998956293,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0148ca994656746f",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 15.990399988368154,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5888,
+          "covered": 5888,
+          "extra": 0,
+          "lost": 12580,
+          "control": 120634,
+          "masks": 7,
+          "export_ms": 180.49870000686496,
+          "verify_ms": 58.77060000784695,
+          "stage_ms": 143.1002999888733,
+          "ms": 398.3599999919534,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5888,
+          "covered": 5888,
+          "extra": 0,
+          "lost": 1088,
+          "control": 120634,
+          "masks": 7,
+          "export_ms": 164.95330003090203,
+          "verify_ms": 58.87930002063513,
+          "stage_ms": 151.20929991826415,
+          "ms": 391.03229995816946,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "015b2f90db437b87",
+      "family": "opm_sf",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 25.66739998292178,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5559,
+          "covered": 5559,
+          "extra": 0,
+          "lost": 2942,
+          "control": 135489,
+          "masks": 7,
+          "export_ms": 167.37749997992069,
+          "verify_ms": 58.06880001910031,
+          "stage_ms": 148.22179998736829,
+          "ms": 399.33549996931106,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5559,
+          "covered": 5559,
+          "extra": 0,
+          "lost": 550,
+          "control": 135489,
+          "masks": 7,
+          "export_ms": 169.75740005727857,
+          "verify_ms": 65.1808000402525,
+          "stage_ms": 157.52620005514473,
+          "ms": 418.1318001355976,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "023a46bcad4055bc",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 12.31939997524023,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5889,
+          "covered": 5889,
+          "extra": 0,
+          "lost": 14020,
+          "control": 109068,
+          "masks": 7,
+          "export_ms": 145.0611000182107,
+          "verify_ms": 57.9336000373587,
+          "stage_ms": 132.52929993905127,
+          "ms": 347.8433999698609,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5889,
+          "covered": 5889,
+          "extra": 0,
+          "lost": 1086,
+          "control": 109068,
+          "masks": 7,
+          "export_ms": 144.27530008833855,
+          "verify_ms": 57.30049998965114,
+          "stage_ms": 140.32810006756335,
+          "ms": 354.2233001207933,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "02d5e9fce22e4371",
+      "family": "courts_bankruptcy",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 10.534900007769465,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 4569,
+          "covered": 3034,
+          "extra": 0,
+          "lost": 154,
+          "control": 43679,
+          "masks": 2,
+          "export_ms": 134.10230004228652,
+          "verify_ms": 56.68459995649755,
+          "stage_ms": 99.86019995994866,
+          "ms": 301.1819999665022,
+          "review": true,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 4569,
+          "covered": 3034,
+          "extra": 0,
+          "lost": 154,
+          "control": 43679,
+          "masks": 2,
+          "export_ms": 133.91699991188943,
+          "verify_ms": 58.15300007816404,
+          "stage_ms": 99.86459999345243,
+          "ms": 302.46949999127537,
+          "review": true,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0386cecd10fb0fb6",
+      "family": "uscis_i",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 10.009399964474142,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6026,
+          "covered": 6026,
+          "extra": 0,
+          "lost": 19676,
+          "control": 99748,
+          "masks": 7,
+          "export_ms": 150.94179997686297,
+          "verify_ms": 58.171599986962974,
+          "stage_ms": 121.09379994217306,
+          "ms": 340.21659987047315,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6026,
+          "covered": 6026,
+          "extra": 0,
+          "lost": 755,
+          "control": 99748,
+          "masks": 7,
+          "export_ms": 158.25900004711002,
+          "verify_ms": 57.811299921013415,
+          "stage_ms": 129.24109993036836,
+          "ms": 355.32079986296594,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "03f53e8aeaf1a20f",
+      "family": "uscis_n",
+      "source": "uscis",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 18.36750004440546,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5774,
+          "covered": 5774,
+          "extra": 0,
+          "lost": 14328,
+          "control": 120995,
+          "masks": 7,
+          "export_ms": 160.88159999344498,
+          "verify_ms": 58.49530000705272,
+          "stage_ms": 151.40869992319494,
+          "ms": 389.1530999680981,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5774,
+          "covered": 5774,
+          "extra": 0,
+          "lost": 902,
+          "control": 120995,
+          "masks": 7,
+          "export_ms": 149.09010007977486,
+          "verify_ms": 58.057399932295084,
+          "stage_ms": 160.83299997262657,
+          "ms": 386.34800002910197,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0559c808310613c0",
+      "family": "opm_ri",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 19.87560000270605,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 2,
+          "lost": 2222,
+          "control": 98839,
+          "masks": 9,
+          "export_ms": 173.16340003162622,
+          "verify_ms": 58.51020000409335,
+          "stage_ms": 158.31580001395196,
+          "ms": 409.8650000523776,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5713,
+          "covered": 5713,
+          "extra": 2,
+          "lost": 1103,
+          "control": 98839,
+          "masks": 9,
+          "export_ms": 169.8096999898553,
+          "verify_ms": 57.947399909608066,
+          "stage_ms": 167.03850007615983,
+          "ms": 414.67119997832924,
+          "review": true,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "067123fd45c2f9d8",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 17.5481999758631,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 0,
+          "lost": 10,
+          "control": 97223,
+          "masks": 7,
+          "export_ms": 162.8393999999389,
+          "verify_ms": 62.26180004887283,
+          "stage_ms": 154.80989997740835,
+          "ms": 397.4593000020832,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 3615,
+          "covered": 3615,
+          "extra": 0,
+          "lost": 0,
+          "control": 97223,
+          "masks": 7,
+          "export_ms": 155.5724999634549,
+          "verify_ms": 58.903199969790876,
+          "stage_ms": 163.769599981606,
+          "ms": 395.7934998907149,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0706760f28e2d61b",
+      "family": "opm_ri",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 20.224199979566038,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 4860,
+          "covered": 4860,
+          "extra": 0,
+          "lost": 338,
+          "control": 119139,
+          "masks": 7,
+          "export_ms": 178.7239999976009,
+          "verify_ms": 57.23170004785061,
+          "stage_ms": 157.59379998780787,
+          "ms": 413.77370001282543,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 4860,
+          "covered": 4860,
+          "extra": 0,
+          "lost": 0,
+          "control": 119139,
+          "masks": 7,
+          "export_ms": 175.3610000014305,
+          "verify_ms": 58.59889998100698,
+          "stage_ms": 164.99190009199083,
+          "ms": 419.17600005399436,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0838c7250e2c1830",
+      "family": "opm_sf",
+      "source": "opm",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 36.0025999834761,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5788,
+          "covered": 5788,
+          "extra": 0,
+          "lost": 2132,
+          "control": 143044,
+          "masks": 7,
+          "export_ms": 196.79990003351122,
+          "verify_ms": 70.3175999224186,
+          "stage_ms": 154.70009995624423,
+          "ms": 457.82019989565015,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5788,
+          "covered": 5788,
+          "extra": 0,
+          "lost": 538,
+          "control": 143044,
+          "masks": 7,
+          "export_ms": 192.65760004054755,
+          "verify_ms": 59.74409996997565,
+          "stage_ms": 162.6806000713259,
+          "ms": 451.0849000653252,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "094471e10558abbc",
+      "family": "courts_ao",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 4.369000089354813,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6055,
+          "covered": 4308,
+          "extra": 0,
+          "lost": 0,
+          "control": 19448,
+          "masks": 2,
+          "export_ms": 116.05429998598993,
+          "verify_ms": 58.245900087058544,
+          "stage_ms": 78.55009997729212,
+          "ms": 257.2193001396954,
+          "review": true,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 6055,
+          "covered": 4308,
+          "extra": 0,
+          "lost": 0,
+          "control": 19448,
+          "masks": 2,
+          "export_ms": 123.11689998023212,
+          "verify_ms": 57.341900072060525,
+          "stage_ms": 78.54180003050715,
+          "ms": 263.3696001721546,
+          "review": true,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0a705c69c116ffd0",
+      "family": "uk_adoption",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 6.939399987459183,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 0,
+          "lost": 2615,
+          "control": 45192,
+          "masks": 7,
+          "export_ms": 130.14679995831102,
+          "verify_ms": 59.22409996856004,
+          "stage_ms": 94.10949994344264,
+          "ms": 290.4197998577729,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5915,
+          "covered": 5915,
+          "extra": 0,
+          "lost": 231,
+          "control": 45192,
+          "masks": 7,
+          "export_ms": 127.73920001927763,
+          "verify_ms": 59.669499984011054,
+          "stage_ms": 101.14859987515956,
+          "ms": 295.49669986590743,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0bc751131c710b14",
+      "family": "courts_pleadings",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 5.339899915270507,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5883,
+          "covered": 5883,
+          "extra": 0,
+          "lost": 0,
+          "control": 23751,
+          "masks": 7,
+          "export_ms": 127.08060001023114,
+          "verify_ms": 58.96170006599277,
+          "stage_ms": 80.48760006204247,
+          "ms": 271.8698000535369,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5883,
+          "covered": 5883,
+          "extra": 0,
+          "lost": 0,
+          "control": 23751,
+          "masks": 7,
+          "export_ms": 126.94099999498576,
+          "verify_ms": 68.3071999810636,
+          "stage_ms": 87.30630006175488,
+          "ms": 287.89439995307475,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0c3098c77204d63b",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 20.29039990156889,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 4115,
+          "covered": 4115,
+          "extra": 0,
+          "lost": 0,
+          "control": 141373,
+          "masks": 7,
+          "export_ms": 160.49710009247065,
+          "verify_ms": 60.21629995666444,
+          "stage_ms": 156.55600000172853,
+          "ms": 397.5597999524325,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 4115,
+          "covered": 4115,
+          "extra": 0,
+          "lost": 0,
+          "control": 141373,
+          "masks": 7,
+          "export_ms": 159.48349994141608,
+          "verify_ms": 56.76730000413954,
+          "stage_ms": 164.90520001389086,
+          "ms": 401.4463998610154,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "0cdae0d781be15c9",
+      "family": "courts_ao",
+      "source": "courts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 10.175999952480197,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5978,
+          "covered": 5978,
+          "extra": 0,
+          "lost": 1784,
+          "control": 71805,
+          "masks": 7,
+          "export_ms": 140.6900999136269,
+          "verify_ms": 56.30980001296848,
+          "stage_ms": 118.10940003488213,
+          "ms": 325.2852999139577,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5978,
+          "covered": 5978,
+          "extra": 0,
+          "lost": 0,
+          "control": 71805,
+          "masks": 7,
+          "export_ms": 144.9682000093162,
+          "verify_ms": 56.211099959909916,
+          "stage_ms": 124.68260002788156,
+          "ms": 336.0378999495879,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "1843852441b0717d",
+      "family": "dol_ca",
+      "source": "dol",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 6.834900006651878,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 3988,
+          "covered": 3988,
+          "extra": 0,
+          "lost": 3066,
+          "control": 41202,
+          "masks": 7,
+          "export_ms": 143.2732999091968,
+          "verify_ms": 57.08729999605566,
+          "stage_ms": 100.09680013172328,
+          "ms": 307.2923000436276,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 3988,
+          "covered": 3988,
+          "extra": 0,
+          "lost": 1165,
+          "control": 41202,
+          "masks": 7,
+          "export_ms": 138.6812999844551,
+          "verify_ms": 64.29670006036758,
+          "stage_ms": 106.18070000782609,
+          "ms": 315.99360005930066,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "2704b201a7d6637b",
+      "family": "uk_adoption",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 6.878599990159273,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 0,
+          "lost": 5758,
+          "control": 42245,
+          "masks": 7,
+          "export_ms": 142.2215000493452,
+          "verify_ms": 62.52200005110353,
+          "stage_ms": 127.05329991877079,
+          "ms": 338.6754000093788,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5738,
+          "covered": 5738,
+          "extra": 0,
+          "lost": 163,
+          "control": 42245,
+          "masks": 7,
+          "export_ms": 132.39140005316585,
+          "verify_ms": 59.27640001755208,
+          "stage_ms": 137.0737999677658,
+          "ms": 335.620200028643,
+          "review": false,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "315b861e6846e2ab",
+      "family": "uk_other",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 14.754200004972517,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5747,
+          "covered": 5747,
+          "extra": 0,
+          "lost": 0,
+          "control": 39740,
+          "masks": 7,
+          "export_ms": 139.0302999643609,
+          "verify_ms": 62.15610005892813,
+          "stage_ms": 124.64020005427301,
+          "ms": 340.58080008253455,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5747,
+          "covered": 5747,
+          "extra": 0,
+          "lost": 0,
+          "control": 39740,
+          "masks": 7,
+          "export_ms": 141.03119994979352,
+          "verify_ms": 60.67330006044358,
+          "stage_ms": 126.97050010319799,
+          "ms": 343.4292001184076,
+          "review": true,
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "352086ca697a48b1",
+      "family": "uk_other",
+      "source": "hmcts",
+      "categories": [
+        "ADDRESS",
+        "EMAIL",
+        "PHONE",
+        "PERSON",
+        "ADDRESS"
+      ],
+      "common_ms": 4.5418000081554055,
+      "ocr": [],
+      "methods": {
+        "MG0": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5859,
+          "covered": 5859,
+          "extra": 0,
+          "lost": 8350,
+          "control": 46356,
+          "masks": 7,
+          "export_ms": 135.66979998722672,
+          "verify_ms": 58.39050002396107,
+          "stage_ms": 90.21860000211746,
+          "ms": 288.82070002146065,
+          "review": false,
+          "events": []
+        },
+        "MG6": {
+          "hits": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "correct": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "ink": 5859,
+          "covered": 5859,
+          "extra": 0,
+          "lost": 0,
+          "control": 46356,
+          "masks": 7,
+          "export_ms": 142.15909992344677,
+          "verify_ms": 65.99649996496737,
+          "stage_ms": 99.07650004606694,
+          "ms": 311.7738999426365,
+          "review": false,
+          "events": []
+        }
+      }
+    }
+  ],
+  "seconds": 19.316809299984016,
+  "cpu_seconds": 24.734375,
+  "ram": 307.2578125
+}

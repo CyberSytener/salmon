@@ -1,0 +1,1113 @@
+{
+  "sha256": [
+    "80528a5658646e8eb490b74a9bdf8f647f02f086e4735f79a2c4b413597cac18",
+    "279266cc854bc4def149da6f5ae6545b1d08f4a417a6f2512c580ed82557f9dd",
+    "cce202cf8a05022cc11323925064a56a687c57bcbb06d17638c83d85ba38b8bd",
+    "8547f7c3c2e35e3d4f837061b581d36b48959c4dbc3457ecac07e3890ce91b12"
+  ],
+  "fit_sizes": {
+    "cyr": 667,
+    "en": 666,
+    "no": 667
+  },
+  "features_us": [
+    227.65,
+    327.675
+  ],
+  "scores": {
+    "rules": {
+      "bad": 878,
+      "extra": 0,
+      "miss": 1696,
+      "miss_address": 688,
+      "miss_identifier": 323,
+      "miss_name": 685,
+      "requests": 0,
+      "targets": 2786,
+      "wrong": 0,
+      "n": 1000,
+      "precision": 1.0,
+      "recall": 0.3912419239052405,
+      "f1": 0.5624355005159959,
+      "zero": 0.122,
+      "worst_zero": 0.09580838323353291,
+      "groups": {
+        "cyr": {
+          "bad": 285,
+          "extra": 0,
+          "miss": 496,
+          "miss_address": 223,
+          "miss_identifier": 42,
+          "miss_name": 231,
+          "requests": 0,
+          "targets": 911,
+          "wrong": 0,
+          "n": 333,
+          "precision": 1.0,
+          "recall": 0.45554335894621295,
+          "f1": 0.6259426847662142,
+          "zero": 0.14414414414414412
+        },
+        "en": {
+          "bad": 302,
+          "extra": 0,
+          "miss": 707,
+          "miss_address": 237,
+          "miss_identifier": 238,
+          "miss_name": 232,
+          "requests": 0,
+          "targets": 953,
+          "wrong": 0,
+          "n": 334,
+          "precision": 1.0,
+          "recall": 0.25813221406086045,
+          "f1": 0.4103419516263553,
+          "zero": 0.09580838323353291
+        },
+        "no": {
+          "bad": 291,
+          "extra": 0,
+          "miss": 493,
+          "miss_address": 228,
+          "miss_identifier": 43,
+          "miss_name": 222,
+          "requests": 0,
+          "targets": 922,
+          "wrong": 0,
+          "n": 333,
+          "precision": 1.0,
+          "recall": 0.46529284164859,
+          "f1": 0.6350851221317543,
+          "zero": 0.12612612612612617
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          -0.886,
+          -0.843
+        ],
+        "extra_delta": [
+          -0.126,
+          -0.08898
+        ],
+        "miss_delta": [
+          1.62498,
+          1.74
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.895,
+          -0.853
+        ],
+        "extra_delta": [
+          -0.369,
+          -0.283
+        ],
+        "miss_delta": [
+          1.635,
+          1.75
+        ]
+      },
+      "gap_miss": 1692,
+      "route_us": null
+    },
+    "small": {
+      "bad": 30,
+      "extra": 308,
+      "miss": 31,
+      "miss_address": 10,
+      "miss_identifier": 21,
+      "requests": 6621,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.8854064642507345,
+      "recall": 0.9734386216798278,
+      "f1": 0.9273380064968371,
+      "zero": 0.97,
+      "worst_zero": 0.9550898203592815,
+      "groups": {
+        "cyr": {
+          "bad": 10,
+          "extra": 50,
+          "miss": 10,
+          "miss_address": 1,
+          "miss_identifier": 9,
+          "requests": 2130,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9379600420609885,
+          "recall": 0.9791437980241493,
+          "f1": 0.958109559613319,
+          "zero": 0.96996996996997
+        },
+        "en": {
+          "bad": 15,
+          "extra": 0,
+          "miss": 16,
+          "miss_address": 9,
+          "miss_identifier": 7,
+          "requests": 2356,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9701173959445037,
+          "recall": 0.9538300104931794,
+          "f1": 0.9619047619047619,
+          "zero": 0.9550898203592815
+        },
+        "no": {
+          "bad": 5,
+          "extra": 258,
+          "miss": 5,
+          "miss_identifier": 5,
+          "requests": 2135,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.7753191489361703,
+          "recall": 0.9880694143167028,
+          "f1": 0.8688602765855985,
+          "zero": 0.984984984984985
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          -0.025,
+          -0.01
+        ],
+        "extra_delta": [
+          0.166,
+          0.235
+        ],
+        "miss_delta": [
+          0.01,
+          0.025
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.036,
+          -0.017
+        ],
+        "extra_delta": [
+          -0.028,
+          -0.011
+        ],
+        "miss_delta": [
+          0.017,
+          0.038
+        ]
+      },
+      "gap_miss": 27,
+      "route_us": null
+    },
+    "medium": {
+      "bad": 173,
+      "extra": 19,
+      "miss": 174,
+      "miss_address": 150,
+      "miss_name": 24,
+      "requests": 6621,
+      "targets": 2786,
+      "wrong": 3,
+      "n": 1000,
+      "precision": 0.991638160395287,
+      "recall": 0.9364680545585068,
+      "f1": 0.9632637991508215,
+      "zero": 0.827,
+      "worst_zero": 0.5059880239520957,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "extra": 1,
+          "miss": 0,
+          "requests": 2130,
+          "targets": 911,
+          "wrong": 1,
+          "n": 333,
+          "precision": 0.9978070175438597,
+          "recall": 0.9989023051591658,
+          "f1": 0.9983543609434997,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 165,
+          "extra": 18,
+          "miss": 166,
+          "miss_address": 150,
+          "miss_name": 16,
+          "requests": 2356,
+          "targets": 953,
+          "wrong": 0,
+          "n": 334,
+          "precision": 0.977639751552795,
+          "recall": 0.825813221406086,
+          "f1": 0.8953356086461889,
+          "zero": 0.5059880239520957
+        },
+        "no": {
+          "bad": 8,
+          "extra": 0,
+          "miss": 8,
+          "miss_name": 8,
+          "requests": 2135,
+          "targets": 922,
+          "wrong": 2,
+          "n": 333,
+          "precision": 0.9978118161925602,
+          "recall": 0.9891540130151844,
+          "f1": 0.9934640522875817,
+          "zero": 0.975975975975976
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          -0.183,
+          -0.138
+        ],
+        "extra_delta": [
+          -0.10702,
+          -0.069
+        ],
+        "miss_delta": [
+          0.137,
+          0.183
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.192,
+          -0.147
+        ],
+        "extra_delta": [
+          -0.349,
+          -0.26598
+        ],
+        "miss_delta": [
+          0.147,
+          0.193
+        ]
+      },
+      "gap_miss": 170,
+      "route_us": null
+    },
+    "cascade": {
+      "bad": 13,
+      "extra": 107,
+      "miss": 14,
+      "miss_address": 8,
+      "miss_identifier": 6,
+      "requests": 7347,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.9478985758944077,
+      "recall": 0.9795405599425699,
+      "f1": 0.963459841129744,
+      "zero": 0.987,
+      "worst_zero": 0.9730538922155688,
+      "groups": {
+        "cyr": {
+          "bad": 1,
+          "extra": 50,
+          "miss": 1,
+          "miss_identifier": 1,
+          "requests": 2222,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9385416666666667,
+          "recall": 0.9890230515916575,
+          "f1": 0.963121325494388,
+          "zero": 0.996996996996997
+        },
+        "en": {
+          "bad": 9,
+          "extra": 9,
+          "miss": 10,
+          "miss_address": 8,
+          "miss_identifier": 2,
+          "requests": 2457,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9611344537815126,
+          "recall": 0.9601259181532005,
+          "f1": 0.9606299212598425,
+          "zero": 0.9730538922155688
+        },
+        "no": {
+          "bad": 3,
+          "extra": 48,
+          "miss": 3,
+          "miss_identifier": 3,
+          "requests": 2668,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.9441571871768356,
+          "recall": 0.9902386117136659,
+          "f1": 0.9666490206458443,
+          "zero": 0.990990990990991
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.0,
+          0.0
+        ],
+        "extra_delta": [
+          0.0,
+          0.0
+        ],
+        "miss_delta": [
+          0.0,
+          0.0
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.015,
+          -0.004
+        ],
+        "extra_delta": [
+          -0.25302,
+          -0.186
+        ],
+        "miss_delta": [
+          0.004,
+          0.017
+        ]
+      },
+      "gap_miss": 10,
+      "route_us": null
+    },
+    "union": {
+      "bad": 4,
+      "extra": 327,
+      "miss": 4,
+      "miss_address": 4,
+      "requests": 13242,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.8809906722418784,
+      "recall": 0.9831299353912419,
+      "f1": 0.9292620865139949,
+      "zero": 0.996,
+      "worst_zero": 0.9880239520958084,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "extra": 51,
+          "miss": 0,
+          "requests": 4260,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9376299376299376,
+          "recall": 0.9901207464324918,
+          "f1": 0.9631607047517352,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 4,
+          "extra": 18,
+          "miss": 4,
+          "miss_address": 4,
+          "requests": 4712,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9524301964839711,
+          "recall": 0.9664218258132214,
+          "f1": 0.959375,
+          "zero": 0.9880239520958084
+        },
+        "no": {
+          "bad": 0,
+          "extra": 258,
+          "miss": 0,
+          "requests": 4270,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.7762711864406779,
+          "recall": 0.9934924078091106,
+          "f1": 0.8715509039010466,
+          "zero": 1.0
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.004,
+          0.015
+        ],
+        "extra_delta": [
+          0.186,
+          0.25302
+        ],
+        "miss_delta": [
+          -0.017,
+          -0.004
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          0.0,
+          0.0
+        ],
+        "extra_delta": [
+          0.0,
+          0.0
+        ],
+        "miss_delta": [
+          0.0,
+          0.0
+        ]
+      },
+      "gap_miss": 0,
+      "route_us": null
+    },
+    "H": {
+      "bad": 4,
+      "extra": 10,
+      "miss": 4,
+      "miss_address": 4,
+      "requests": 6179,
+      "targets": 2786,
+      "wrong": 16,
+      "n": 1000,
+      "precision": 0.9906876790830945,
+      "recall": 0.9928212491026561,
+      "f1": 0.9917533166009322,
+      "zero": 0.996,
+      "worst_zero": 0.9880239520958084,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "extra": 1,
+          "miss": 0,
+          "requests": 1929,
+          "targets": 911,
+          "wrong": 1,
+          "n": 333,
+          "precision": 0.9978070175438597,
+          "recall": 0.9989023051591658,
+          "f1": 0.9983543609434997,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 4,
+          "extra": 3,
+          "miss": 4,
+          "miss_address": 4,
+          "requests": 2261,
+          "targets": 953,
+          "wrong": 14,
+          "n": 334,
+          "precision": 0.9821428571428571,
+          "recall": 0.9811122770199371,
+          "f1": 0.9816272965879265,
+          "zero": 0.9880239520958084
+        },
+        "no": {
+          "bad": 0,
+          "extra": 6,
+          "miss": 0,
+          "requests": 1989,
+          "targets": 922,
+          "wrong": 1,
+          "n": 333,
+          "precision": 0.9924568965517241,
+          "recall": 0.9989154013015185,
+          "f1": 0.9956756756756757,
+          "zero": 1.0
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.004,
+          0.015
+        ],
+        "extra_delta": [
+          -0.116,
+          -0.079
+        ],
+        "miss_delta": [
+          -0.017,
+          -0.004
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          0.0,
+          0.0
+        ],
+        "extra_delta": [
+          -0.359,
+          -0.275
+        ],
+        "miss_delta": [
+          0.0,
+          0.0
+        ]
+      },
+      "gap_miss": 0,
+      "route_us": null
+    },
+    "D": {
+      "bad": 4,
+      "errors": 0,
+      "extra": 327,
+      "fallback": 321,
+      "miss": 4,
+      "miss_address": 4,
+      "new_vs_B": 0,
+      "requests": 9416,
+      "review": 321,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.8809906722418784,
+      "recall": 0.9831299353912419,
+      "f1": 0.9292620865139949,
+      "zero": 0.996,
+      "worst_zero": 0.9880239520958084,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 51,
+          "fallback": 85,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 2788,
+          "review": 85,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9376299376299376,
+          "recall": 0.9901207464324918,
+          "f1": 0.9631607047517352,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 4,
+          "errors": 0,
+          "extra": 18,
+          "fallback": 87,
+          "miss": 4,
+          "miss_address": 4,
+          "new_vs_B": 0,
+          "requests": 3070,
+          "review": 87,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9524301964839711,
+          "recall": 0.9664218258132214,
+          "f1": 0.959375,
+          "zero": 0.9880239520958084
+        },
+        "no": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 258,
+          "fallback": 149,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 3558,
+          "review": 149,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.7762711864406779,
+          "recall": 0.9934924078091106,
+          "f1": 0.8715509039010466,
+          "zero": 1.0
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.004,
+          0.015
+        ],
+        "extra_delta": [
+          0.186,
+          0.25302
+        ],
+        "miss_delta": [
+          -0.017,
+          -0.004
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          0.0,
+          0.0
+        ],
+        "extra_delta": [
+          0.0,
+          0.0
+        ],
+        "miss_delta": [
+          0.0,
+          0.0
+        ]
+      },
+      "gap_miss": 0,
+      "route_us": [
+        0.8,
+        1.0
+      ]
+    },
+    "E": {
+      "bad": 7,
+      "errors": 0,
+      "extra": 322,
+      "fallback": 451,
+      "miss": 7,
+      "miss_address": 7,
+      "new_vs_B": 0,
+      "requests": 9761,
+      "review": 451,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.8822960335375686,
+      "recall": 0.9820531227566404,
+      "f1": 0.9295056905045015,
+      "zero": 0.993,
+      "worst_zero": 0.9790419161676647,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 51,
+          "fallback": 82,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 2754,
+          "review": 82,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9376299376299376,
+          "recall": 0.9901207464324918,
+          "f1": 0.9631607047517352,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 7,
+          "errors": 0,
+          "extra": 13,
+          "fallback": 97,
+          "miss": 7,
+          "miss_address": 7,
+          "new_vs_B": 0,
+          "requests": 3074,
+          "review": 97,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9572471324296142,
+          "recall": 0.9632738719832109,
+          "f1": 0.9602510460251046,
+          "zero": 0.9790419161676647
+        },
+        "no": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 258,
+          "fallback": 272,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 3933,
+          "review": 272,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.7762711864406779,
+          "recall": 0.9934924078091106,
+          "f1": 0.8715509039010466,
+          "zero": 1.0
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.002,
+          0.011
+        ],
+        "extra_delta": [
+          0.18,
+          0.248
+        ],
+        "miss_delta": [
+          -0.014,
+          -0.002
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.007,
+          0.0
+        ],
+        "extra_delta": [
+          -0.01,
+          -0.001
+        ],
+        "miss_delta": [
+          0.0,
+          0.007
+        ]
+      },
+      "gap_miss": 3,
+      "route_us": [
+        0.7,
+        0.8
+      ]
+    },
+    "F": {
+      "bad": 5,
+      "errors": 0,
+      "extra": 168,
+      "fallback": 522,
+      "miss": 5,
+      "miss_address": 4,
+      "miss_name": 1,
+      "new_vs_B": 1,
+      "requests": 11552,
+      "review": 522,
+      "targets": 2786,
+      "wrong": 39,
+      "n": 1000,
+      "precision": 0.9298067141403866,
+      "recall": 0.9842067480258435,
+      "f1": 0.9562336530078466,
+      "zero": 0.995,
+      "worst_zero": 0.9880239520958084,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 51,
+          "fallback": 85,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 3546,
+          "review": 85,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9376299376299376,
+          "recall": 0.9901207464324918,
+          "f1": 0.9631607047517352,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 4,
+          "errors": 0,
+          "extra": 18,
+          "fallback": 259,
+          "miss": 4,
+          "miss_address": 4,
+          "new_vs_B": 0,
+          "requests": 4712,
+          "review": 259,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9524301964839711,
+          "recall": 0.9664218258132214,
+          "f1": 0.959375,
+          "zero": 0.9880239520958084
+        },
+        "no": {
+          "bad": 1,
+          "errors": 0,
+          "extra": 99,
+          "fallback": 178,
+          "miss": 1,
+          "miss_name": 1,
+          "new_vs_B": 1,
+          "requests": 3294,
+          "review": 178,
+          "targets": 922,
+          "wrong": 2,
+          "n": 333,
+          "precision": 0.9009803921568628,
+          "recall": 0.9967462039045553,
+          "f1": 0.9464469618949537,
+          "zero": 0.996996996996997
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.002,
+          0.014
+        ],
+        "extra_delta": [
+          0.041,
+          0.081
+        ],
+        "miss_delta": [
+          -0.016,
+          -0.00298
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.003,
+          0.0
+        ],
+        "extra_delta": [
+          -0.192,
+          -0.126
+        ],
+        "miss_delta": [
+          0.0,
+          0.003
+        ]
+      },
+      "gap_miss": 1,
+      "route_us": [
+        0.8,
+        1.0
+      ]
+    },
+    "G": {
+      "bad": 7,
+      "errors": 0,
+      "extra": 322,
+      "fallback": 475,
+      "miss": 7,
+      "miss_address": 7,
+      "new_vs_B": 0,
+      "requests": 11741,
+      "review": 475,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.8822960335375686,
+      "recall": 0.9820531227566404,
+      "f1": 0.9295056905045015,
+      "zero": 0.993,
+      "worst_zero": 0.9790419161676647,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 51,
+          "fallback": 84,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 3327,
+          "review": 84,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9376299376299376,
+          "recall": 0.9901207464324918,
+          "f1": 0.9631607047517352,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 7,
+          "errors": 0,
+          "extra": 13,
+          "fallback": 241,
+          "miss": 7,
+          "miss_address": 7,
+          "new_vs_B": 0,
+          "requests": 4352,
+          "review": 241,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9572471324296142,
+          "recall": 0.9632738719832109,
+          "f1": 0.9602510460251046,
+          "zero": 0.9790419161676647
+        },
+        "no": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 258,
+          "fallback": 150,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 4062,
+          "review": 150,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.7762711864406779,
+          "recall": 0.9934924078091106,
+          "f1": 0.8715509039010466,
+          "zero": 1.0
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          0.002,
+          0.011
+        ],
+        "extra_delta": [
+          0.18,
+          0.248
+        ],
+        "miss_delta": [
+          -0.014,
+          -0.002
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.007,
+          0.0
+        ],
+        "extra_delta": [
+          -0.01,
+          -0.001
+        ],
+        "miss_delta": [
+          0.0,
+          0.007
+        ]
+      },
+      "gap_miss": 3,
+      "route_us": [
+        59.5,
+        93.82
+      ]
+    },
+    "F_no_language": {
+      "bad": 58,
+      "errors": 0,
+      "extra": 327,
+      "fallback": 554,
+      "miss": 58,
+      "miss_address": 58,
+      "new_vs_B": 54,
+      "requests": 11581,
+      "review": 554,
+      "targets": 2786,
+      "wrong": 43,
+      "n": 1000,
+      "precision": 0.8788870703764321,
+      "recall": 0.9637473079684135,
+      "f1": 0.9193631227529533,
+      "zero": 0.942,
+      "worst_zero": 0.8263473053892215,
+      "groups": {
+        "cyr": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 51,
+          "fallback": 85,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 3546,
+          "review": 85,
+          "targets": 911,
+          "wrong": 9,
+          "n": 333,
+          "precision": 0.9376299376299376,
+          "recall": 0.9901207464324918,
+          "f1": 0.9631607047517352,
+          "zero": 1.0
+        },
+        "en": {
+          "bad": 58,
+          "errors": 0,
+          "extra": 18,
+          "fallback": 205,
+          "miss": 58,
+          "miss_address": 58,
+          "new_vs_B": 54,
+          "requests": 4102,
+          "review": 205,
+          "targets": 953,
+          "wrong": 28,
+          "n": 334,
+          "precision": 0.9496166484118291,
+          "recall": 0.9097586568730325,
+          "f1": 0.9292604501607717,
+          "zero": 0.8263473053892215
+        },
+        "no": {
+          "bad": 0,
+          "errors": 0,
+          "extra": 258,
+          "fallback": 264,
+          "miss": 0,
+          "new_vs_B": 0,
+          "requests": 3933,
+          "review": 264,
+          "targets": 922,
+          "wrong": 6,
+          "n": 333,
+          "precision": 0.7762711864406779,
+          "recall": 0.9934924078091106,
+          "f1": 0.8715509039010466,
+          "zero": 1.0
+        }
+      },
+      "vs_B": {
+        "zero_gain": [
+          -0.06,
+          -0.03098
+        ],
+        "extra_delta": [
+          0.186,
+          0.25302
+        ],
+        "miss_delta": [
+          0.029,
+          0.06
+        ]
+      },
+      "vs_C": {
+        "zero_gain": [
+          -0.068,
+          -0.041
+        ],
+        "extra_delta": [
+          0.0,
+          0.0
+        ],
+        "miss_delta": [
+          0.041,
+          0.068
+        ]
+      },
+      "gap_miss": 54,
+      "route_us": [
+        0.9,
+        1.1
+      ]
+    }
+  },
+  "archived_gpu": {
+    "0.6B": {
+      "seconds": 15.849818099988624,
+      "unique": 2214,
+      "batches": 185
+    },
+    "1.7B": {
+      "seconds": 28.382561799982795,
+      "unique": 2214,
+      "batches": 185
+    },
+    "select1.7B": {
+      "seconds": 3.9219845999905374,
+      "unique": 298,
+      "batches": 25
+    }
+  },
+  "peak_MiB": 49.6
+}

@@ -30,12 +30,34 @@ import form_learning
 import org_memory
 import media
 from model_contract import SYSTEM_PROMPT
+import evidence_contract
 import norway_open_data
+import pdf_verify
+import perf_metrics
+import saap_hooks
+import salmon_packs
 import security
 
 
 HERE = Path(__file__).resolve().parent
-TESSDATA = Path(os.environ.get("REDACTOR_TESSDATA", media.WORK / "tessdata")).resolve()
+def _default_tessdata():
+    env_dir = os.environ.get("REDACTOR_TESSDATA")
+    if env_dir:
+        return Path(env_dir).resolve()
+    local = (media.WORK / "tessdata").resolve()
+    if local.is_dir():
+        return local
+    for candidate in (
+        Path("/usr/share/tesseract-ocr/5/tessdata"),
+        Path("/usr/share/tesseract-ocr/4.00/tessdata"),
+        Path("/usr/share/tessdata"),
+    ):
+        if candidate.is_dir():
+            return candidate
+    return local
+
+
+TESSDATA = _default_tessdata()
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("REDACTOR_PORT", "8770"))
 MODEL_PORT = int(os.environ.get("REDACTOR_MODEL_PORT", "8769"))
@@ -149,7 +171,12 @@ MODEL_SCHEMA = {
 }
 
 
-def new_document(data):
+def _norm_ws(workspace_id):
+    return (str(workspace_id).strip().lower() if workspace_id is not None else "") or "default"
+
+
+def new_document(data, workspace_id="default"):
+    ws_id = _norm_ws(workspace_id)
     if data.startswith(b"%PDF-"):
         if len(data) > MAX_BYTES:
             raise ValueError("Допустим PDF до 32 МБ.")
@@ -177,18 +204,41 @@ def new_document(data):
         if len(DOCUMENTS) >= 4:
             del DOCUMENTS[next(iter(DOCUMENTS))]
         token = secrets.token_urlsafe(24)
-        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info)
-    return {"token": token, **info}
+        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info, ws_id)
+    return {"token": token, "workspaceId": ws_id, **info}
 
 
-def get_document(token):
+def get_document(token, workspace_id="default"):
+    ws_id = _norm_ws(workspace_id)
     with DOCUMENT_LOCK:
-        expires, data, info = DOCUMENTS.get(token, (0, None, None))
+        entry = DOCUMENTS.get(token)
+        if not entry:
+            raise ValueError("Сессия завершилась. Откройте PDF снова.")
+        if len(entry) == 3:
+            expires, data, info = entry
+            doc_ws = "default"
+        else:
+            expires, data, info, doc_ws = entry
         if expires <= time.monotonic():
             DOCUMENTS.pop(token, None)
             raise ValueError("Сессия завершилась. Откройте PDF снова.")
-        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info)
+        if doc_ws != ws_id:
+            raise PermissionError("Документ принадлежит другому рабочему пространству.")
+        DOCUMENTS[token] = (time.monotonic() + DOCUMENT_LIFETIME, data, info, doc_ws)
         return data, info
+
+
+def close_document(token, workspace_id="default"):
+    ws_id = _norm_ws(workspace_id)
+    with DOCUMENT_LOCK:
+        entry = DOCUMENTS.get(token)
+        if not entry:
+            return False
+        doc_ws = entry[3] if len(entry) >= 4 else "default"
+        if doc_ws != ws_id:
+            raise PermissionError("Документ принадлежит другому рабочему пространству.")
+        DOCUMENTS.pop(token, None)
+        return True
 
 
 def page_image(page, maximum):
@@ -229,6 +279,7 @@ def page_lines(page, *, words=None, language=None):
 
 def _page_lines(page,words,language,ocr):
     ocr_failure = False
+    _t0_pl = time.perf_counter()
     if ocr:
         rotation = page.rotation
         try:
@@ -245,6 +296,9 @@ def _page_lines(page,words,language,ocr):
         finally:
             if page.rotation != rotation:
                 page.set_rotation(rotation)
+        perf_metrics.PERF_TRACKER.record("ocr_primary", (time.perf_counter() - _t0_pl) * 1000.0, operation="page_lines")
+    else:
+        perf_metrics.PERF_TRACKER.record("pdf_parsing", (time.perf_counter() - _t0_pl) * 1000.0, operation="page_lines")
     w, h = page.rect.width, page.rect.height
     grouped = {}
     split_budget = 8
@@ -542,6 +596,17 @@ def scan_page(page_number, lines, use_model, categories=TEXT_CATEGORIES, *,
             if not any(not old.get("reviewOnly") and old["kind"] == item["kind"] and media.overlap(old["box"], item["box"]) > .5
                        for old in found):
                 found.append(item)
+    for item in found:
+        if "evidence" not in item:
+            ev = evidence_contract.adapt_finding_auto(
+                item,
+                ocr_used=bool(raster_text),
+            )
+            item["evidence"] = ev.to_ui_meta()
+    # Isolated SAAP Cycle 03 integration hooks (all DISABLED by default).
+    _hook_ctx = {"page": page_number, "ocrUsed": bool(raster_text), "categories": sorted(categories)}
+    found = saap_hooks.REGISTRY.run_findings_hook("address_detection", found, _hook_ctx)
+    found = saap_hooks.REGISTRY.run_findings_hook("evidence_arbitration", found, _hook_ctx)
     return found, status
 
 
@@ -982,28 +1047,34 @@ def masks_by_page(items, total):
 def export_pdf(data, items):
     with LOCK, POOL.slot("document"), pymupdf.open(stream=data, filetype="pdf") as original, pymupdf.open() as cleaned:
         masks = masks_by_page(items, len(original))
-        for number, page in enumerate(original):
-            image = page_image(page, 2400)
-            width, height = image.size
-            paint = ImageDraw.Draw(image)
-            for (x0, y0, x1, y1), polygon in masks.get(number, []):
-                if polygon:
-                    paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black")
-                    continue
-                paint.rectangle(
-                    (math.floor(x0 * width) - 2, math.floor(y0 * height) - 2,
-                     math.ceil(x1 * width) + 2, math.ceil(y1 * height) + 2),
-                    fill="black",
-                )
-            raw = io.BytesIO()
-            image.save(raw, format="PNG")
-            target = cleaned.new_page(width=page.rect.width, height=page.rect.height)
-            target.insert_image(target.rect, stream=raw.getvalue())
-        output = cleaned.tobytes(garbage=4, deflate=True)
-        with pymupdf.open(stream=output, filetype="pdf") as check:
-            if (len(check) != len(original) or check.embfile_count() or check.get_xml_metadata()
-                    or any(page.get_text() or page.first_annot or page.first_widget for page in check)):
-                raise ValueError("Проверка обработанного PDF не прошла.")
+        with perf_metrics.PERF_TRACKER.measure("export", operation="export_pdf"):
+            for number, page in enumerate(original):
+                image = page_image(page, 2400)
+                width, height = image.size
+                paint = ImageDraw.Draw(image)
+                pad = max(2, math.ceil(max(width / page.rect.width, height / page.rect.height)))
+                for (x0, y0, x1, y1), polygon in masks.get(number, []):
+                    if polygon:
+                        paint.polygon([(round(x*width), round(y*height)) for x, y in polygon], fill="black", outline="black")
+                        continue
+                    paint.rectangle(
+                        (math.floor(x0 * width) - pad, math.floor(y0 * height) - pad,
+                         math.ceil(x1 * width) + pad, math.ceil(y1 * height) + pad),
+                        fill="black",
+                    )
+                raw = io.BytesIO()
+                image.save(raw, format="PNG")
+                target = cleaned.new_page(width=page.rect.width, height=page.rect.height)
+                target.insert_image(target.rect, stream=raw.getvalue())
+            cleaned.set_metadata({})
+            cat = cleaned.pdf_catalog()
+            if cat:
+                pages_ref = cleaned.xref_get_key(cat, "Pages")[1]
+                cleaned.update_object(cat, f"<</Type/Catalog/Pages {pages_ref}>>")
+            cleaned.xref_set_key(-1, "Info", "null")
+            output = cleaned.tobytes(garbage=4, deflate=True)
+        with perf_metrics.PERF_TRACKER.measure("verification", operation="export_pdf"):
+            pdf_verify.verify_exported_pdf(output, len(original), masks)
         return output
 
 
@@ -1031,11 +1102,26 @@ class Handler(BaseHTTPRequestHandler):
         self.send(json.dumps(value, ensure_ascii=False).encode(), "application/json; charset=utf-8", status)
 
     def parse(self):
-        if self.headers.get("Host") != f"{HOST}:{PORT}":
+        route = urlsplit(self.path).path.strip("/").split("/")
+        host_hdr = (self.headers.get("Host") or "").strip().lower()
+        is_v1 = route[:1] == ["v1"]
+        allowed_hosts = {f"{HOST}:{PORT}".lower()}
+        if is_v1 and HOST == "127.0.0.1":
+            allowed_hosts.add(f"localhost:{PORT}")
+        if host_hdr not in allowed_hosts:
             raise PermissionError()
+        origin = (self.headers.get("Origin") or "").strip().lower().rstrip("/")
+        if self.command == "POST" and origin:
+            allowed_origins = {f"http://{HOST}:{PORT}".lower()}
+            if is_v1 and HOST == "127.0.0.1":
+                allowed_origins.add(f"http://localhost:{PORT}")
+            if origin not in allowed_origins:
+                raise PermissionError()
         if self.command == "POST" and self.headers.get("X-Redactor") != "local":
+            if is_v1 and (self.headers.get("Authorization") or "").lower().startswith("bearer "):
+                return route
             raise PermissionError()
-        return urlsplit(self.path).path.strip("/").split("/")
+        return route
 
     def body(self, maximum):
         size = int(self.headers.get("Content-Length", "0"))
@@ -1059,21 +1145,99 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(urlsplit(self.path).query)
         return (query.get("token", [""])[0] or "").strip()
 
-    def hub_auth(self, permission, *, wants_classified=False, target=""):
+    def hub_auth(self, permission, *, wants_classified=False, target="", require_token=False):
+        req_path = target or urlsplit(self.path).path
+        query = parse_qs(urlsplit(self.path).query)
+        ticket = (query.get("ticket", [""])[0] or "").strip()
+        if self.command == "GET" and ticket:
+            principal = hub.default_hub().rbac.consume_download_ticket(ticket, req_path)
+            perms = security.ROLE_PERMISSIONS.get(principal["role"], frozenset())
+            if permission not in perms or (wants_classified and "read:classified" not in perms):
+                raise security.AccessDeniedError(f"Тикет не имеет разрешения '{permission}'.")
+            return principal
+        tok = self.extract_token()
+        if require_token and not tok:
+            raise security.AuthError("Для внешнего OpenAI-прокси /v1/* требуется заголовок Authorization: Bearer slmn_...")
         return hub.default_hub().rbac.authorize(
-            self.extract_token(),
+            tok,
             permission,
             wants_classified=wants_classified,
-            target=target or urlsplit(self.path).path,
+            target=req_path,
         )
+
+    def hub_ws_auth(self, permission, workspace_id, *, wants_classified=False, target="", require_token=False):
+        principal = self.hub_auth(permission, wants_classified=wants_classified, target=target, require_token=require_token)
+        ws = hub.default_hub().gateway.authorize_workspace(principal, workspace_id)
+        return principal, ws
+
+    def _effective_workspace_for_query(self, principal, explicit_ws):
+        """Force workspace scoping if caller passed workspace or token has explicit workspace grants."""
+        if explicit_ws is not None and str(explicit_ws).strip():
+            ws_id = str(explicit_ws).strip().lower()
+            hub.default_hub().gateway.authorize_workspace(principal, ws_id)
+            return ws_id
+        token_id = principal.get("tokenId")
+        if token_id is not None:
+            grants = hub.default_hub().gateway.list_workspace_grants(token_id)
+            if grants:
+                return grants[0]["workspaceId"]
+        return None
+
+    def gateway_options(self, allowed):
+        options = json.loads(self.body(64 * 1024))
+        if not isinstance(options, dict) or set(options) - allowed:
+            raise ValueError("Unsupported Gateway request fields")
+        for key in ("includeRag", "useLocalModel"):
+            if key in options and not isinstance(options[key], bool):
+                raise ValueError("Expected a boolean Gateway option")
+        for key in ("question", "text"):
+            if key in options and not isinstance(options[key], str):
+                raise ValueError(f"Expected a string {key}")
+        for key in ("provider", "referenceDate", "approvedPayloadHash"):
+            if key in options and options[key] is not None and (not isinstance(options[key], str) or not options[key].strip()):
+                raise ValueError(f"Expected a non-empty string {key}")
+        if "messages" in options and options["messages"] is None:
+            raise ValueError("Expected a messages array")
+        return options
+
+    def gateway_workspace(self, options):
+        from nda_gateway import validate_workspace_id
+        values = [*self.headers.get_all("X-Salmon-Workspace", []),
+                  *parse_qs(urlsplit(self.path).query, keep_blank_values=True).get("workspace", [])]
+        if "workspaceId" in options:
+            values.append(options["workspaceId"])
+        if any(not isinstance(v, str) or not v.strip() for v in values):
+            raise ValueError("Invalid workspace selector")
+        scopes = {validate_workspace_id(v) for v in values}
+        if len(scopes) > 1:
+            raise security.AccessDeniedError("Conflicting workspace selectors")
+        return next(iter(scopes), None)
+
+    def request_workspace(self):
+        hdr = (self.headers.get("X-Salmon-Workspace") or "").strip()
+        if hdr:
+            return _norm_ws(hdr)
+        query = parse_qs(urlsplit(self.path).query)
+        qws = (query.get("workspace", [""])[0] or "").strip()
+        return _norm_ws(qws)
 
     def route(self):
         try:
             self.dispatch(self.parse())
+        except pdf_verify.PDFVerificationError as pdf_err:
+            self.json({"error": str(pdf_err), "code": pdf_err.code, "page": pdf_err.page}, 500)
         except security.SecurityError as sec_error:
-            self.json({"error": str(sec_error)}, sec_error.status)
-        except PermissionError:
-            self.json({"error": "Доступ разрешён только из локального приложения."}, 403)
+            msg = str(sec_error)
+            if msg.startswith("{"):
+                try:
+                    self.json(json.loads(msg), sec_error.status)
+                    return
+                except ValueError:
+                    pass
+            self.json({"error": msg}, sec_error.status)
+        except PermissionError as perm_err:
+            msg = str(perm_err) or "Доступ разрешён только из локального приложения."
+            self.json({"error": msg}, 403)
         except (pymupdf.FileDataError, ValueError, IndexError, OverflowError) as error:
             message = str(error) if type(error) is ValueError else "Не удалось прочитать файл."
             self.json({"error": message}, 400)
@@ -1087,14 +1251,54 @@ class Handler(BaseHTTPRequestHandler):
             self.json({"app": "local-redactor"})
         elif self.command == "GET" and route == ["api", "model"]:
             self.json({"available": model_available(), "rulesOnly": RULES_ONLY})
+        elif self.command == "GET" and route == ["api", "metrics", "perf"]:
+            self.json({
+                "load": LOAD.snapshot(),
+                "dispatcher": POOL.status(),
+                "perf": perf_metrics.PERF_TRACKER.summary(),
+            })
+        elif self.command == "GET" and route == ["api", "saap", "hooks"]:
+            self.json({"hooks": saap_hooks.REGISTRY.status()})
+        elif self.command == "GET" and route == ["api", "diagnostics"]:
+            import diagnose as _diag
+            self.json(_diag.run_diagnostics(hub_instance=hub.default_hub()))
+        elif self.command == "GET" and route == ["api", "packs"]:
+            loaded = salmon_packs.load_builtin_packs()
+            self.json({
+                "packs": [
+                    {
+                        "id": p["id"], "version": p["version"], "name": p["name"],
+                        "origin": p["origin"], "license": p["license"],
+                        "countries": p["countries"], "languages": p["languages"],
+                        "industries": p["industries"], "ruleCount": len(p["rules"]),
+                        "signed": p["signed"], "signatureProvenanceOnly": True,
+                    }
+                    for p in loaded
+                ]
+            })
+        elif self.command == "POST" and route == ["api", "packs", "validate"]:
+            raw = self.body(salmon_packs.MAX_PACK_BYTES)
+            compiled = salmon_packs.validate_pack(raw, run_tests=True)
+            self.json({
+                "ok": True,
+                "id": compiled["id"],
+                "version": compiled["version"],
+                "origin": compiled["origin"],
+                "ruleCount": len(compiled["rules"]),
+                "signatureProvenanceOnly": True,
+            })
+        elif self.command == "POST" and route == ["api", "packs", "import-presidio"]:
+            raw = self.body(salmon_packs.MAX_PACK_BYTES).decode("utf-8")
+            pack = salmon_packs.import_presidio_recognizer(raw)
+            self.json({"ok": True, "pack": pack, "validated": False})
         elif self.command == "GET" and route == [""]:
             self.send((HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif self.command == "GET" and route == ["app.js"]:
             self.send((HERE / "app.js").read_bytes(), "text/javascript; charset=utf-8")
         elif self.command == "POST" and route == ["api", "open"]:
-            self.json(new_document(self.body(media.VIDEO_LIMIT)))
+            self.json(new_document(self.body(media.VIDEO_LIMIT), workspace_id=self.request_workspace()))
         elif len(route) == 4 and route[:2] == ["api", "page"] and self.command == "GET":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             if not 0 <= number < len(info["pages"]) or info["kind"] == "video":
                 raise ValueError("Страница недоступна.")
             if info["kind"] == "photo":
@@ -1105,7 +1309,7 @@ class Handler(BaseHTTPRequestHandler):
                     image = page_image(pdf[number], 1350)
             self.send(media.as_png(image), "image/png")
         elif len(route) == 4 and route[:2] == ["api", "handwriting"] and self.command == "POST":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             options = json.loads(self.body(1024))
             if not isinstance(options, dict) or not 0 <= number < len(info["pages"]) or info["kind"] == "video":
                 raise ValueError("Выберите страницу PDF или фото.")
@@ -1226,7 +1430,7 @@ class Handler(BaseHTTPRequestHandler):
             layouts = layout_modules.validate(json.loads(self.body(163840)),TEXT_CATEGORIES)
             self.json({"layouts":layouts,"groups":layout_modules.library_groups(layouts)})
         elif route[:2] == ["api","learn-layout"] and len(route)==3 and self.command=="POST":
-            (data,info) = get_document(route[2])
+            (data,info) = get_document(route[2], workspace_id=self.request_workspace())
             examples = json.loads(self.body(196608))
             pending = []
             reviewing = isinstance(examples,dict)
@@ -1266,7 +1470,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.json({"layouts":list(generated.values())})
         elif len(route) == 4 and route[:2] == ["api", "learn"] and self.command == "POST":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             options = json.loads(self.body(1024))
             if (not isinstance(options, dict) or not isinstance(options.get("kind"), str)
                     or options["kind"] not in TEXT_CATEGORIES or "box" not in options
@@ -1284,7 +1488,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Не удалось прочитать подпись поля.")
             self.json(document_modules.learn(lines, box, options["kind"], TEXT_CATEGORIES))
         elif len(route) == 4 and route[:2] == ["api", "scan"] and self.command == "POST":
-            (data, info), number = get_document(route[2]), int(route[3])
+            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
             options = json.loads(self.body(196608))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные настройки поиска.")
@@ -1311,12 +1515,43 @@ class Handler(BaseHTTPRequestHandler):
                 email_options["review_indirect"] = review
                 result = scan_layout(number,lines,use_model,text,modules,email_options,layouts,
                                      options.get("templateOnly") is True,ocr_failure,options.get("layoutStats"))
+                req_packs = options.get("packIds")
+                if isinstance(req_packs, list) and req_packs:
+                    wanted = {str(x).strip() for x in req_packs if isinstance(x, str)}
+                    active_packs = [p for p in salmon_packs.load_builtin_packs() if p["id"] in wanted]
+                    if active_packs:
+                        with perf_metrics.PERF_TRACKER.measure("pack_detection", operation="api_scan"):
+                            pack_hits = salmon_packs.scan_lines_with_packs(lines, active_packs, categories=text)
+                        existing_boxes = {(f.get("kind"), tuple(f.get("box") or ())) for f in result["findings"]}
+                        for ph in pack_hits:
+                            key = (ph["kind"], tuple(ph["box"]))
+                            if key in existing_boxes:
+                                continue
+                            finding = {
+                                "page": number,
+                                "box": ph["box"],
+                                "kind": ph["kind"],
+                                "label": LABELS.get(ph["kind"], ph["kind"]),
+                                "text": ph["text"],
+                                "source": ph["source"],
+                                "reviewOnly": bool(ph.get("reviewOnly")),
+                            }
+                            ev = evidence_contract.adapt_pack_finding(
+                                finding,
+                                pack_id=ph["packId"],
+                                pack_version=ph["packVersion"],
+                                ocr_used=bool(email_options.get("raster_text")),
+                                checksum_valid=ph.get("checksumValid"),
+                            )
+                            finding["evidence"] = ev.to_ui_meta()
+                            result["findings"].append(finding)
+                            existing_boxes.add(key)
                 if ("identifier" in text and not ocr_failure and not result["templateHits"]
                         and not email_options.get("projection")):
                     result["unfamiliar"] = discovery.unfamiliar(lines,layouts)
                 self.json(result)
         elif len(route) == 3 and route[:2] == ["api", "export"] and self.command == "POST":
-            data, info = get_document(route[2])
+            data, info = get_document(route[2], workspace_id=self.request_workspace())
             options = json.loads(self.body(3 * 1024 * 1024))
             if info["kind"] == "photo":
                 self.send(media.export_photo(data, options), "image/png", attachment="redacted.png")
@@ -1328,8 +1563,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send(export_pdf(data, options), "application/pdf", attachment="redacted.pdf")
         elif len(route) == 3 and route[:2] == ["api", "close"] and self.command == "POST":
-            with DOCUMENT_LOCK:
-                DOCUMENTS.pop(route[2], None)
+            close_document(route[2], workspace_id=self.request_workspace())
             self.json({})
         elif route == ["api", "hub", "security", "status"] and self.command == "GET":
             vault_hub = hub.default_hub()
@@ -1339,9 +1573,33 @@ class Handler(BaseHTTPRequestHandler):
                 "principal": principal,
                 "vault": vault_hub.vault.status(),
                 "anonymousRole": vault_hub.rbac.get_anonymous_role(),
+                "egressMode": vault_hub.rbac.get_egress_mode(),
                 "roles": list(security.ROLES),
                 "tokens": vault_hub.rbac.list_tokens() if can_manage else [],
             })
+        elif route == ["api", "hub", "security", "egress"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(2 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректная политика egress.")
+            self.json(hub.default_hub().rbac.set_egress_mode(
+                str(options.get("egressMode", "STRICT_ALLOWLIST")), actor=principal["actor"]
+            ))
+        elif route == ["api", "hub", "security", "rotate-key"] and self.command == "POST":
+            principal = self.hub_auth("vault:manage")
+            options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
+            pw = str(options.get("passphrase", "")) if isinstance(options, dict) else ""
+            self.json(hub.default_hub().rotate_master_key(pw, actor=principal["actor"]))
+        elif route == ["api", "hub", "security", "backup"] and self.command == "GET":
+            self.hub_auth("vault:manage")
+            payload = hub.default_hub().export_encrypted_backup()
+            self.send(payload, "application/zip", attachment="salmon-encrypted-backup.zip")
+        elif route == ["api", "hub", "security", "ticket"] and self.command == "POST":
+            principal = self.hub_auth("read:declassified")
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict) or not str(options.get("target", "")).startswith("/api/"):
+                raise ValueError("Укажите корректный target path (/api/...).")
+            self.json(hub.default_hub().rbac.create_download_ticket(principal, str(options["target"])))
         elif route == ["api", "hub", "security", "tokens"] and self.command == "POST":
             principal = self.hub_auth("rbac:manage")
             options = json.loads(self.body(4 * 1024))
@@ -1395,18 +1653,23 @@ class Handler(BaseHTTPRequestHandler):
             self.hub_auth("vault:manage")
             self.json(hub.default_hub().migrate_encrypt_at_rest())
         elif route == ["api", "hub", "stats"] and self.command == "GET":
-            self.hub_auth("read:declassified")
-            self.json(hub.default_hub().stats())
+            principal = self.hub_auth("read:declassified")
+            query = parse_qs(urlsplit(self.path).query)
+            ws_id = self._effective_workspace_for_query(principal, query.get("workspace", [None])[0])
+            self.json(hub.default_hub().stats(workspace_id=ws_id))
         elif route == ["api", "hub", "sources"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"sources": hub.default_hub().list_sources(sanitized=sanitized)})
+            ws_id = query.get("workspace", ["default"])[0]
+            self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            self.json({"sources": hub.default_hub().list_sources(sanitized=sanitized, workspace_id=ws_id)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "source"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json(hub.default_hub().get_source(int(route[3]), sanitized=sanitized))
+            principal = self.hub_auth("read:declassified", wants_classified=not sanitized)
+            src_data = hub.default_hub().get_source(int(route[3]), sanitized=sanitized)
+            hub.default_hub().gateway.authorize_workspace(principal, src_data.get("workspaceId", "default"))
+            self.json(src_data)
         elif route == ["api", "hub", "entities"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             kind = query.get("kind", [None])[0]
@@ -1414,22 +1677,35 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Некорректная категория сущности.")
             min_sources = int(query.get("min_sources", ["1"])[0])
             sanitized = query.get("sanitized", ["0"])[0] == "1"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"entities": hub.default_hub().entities(kind=kind, min_sources=min_sources, sanitized=sanitized)})
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
+            self.json({"entities": hub.default_hub().entities(kind=kind, min_sources=min_sources, sanitized=sanitized, workspace_id=ws_id)})
         elif route == ["api", "hub", "graph"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             focus = query.get("focus", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
             self.json(hub.default_hub().graph(
                 focus_entity_id=int(focus) if focus else None,
                 sanitized=sanitized,
+                workspace_id=ws_id,
             ))
         elif route == ["api", "hub", "timeline"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"events": hub.default_hub().timeline(sanitized=sanitized)})
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
+            self.json({"events": hub.default_hub().timeline(sanitized=sanitized, workspace_id=ws_id)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "dossier"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             sanitized = query.get("sanitized", ["1"])[0] != "0"
@@ -1444,10 +1720,11 @@ class Handler(BaseHTTPRequestHandler):
             self.hub_auth("lineage:read")
             self.json({"connectors": hub.default_hub().list_connectors()})
         elif route == ["api", "hub", "connectors", "norway"] and self.command == "POST":
-            self.hub_auth("ingest")
+            principal = self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные параметры коннектора норвежских госданных.")
+            hub.default_hub().rbac.check_external_egress("norway_open_data", "https://data.brreg.no", actor=principal["actor"])
             raw_orgnrs = options.get("orgnrs")
             if isinstance(raw_orgnrs, str):
                 raw_orgnrs = [x.strip() for x in raw_orgnrs.replace(";", ",").split(",") if x.strip()]
@@ -1484,7 +1761,6 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Некорректные параметры слияния объектов.")
             self.json(hub.default_hub().merge_entities(options.get("primaryId"), options.get("secondaryId")))
         elif route == ["api","hub","v1","records"] and self.command=="POST":
-            self.hub_auth("ingest")
             def unique_fields(pairs):
                 result = dict(pairs)
                 if len(result)!=len(pairs):
@@ -1494,34 +1770,41 @@ class Handler(BaseHTTPRequestHandler):
                 payload = json.loads(self.body(4*1024*1024),object_pairs_hook=unique_fields)
             except RecursionError:
                 raise ValueError("Слишком глубокая структура JSON.") from None
-            self.json(hub.default_hub().ingest_records(payload))
+            query = parse_qs(urlsplit(self.path).query)
+            ws_id = query.get("workspace", ["default"])[0] or "default"
+            self.hub_ws_auth("ingest", ws_id)
+            self.json(hub.default_hub().ingest_records(payload, workspace_id=ws_id))
         elif route == ["api","hub","v1","context"] and self.command=="POST":
-            self.hub_auth("read:declassified")
+            principal = self.hub_auth("read:declassified")
             options = json.loads(self.body(16384))
-            if not isinstance(options,dict) or set(options)-{"query","limit","budget"} or "query" not in options:
+            if not isinstance(options,dict) or set(options)-{"query","limit","budget","workspaceId"} or "query" not in options:
                 raise ValueError("Нужен запрос к обезличенным данным.")
-            self.json(hub.default_hub().evidence_context(**options))
+            ws_id = self._effective_workspace_for_query(principal, options.pop("workspaceId", None))
+            self.json(hub.default_hub().evidence_context(**options, workspace_id=ws_id))
         elif route == ["api", "hub", "ask"] and self.command == "POST":
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный аналитический запрос.")
             sanitized = options.get("sanitized", True) is not False
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = str(options.get("workspaceId") or "default")
+            self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
             self.json(hub.default_hub().ask(
                 str(options.get("question", "")),
                 sanitized=sanitized,
                 use_model=options.get("model", True) is not False,
+                workspace_id=ws_id,
             ))
         elif route == ["api", "hub", "cloud-bridge"] and self.command == "POST":
             options = json.loads(self.body(32 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный запрос Cloud Bridge.")
+            ws_id = str(options.get("workspaceId") or "default")
             if "rehydrate" in options:
-                self.hub_auth("read:classified", wants_classified=True)
-                self.json({"text": hub.default_hub().rehydrate_pseudonyms(str(options.get("rehydrate", "")))})
+                self.hub_ws_auth("read:classified", ws_id, wants_classified=True)
+                self.json({"text": hub.default_hub().rehydrate_pseudonyms(str(options.get("rehydrate", "")), workspace_id=ws_id)})
             else:
-                self.hub_auth("read:declassified")
-                self.json(hub.default_hub().prepare_cloud_bridge(str(options.get("question", ""))))
+                self.hub_ws_auth("read:declassified", ws_id)
+                self.json(hub.default_hub().prepare_cloud_bridge(str(options.get("question", "")), workspace_id=ws_id))
         elif route == ["api", "hub", "ingest-url"] and self.command == "POST":
             self.hub_auth("ingest")
             options = json.loads(self.body(8 * 1024))
@@ -1545,21 +1828,65 @@ class Handler(BaseHTTPRequestHandler):
             )
             self.json({"ingested": len(ingested), "sources": ingested})
         elif route == ["api", "hub", "packet"] and self.command == "GET":
-            self.hub_auth("export:declassified")
+            principal = self.hub_auth("export:declassified")
             query = parse_qs(urlsplit(self.path).query)
+            ws_id = self._effective_workspace_for_query(principal, query.get("workspace", [None])[0])
             focus = query.get("focus", [None])[0]
             entity_id = int(focus) if focus else None
             fname = f"declassified-entity-{entity_id}.zip" if entity_id else "declassified-vault-packet.zip"
-            payload = hub.default_hub().export_packet_zip(entity_id=entity_id)
+            payload = hub.default_hub().export_packet_zip(entity_id=entity_id, workspace_id=ws_id)
             self.send(payload, "application/zip", attachment=fname)
+        elif route == ["api", "hub", "conflicts"] and self.command == "GET":
+            principal = self.hub_auth("read:declassified")
+            query = parse_qs(urlsplit(self.path).query)
+            ws_id = self._effective_workspace_for_query(principal, query.get("workspace", [None])[0])
+            self.json({"conflicts": hub.default_hub().foundry.detect_conflicts(workspace_id=ws_id)})
+        elif len(route) == 5 and route[:3] == ["api", "hub", "source"] and route[4] == "delete" and self.command == "POST":
+            principal = self.hub_auth("ingest")
+            sid = int(route[3])
+            src_row = hub.default_hub().get_source(sid, include_text=False)
+            ws_id = src_row.get("workspaceId", "default")
+            hub.default_hub().gateway.authorize_workspace(principal, ws_id)
+            self.json(hub.default_hub().delete_source(sid, workspace_id=ws_id, actor=principal["actor"]))
+        elif len(route) == 5 and route[:3] == ["api", "hub", "source"] and route[4] == "supersede" and self.command == "POST":
+            principal = self.hub_auth("ingest")
+            old_sid = int(route[3])
+            old_src = hub.default_hub().get_source(old_sid, include_text=False)
+            ws_id = old_src.get("workspaceId", "default")
+            hub.default_hub().gateway.authorize_workspace(principal, ws_id)
+            query = parse_qs(urlsplit(self.path).query)
+            raw_name = unquote(self.headers.get("X-Filename", old_src["name"]))
+            use_model = query.get("model", ["0"])[0] == "1" and model_available()
+            payload = self.body(media.VIDEO_LIMIT)
+            self.json(hub.default_hub().ingest_bytes(
+                raw_name, payload, use_model=use_model, categories=SCAN_CATEGORIES,
+                workspace_id=ws_id, supersedes_id=old_sid,
+            ))
+        elif len(route) == 5 and route[:3] == ["api", "hub", "objects"] and route[4] == "correct" and self.command == "POST":
+            principal = self.hub_auth("verify")
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Некорректные данные исправления.")
+            ws_id = self._effective_workspace_for_query(principal, options.get("workspaceId"))
+            updates = options.get("updates") if isinstance(options.get("updates"), dict) else {
+                k: v for k, v in options.items() if k in ("amount", "currency", "dueDate", "status", "title")
+            }
+            self.json(hub.default_hub().foundry.correct_domain_object(
+                route[3], updates, actor=principal["actor"], note=str(options.get("note", "")), workspace_id=ws_id
+            ))
         elif route == ["api", "hub", "objects"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
             otype = query.get("type", [None])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                principal = self.hub_auth("read:declassified", wants_classified=not sanitized)
+                ws_id = self._effective_workspace_for_query(principal, None)
             limit = int(query.get("limit", ["100"])[0])
             self.json({"objects": hub.default_hub().foundry.list_domain_objects(
-                object_type=otype, sanitized=sanitized, limit=limit)})
+                object_type=otype, sanitized=sanitized, limit=limit, workspace_id=ws_id)})
         elif len(route) == 5 and route[:3] == ["api", "hub", "objects"] and route[4] == "history" and self.command == "GET":
             self.hub_auth("read:declassified")
             self.json({"links": hub.default_hub().foundry.norway_history(route[3])})
@@ -1567,8 +1894,13 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(urlsplit(self.path).query)
             status = query.get("status", ["OPEN"])[0]
             sanitized = query.get("sanitized", ["1"])[0] != "0"
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
-            self.json({"actions": hub.default_hub().foundry.list_actions(status=status, sanitized=sanitized)})
+            ws_id = query.get("workspace", [None])[0]
+            if ws_id is not None:
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                principal = self.hub_auth("read:declassified", wants_classified=not sanitized)
+                ws_id = self._effective_workspace_for_query(principal, None)
+            self.json({"actions": hub.default_hub().foundry.list_actions(status=status, sanitized=sanitized, workspace_id=ws_id)})
         elif len(route) == 4 and route[:3] == ["api", "hub", "actions"] and self.command == "POST":
             principal = self.hub_auth("actions:execute")
             options = json.loads(self.body(4 * 1024)) if int(self.headers.get("Content-Length", "0")) else {}
@@ -1578,8 +1910,10 @@ class Handler(BaseHTTPRequestHandler):
             self.hub_auth("lineage:read")
             self.json(hub.default_hub().foundry.lineage())
         elif route == ["api", "hub", "metrics"] and self.command == "GET":
-            self.hub_auth("read:declassified")
-            self.json(hub.default_hub().foundry.metrics())
+            principal = self.hub_auth("read:declassified")
+            query = parse_qs(urlsplit(self.path).query)
+            ws_id = self._effective_workspace_for_query(principal, query.get("workspace", [None])[0])
+            self.json(hub.default_hub().foundry.metrics(workspace_id=ws_id))
         elif route == ["api", "hub", "verify"] and self.command == "POST":
             principal = self.hub_auth("verify")
             options = json.loads(self.body(8 * 1024))
@@ -1610,11 +1944,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(options, dict):
                 raise ValueError("Некорректный SQL-запрос.")
             sanitized = options.get("sanitized", True) is not False
-            self.hub_auth("sql:declassified" if sanitized else "sql:classified", wants_classified=not sanitized)
+            principal = self.hub_auth("sql:declassified" if sanitized else "sql:classified", wants_classified=not sanitized)
+            ws_id = self._effective_workspace_for_query(principal, options.get("workspaceId"))
             self.json(hub.default_hub().foundry.execute_readonly_sql(
                 str(options.get("sql", "")),
                 sanitized=sanitized,
                 limit=int(options.get("limit", 200)),
+                workspace_id=ws_id,
             ))
         elif len(route) == 4 and route[:3] == ["api", "hub", "dataset"] and self.command == "GET":
             query = parse_qs(urlsplit(self.path).query)
@@ -1626,8 +1962,11 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 fmt = query.get("fmt", ["csv"])[0]
                 sanitized = query.get("sanitized", ["1"])[0] != "0"
-                self.hub_auth("export:declassified", wants_classified=not sanitized)
-                data, mime, fname = hub.default_hub().foundry.export_dataset(ds_name, fmt=fmt, sanitized=sanitized)
+                principal = self.hub_auth("export:declassified", wants_classified=not sanitized)
+                ws_id = self._effective_workspace_for_query(principal, query.get("workspace", [None])[0])
+                data, mime, fname = hub.default_hub().foundry.export_dataset(
+                    ds_name, fmt=fmt, sanitized=sanitized, workspace_id=ws_id
+                )
                 self.send(data, mime, attachment=fname)
         elif len(route) == 4 and route[:3] == ["api", "hub", "webhook"] and self.command == "POST":
             self.hub_auth("ingest")
@@ -1692,8 +2031,9 @@ class Handler(BaseHTTPRequestHandler):
                 sanitized=sanitized,
             ))
         elif len(route)==5 and route[:3]==["api","hub","reviewed-form"] and self.command=="POST":
-            self.hub_auth("ingest")
-            data, info = get_document(route[3])
+            ws_id = self.request_workspace()
+            self.hub_ws_auth("ingest", ws_id)
+            data, info = get_document(route[3], workspace_id=ws_id)
             page = int(route[4])
             if info["kind"] not in ("photo","pdf") or not 0 <= page < len(info["pages"]):
                 raise ValueError("Выберите страницу бланка.")
@@ -1701,27 +2041,282 @@ class Handler(BaseHTTPRequestHandler):
             source = hub.default_hub().ingest_reviewed_form(data,page,fields)
             self.json({"id":source["id"],"count":source["entityCount"]})
         elif route == ["api", "hub", "ingest"] and self.command == "POST":
-            self.hub_auth("ingest")
             query = parse_qs(urlsplit(self.path).query)
+            ws_id = query.get("workspace", ["default"])[0]
+            self.hub_ws_auth("ingest", ws_id)
             raw_name = unquote(self.headers.get("X-Filename", "document.txt"))
             use_model = query.get("model", ["1"])[0] == "1" and model_available()
             reprocess = query.get("reprocess", ["0"])[0] == "1"
             payload = self.body(media.VIDEO_LIMIT)
             self.json(hub.default_hub().ingest_bytes(
-                raw_name, payload, use_model=use_model, categories=SCAN_CATEGORIES, reprocess=reprocess,
+                raw_name, payload, use_model=use_model, categories=SCAN_CATEGORIES,
+                reprocess=reprocess, workspace_id=ws_id,
             ))
         elif route == ["api", "hub", "search"] and self.command == "POST":
             options = json.loads(self.body(16 * 1024))
             if not isinstance(options, dict):
                 raise ValueError("Некорректный поисковый запрос.")
             sanitized = options.get("sanitized", True) is not False
-            self.hub_auth("read:declassified", wants_classified=not sanitized)
+            ws_id = options.get("workspaceId")
+            if ws_id is not None:
+                ws_id = str(ws_id)
+                self.hub_ws_auth("read:declassified", ws_id, wants_classified=not sanitized)
+            else:
+                self.hub_auth("read:declassified", wants_classified=not sanitized)
             results = hub.default_hub().search(
                 str(options.get("query", "")),
                 sanitized=sanitized,
                 limit=int(options.get("limit", 20)),
+                workspace_id=ws_id,
             )
             self.json({"results": results})
+        # --- NDA Space & AI Privacy Gateway API (/api/gateway/*) ---
+        elif route == ["api", "gateway", "workspaces"] and self.command == "GET":
+            principal = self.hub_auth("read:declassified")
+            self.json({"workspaces": hub.default_hub().gateway.list_workspaces(principal=principal)})
+        elif route == ["api", "gateway", "workspaces"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict) or not str(options.get("id", "")).strip():
+                raise ValueError("Укажите id NDA-пространства.")
+            ws = hub.default_hub().gateway.create_or_update_workspace(
+                str(options["id"]),
+                str(options.get("name") or options["id"]),
+                description=str(options.get("description", "")),
+                policy_mode=str(options.get("policyMode", "STRICT_NDA")),
+                mask_orgs=options.get("maskOrgs"),
+                mask_contracts=options.get("maskContracts"),
+                mask_amounts=bool(options.get("maskAmounts", False)),
+                require_model_verified=bool(options.get("requireModelVerified", False)),
+                require_approval=bool(options.get("requireApproval", True)),
+                allowed_providers=options.get("allowedProviders"),
+                enabled_packs=options.get("enabledPacks"),
+                actor=principal["actor"],
+            )
+            self.json(ws)
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "terms" and self.command == "GET":
+            principal, ws = self.hub_ws_auth("read:declassified", route[3])
+            include_vals = "read:classified" in principal.get("permissions", ()) and not hub.default_hub().vault.is_locked
+            self.json({"terms": hub.default_hub().gateway.list_custom_terms(ws["id"], include_values=include_vals)})
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "terms" and self.command == "POST":
+            _, ws = self.hub_ws_auth("ingest", route[3])
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict) or not str(options.get("term", "")).strip():
+                raise ValueError("Укажите NDA-термин для шифрования и маскирования.")
+            self.json(hub.default_hub().gateway.add_custom_term(
+                ws["id"],
+                str(options["term"]),
+                kind=str(options.get("kind", "nda")),
+                is_exception=bool(options.get("isException", False)),
+            ))
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "different-people" and self.command == "GET":
+            _, ws = self.hub_ws_auth("read:declassified", route[3])
+            self.json({"decisions": hub.default_hub().gateway.list_different_people(ws["id"])})
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "different-people" and self.command == "POST":
+            principal, ws = self.hub_ws_auth("ingest", route[3])
+            options = json.loads(self.body(8 * 1024))
+            if not isinstance(options, dict):
+                raise ValueError("Укажите два имени для фиксации решения.")
+            self.json(hub.default_hub().gateway.record_different_people(
+                ws["id"],
+                str(options.get("nameA", "")),
+                str(options.get("nameB", "")),
+                actor=principal["actor"],
+            ))
+        elif len(route) == 6 and route[:3] == ["api", "gateway", "workspaces"] and route[4:] == ["terms", "delete"] and self.command == "POST":
+            _, ws = self.hub_ws_auth("ingest", route[3])
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict) or options.get("id") is None:
+                raise ValueError("Укажите id NDA-термина.")
+            self.json(hub.default_hub().gateway.delete_custom_term(ws["id"], int(options["id"])))
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "grants" and self.command == "GET":
+            self.hub_auth("rbac:manage")
+            self.json({"grants": [g for g in hub.default_hub().gateway.list_workspace_grants() if g["workspaceId"] == route[3]]})
+        elif len(route) == 5 and route[:3] == ["api", "gateway", "workspaces"] and route[4] == "grants" and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(4 * 1024))
+            if not isinstance(options, dict) or options.get("tokenId") is None:
+                raise ValueError("Укажите tokenId для назначения доступа.")
+            if options.get("revoke") is True:
+                res = hub.default_hub().gateway.revoke_workspace_access(int(options["tokenId"]), route[3], actor=principal["actor"])
+            else:
+                res = hub.default_hub().gateway.grant_workspace_access(int(options["tokenId"]), route[3], actor=principal["actor"])
+            self.json(res)
+        elif route == ["api", "gateway", "providers"] and self.command == "GET":
+            self.hub_auth("read:declassified")
+            self.json({"providers": hub.default_hub().gateway.list_providers()})
+        elif route == ["api", "gateway", "providers"] and self.command == "POST":
+            principal = self.hub_auth("rbac:manage")
+            options = json.loads(self.body(16 * 1024))
+            if not isinstance(options, dict) or not str(options.get("name", "")).strip():
+                raise ValueError("Укажите имя провайдера.")
+            self.json(hub.default_hub().gateway.configure_provider(
+                str(options["name"]),
+                base_url=options.get("baseUrl"),
+                model_name=options.get("modelName"),
+                api_key=options.get("apiKey"),
+                allowed_hosts=options.get("allowedHosts"),
+                timeout_sec=options.get("timeoutSec"),
+                max_payload_bytes=options.get("maxPayloadBytes"),
+                enabled=options.get("enabled"),
+                actor=principal["actor"],
+            ))
+        elif route == ["api", "gateway", "prepare"] and self.command == "POST":
+            options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
+                                            "useLocalModel", "referenceDate", "compareProviders"})
+            ws_id = self.gateway_workspace(options) or "default"
+            principal, _ = self.hub_ws_auth("read:declassified", ws_id)
+            self.json(hub.default_hub().gateway.prepare_request(
+                principal,
+                options.get("question", ""),
+                workspace_id=ws_id,
+                provider=options.get("provider"),
+                messages=options.get("messages"),
+                include_rag=options.get("includeRag", True) is not False,
+                use_local_model=options.get("useLocalModel", True) is not False,
+                reference_date=options.get("referenceDate"),
+                compare_providers=options.get("compareProviders"),
+            ))
+        elif route == ["api", "gateway", "execute"] and self.command == "POST":
+            options = self.gateway_options({"workspaceId", "question", "provider", "messages", "includeRag",
+                                            "useLocalModel", "requestId", "approvedPayloadHash"})
+            if "requestId" in options:
+                if not isinstance(options["requestId"], str) or not options["requestId"].strip():
+                    raise ValueError("Expected a non-empty string requestId")
+                if set(options) - {"requestId", "approvedPayloadHash", "workspaceId"}:
+                    raise ValueError("A stored request cannot be combined with new payload fields")
+            req_id = options["requestId"].strip() if "requestId" in options else ""
+            approved = options.get("approvedPayloadHash")
+            if not req_id:
+                ws_id = self.gateway_workspace(options) or "default"
+                principal, _ = self.hub_ws_auth("read:declassified", ws_id)
+                prep = hub.default_hub().gateway.prepare_request(
+                    principal,
+                    options.get("question", ""),
+                    workspace_id=ws_id,
+                    provider=options.get("provider"),
+                    messages=options.get("messages"),
+                    include_rag=options.get("includeRag", True) is not False,
+                    use_local_model=options.get("useLocalModel", True) is not False,
+                )
+                req_id = prep["requestId"]
+                if approved is None and prep["decision"] in ("ALLOW", "MASK"):
+                    approved = prep["approvalSha256"]
+            else:
+                principal = self.hub_auth("read:declassified")
+            self.json(hub.default_hub().gateway.execute_request(
+                principal, req_id, approved_payload_hash=approved, expected_workspace=self.gateway_workspace(options)
+            ))
+        elif route == ["api", "gateway", "compare"] and self.command == "POST":
+            options = self.gateway_options({"workspaceId", "requestId", "providers", "approvedPayloadHash"})
+            if not isinstance(options.get("requestId"), str) or not options["requestId"].strip():
+                raise ValueError("Укажите requestId подготовленного пакета.")
+            principal = self.hub_auth("read:declassified")
+            self.json(hub.default_hub().gateway.compare_providers(
+                principal,
+                options["requestId"].strip(),
+                options.get("providers", ["mock", "local"]),
+                approved_payload_hash=options.get("approvedPayloadHash"), expected_workspace=self.gateway_workspace(options),
+            ))
+        elif route == ["api", "gateway", "rehydrate"] and self.command == "POST":
+            options = self.gateway_options({"workspaceId", "text", "requestId"})
+            if "requestId" in options and options["requestId"] is not None and (
+                not isinstance(options["requestId"], str) or not options["requestId"].strip()
+            ):
+                raise ValueError("Expected a non-empty string requestId")
+            ws_id = self.gateway_workspace(options) or "default"
+            principal, _ = self.hub_ws_auth("read:classified", ws_id, wants_classified=True)
+            self.json(hub.default_hub().gateway.rehydrate_scoped(
+                ws_id,
+                options.get("text", ""),
+                request_id=options.get("requestId"),
+                principal=principal,
+            ))
+        elif route == ["api", "gateway", "audit"] and self.command == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            ws_id = self.gateway_workspace({}) or query.get("workspace", [None])[0]
+            self.hub_auth("lineage:read")
+            self.json(hub.default_hub().gateway.list_audit(workspace_id=ws_id, limit=int(query.get("limit", ["100"])[0])))
+        # --- OpenAI-compatible Local NDA Proxy (/v1/models, /v1/chat/completions) ---
+        elif route == ["v1", "models"] and self.command == "GET":
+            principal = self.hub_auth("read:declassified", require_token=True)
+            workspaces = hub.default_hub().gateway.list_workspaces(principal=principal)
+            now_ts = int(time.time())
+            models = []
+            for ws in workspaces:
+                models.append({"id": f"salmon-nda/{ws['id']}", "object": "model", "created": now_ts, "owned_by": "salmon-nda-gateway"})
+                models.append({"id": f"salmon-rag/{ws['id']}", "object": "model", "created": now_ts, "owned_by": "salmon-nda-gateway"})
+            self.json({"object": "list", "data": models})
+        elif route == ["v1", "chat", "completions"] and self.command == "POST":
+            require_tok = self.headers.get("X-Redactor") != "local"
+            principal = self.hub_auth("read:declassified", require_token=require_tok)
+            options = json.loads(self.body(256 * 1024))
+            ws_hdr = self.gateway_workspace({})
+            prov_vals = [v.strip() for v in self.headers.get_all("X-Salmon-Provider", [])]
+            if any(not v for v in prov_vals) or len({v.lower() for v in prov_vals}) > 1:
+                raise ValueError("Invalid X-Salmon-Provider header")
+            prov_hdr = prov_vals[0] if prov_vals else None
+            rag_vals = [v.strip() for v in self.headers.get_all("X-Salmon-RAG", [])]
+            if any(v not in ("0", "1") for v in rag_vals) or len(set(rag_vals)) > 1:
+                raise ValueError("Invalid X-Salmon-RAG header")
+            rag_hdr = bool(rag_vals and rag_vals[0] == "1")
+            app_vals = [v.strip() for v in self.headers.get_all("X-Salmon-Approve-Hash", [])]
+            if any(not v for v in app_vals) or len({v.lower() for v in app_vals}) > 1:
+                raise ValueError("Invalid X-Salmon-Approve-Hash header")
+            approve_hdr = app_vals[0] if app_vals else None
+            completion = hub.default_hub().gateway.handle_openai_chat(
+                principal, options, workspace_id=ws_hdr, provider=prov_hdr,
+                include_rag=rag_hdr, approve_hash=approve_hdr,
+            )
+            if isinstance(options, dict) and options.get("stream") is True:
+                import nda_gateway as _gw_mod
+                content = completion["choices"][0]["message"]["content"]
+                # Apply fragment-safe streaming rehydration check on whitespace-grouped chunks.
+                reh = _gw_mod.StreamingAliasRehydrator(alias_map={}, allowed_tokens=set())
+                parts = []
+                buf = ""
+                for tok in re.findall(r"\S+\s*|\s+", content or ""):
+                    if buf and len(buf) + len(tok) > 64:
+                        piece = reh.feed(buf)
+                        if piece:
+                            parts.append(piece)
+                        buf = tok
+                    else:
+                        buf += tok
+                if buf:
+                    piece = reh.feed(buf)
+                    if piece:
+                        parts.append(piece)
+                tail = reh.flush()
+                if tail:
+                    parts.append(tail)
+                if not parts:
+                    parts = [""]
+                events = []
+                for idx, piece in enumerate(parts):
+                    delta = {"content": piece}
+                    if idx == 0:
+                        delta["role"] = "assistant"
+                    chunk = {
+                        "id": completion["id"],
+                        "object": "chat.completion.chunk",
+                        "created": completion["created"],
+                        "model": completion["model"],
+                        "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
+                    }
+                    events.append(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n")
+                end_chunk = {
+                    "id": completion["id"],
+                    "object": "chat.completion.chunk",
+                    "created": completion["created"],
+                    "model": completion["model"],
+                    "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                }
+                events.append(f"data: {json.dumps(end_chunk, ensure_ascii=False)}\n\n")
+                events.append("data: [DONE]\n\n")
+                self.send("".join(events).encode("utf-8"), "text/event-stream; charset=utf-8")
+            else:
+                self.json(completion)
         else:
             self.json({"error": HTTPStatus.NOT_FOUND.phrase}, 404)
 
@@ -1730,8 +2325,8 @@ class LocalServer(ThreadingHTTPServer):
     def service_actions(self):
         with DOCUMENT_LOCK:
             now = time.monotonic()
-            for token, (expires, _, _) in list(DOCUMENTS.items()):
-                if expires <= now:
+            for token, entry in list(DOCUMENTS.items()):
+                if entry[0] <= now:
                     del DOCUMENTS[token]
 
 

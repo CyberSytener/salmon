@@ -1,0 +1,553 @@
+{
+  "load_ms": 22.6863999851048,
+  "columns": [
+    "total_ms",
+    "features_ms",
+    "routing_ms",
+    "arbitration_ms",
+    "routing_plus_feature_share",
+    "requests"
+  ],
+  "scores": {
+    "C0": {
+      "fn": 14,
+      "fp": 107,
+      "wrong": 43,
+      "detection_precision": 0.9628343174713442,
+      "detection_recall": 0.9949748743718593,
+      "detection_f1": 0.9786407766990292,
+      "classification_f1": 0.963459841129744,
+      "document_zero_miss_rate": 0.987,
+      "zero_documents": 987,
+      "critical_miss_count": 14,
+      "new_miss_count": 0,
+      "recovered_miss_count": 0,
+      "review_rate": 0.077,
+      "groups": {
+        "no": {
+          "fn": 3,
+          "fp": 48,
+          "wrong": 6,
+          "detection_precision": 0.9503619441571872,
+          "detection_recall": 0.9967462039045553,
+          "detection_f1": 0.973001588141874,
+          "classification_f1": 0.9666490206458443,
+          "document_zero_miss_rate": 0.990990990990991,
+          "zero_documents": 330,
+          "critical_miss_count": 3,
+          "new_miss_count": 0,
+          "recovered_miss_count": 0,
+          "review_rate": 0.07507507507507508
+        },
+        "en": {
+          "fn": 10,
+          "fp": 9,
+          "wrong": 28,
+          "detection_precision": 0.990546218487395,
+          "detection_recall": 0.9895068205666316,
+          "detection_f1": 0.9900262467191601,
+          "classification_f1": 0.9606299212598425,
+          "document_zero_miss_rate": 0.9730538922155688,
+          "zero_documents": 325,
+          "critical_miss_count": 10,
+          "new_miss_count": 0,
+          "recovered_miss_count": 0,
+          "review_rate": 0.0748502994011976
+        },
+        "cyr": {
+          "fn": 1,
+          "fp": 50,
+          "wrong": 9,
+          "detection_precision": 0.9479166666666666,
+          "detection_recall": 0.9989023051591658,
+          "detection_f1": 0.9727418492784607,
+          "classification_f1": 0.963121325494388,
+          "document_zero_miss_rate": 0.996996996996997,
+          "zero_documents": 332,
+          "critical_miss_count": 1,
+          "new_miss_count": 0,
+          "recovered_miss_count": 0,
+          "review_rate": 0.08108108108108109
+        }
+      },
+      "worst_zero": 0.9730538922155688,
+      "peak_ram_shared": 60.1875,
+      "first": [
+        0.7563999388366938,
+        0.703799887560308,
+        0.015400000847876072,
+        0.007600057870149612,
+        0.9508196014852651,
+        4
+      ],
+      "p50_p95": [
+        [
+          0.27950003277510405,
+          0.22929999977350235,
+          0.01600012183189392,
+          0.010800024028867483,
+          0.8844728624924147,
+          7.0
+        ],
+        [
+          0.4368150664959097,
+          0.36452498170547176,
+          0.02489995677024126,
+          0.018505018670111867,
+          0.9112493912214897,
+          12.0
+        ]
+      ]
+    },
+    "C1": {
+      "fn": 4,
+      "fp": 327,
+      "wrong": 43,
+      "detection_precision": 0.8948214860083629,
+      "detection_recall": 0.9985642498205313,
+      "detection_f1": 0.9438507209499576,
+      "classification_f1": 0.9292620865139949,
+      "document_zero_miss_rate": 0.996,
+      "zero_documents": 996,
+      "critical_miss_count": 4,
+      "new_miss_count": 0,
+      "recovered_miss_count": 10,
+      "review_rate": 0.066,
+      "groups": {
+        "no": {
+          "fn": 0,
+          "fp": 258,
+          "wrong": 6,
+          "detection_precision": 0.7813559322033898,
+          "detection_recall": 1.0,
+          "detection_f1": 0.8772597526165556,
+          "classification_f1": 0.8715509039010466,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 3,
+          "review_rate": 0.04504504504504504
+        },
+        "en": {
+          "fn": 4,
+          "fp": 18,
+          "wrong": 28,
+          "detection_precision": 0.9813857290589452,
+          "detection_recall": 0.9958027282266527,
+          "detection_f1": 0.9885416666666667,
+          "classification_f1": 0.959375,
+          "document_zero_miss_rate": 0.9880239520958084,
+          "zero_documents": 330,
+          "critical_miss_count": 4,
+          "new_miss_count": 0,
+          "recovered_miss_count": 6,
+          "review_rate": 0.0748502994011976
+        },
+        "cyr": {
+          "fn": 0,
+          "fp": 51,
+          "wrong": 9,
+          "detection_precision": 0.946985446985447,
+          "detection_recall": 1.0,
+          "detection_f1": 0.9727709556860651,
+          "classification_f1": 0.9631607047517352,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 1,
+          "review_rate": 0.07807807807807808
+        }
+      },
+      "worst_zero": 0.9880239520958084,
+      "peak_ram_shared": 60.1875,
+      "first": [
+        0.24830002803355455,
+        0.2071999479085207,
+        0.01079996582120657,
+        0.0038999132812023163,
+        0.8779697507737187,
+        8
+      ],
+      "p50_p95": [
+        [
+          0.2824000548571348,
+          0.229199999012053,
+          0.013699987903237343,
+          0.004999921657145023,
+          0.8682899412429397,
+          12.0
+        ],
+        [
+          0.44212499051354814,
+          0.36479998379945755,
+          0.021800165995955467,
+          0.0075999414548277855,
+          0.891605194541103,
+          22.0
+        ]
+      ]
+    },
+    "C2": {
+      "fn": 4,
+      "fp": 98,
+      "wrong": 43,
+      "detection_precision": 0.9659722222222222,
+      "detection_recall": 0.9985642498205313,
+      "detection_f1": 0.9819978821037769,
+      "classification_f1": 0.9668196258383339,
+      "document_zero_miss_rate": 0.996,
+      "zero_documents": 996,
+      "critical_miss_count": 4,
+      "new_miss_count": 0,
+      "recovered_miss_count": 10,
+      "review_rate": 0.077,
+      "groups": {
+        "no": {
+          "fn": 0,
+          "fp": 48,
+          "wrong": 6,
+          "detection_precision": 0.9505154639175257,
+          "detection_recall": 1.0,
+          "detection_f1": 0.9746300211416491,
+          "classification_f1": 0.9682875264270613,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 3,
+          "review_rate": 0.07507507507507508
+        },
+        "en": {
+          "fn": 4,
+          "fp": 0,
+          "wrong": 28,
+          "detection_precision": 1.0,
+          "detection_recall": 0.9958027282266527,
+          "detection_f1": 0.9978969505783386,
+          "classification_f1": 0.9684542586750788,
+          "document_zero_miss_rate": 0.9880239520958084,
+          "zero_documents": 330,
+          "critical_miss_count": 4,
+          "new_miss_count": 0,
+          "recovered_miss_count": 6,
+          "review_rate": 0.07784431137724551
+        },
+        "cyr": {
+          "fn": 0,
+          "fp": 50,
+          "wrong": 9,
+          "detection_precision": 0.9479708636836629,
+          "detection_recall": 1.0,
+          "detection_f1": 0.9732905982905983,
+          "classification_f1": 0.9636752136752137,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 1,
+          "review_rate": 0.07807807807807808
+        }
+      },
+      "worst_zero": 0.9880239520958084,
+      "peak_ram_shared": 60.1875,
+      "first": [
+        0.47610001638531685,
+        0.19350007642060518,
+        0.010999967344105244,
+        0.24489988572895527,
+        0.4295316881468129,
+        8
+      ],
+      "p50_p95": [
+        [
+          0.2937000244855881,
+          0.2294000005349517,
+          0.013949931599199772,
+          0.015900004655122757,
+          0.833136547410589,
+          12.0
+        ],
+        [
+          0.4493099346291273,
+          0.35889994469471276,
+          0.021900050342082977,
+          0.024600187316536903,
+          0.865306969155097,
+          22.0
+        ]
+      ]
+    },
+    "C3": {
+      "fn": 14,
+      "fp": 107,
+      "wrong": 43,
+      "detection_precision": 0.9628343174713442,
+      "detection_recall": 0.9949748743718593,
+      "detection_f1": 0.9786407766990292,
+      "classification_f1": 0.963459841129744,
+      "document_zero_miss_rate": 0.987,
+      "zero_documents": 987,
+      "critical_miss_count": 14,
+      "new_miss_count": 0,
+      "recovered_miss_count": 0,
+      "review_rate": 0.077,
+      "groups": {
+        "no": {
+          "fn": 3,
+          "fp": 48,
+          "wrong": 6,
+          "detection_precision": 0.9503619441571872,
+          "detection_recall": 0.9967462039045553,
+          "detection_f1": 0.973001588141874,
+          "classification_f1": 0.9666490206458443,
+          "document_zero_miss_rate": 0.990990990990991,
+          "zero_documents": 330,
+          "critical_miss_count": 3,
+          "new_miss_count": 0,
+          "recovered_miss_count": 0,
+          "review_rate": 0.07507507507507508
+        },
+        "en": {
+          "fn": 10,
+          "fp": 9,
+          "wrong": 28,
+          "detection_precision": 0.990546218487395,
+          "detection_recall": 0.9895068205666316,
+          "detection_f1": 0.9900262467191601,
+          "classification_f1": 0.9606299212598425,
+          "document_zero_miss_rate": 0.9730538922155688,
+          "zero_documents": 325,
+          "critical_miss_count": 10,
+          "new_miss_count": 0,
+          "recovered_miss_count": 0,
+          "review_rate": 0.0748502994011976
+        },
+        "cyr": {
+          "fn": 1,
+          "fp": 50,
+          "wrong": 9,
+          "detection_precision": 0.9479166666666666,
+          "detection_recall": 0.9989023051591658,
+          "detection_f1": 0.9727418492784607,
+          "classification_f1": 0.963121325494388,
+          "document_zero_miss_rate": 0.996996996996997,
+          "zero_documents": 332,
+          "critical_miss_count": 1,
+          "new_miss_count": 0,
+          "recovered_miss_count": 0,
+          "review_rate": 0.08108108108108109
+        }
+      },
+      "worst_zero": 0.9730538922155688,
+      "peak_ram_shared": 60.1875,
+      "first": [
+        0.22679998073726892,
+        0.1970999874174595,
+        0.008899951353669167,
+        0.004900037311017513,
+        0.9082890487974266,
+        4
+      ],
+      "p50_p95": [
+        [
+          0.28009997913613915,
+          0.2295500016771257,
+          0.01610000617802143,
+          0.010800082236528397,
+          0.8849161265009746,
+          7.0
+        ],
+        [
+          0.43580494821071625,
+          0.3627999743912369,
+          0.02469984465278685,
+          0.018400023691356182,
+          0.9113620853659562,
+          12.0
+        ]
+      ]
+    },
+    "C4": {
+      "fn": 4,
+      "fp": 98,
+      "wrong": 43,
+      "detection_precision": 0.9659722222222222,
+      "detection_recall": 0.9985642498205313,
+      "detection_f1": 0.9819978821037769,
+      "classification_f1": 0.9668196258383339,
+      "document_zero_miss_rate": 0.996,
+      "zero_documents": 996,
+      "critical_miss_count": 4,
+      "new_miss_count": 0,
+      "recovered_miss_count": 10,
+      "review_rate": 0.077,
+      "groups": {
+        "no": {
+          "fn": 0,
+          "fp": 48,
+          "wrong": 6,
+          "detection_precision": 0.9505154639175257,
+          "detection_recall": 1.0,
+          "detection_f1": 0.9746300211416491,
+          "classification_f1": 0.9682875264270613,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 3,
+          "review_rate": 0.07507507507507508
+        },
+        "en": {
+          "fn": 4,
+          "fp": 0,
+          "wrong": 28,
+          "detection_precision": 1.0,
+          "detection_recall": 0.9958027282266527,
+          "detection_f1": 0.9978969505783386,
+          "classification_f1": 0.9684542586750788,
+          "document_zero_miss_rate": 0.9880239520958084,
+          "zero_documents": 330,
+          "critical_miss_count": 4,
+          "new_miss_count": 0,
+          "recovered_miss_count": 6,
+          "review_rate": 0.07784431137724551
+        },
+        "cyr": {
+          "fn": 0,
+          "fp": 50,
+          "wrong": 9,
+          "detection_precision": 0.9479708636836629,
+          "detection_recall": 1.0,
+          "detection_f1": 0.9732905982905983,
+          "classification_f1": 0.9636752136752137,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 1,
+          "review_rate": 0.07807807807807808
+        }
+      },
+      "worst_zero": 0.9880239520958084,
+      "peak_ram_shared": 60.1875,
+      "first": [
+        0.2983000595122576,
+        0.24449999909847975,
+        0.011600088328123093,
+        0.013499986380338669,
+        0.858531801318931,
+        8
+      ],
+      "p50_p95": [
+        [
+          0.2937000244855881,
+          0.229199999012053,
+          0.013999990187585354,
+          0.015949946828186512,
+          0.832795911255124,
+          12.0
+        ],
+        [
+          0.4549049772322178,
+          0.3613999579101801,
+          0.0223998271394521,
+          0.025709741748869364,
+          0.8650844128172821,
+          22.0
+        ]
+      ]
+    },
+    "C5": {
+      "fn": 4,
+      "fp": 327,
+      "wrong": 43,
+      "detection_precision": 0.8948214860083629,
+      "detection_recall": 0.9985642498205313,
+      "detection_f1": 0.9438507209499576,
+      "classification_f1": 0.9292620865139949,
+      "document_zero_miss_rate": 0.996,
+      "zero_documents": 996,
+      "critical_miss_count": 4,
+      "new_miss_count": 0,
+      "recovered_miss_count": 10,
+      "review_rate": 0.441,
+      "groups": {
+        "no": {
+          "fn": 0,
+          "fp": 258,
+          "wrong": 6,
+          "detection_precision": 0.7813559322033898,
+          "detection_recall": 1.0,
+          "detection_f1": 0.8772597526165556,
+          "classification_f1": 0.8715509039010466,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 3,
+          "review_rate": 0.7777777777777778
+        },
+        "en": {
+          "fn": 4,
+          "fp": 18,
+          "wrong": 28,
+          "detection_precision": 0.9813857290589452,
+          "detection_recall": 0.9958027282266527,
+          "detection_f1": 0.9885416666666667,
+          "classification_f1": 0.959375,
+          "document_zero_miss_rate": 0.9880239520958084,
+          "zero_documents": 330,
+          "critical_miss_count": 4,
+          "new_miss_count": 0,
+          "recovered_miss_count": 6,
+          "review_rate": 0.2934131736526946
+        },
+        "cyr": {
+          "fn": 0,
+          "fp": 51,
+          "wrong": 9,
+          "detection_precision": 0.946985446985447,
+          "detection_recall": 1.0,
+          "detection_f1": 0.9727709556860651,
+          "classification_f1": 0.9631607047517352,
+          "document_zero_miss_rate": 1.0,
+          "zero_documents": 333,
+          "critical_miss_count": 0,
+          "new_miss_count": 0,
+          "recovered_miss_count": 1,
+          "review_rate": 0.25225225225225223
+        }
+      },
+      "worst_zero": 0.9880239520958084,
+      "peak_ram_shared": 60.1875,
+      "first": [
+        0.2560000866651535,
+        0.2058000536635518,
+        0.011900090612471104,
+        0.013600103557109833,
+        0.8503909006904882,
+        8
+      ],
+      "p50_p95": [
+        [
+          0.299000006634742,
+          0.2294000005349517,
+          0.018400023691356182,
+          0.020300154574215412,
+          0.8319717774573455,
+          11.0
+        ],
+        [
+          0.46656994381919464,
+          0.36410997854545707,
+          0.028600101359188557,
+          0.03200490609742698,
+          0.8615699234963066,
+          19.0
+        ]
+      ]
+    }
+  }
+}

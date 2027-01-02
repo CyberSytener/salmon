@@ -53,17 +53,48 @@ async function refreshModelStatus() {
   }
 }
 
-async function post(path, body = {}) {
-  const response = await fetch(path, {
-    method: "POST",
-    headers: { "X-Redactor": "local" },
-    body: body instanceof File ? body : JSON.stringify(body),
-  });
-  if (!response.ok) {
-    const message = await response.json().then((value) => value.error).catch(() => "");
-    throw new Error(message || "Не удалось связаться с локальным приложением.");
+let workspaceEpoch = 0;
+const activeControllers = new Set();
+
+function trackAbortable() {
+  const controller = new AbortController();
+  activeControllers.add(controller);
+  return controller;
+}
+
+function abortInFlightRequests() {
+  for (const controller of activeControllers) {
+    try { controller.abort(); } catch {}
   }
-  return response;
+  activeControllers.clear();
+}
+
+function currentWorkspaceId() {
+  return (typeof hubActiveWorkspace === "string" && hubActiveWorkspace.trim()) ? hubActiveWorkspace.trim().toLowerCase() : "default";
+}
+
+function workspaceHeaders(extra = {}) {
+  return { "X-Redactor": "local", "X-Salmon-Workspace": currentWorkspaceId(), ...extra };
+}
+
+async function post(path, body = {}, opts = {}) {
+  const controller = opts.signal ? null : trackAbortable();
+  try {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: workspaceHeaders(opts.headers || {}),
+      body: body instanceof File ? body : JSON.stringify(body),
+      signal: opts.signal || controller.signal,
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      const message = payload.error || "";
+      throw new Error(message || "Не удалось связаться с локальным приложением.");
+    }
+    return response;
+  } finally {
+    if (controller) activeControllers.delete(controller);
+  }
 }
 
 function alertMessage(text = "") {
@@ -159,7 +190,7 @@ function showPage(number) {
   page.style.setProperty("--page-width", `${Math.min(1050, displayWidth)}px`);
   page.style.aspectRatio = `${width} / ${height}`;
   if (state.kind !== "video") {
-    const src = `/api/page/${state.token}/${number}`;
+    const src = `/api/page/${state.token}/${number}?workspace=${encodeURIComponent(currentWorkspaceId())}`;
     if (image.getAttribute("src") !== src) image.src = src;
   }
   $("pager").textContent = `${number + 1} / ${state.sizes.length}`;
@@ -191,6 +222,16 @@ function selectFinding(item) {
   renderMasks();
 }
 
+function findingUiState(item) {
+  if (item.userConfirmed) return ["USER_CONFIRMED", "USER CONFIRMED"];
+  if (item.evidence?.uiState === "PROCESSING_FAILURE") return ["PROCESSING_FAILURE", "PROCESSING FAILURE"];
+  if (item.reviewOnly || item.evidence?.uiState === "REVIEW_REQUIRED" || (item.evidence?.conflictFlags || []).length) {
+    return ["REVIEW_REQUIRED", "REVIEW REQUIRED"];
+  }
+  if (item.mandatory || item.evidence?.mandatory) return ["MANDATORY_MASK", "MANDATORY MASK"];
+  return ["SUGGESTED_MASK", "SUGGESTED MASK"];
+}
+
 function addFinding(item, active = true) {
   item.active = active;
   const original = findingKey(item);
@@ -205,10 +246,19 @@ function addFinding(item, active = true) {
   checkbox.setAttribute("aria-label", state.kind === "pdf"
     ? `${item.label}, страница ${item.page + 1}`
     : [item.label, position].filter(Boolean).join(", "));
+  const [badgeKey, badgeLabel] = findingUiState(item);
+  const badge = document.createElement("span");
+  badge.className = "mask-badge";
+  badge.dataset.state = badgeKey;
+  badge.textContent = badgeLabel;
   checkbox.addEventListener("change", () => {
     const before = item.active;
     if (!checkbox.checked && item.learnedMode) selectFinding(item);
     item.active = checkbox.checked;
+    item.userConfirmed = checkbox.checked;
+    const [nextKey, nextLabel] = findingUiState(item);
+    badge.dataset.state = nextKey;
+    badge.textContent = nextLabel;
     state.history.push(() => { checkbox.checked = item.active = before; });
     renderMasks();
   });
@@ -232,8 +282,22 @@ function addFinding(item, active = true) {
   else if (item.reviewOnly) details.push("Проверьте и остальные признаки. Даже без возраста они могут указать на человека.");
   meta.textContent = details.filter(Boolean).join(" · ");
   if (meta.textContent) view.append(meta);
+  view.append(badge);
   view.addEventListener("click", () => selectFinding(item));
-  element.append(checkbox, view);
+  const ev = item.evidence;
+  const why = document.createElement("details");
+  why.className = "mask-why";
+  const sum = document.createElement("summary");
+  sum.textContent = "Почему предложена маска";
+  const body = document.createElement("div");
+  const parts = [`Источник: ${ev?.detectorId || item.source || "rule"}`];
+  if (ev?.dependencyGroup) parts.push(`Зависимость: ${ev.dependencyGroup}`);
+  if (ev?.why) parts.push(ev.why);
+  if ((ev?.conflictFlags || []).length) parts.push(`Конфликты: ${ev.conflictFlags.join(", ")}`);
+  if (item.reviewOnly || ev?.reviewOnly) parts.push("Требуется ручное подтверждение.");
+  body.textContent = parts.join(" · ");
+  why.append(sum, body);
+  element.append(checkbox, view, why);
   element.hidden = !inProfile(item);
   $("results").append(element);
   Object.assign(item, { row: element, original });
@@ -343,7 +407,8 @@ async function scan(retry = false) {
           dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
           layouts: pdfSettings.layouts,
           layoutStats: Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])),
-          templateOnly: pdfSettings.fast && !retry
+          templateOnly: pdfSettings.fast && !retry,
+          packIds: activeWorkspacePacks,
         });
         const result = await response.json();
         if (state.token !== token) return;
@@ -927,11 +992,13 @@ let hubMode = "graph";
 let hubFocusEntity = null;
 let hubSelectedEntity = null;
 let hubActiveToken = "";
+let hubActiveWorkspace = "default";
+let gwPrepared = null;
 
 const _nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init = {}) => {
   const url = typeof input === "string" ? input : input?.url || "";
-  if (hubActiveToken && url.startsWith("/api/hub/")) {
+  if (hubActiveToken && (url.startsWith("/api/hub/") || url.startsWith("/api/gateway/") || url.startsWith("/v1/"))) {
     const headers = new Headers(init.headers || {});
     if (!headers.has("X-Redactor-Token")) headers.set("X-Redactor-Token", hubActiveToken);
     return _nativeFetch(input, { ...init, headers });
@@ -962,21 +1029,23 @@ function updateClearanceBadge() {
 function setHubTab(mode) {
   hubMode = mode;
   const tabs = {
-    graph: "hubTabGraph", business: "hubTabBusiness", entities: "hubTabEntities",
-    timeline: "hubTabTimeline", lineage: "hubTabLineage", studio: "hubTabStudio",
-    mmdp: "hubTabMmdp", sources: "hubTabSources", security: "hubTabSecurity",
+    graph: "hubTabGraph", gateway: "hubTabGateway", business: "hubTabBusiness",
+    entities: "hubTabEntities", timeline: "hubTabTimeline", lineage: "hubTabLineage",
+    studio: "hubTabStudio", mmdp: "hubTabMmdp", sources: "hubTabSources", security: "hubTabSecurity",
   };
   for (const [key, id] of Object.entries(tabs)) {
     $(id).setAttribute("aria-pressed", String(key === mode));
   }
   $("hubGraphWrap").hidden = mode !== "graph";
+  $("hubGatewayWrap").hidden = mode !== "gateway";
+  $("hubGatewayWrap").style.display = mode === "gateway" ? "flex" : "none";
   $("hubMmdpWrap").hidden = mode !== "mmdp";
   $("hubMmdpWrap").style.display = mode === "mmdp" ? "flex" : "none";
   $("hubStudioWrap").hidden = mode !== "studio";
   $("hubStudioWrap").style.display = mode === "studio" ? "flex" : "none";
   $("hubSecurityWrap").hidden = mode !== "security";
   $("hubSecurityWrap").style.display = mode === "security" ? "flex" : "none";
-  $("hubList").hidden = mode === "graph" || mode === "mmdp" || mode === "studio" || mode === "security";
+  $("hubList").hidden = mode === "graph" || mode === "gateway" || mode === "mmdp" || mode === "studio" || mode === "security";
 }
 
 async function refreshHubStats() {
@@ -1042,7 +1111,8 @@ async function loadHubGraph(focusId = hubFocusEntity) {
   await refreshHubStats();
   const san = isSanitized() ? "1" : "0";
   const focusParam = focusId !== null ? `&focus=${focusId}` : "";
-  const res = await fetch(`/api/hub/graph?sanitized=${san}${focusParam}`);
+  const wsParam = `&workspace=${encodeURIComponent(hubActiveWorkspace)}`;
+  const res = await fetch(`/api/hub/graph?sanitized=${san}${focusParam}${wsParam}`);
   const { nodes = [], edges = [] } = res.ok ? await res.json() : {};
   const svg = $("hubGraphSvg");
   svg.replaceChildren();
@@ -1152,7 +1222,8 @@ async function openSourceDetail(sourceId) {
   h3.textContent = `[Source #${src.id}] ${src.name}`;
   const sub = document.createElement("div");
   sub.style.color = "#93a5c4";
-  sub.textContent = `${src.kind.toUpperCase()} · ${src.title} · SHA256 ${src.sha256.slice(0, 14)}…`;
+  const revLabel = `rev #${src.revisionNum || 1} (${src.isCurrent === false ? "SUPERSEDED" : "CURRENT"})`;
+  sub.textContent = `${src.kind.toUpperCase()} · ${revLabel} · ${src.title} · SHA256 ${src.sha256.slice(0, 14)}…`;
   const qaBar = document.createElement("div");
   qaBar.className = "range-controls";
   qaBar.style.marginTop = "8px";
@@ -1169,6 +1240,27 @@ async function openSourceDetail(sourceId) {
     });
     qaBar.append(b);
   }
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "Удалить источник";
+  delBtn.addEventListener("click", async () => {
+    const dr = await fetch(`/api/hub/source/${src.id}/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+      body: "{}",
+    });
+    if (dr.ok) {
+      box.replaceChildren();
+      const info = document.createElement("p");
+      info.style.color = "#93a5c4";
+      info.textContent = `Источник #${src.id} удалён из хранилища и индекса FTS5.`;
+      box.append(info);
+      await loadHubSources();
+    } else {
+      const ed = await dr.json().catch(() => ({}));
+      sub.textContent = ed.error || "Ошибка удаления источника.";
+    }
+  });
+  qaBar.append(delBtn);
   box.append(h3, sub, qaBar);
 
   if (src.entities.length) {
@@ -1313,13 +1405,13 @@ async function openObjectDossier(entityId) {
 async function loadHubSources() {
   setHubTab("sources");
   await refreshHubStats();
-  const res = await fetch("/api/hub/sources");
+  const res = await fetch(`/api/hub/sources?workspace=${encodeURIComponent(hubActiveWorkspace)}`);
   const { sources = [] } = res.ok ? await res.json() : {};
   renderHubItems(sources, (src) => {
     const li = document.createElement("li");
     const tag = document.createElement("span");
     tag.className = "hub-tag";
-    tag.textContent = `${src.kind.toUpperCase()} · #${src.id}`;
+    tag.textContent = `${src.kind.toUpperCase()} · #${src.id} · rev#${src.revisionNum || 1}${src.isCurrent === false ? " (SUPERSEDED)" : ""}`;
     const title = document.createElement("strong");
     title.textContent = `${src.name} — ${src.title}`;
     const meta = document.createElement("div");
@@ -1335,7 +1427,7 @@ async function loadHubEntities() {
   setHubTab("entities");
   await refreshHubStats();
   const sanitized = isSanitized() ? "1" : "0";
-  const res = await fetch(`/api/hub/entities?sanitized=${sanitized}`);
+  const res = await fetch(`/api/hub/entities?sanitized=${sanitized}&workspace=${encodeURIComponent(hubActiveWorkspace)}`);
   const { entities = [] } = res.ok ? await res.json() : {};
   renderHubItems(entities, (ent) => {
     const li = document.createElement("li");
@@ -1357,7 +1449,7 @@ async function loadHubTimeline() {
   setHubTab("timeline");
   await refreshHubStats();
   const sanitized = isSanitized() ? "1" : "0";
-  const res = await fetch(`/api/hub/timeline?sanitized=${sanitized}`);
+  const res = await fetch(`/api/hub/timeline?sanitized=${sanitized}&workspace=${encodeURIComponent(hubActiveWorkspace)}`);
   const { events = [] } = res.ok ? await res.json() : {};
   renderHubItems(events, (ev) => {
     const li = document.createElement("li");
@@ -1384,7 +1476,7 @@ async function runHubSearch() {
   const res = await fetch("/api/hub/search", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ query, sanitized: isSanitized(), limit: 25 }),
+    body: JSON.stringify({ query, sanitized: isSanitized(), limit: 25, workspaceId: hubActiveWorkspace }),
   });
   const { results = [] } = res.ok ? await res.json() : {};
   renderHubItems(results, (hit) => {
@@ -1412,7 +1504,7 @@ async function runHubAsk() {
   const res = await fetch("/api/hub/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ question, sanitized: isSanitized(), model: true }),
+    body: JSON.stringify({ question, sanitized: isSanitized(), model: true, workspaceId: hubActiveWorkspace }),
   });
   if (!res.ok) {
     box.textContent = "Не удалось выполнить аналитический запрос.";
@@ -1425,23 +1517,25 @@ async function runHubAsk() {
 async function ingestHubFiles(files) {
   const items = [...(files || [])];
   if (!items.length) return;
-  $("hubStats").textContent = `Инжест в онтологию (0 / ${items.length})…`;
+  $("hubStats").textContent = `Инжест в онтологию (${hubActiveWorkspace}, 0 / ${items.length})…`;
   let done = 0;
   for (const file of items) {
-    await fetch("/api/hub/ingest", {
+    await fetch(`/api/hub/ingest?workspace=${encodeURIComponent(hubActiveWorkspace)}`, {
       method: "POST",
       headers: { "X-Redactor": "local", "X-Filename": encodeURIComponent(file.name) },
       body: file,
     });
     done += 1;
-    $("hubStats").textContent = `Инжест в онтологию (${done} / ${items.length})…`;
+    $("hubStats").textContent = `Инжест в онтологию (${hubActiveWorkspace}, ${done} / ${items.length})…`;
   }
   $("hubFiles").value = "";
+  await refreshWorkspaces();
   await loadHubGraph(hubFocusEntity);
 }
 
 $("openHub").addEventListener("click", () => {
   $("hubDialog").showModal();
+  void refreshWorkspaces();
   void refreshConnectors();
   void loadHubGraph(null);
 });
@@ -1455,22 +1549,10 @@ $("hubPacketBtn").addEventListener("click", () => {
   window.open(withHubTokenUrl(`/api/hub/packet${focus}`), "_blank");
 });
 $("hubCloudBtn").addEventListener("click", async () => {
-  const question = $("hubQuery").value.trim() || "Сделай аналитическую сводку по найденным объектам и рискам";
-  const box = $("hubAipBox");
-  box.hidden = false;
-  box.textContent = "Формирование DECLASSIFIED-промпта (0% ПДн) для внешнего ИИ…";
-  const res = await fetch("/api/hub/cloud-bridge", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
-    body: JSON.stringify({ question }),
-  });
-  if (!res.ok) {
-    box.textContent = "Не удалось подготовить Cloud Bridge промпт.";
-    return;
-  }
-  const data = await res.json();
-  try { await navigator.clipboard.writeText(data.safePrompt); } catch {}
-  box.textContent = `[SAFE CLOUD BRIDGE · СКОПИРОВАНО В БУФЕР · Цитат: ${data.citations}]\n${data.safePrompt}`;
+  const question = $("hubQuery").value.trim() || "Какие счета просрочены, какие платежи связаны и какие условия оплаты в договорах?";
+  $("gwQuestion").value = question;
+  await loadHubGateway();
+  await prepareGatewayPacket();
 });
 $("hubAddUrl").addEventListener("click", async () => {
   const u = $("hubUrlInput").value.trim();
@@ -1674,6 +1756,7 @@ $("hubQuery").addEventListener("keydown", (e) => {
   if (e.key === "Enter") void (e.ctrlKey || e.metaKey ? runHubAsk() : runHubSearch());
 });
 $("hubTabGraph").addEventListener("click", () => void loadHubGraph(hubFocusEntity));
+$("hubTabGateway").addEventListener("click", () => void loadHubGateway());
 $("hubTabBusiness").addEventListener("click", () => void loadHubBusiness());
 $("hubTabEntities").addEventListener("click", () => void loadHubEntities());
 $("hubTabTimeline").addEventListener("click", () => void loadHubTimeline());
@@ -1682,6 +1765,453 @@ $("hubTabStudio").addEventListener("click", () => void loadHubStudio());
 $("hubTabMmdp").addEventListener("click", () => void loadHubMmdp());
 $("hubTabSources").addEventListener("click", () => void loadHubSources());
 $("hubTabSecurity").addEventListener("click", () => void loadHubSecurity());
+
+let activeWorkspacePacks = [];
+let availablePacksCache = [];
+
+function updateTopPacksBadge() {
+  const badge = $("topPacksBadge");
+  if (!badge) return;
+  badge.textContent = activeWorkspacePacks.length
+    ? `Пакеты: ${activeWorkspacePacks.length}`
+    : "Пакеты: базовая защита";
+}
+
+function renderGatewayPacks(enabledList = []) {
+  const bar = $("gwPacksBar");
+  if (!bar) return;
+  bar.replaceChildren();
+  const title = document.createElement("span");
+  title.style.color = "#6ee7b7";
+  title.style.fontWeight = "600";
+  title.textContent = "Community Packs:";
+  bar.append(title);
+  const enabledSet = new Set(enabledList || []);
+  for (const p of availablePacksCache) {
+    const label = document.createElement("label");
+    label.style.fontSize = ".8rem";
+    label.title = `${p.name} · v${p.version} · ${p.origin} · правил: ${p.ruleCount}`;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.dataset.packId = p.id;
+    cb.checked = enabledSet.has(p.id);
+    label.append(cb, ` ${p.id}`);
+    bar.append(label);
+  }
+  if (!availablePacksCache.length) {
+    const empty = document.createElement("span");
+    empty.style.color = "#93a5c4";
+    empty.textContent = " нет установленных пакетов";
+    bar.append(empty);
+  }
+}
+
+async function ensureAvailablePacks() {
+  if (availablePacksCache.length) return availablePacksCache;
+  try {
+    const res = await fetch("/api/packs");
+    if (res.ok) {
+      const { packs = [] } = await res.json();
+      availablePacksCache = packs;
+    }
+  } catch {}
+  return availablePacksCache;
+}
+
+async function refreshWorkspaces() {
+  const res = await fetch("/api/gateway/workspaces");
+  if (!res.ok) return [];
+  const { workspaces = [] } = await res.json();
+  const sel = $("hubWorkspaceSelect");
+  const topSel = $("topWorkspaceSelect");
+  if (sel) sel.replaceChildren();
+  if (topSel) topSel.replaceChildren();
+  for (const ws of workspaces) {
+    if (sel) {
+      const opt = document.createElement("option");
+      opt.value = ws.id;
+      opt.textContent = `${ws.id} · ${ws.policyMode} (${ws.sourceCount || 0} док.)`;
+      sel.append(opt);
+    }
+    if (topSel) {
+      const topt = document.createElement("option");
+      topt.value = ws.id;
+      topt.textContent = `${ws.id} (${ws.policyMode})`;
+      topSel.append(topt);
+    }
+  }
+  if (!workspaces.some((w) => w.id === hubActiveWorkspace) && workspaces.length) {
+    hubActiveWorkspace = workspaces[0].id;
+  }
+  if (sel) sel.value = hubActiveWorkspace;
+  if (topSel) topSel.value = hubActiveWorkspace;
+  const activeWs = workspaces.find((w) => w.id === hubActiveWorkspace);
+  activeWorkspacePacks = Array.isArray(activeWs?.enabledPacks) ? [...activeWs.enabledPacks] : [];
+  updateTopPacksBadge();
+  return workspaces;
+}
+
+function resetWorkspaceScopedUiState() {
+  abortInFlightRequests();
+  workspaceEpoch += 1;
+  gwPrepared = null;
+  if (state.token) {
+    const oldToken = state.token;
+    const oldWs = currentWorkspaceId();
+    void fetch(`/api/close/${oldToken}`, {
+      method: "POST",
+      headers: { "X-Redactor": "local", "X-Salmon-Workspace": oldWs },
+      keepalive: true,
+    }).catch(() => {});
+  }
+  state.token = "";
+  state.sizes = [];
+  state.page = 0;
+  state.findings = [];
+  state.selected = null;
+  state.review = [];
+  state.editing = null;
+  state.history = [];
+  dictionaries = {};
+  reviewNameVariants = false;
+  if (typeof drafts !== "undefined" && drafts) drafts = undefined;
+  if (layer) layer.replaceChildren();
+  if (image) image.removeAttribute("src");
+  if ($("gwOutboundOut")) $("gwOutboundOut").textContent = "";
+  if ($("gwAnswerOut")) $("gwAnswerOut").textContent = "";
+  if ($("gwPreparedMeta")) $("gwPreparedMeta").textContent = "";
+  if (typeof renderFindings === "function") {
+    try { renderFindings(); } catch {}
+  }
+}
+
+async function switchActiveWorkspace(nextWs) {
+  const clean = (nextWs || "default").trim().toLowerCase() || "default";
+  if (clean !== hubActiveWorkspace) {
+    resetWorkspaceScopedUiState();
+  }
+  hubActiveWorkspace = clean;
+  if ($("hubWorkspaceSelect")) $("hubWorkspaceSelect").value = clean;
+  if ($("topWorkspaceSelect")) $("topWorkspaceSelect").value = clean;
+  const epoch = workspaceEpoch;
+  await refreshWorkspaces();
+  if (epoch !== workspaceEpoch) return;
+  if ($("hubDialog")?.open) {
+    if (hubMode === "gateway") await loadHubGateway();
+    else if (hubMode === "sources") await loadHubSources();
+    else if (hubMode === "entities") await loadHubEntities();
+    else if (hubMode === "timeline") await loadHubTimeline();
+    else await loadHubGraph(null);
+  }
+}
+
+$("hubWorkspaceSelect").addEventListener("change", async () => {
+  await switchActiveWorkspace($("hubWorkspaceSelect").value);
+});
+if ($("topWorkspaceSelect")) {
+  $("topWorkspaceSelect").addEventListener("change", async () => {
+    await switchActiveWorkspace($("topWorkspaceSelect").value);
+  });
+}
+void refreshWorkspaces().catch(() => {});
+
+$("hubNewWorkspaceBtn").addEventListener("click", async () => {
+  const rawId = window.prompt("Код нового NDA-дела (латиница, цифры, '-', например: client-nordic):");
+  if (!rawId) return;
+  const name = window.prompt("Название пространства:", rawId) || rawId;
+  const res = await fetch("/api/gateway/workspaces", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ id: rawId.trim().toLowerCase(), name: name.trim(), policyMode: "STRICT_NDA" }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    hubActiveWorkspace = data.id;
+    await refreshWorkspaces();
+    await loadHubGateway();
+  } else {
+    window.alert(data.error || "Не удалось создать NDA-пространство.");
+  }
+});
+
+async function refreshGatewayAudit() {
+  const res = await fetch(`/api/gateway/audit?workspace=${encodeURIComponent(hubActiveWorkspace)}&limit=12`);
+  const box = $("gwAuditOut");
+  if (!res.ok) {
+    box.textContent = "Журнал аудита доступен для ролей AUDITOR / ANALYST / ADMIN.";
+    return;
+  }
+  const { entries = [], chain = {} } = await res.json();
+  const status = chain.valid ? `ЦЕПОЧКА ЦЕЛА (записей: ${chain.entries})` : `НАРУШЕНА ЦЕЛОСТНОСТЬ НА #${chain.brokenAtId}`;
+  const lines = entries.map(
+    (e) => `${new Date(e.ts * 1000).toLocaleTimeString()} | ${e.eventType} | ${e.decision} | ${e.provider} | ${e.payloadSha256.slice(0, 10)}… | chain:${e.entryHash.slice(0, 8)}`
+  );
+  box.textContent = `[AUDIT CHAIN · ${status}]\n` + (lines.length ? lines.join("\n") : "Событий пока нет.");
+}
+
+let gwProvidersCache = [];
+
+function renderGatewayCitations(sourceIds) {
+  const bar = $("gwCitationsBar");
+  if (!bar) return;
+  bar.replaceChildren();
+  const uniqueIds = [...new Set((sourceIds || []).map((x) => Number(x)).filter((n) => Number.isFinite(n) && n > 0))];
+  for (const sid of uniqueIds) {
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "hub-pill";
+    pill.textContent = `[Source #${sid}]`;
+    pill.addEventListener("click", () => void openSourceDetail(sid));
+    bar.append(pill);
+  }
+}
+
+function populateGatewayProviderForm(provName) {
+  const found = gwProvidersCache.find((p) => p.name === provName);
+  $("gwProvUrl").value = found ? (found.baseUrl || "") : "";
+  $("gwProvModel").value = found ? (found.modelName || "") : "";
+  $("gwProvHosts").value = found ? (found.allowedHosts || []).join(", ") : "";
+}
+
+async function loadHubGateway() {
+  setHubTab("gateway");
+  await refreshHubStats();
+  await ensureAvailablePacks();
+  const workspaces = await refreshWorkspaces();
+  const ws = workspaces.find((w) => w.id === hubActiveWorkspace) || {
+    id: hubActiveWorkspace, policyMode: "STRICT_NDA", policyVersion: 1, maskOrgs: true, maskContracts: true,
+    maskAmounts: false, requireApproval: true, allowedProviders: ["local", "mock"], enabledPacks: [],
+  };
+  $("gwPolicyBadge").textContent = `${ws.id} · ${ws.policyMode} · v${ws.policyVersion || 1}`;
+  $("gwPolicyMode").value = ws.policyMode;
+  $("gwMaskOrgs").checked = Boolean(ws.maskOrgs);
+  $("gwMaskContracts").checked = Boolean(ws.maskContracts);
+  $("gwMaskAmounts").checked = Boolean(ws.maskAmounts);
+  $("gwRequireApproval").checked = Boolean(ws.requireApproval);
+  renderGatewayPacks(ws.enabledPacks || []);
+  $("gwProxyHint").textContent =
+    `OpenAI SDK base_url: ${window.location.origin}/v1 · model: "salmon-rag/${ws.id}" · Authorization: Bearer slmn_...`;
+
+  const termsRes = await fetch(`/api/gateway/workspaces/${encodeURIComponent(ws.id)}/terms`);
+  if (termsRes.ok) {
+    const { terms = [] } = await termsRes.json();
+    $("gwTermsList").textContent = terms.length
+      ? "Словарь NDA (AES-256-GCM): " + terms.map((t) => `${t.isException ? "[ИСКЛ.]" : `[${t.aliasPrefix}]`} ${t.term || "(зашифровано)"}`).join(" · ")
+      : "Индивидуальный словарь NDA пока пуст (работают встроенные детекторы ПДн, компаний, ИНН/Org.nr и договоров).";
+  }
+
+  const provRes = await fetch("/api/gateway/providers");
+  if (provRes.ok) {
+    const { providers = [] } = await provRes.json();
+    gwProvidersCache = providers;
+    populateGatewayProviderForm($("gwProvName").value || "openai_compatible");
+  }
+  await refreshGatewayAudit();
+}
+
+async function saveGatewayPolicy() {
+  const mode = $("gwPolicyMode").value;
+  const enabledPacks = [...document.querySelectorAll('#gwPacksBar input[type="checkbox"][data-pack-id]:checked')]
+    .map((el) => el.dataset.packId);
+  const res = await fetch("/api/gateway/workspaces", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      id: hubActiveWorkspace,
+      name: hubActiveWorkspace,
+      policyMode: mode,
+      maskOrgs: $("gwMaskOrgs").checked,
+      maskContracts: $("gwMaskContracts").checked,
+      maskAmounts: $("gwMaskAmounts").checked,
+      requireApproval: $("gwRequireApproval").checked,
+      enabledPacks,
+      allowedProviders: mode === "LOCAL_ONLY" ? ["local"] : ["local", "mock", "openai_compatible", "gemini_openai", "anthropic"],
+    }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) await loadHubGateway();
+  else $("gwHashInfo").textContent = d.error || "Ошибка сохранения политики.";
+}
+
+async function addGatewayTerm() {
+  const term = $("gwNewTerm").value.trim();
+  if (!term) return;
+  const isException = Boolean($("gwNewTermException")?.checked);
+  const res = await fetch(`/api/gateway/workspaces/${encodeURIComponent(hubActiveWorkspace)}/terms`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ term, kind: $("gwNewTermKind").value, isException }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) {
+    $("gwNewTerm").value = "";
+    if ($("gwNewTermException")) $("gwNewTermException").checked = false;
+    await loadHubGateway();
+  } else {
+    $("gwTermsList").textContent = d.error || "Не удалось добавить NDA-термин.";
+  }
+}
+
+async function saveGatewayProvider() {
+  const pName = $("gwProvName").value || "openai_compatible";
+  const hosts = $("gwProvHosts").value.split(",").map((s) => s.trim()).filter(Boolean);
+  const body = {
+    name: pName,
+    baseUrl: $("gwProvUrl").value.trim(),
+    modelName: $("gwProvModel").value.trim() || (pName === "anthropic" ? "claude-3-5-sonnet-latest" : pName === "gemini_openai" ? "gemini-2.5-flash" : "gpt-4o-mini"),
+    allowedHosts: hosts,
+    enabled: Boolean($("gwProvUrl").value.trim() && hosts.length),
+  };
+  if ($("gwProvKey").value.trim()) body.apiKey = $("gwProvKey").value.trim();
+  const res = await fetch("/api/gateway/providers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify(body),
+  });
+  const d = await res.json().catch(() => ({}));
+  $("gwProvKey").value = "";
+  if (res.ok) {
+    const idx = gwProvidersCache.findIndex((p) => p.name === d.name);
+    if (idx >= 0) gwProvidersCache[idx] = d;
+    else gwProvidersCache.push(d);
+  }
+  $("gwProxyHint").textContent = res.ok
+    ? `Провайдер ${d.name} сохранён (${d.enabled ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН"}, ключ: ${d.hasApiKey ? "AES-256-GCM" : "не задан"}).`
+    : (d.error || "Ошибка настройки провайдера.");
+}
+
+async function prepareGatewayPacket() {
+  const question = $("gwQuestion").value.trim();
+  if (!question) {
+    $("gwPayloadPreview").textContent = "Введите вопрос для проверки и подготовки NDA-пакета.";
+    return;
+  }
+  gwPrepared = null;
+  $("gwExecuteBtn").disabled = true;
+  $("gwCompareBtn").disabled = true;
+  $("gwCopyPayloadBtn").disabled = true;
+  renderGatewayCitations([]);
+  $("gwDecisionBadge").textContent = "SCANNING…";
+  const res = await fetch("/api/gateway/prepare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      workspaceId: hubActiveWorkspace,
+      question,
+      provider: $("gwProviderSelect").value,
+      compareProviders: $("gwPolicyMode").value === "LOCAL_ONLY" ? ["local"] : [...new Set(["local", "mock", $("gwProviderSelect").value])],
+      includeRag: true,
+      useLocalModel: true,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("gwDecisionBadge").textContent = "BLOCKED";
+    $("gwPayloadPreview").textContent = data.error || "Подготовка пакета заблокирована.";
+    return;
+  }
+  gwPrepared = data;
+  $("gwDecisionBadge").textContent = `${data.decision} · ${data.maskedCount} замен`;
+  const conflictCnt = (data.conflicts || []).length;
+  $("gwHashInfo").textContent =
+    `SHA-256: ${data.payloadSha256} · policy v${data.policyVersion || 1} · Источников: ${data.citations.length} · ` +
+    `Конфликтов: ${conflictCnt} · 2nd-pass проверка: ${data.inspection.passed ? "PASS" : "LEAK DETECTED"}`;
+  $("gwPayloadPreview").textContent = JSON.stringify(data.reviewTargets, null, 2);
+  renderGatewayCitations((data.citations || []).map((c) => c.sourceId));
+  const canSend = data.decision !== "DENY" && !(data.decision === "LOCAL_ONLY" && data.provider !== "local");
+  $("gwExecuteBtn").disabled = !canSend || !data.approvalSha256;
+  $("gwCompareBtn").disabled = data.decision === "DENY" || !data.comparisonSha256;
+  $("gwCopyPayloadBtn").disabled = false;
+  await refreshGatewayAudit();
+}
+
+async function executeGatewayPacket() {
+  if (!gwPrepared) return;
+  $("gwAnswerMeta").textContent = "Отправка утверждённого пакета через контролируемый egress-шлюз…";
+  const res = await fetch("/api/gateway/execute", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      requestId: gwPrepared.requestId,
+      approvedPayloadHash: gwPrepared.approvalSha256,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("gwAnswerMeta").textContent = data.error || "Отправка отклонена шлюзом.";
+    return;
+  }
+  const g = data.grounding || {};
+  $("gwAnswerMeta").textContent =
+    `Провайдер: ${data.provider} (${data.model}) · policy v${data.policyVersion || gwPrepared.policyVersion || 1} · ` +
+    `Расшифровано псевдонимов: ${data.rehydratedCount} · ` +
+    `Проверенные источники: ${(g.verifiedCitations || []).map((id) => `#${id}`).join(", ") || "нет"}` +
+    ((g.invalidCitations || []).length ? ` · ВНИМАНИЕ неподтверждённые: ${g.invalidCitations.join(", ")}` : "");
+  renderGatewayCitations(g.verifiedCitations || []);
+  $("gwAnswerDeclassified").textContent = data.declassifiedAnswer || "—";
+  $("gwAnswerRehydrated").textContent = data.rehydratedAnswer !== null ? data.rehydratedAnswer : "(требуется допуск CLASSIFIED)";
+  await refreshGatewayAudit();
+}
+
+async function compareGatewayProviders() {
+  if (!gwPrepared) return;
+  const providers = gwPrepared.reviewTargets.compare.map(target => target.provider);
+  $("gwAnswerMeta").textContent = `Сравнение провайдеров (${providers.join(", ")}) на утверждённом контексте…`;
+  const res = await fetch("/api/gateway/compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({
+      requestId: gwPrepared.requestId,
+      approvedPayloadHash: gwPrepared.comparisonSha256,
+      providers,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    $("gwAnswerMeta").textContent = data.error || "Сравнение провайдеров отклонено.";
+    return;
+  }
+  const results = data.results || [];
+  $("gwAnswerMeta").textContent = `Сравнение завершено (${results.length}): ` +
+    results.map((r) => `${r.provider}: ${r.status === "OK" ? `${r.durationMs}мс` : `${r.status} (${r.error})`}`).join(" · ");
+  $("gwAnswerDeclassified").textContent = results.map((r) =>
+    `=== ${r.provider} (${r.status === "OK" ? `${r.model || "n/a"}, ${r.durationMs}ms` : r.status}) ===\n${r.status === "OK" ? (r.declassifiedAnswer || "—") : (r.error || "blocked")}`
+  ).join("\n\n");
+  $("gwAnswerRehydrated").textContent = results.map((r) =>
+    `=== ${r.provider} ===\n${r.status === "OK" ? (r.rehydratedAnswer !== null ? r.rehydratedAnswer : "(нужен допуск CLASSIFIED)") : (r.error || "blocked")}`
+  ).join("\n\n");
+  await refreshGatewayAudit();
+}
+
+async function manualRehydrateGateway() {
+  const text = $("gwManualRehydrateInput").value;
+  if (!text) return;
+  const res = await fetch("/api/gateway/rehydrate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ workspaceId: hubActiveWorkspace, text }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) {
+    $("gwAnswerRehydrated").textContent = d.text;
+    $("gwAnswerMeta").textContent = `Ручная локальная расшифровка: заменено ${d.rehydratedCount}, отклонено чужих токенов: ${(d.rejectedTokens || []).length}`;
+  } else {
+    $("gwAnswerMeta").textContent = d.error || "Расшифровка запрещена.";
+  }
+}
+
+$("gwProvName").addEventListener("change", () => populateGatewayProviderForm($("gwProvName").value));
+$("gwSavePolicyBtn").addEventListener("click", () => void saveGatewayPolicy());
+$("gwAddTermBtn").addEventListener("click", () => void addGatewayTerm());
+$("gwSaveProvBtn").addEventListener("click", () => void saveGatewayProvider());
+$("gwPrepareBtn").addEventListener("click", () => void prepareGatewayPacket());
+$("gwExecuteBtn").addEventListener("click", () => void executeGatewayPacket());
+$("gwCompareBtn").addEventListener("click", () => void compareGatewayProviders());
+$("gwCopyPayloadBtn").addEventListener("click", async () => {
+  if (!gwPrepared) return;
+  try { await navigator.clipboard.writeText(JSON.stringify(gwPrepared.outboundPayload, null, 2)); } catch {}
+});
+$("gwManualRehydrateBtn").addEventListener("click", () => void manualRehydrateGateway());
 
 async function loadHubSecurity(flashMsg = "") {
   setHubTab("security");
@@ -1697,10 +2227,12 @@ async function loadHubSecurity(flashMsg = "") {
     $("hubSanitized").checked = true;
     updateClearanceBadge();
   }
+  const egress = data.egressMode || "STRICT_ALLOWLIST";
   $("secVaultStatus").textContent =
-    `Активная роль: ${p.role} (${p.actor}, допуск: ${p.maxClearance}) · Шифр: ${v.cipher} (${v.backend}) · ` +
+    `Активная роль: ${p.role} (${p.actor}, допуск: ${p.maxClearance}) · Egress: ${egress} · Шифр: ${v.cipher} (${v.backend}) · ` +
     `Режим ключа: ${v.keyMode.toUpperCase()} · Статус ключа в ОЗУ: ${v.locked ? "ЗАБЛОКИРОВАН (LOCKED)" : "АКТИВЕН (UNLOCKED)"}`;
   $("secAnonRole").value = data.anonymousRole || "ADMIN";
+  $("secEgressMode").value = egress;
   const tokenLines = (data.tokens || []).map(
     (t) => `#${t.id} [${t.active ? "ACTIVE" : "REVOKED"}] ${t.role} (${t.maxClearance}) — ${t.label}`
   );
@@ -1723,6 +2255,15 @@ $("secSavePolicy").addEventListener("click", async () => {
   });
   const d = await res.json().catch(() => ({}));
   await loadHubSecurity(res.ok ? `Политика по умолчанию обновлена: ${d.anonymousRole}` : (d.error || "Ошибка политики"));
+});
+$("secSaveEgressBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/hub/security/egress", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ egressMode: $("secEgressMode").value }),
+  });
+  const d = await res.json().catch(() => ({}));
+  await loadHubSecurity(res.ok ? `Глобальная политика egress обновлена: ${d.egressMode}` : (d.error || "Ошибка egress"));
 });
 $("secMintBtn").addEventListener("click", async () => {
   const label = $("secTokenLabel").value.trim() || "Оператор";
@@ -1792,6 +2333,36 @@ $("secMigrateBtn").addEventListener("click", async () => {
   const d = await res.json().catch(() => ({}));
   await loadHubSecurity(res.ok ? `Миграция шифрования и VACUUM завершены: ${JSON.stringify(d.migrated)}` : (d.error || "Ошибка миграции"));
 });
+$("secRotateKeyBtn").addEventListener("click", async () => {
+  const pw = $("secPassInput").value;
+  const res = await fetch("/api/hub/security/rotate-key", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ passphrase: pw }),
+  });
+  const d = await res.json().catch(() => ({}));
+  $("secPassInput").value = "";
+  await loadHubSecurity(res.ok ? `Ротация мастер-ключа завершена: ${JSON.stringify(d.rotated)} (выполнен VACUUM).` : (d.error || "Ошибка ротации ключа"));
+});
+$("secBackupBtn").addEventListener("click", async () => {
+  const tr = await fetch("/api/hub/security/ticket", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+    body: JSON.stringify({ target: "/api/hub/security/backup" }),
+  });
+  const td = await tr.json().catch(() => ({}));
+  if (!tr.ok || !td.ticket) {
+    await loadHubSecurity(td.error || "Не удалось выпустить одноразовый билет бэкапа.");
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = `/api/hub/security/backup?ticket=${encodeURIComponent(td.ticket)}`;
+  a.download = "salmon-encrypted-backup.zip";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  await loadHubSecurity("Загружен зашифрованный архив бэкапа по одноразовому билету.");
+});
 
 const registryRoles = {
   BUYER: "Заказчик", WINNER: "Победитель", AUDITOR: "Аудитор", ACCOUNTANT: "Бухгалтер",
@@ -1841,18 +2412,22 @@ async function loadHubBusiness() {
   setHubTab("business");
   await refreshHubStats();
   const san = isSanitized() ? "1" : "0";
-  const [actRes, objRes, metRes] = await Promise.all([
-    fetch(`/api/hub/actions?status=OPEN&sanitized=${san}`),
-    fetch(`/api/hub/objects?limit=500&sanitized=${san}`),
-    fetch("/api/hub/metrics"),
+  const wsQ = encodeURIComponent(hubActiveWorkspace);
+  const [actRes, objRes, metRes, confRes] = await Promise.all([
+    fetch(`/api/hub/actions?status=OPEN&sanitized=${san}&workspace=${wsQ}`),
+    fetch(`/api/hub/objects?limit=500&sanitized=${san}&workspace=${wsQ}`),
+    fetch(`/api/hub/metrics?workspace=${wsQ}`),
+    fetch(`/api/hub/conflicts?workspace=${wsQ}`),
   ]);
   const { actions = [] } = actRes.ok ? await actRes.json() : {};
   const { objects = [] } = objRes.ok ? await objRes.json() : {};
   const metrics = metRes.ok ? await metRes.json() : null;
+  const { conflicts = [] } = confRes.ok ? await confRes.json() : {};
   const combined = [];
   if (metrics) {
     combined.push({ kind: "kpi", metrics });
   }
+  for (const c of conflicts) combined.push({ kind: "conflict", data: c });
   for (const a of actions) combined.push({ kind: "action", data: a });
   for (const o of objects) combined.push({ kind: "object", data: o });
 
@@ -1866,8 +2441,18 @@ async function loadHubBusiness() {
       head.textContent =
         `KPI Бизнеса и Качества: Неоплаченных счетов: ${b.unpaidInvoicesCount} (просрочено: ${b.overdueInvoicesCount}) ` +
         `на сумму ${b.unpaidInvoicesTotalAmount} · Открытых разрывов: ${b.openDiscrepanciesTotal} · ` +
-        `Подтверждено источников (VERIFIED): ${q.verifiedSources}/${q.totalSources} (OCR OK: ${(q.ocrSuccessRate * 100).toFixed(0)}%)`;
+        `Конфликтов полей: ${conflicts.length} · Подтверждено источников (VERIFIED): ${q.verifiedSources}/${q.totalSources} (OCR OK: ${(q.ocrSuccessRate * 100).toFixed(0)}%)`;
       li.append(head);
+      return li;
+    }
+    if (entry.kind === "conflict") {
+      const c = entry.data;
+      const tag = document.createElement("span");
+      tag.className = "hub-tag pii";
+      tag.textContent = `CONFLICT · ${c.objectType} · ${c.fieldName}`;
+      const title = document.createElement("strong");
+      title.textContent = `${c.title}: ` + (c.values || []).map((v) => `${v.value} [Source #${(v.sourceIds || []).join(", #")}]`).join(" ≠ ");
+      li.append(tag, title);
       return li;
     }
     if (entry.kind === "action") {
@@ -1934,12 +2519,64 @@ async function loadHubBusiness() {
         .join(" · ");
       if (Object.keys(o.properties.equityHistory).length) li.append(history);
     }
+    const objBar = document.createElement("div");
+    objBar.className = "range-controls";
+    objBar.style.marginTop = "6px";
     if (o.links.some((link) => registryRoles[link.relation]) || o.properties.equityHistory || o.properties.noticeType) {
       const button = document.createElement("button");
       button.textContent = "Связи и источники";
       button.addEventListener("click", () => void showRegistryHistory(o));
-      li.append(button);
+      objBar.append(button);
     }
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Исправить поле";
+    const editForm = document.createElement("div");
+    editForm.hidden = true;
+    editForm.className = "range-controls";
+    editForm.style.marginTop = "6px";
+    const amtIn = document.createElement("input");
+    amtIn.type = "text"; amtIn.placeholder = "Сумма"; amtIn.value = o.amount != null ? String(o.amount) : "";
+    amtIn.style.width = "95px";
+    const curIn = document.createElement("input");
+    curIn.type = "text"; curIn.placeholder = "Валюта"; curIn.value = o.currency || "";
+    curIn.style.width = "64px";
+    const dueIn = document.createElement("input");
+    dueIn.type = "text"; dueIn.placeholder = "YYYY-MM-DD"; dueIn.value = o.dueDate || "";
+    dueIn.style.width = "105px";
+    const stIn = document.createElement("input");
+    stIn.type = "text"; stIn.placeholder = "Статус"; stIn.value = o.status || "";
+    stIn.style.width = "90px";
+    const noteIn = document.createElement("input");
+    noteIn.type = "text"; noteIn.placeholder = "Основание правки";
+    noteIn.style.width = "160px";
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "primary";
+    saveBtn.textContent = "Сохранить";
+    saveBtn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const updates = {};
+      if (amtIn.value.trim() !== "") updates.amount = amtIn.value.trim();
+      if (curIn.value.trim() !== "") updates.currency = curIn.value.trim();
+      if (dueIn.value.trim() !== "") updates.dueDate = dueIn.value.trim();
+      if (stIn.value.trim() !== "") updates.status = stIn.value.trim();
+      const r = await fetch(`/api/hub/objects/${encodeURIComponent(o.uuid)}/correct`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Redactor": "local" },
+        body: JSON.stringify({ workspaceId: hubActiveWorkspace, updates, note: noteIn.value.trim() }),
+      });
+      if (r.ok) await loadHubBusiness();
+      else {
+        const d = await r.json().catch(() => ({}));
+        noteIn.value = d.error || "Ошибка сохранения";
+      }
+    });
+    editForm.append(amtIn, curIn, dueIn, stIn, noteIn, saveBtn);
+    editBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      editForm.hidden = !editForm.hidden;
+    });
+    objBar.append(editBtn);
+    li.append(objBar, editForm);
     return li;
   }, "Бизнес-объекты (Договоры, Счета, Контрагенты, Платежи) появятся автоматически при загрузке документов и таблиц.");
 }

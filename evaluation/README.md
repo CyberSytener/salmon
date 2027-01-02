@@ -1,10 +1,10 @@
-# Оценка детектора Salmon
+# Salmon Detector Evaluation
 
-Пять семейств синтетических одностраничных PDF на русском, английском и норвежском. Набор содержит 800 PDF с текстовым слоем и 200 растровых сканов. Часть документов содержит только служебный текст. Разметка хранит исходные значения полей и расположение на странице. Наборы из каталога `training` и восемь файлов пилота созданы отдельно.
+Five synthetic single-page PDF document families across Russian, English, and Norwegian (800 native text-layer PDFs and 200 rasterized scans, including negative operational-only controls). Ground-truth annotations record exact field strings and page bounding boxes. Datasets under `training/` and the eight pilot challenge fixtures are authored separately.
 
-## Как повторить
+## Reproduction
 
-В командах используется встроенный Python переносимого редактора. Укажите его путь и каталог ресурсов установленной сборки. Модель работает в локальном экземпляре llama.cpp. Для повтора сравнительного прогона нужна сборка llama.cpp с CUDA. Веса GGUF требуется подготовить заранее. В отчёте сохраняется хеш каждого GGUF.
+The commands below use the embedded Python runtime from a portable Redactor build along with its `resources` directory and a CUDA-enabled `llama-server.exe` binary. Prepare the target GGUF checkpoints beforehand; every benchmark report records the SHA-256 digest of each evaluated GGUF.
 
 ```powershell
 $py = 'C:\path\to\Redactor Windows\runtime\python\python.exe'
@@ -21,12 +21,12 @@ $env:OMP_THREAD_LIMIT = '1'
 & $py -B evaluation/video.py eval-results/video --tracks-bundle 'C:\path\to\Redactor Windows'
 ```
 
-## Разметка и показатели
+## Ground Truth & Scoring Metrics
 
-Режимы используют одни результаты распознавания и одинаковые категории. SHA-256 кеша OCR записывается с результатами. Режим с моделью добавляет её находки к правилам штатного детектора. Параметр `--sample` выбирает одни и те же 150 документов по фиксированному seed. Прогон на 1000 документах также считает результаты этого поднабора для сопоставления моделей.
+All evaluated arms share identical OCR outputs and category taxonomies, recording the OCR cache SHA-256 alongside results. Model-assisted arms union LLM detections with built-in deterministic rules. Passing `--sample` selects a deterministic 150-document subset via a fixed seed; full 1,000-document runs also report metrics on that 150-document subset for direct cross-model comparison.
 
-Находка считается точной при совпадении класса и полной строки после нормализации регистра и пробелов, с проверкой положения на странице. Каждую метку можно сопоставить один раз. Частичная строка даёт ложную находку и пропуск. Precision без предсказаний записывается как `null`. Время на документ учитывает ожидание ответа модели при восьми параллельных запросах. OCR и загрузка модели в него не входят. Эти показатели описывают точность извлечения сущностей. Геометрическое покрытие масок и сохранность контрольного текста проверяются отдельно по восьми экспортам.
+A prediction counts as a true positive only when both the entity category and the complete case/whitespace-normalized string match within the annotated page region (one-to-one matching). Partial string matches count simultaneously as a false positive and a false negative. Precision with zero predictions is recorded as `null`. Per-document latency measures model inference wait across eight concurrent requests (excluding OCR and initial model load). These metrics measure entity-extraction accuracy; pixel-level mask geometry and control-text legibility are verified separately on exported artifacts.
 
-## Видео
+## Video Redaction Verification
 
-Два синтетических MP4 различаются рисунком внутри движущейся области, звуковой дорожкой и тегом. Проверка использует штатный экспорт и сравнивает все 48 декодированных кадров каждой пары, содержимое MP4 и наличие служебных потоков. На двух видео пилота проверяются автоматические непрозрачные маски. Скрипт декодирует готовый MP4 и сравнивает пиксели внутри размеченных областей лиц и номеров, читаемость строки статуса и список потоков. Совпадение экспортов для непрозрачной маски подтверждает удаление сигнала только для данного теста и заданных областей.
+Two synthetic MP4 clips differ only inside a moving target region, audio stream, and container metadata tag. Verification runs through the production export path and compares all 48 decoded frames across each pair, raw MP4 container bytes, and auxiliary stream tables. On the two pilot videos, unattended opaque masks are decoded and checked for pixel removal inside annotated face and license-plate boxes, status-line legibility, and stream stripping (confirming signal removal for those test fixtures and regions).

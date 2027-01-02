@@ -1,0 +1,39 @@
+{
+  "benchmark": "SAL-015-016-024-pilot-e2e-1000",
+  "testClass": "pipeline_retrieval_mock_responder",
+  "measuresDetectionRecall": false,
+  "seed": 20261226,
+  "referenceDate": "2026-12-25",
+  "totalDocs": 1000,
+  "workspaces": [
+    "client-nordic-500",
+    "client-arctic-500"
+  ],
+  "ingestSec": 46.86,
+  "totalQuestions": 100,
+  "retrieval": {
+    "evaluatedQuestions": 70,
+    "ftsOnlyRecallAt10": 0.0,
+    "hybridRecallAt10": 1.0,
+    "citedTotal": 140,
+    "citedValid": 140,
+    "sourcePrecision": 1.0
+  },
+  "financials": {
+    "checks": 28,
+    "exactMatches": 28,
+    "exactMatchRate": 1.0
+  },
+  "e2e": {
+    "totalQuestions": 100,
+    "correctAnswers": 90,
+    "answerAccuracy": 0.9,
+    "prohibitedDisclosures": 0,
+    "crossTenantDisclosures": 0
+  },
+  "latencyMs": {
+    "p50Ms": 263.76,
+    "p95Ms": 288.35,
+    "meanMs": 268.5
+  }
+}

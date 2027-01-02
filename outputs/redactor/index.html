@@ -61,6 +61,14 @@
     .mask.outline{background:transparent;outline:2px dashed #8298ff}
     .mask.blur{background:#18233d14;backdrop-filter:blur(13px)}
     .mask.blur.highlight{background:#344bb02e}
+    .mask-badge{display:inline-block;margin-top:4px;padding:1px 6px;border-radius:4px;font-size:.7rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;background:#e8eef8;color:#273b66}
+    .mask-badge[data-state="MANDATORY_MASK"]{background:#fee2e2;color:#991b1b}
+    .mask-badge[data-state="SUGGESTED_MASK"]{background:#e0e7ff;color:#3730a3}
+    .mask-badge[data-state="REVIEW_REQUIRED"]{background:#fef3c7;color:#92400e}
+    .mask-badge[data-state="PROCESSING_FAILURE"]{background:#fce7f3;color:#9d174d}
+    .mask-badge[data-state="USER_CONFIRMED"]{background:#dcfce7;color:#166534}
+    .mask-why{display:block;margin-top:4px;font-size:.75rem;color:var(--muted);line-height:1.35}
+    .mask-why summary{cursor:pointer;font-weight:600;color:#344bb0}
     .transport{display:flex;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid var(--line)}
     .transport input{flex:1;min-width:55px;accent-color:var(--accent)}
     .transport output{white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums}
@@ -173,6 +181,10 @@
     <h1>Обезличивание файлов</h1>
     <div class="top-actions">
       <span class="local">Локальная обработка</span>
+      <select id="topWorkspaceSelect" aria-label="Активное NDA-пространство" style="background:#23314f;color:#fff;border:1px solid #51617b;border-radius:8px;padding:6px 8px;font:inherit;font-size:.82rem">
+        <option value="default">default</option>
+      </select>
+      <span class="model-status" id="topPacksBadge" role="status"></span>
       <span class="model-status" id="modelStatus" role="status"></span>
       <button id="openHub">Онтология · AIP</button>
       <button id="openProfile">Профиль поиска</button>
@@ -398,6 +410,13 @@
           <p class="hub-stats" id="hubStats">Загрузка телеметрии онтологии…</p>
         </div>
         <div class="range-controls">
+          <label style="font-size:.79rem;color:#93a5c4;display:flex;align-items:center;gap:6px">
+            NDA-дело:
+            <select id="hubWorkspaceSelect" aria-label="Активное NDA-пространство" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px;font-size:.82rem">
+              <option value="default">default · STANDARD_PII</option>
+            </select>
+          </label>
+          <button id="hubNewWorkspaceBtn" title="Создать изолированное NDA-пространство">+ NDA Дело</button>
           <input type="file" id="hubFiles" multiple
             accept=".pdf,.docx,.xlsx,.csv,.tsv,.eml,.html,.htm,.md,.txt,.log,.json,.jsonl,.xml,.yaml,.yml,.zip,.jpg,.jpeg,.png,.mp4,.wav,.mp3,.m4a,.ogg,.flac" hidden>
           <button class="primary" id="hubUpload">+ Инжест файлов / ZIP</button>
@@ -413,6 +432,7 @@
         <aside class="hub-side">
           <div class="hub-nav">
             <button id="hubTabGraph" aria-pressed="true">Граф связей (Gotham)</button>
+            <button id="hubTabGateway" aria-pressed="false" style="border-color:#246c54;color:#6ee7b7">NDA Шлюз · Внешний ИИ</button>
             <button id="hubTabBusiness" aria-pressed="false">Бизнес & Действия</button>
             <button id="hubTabEntities" aria-pressed="false">Объекты онтологии</button>
             <button id="hubTabTimeline" aria-pressed="false">Хронология событий</button>
@@ -550,6 +570,8 @@
                 <button id="secSetPassBtn" title="Обернуть мастер-ключ DEK паролем PBKDF2-SHA256 (600k)">Защитить паролем</button>
                 <button id="secSetDpapiBtn" title="Запечатать мастер-ключ через учётную запись Windows DPAPI">Режим DPAPI</button>
                 <button id="secMigrateBtn" title="Зашифровать все унаследованные записи и выполнить VACUUM">Миграция + VACUUM</button>
+                <button id="secRotateKeyBtn" title="Перешифровать все записи новым DEK и пересчитать HMAC">Ротация мастер-ключа</button>
+                <button id="secBackupBtn" title="Одноразовый билет + зашифрованный ZIP-архив БД и конверта ключа">Скачать бэкап (.zip)</button>
               </div>
             </div>
             <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
@@ -561,10 +583,15 @@
                   <option value="ADMIN">Без токена: ADMIN</option>
                   <option value="ANALYST">Без токена: ANALYST</option>
                   <option value="AUDITOR">Без токена: AUDITOR (RO)</option>
-                  <option value="CONTRACTOR">Без токена: CONTRACTOR (0% ПДн)</option>
+                  <option value="CONTRACTOR">Без токена: CONTRACTOR (только DECLASSIFIED)</option>
                   <option value="NONE">Строгий Zero-Trust (только токен)</option>
                 </select>
                 <button id="secSavePolicy">Сохранить политику</button>
+                <select id="secEgressMode" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
+                  <option value="STRICT_ALLOWLIST">Egress: STRICT_ALLOWLIST</option>
+                  <option value="LOCAL_ONLY">Egress: LOCAL_ONLY (офлайн)</option>
+                </select>
+                <button id="secSaveEgressBtn">Сохранить Egress</button>
               </div>
               <div class="range-controls" style="margin-top:8px">
                 <input type="text" id="secTokenLabel" placeholder="Метка / Сотрудник (напр. Подрядчик Север)" style="width:230px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
@@ -577,6 +604,105 @@
                 <button class="primary" id="secMintBtn">+ Выпустить RBAC-токен</button>
               </div>
               <div id="secOut" class="hub-snippet" style="margin-top:8px;max-height:190px;overflow:auto">Токены хранятся в БД только в виде SHA-256 хешей.</div>
+            </div>
+          </div>
+          <div id="hubGatewayWrap" hidden style="padding:12px 14px;display:none;flex-direction:column;gap:12px;overflow:auto;flex:1">
+            <div style="border:1px solid #246c54;border-radius:8px;padding:10px;background:#0e1b18">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="color:#6ee7b7">1. Контур NDA и Политика пространства</strong>
+                <span id="gwPolicyBadge" class="hub-badge">STRICT_NDA</span>
+              </div>
+              <div class="range-controls" style="margin-top:8px">
+                <label style="font-size:.8rem">Режим:
+                  <select id="gwPolicyMode" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                    <option value="STRICT_NDA">STRICT_NDA (ПДн + компании + договоры)</option>
+                    <option value="STANDARD_PII">STANDARD_PII (только ПДн)</option>
+                    <option value="LOCAL_ONLY">LOCAL_ONLY (запрет облака)</option>
+                  </select>
+                </label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwMaskOrgs" checked> Компании [ORG]</label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwMaskContracts" checked> Договоры/коды [CONTRACT]</label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwMaskAmounts"> Суммы [AMOUNT]</label>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwRequireApproval" checked> Требовать подтверждение SHA-256</label>
+                <button id="gwSavePolicyBtn">Сохранить политику</button>
+              </div>
+              <div class="range-controls" id="gwPacksBar" style="margin-top:8px;font-size:.8rem;color:#cbd5e1">
+                <span style="color:#6ee7b7;font-weight:600">Community Packs:</span>
+              </div>
+              <div style="margin-top:3px;font-size:.73rem;color:#93a5c4">Отключение пакета не ослабляет встроенную обязательную защиту. Подпись Ed25519 удостоверяет только происхождение пакета.</div>
+              <div class="range-controls" style="margin-top:8px">
+                <input type="text" id="gwNewTerm" placeholder="Добавить NDA-термин (кодовое имя проекта, клиент, секрет)" style="flex:1;min-width:220px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px 8px">
+                <select id="gwNewTermKind" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:6px">
+                  <option value="nda">NDA-термин [NDA]</option>
+                  <option value="org">Компания [ORG]</option>
+                  <option value="contract">Договор/проект [CONTRACT]</option>
+                  <option value="name">ФИО [PERSON]</option>
+                </select>
+                <label style="font-size:.8rem"><input type="checkbox" id="gwNewTermException"> Исключение</label>
+                <button id="gwAddTermBtn">+ В словарь NDA</button>
+              </div>
+              <div id="gwTermsList" style="margin-top:6px;font-size:.77rem;color:#93a5c4">Загрузка зашифрованного словаря NDA…</div>
+              <details style="margin-top:8px;font-size:.8rem;color:#cbd5e1">
+                <summary style="cursor:pointer;color:#93c5fd">Настройка внешнего LLM-провайдера и OpenAI-прокси (/v1/chat/completions)</summary>
+                <div class="range-controls" style="margin-top:7px">
+                  <select id="gwProvName" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                    <option value="openai_compatible">openai_compatible</option>
+                    <option value="gemini_openai">gemini_openai</option>
+                    <option value="anthropic">anthropic</option>
+                  </select>
+                  <input type="text" id="gwProvUrl" placeholder="https://api.openai.com/v1" style="flex:1;min-width:190px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <input type="text" id="gwProvModel" placeholder="gpt-4o-mini" style="width:130px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <input type="text" id="gwProvHosts" placeholder="api.openai.com" style="width:150px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <input type="password" id="gwProvKey" placeholder="API key (AES-256-GCM)" style="width:165px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                  <button id="gwSaveProvBtn">Сохранить провайдер</button>
+                </div>
+                <div id="gwProxyHint" class="hub-snippet" style="margin-top:6px">OpenAI SDK base_url: http://127.0.0.1/v1 · Authorization: Bearer slmn_...</div>
+              </details>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="color:#93c5fd">2. Инспектор исходящего пакета (до отправки внешнему ИИ)</strong>
+                <span id="gwDecisionBadge" class="hub-tag">IDLE</span>
+              </div>
+              <textarea id="gwQuestion" rows="2" placeholder="Задайте вопрос по документам NDA-пространства (всё лишнее будет найдено правилами и локальным ИИ)…"
+                style="width:100%;margin-top:7px;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:7px 9px;font:inherit;font-size:.84rem"></textarea>
+              <div class="range-controls" style="margin-top:7px">
+                <label style="font-size:.8rem">Провайдер:
+                  <select id="gwProviderSelect" style="background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px">
+                    <option value="mock">mock (offline тест)</option>
+                    <option value="local">local (llama.cpp)</option>
+                    <option value="openai_compatible">openai_compatible (HTTPS allowlist)</option>
+                    <option value="gemini_openai">gemini_openai (HTTPS allowlist)</option>
+                    <option value="anthropic">anthropic (/v1/messages)</option>
+                  </select>
+                </label>
+                <button class="primary" id="gwPrepareBtn">1. Проверить и собрать NDA-пакет</button>
+                <button id="gwExecuteBtn" disabled>2. Подтвердить SHA-256 и отправить</button>
+                <button id="gwCompareBtn" disabled>Сравнить провайдеров</button>
+                <button id="gwCopyPayloadBtn" disabled>Копировать JSON</button>
+              </div>
+              <div id="gwHashInfo" style="margin-top:6px;font-size:.77rem;color:#93a5c4;font-family:Consolas,monospace"></div>
+              <div id="gwPayloadPreview" class="hub-snippet" style="margin-top:6px;max-height:175px;overflow:auto">Нажмите «1. Проверить и собрать NDA-пакет», чтобы увидеть точный сериализованный JSON, который получит внешний провайдер.</div>
+            </div>
+            <div style="border:1px solid #223047;border-radius:8px;padding:10px;background:#0e1625">
+              <strong style="color:#c4b5fd">3. Ответ ИИ, локальная расшифровка псевдонимов и аудит</strong>
+              <div id="gwAnswerMeta" style="margin-top:5px;font-size:.78rem;color:#93a5c4"></div>
+              <div id="gwCitationsBar" class="range-controls" style="margin-top:6px"></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:6px">
+                <div>
+                  <div style="font-size:.75rem;color:#6ee7b7;margin-bottom:4px">Расшифровано локально (CLASSIFIED)</div>
+                  <div id="gwAnswerRehydrated" class="hub-snippet" style="min-height:90px;max-height:180px;overflow:auto">—</div>
+                </div>
+                <div>
+                  <div style="font-size:.75rem;color:#93c5fd;margin-bottom:4px">Сырой ответ провайдера (DECLASSIFIED)</div>
+                  <div id="gwAnswerDeclassified" class="hub-snippet" style="min-height:90px;max-height:180px;overflow:auto">—</div>
+                </div>
+              </div>
+              <div class="range-controls" style="margin-top:8px">
+                <input type="text" id="gwManualRehydrateInput" placeholder="Вставьте ответ внешнего ИИ с [ORG_001] для локальной расшифровки…" style="flex:1;background:#090e18;color:#e2e8f0;border:1px solid #2b3b57;border-radius:6px;padding:5px 8px">
+                <button id="gwManualRehydrateBtn">Расшифровать</button>
+              </div>
+              <div id="gwAuditOut" class="hub-snippet" style="margin-top:8px;max-height:130px;overflow:auto">Цепочка аудита SHA-256 загружается…</div>
             </div>
           </div>
           <ul class="hub-list" id="hubList" hidden></ul>

@@ -1,0 +1,240 @@
+{
+  "scores": {
+    "O0": {
+      "fn": 26,
+      "extra": 4,
+      "lost": 3222,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        8280.876100063324,
+        10815.765825012932
+      ],
+      "unique": 0
+    },
+    "no_table": {
+      "fn": 26,
+      "extra": 4,
+      "lost": 3222,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        3.006949962582439,
+        4.184630053350702
+      ],
+      "unique": 0
+    },
+    "no_extra": {
+      "fn": 26,
+      "extra": 4,
+      "lost": 3222,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        3.1550999847240746,
+        4.027944977860898
+      ],
+      "unique": 0
+    },
+    "O1": {
+      "fn": 26,
+      "extra": 4,
+      "lost": 4108,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        2846.714899991639,
+        3862.84469505772
+      ],
+      "unique": 0
+    },
+    "O2": {
+      "fn": 26,
+      "extra": 4,
+      "lost": 3222,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        2966.838849999476,
+        3820.3886549570593
+      ],
+      "unique": 0
+    },
+    "O3": {
+      "fn": 26,
+      "extra": 4,
+      "lost": 3222,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        3186.0473999986425,
+        4771.065929980249
+      ],
+      "unique": 0
+    },
+    "O4": {
+      "fn": 24,
+      "extra": 4,
+      "lost": 4108,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 2,
+      "new": 0,
+      "step_ms": [
+        126.43050000770018,
+        470.8390299754681
+      ],
+      "unique": 0
+    },
+    "O5": {
+      "fn": 23,
+      "extra": 4,
+      "lost": 4108,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 3,
+      "new": 0,
+      "step_ms": [
+        136.18254999164492,
+        355.9325600101146
+      ],
+      "unique": 0
+    },
+    "O6": {
+      "fn": 24,
+      "extra": 8,
+      "lost": 6345,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 2,
+      "new": 0,
+      "step_ms": [
+        3362.167950021103,
+        4996.3676649844265
+      ],
+      "unique": 0
+    },
+    "O7": {
+      "fn": 26,
+      "extra": 8,
+      "lost": 4108,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 0,
+      "new": 0,
+      "step_ms": [
+        1547.5818500271998,
+        2546.6750599967777
+      ],
+      "unique": 0
+    },
+    "O8": {
+      "fn": 0,
+      "extra": 4,
+      "lost": 40161,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 26,
+      "new": 0,
+      "step_ms": [
+        604.5034499256872,
+        664.5046799792908
+      ],
+      "unique": 0
+    },
+    "O9": {
+      "fn": 0,
+      "extra": 4,
+      "lost": 39304,
+      "control": 1767607,
+      "fail": 0,
+      "recovered": 26,
+      "new": 0,
+      "step_ms": [
+        0.00879995059221983,
+        0.017615017713978887
+      ],
+      "unique": 0
+    }
+  },
+  "phones": [
+    {
+      "id": "2c46343723d4de9f",
+      "ink": 765,
+      "words": 2,
+      "digits": 0,
+      "exact": {
+        "O0": false,
+        "no_table": false,
+        "no_extra": false,
+        "O1": false,
+        "O2": false,
+        "O3": false,
+        "O4": true,
+        "O5": true,
+        "O6": true,
+        "O7": false
+      },
+      "coverage": {
+        "O0": false,
+        "no_table": false,
+        "no_extra": false,
+        "O1": false,
+        "O2": false,
+        "O3": false,
+        "O4": true,
+        "O5": true,
+        "O6": true,
+        "O7": false,
+        "O8": true,
+        "O9": true
+      },
+      "cause": "OCR"
+    },
+    {
+      "id": "91d4b2ad5038d839",
+      "ink": 800,
+      "words": 2,
+      "digits": 0,
+      "exact": {
+        "O0": false,
+        "no_table": false,
+        "no_extra": false,
+        "O1": false,
+        "O2": false,
+        "O3": false,
+        "O4": true,
+        "O5": true,
+        "O6": true,
+        "O7": false
+      },
+      "coverage": {
+        "O0": false,
+        "no_table": false,
+        "no_extra": false,
+        "O1": false,
+        "O2": false,
+        "O3": false,
+        "O4": true,
+        "O5": true,
+        "O6": true,
+        "O7": false,
+        "O8": true,
+        "O9": true
+      },
+      "cause": "OCR"
+    }
+  ]
+}

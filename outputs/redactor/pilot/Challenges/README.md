@@ -1,12 +1,12 @@
-# Проверка OCR на сложных исходниках
+# OCR Challenge Fixtures
 
-В наборе четыре растровых PDF-скана и четыре синтетических JPEG-снимка карточки осмотра. В каждом файле один вымышленный email. При экспорте его нужно полностью скрыть заливкой. Строки «Дефект — вибрация насоса» и «Статус — требуется осмотр» должны оставаться читаемыми.
+This suite comprises four rasterized PDF scans and four synthetic JPEG inspection-card photos. Each fixture embeds a single fictional email address that must be completely covered by an opaque mask on export while both operational control lines (defect: pump vibration; status: inspection required) remain legible.
 
-| Условие | PDF | Фото |
+| Challenge Condition | PDF | Photo |
 | --- | --- | --- |
-| Мелкий текст, 19 пикселей на растре 1440 × 900 | [PDF](small/document.pdf) | [JPEG](small/photo.jpg) |
-| Наклон растра на 8° против часовой стрелки | [PDF](skew/document.pdf) | [JPEG](skew/photo.jpg) |
-| Низкий контраст, яркость текста 154 и фона 207 по шкале 0–255 | [PDF](faded/document.pdf) | [JPEG](faded/photo.jpg) |
-| Мелкий текст, низкий контраст и наклон на 7° по часовой стрелке | [PDF](mixed/document.pdf) | [JPEG](mixed/photo.jpg) |
+| Small text, 19 px height on a 1440 × 900 raster | [PDF](small/document.pdf) | [JPEG](small/photo.jpg) |
+| Counter-clockwise 8° raster skew | [PDF](skew/document.pdf) | [JPEG](skew/photo.jpg) |
+| Low contrast, text luminance 154 on 207 background (0–255 scale) | [PDF](faded/document.pdf) | [JPEG](faded/photo.jpg) |
+| Combined small text, low contrast, and clockwise 7° skew | [PDF](mixed/document.pdf) | [JPEG](mixed/photo.jpg) |
 
-Для технического прогона включите поиск, дождитесь результата и скачайте копию. Проверяйте покрытие email и обе контрольные строки на экспортированном файле.
+For an unattended technical check, enable detection, wait for completion, export the redacted copy, and verify complete email coverage alongside legibility of both control lines.
