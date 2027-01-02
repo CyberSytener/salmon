@@ -1,0 +1,626 @@
+{
+  "cases": [
+    {
+      "workspace": "cycle09/packs/TEST-01",
+      "finding": {
+        "scope": {
+          "entity": "TEST-01",
+          "account": "1920",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "B-01",
+          "workflow": "bank",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "DISCREPANCY",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "2750.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "scope.json",
+            "sha256": "9767896dfb346babd7678722d95d3aad8fd528a1bd8a2fae7bdec101d46a6af3",
+            "field": "workflow"
+          },
+          {
+            "file": "statement.pdf",
+            "sha256": "1287bf3309275ca4e735dbe464b7c33bfa9f38358ab7b4cfcd98ac6e72b502ec",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "d45d8525f02928e8f4a98e47888d63570cbc3f972698e5308260e80812b27414",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 25.78999998513609
+    },
+    {
+      "workspace": "cycle09/packs/TEST-02",
+      "finding": {
+        "scope": {
+          "entity": "TEST-02",
+          "account": "1920",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "B-01",
+          "workflow": "bank",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "copy.pdf",
+            "sha256": "2882912d4bebd19d815d680605892f09792db70a98e334472fdcbdb1a7673844",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "scope.json",
+            "sha256": "4735c66cd822d078b68c13ddc08b321e2481e7c2e61a57ad5d261ea561143d9f",
+            "field": "workflow"
+          },
+          {
+            "file": "statement.pdf",
+            "sha256": "2882912d4bebd19d815d680605892f09792db70a98e334472fdcbdb1a7673844",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "f41b6264e93725bae59206138b191b1f382f9a5490ed17bd14e53b70f9b371a9",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 26.175800012424588
+    },
+    {
+      "workspace": "cycle09/packs/TEST-03",
+      "finding": {
+        "scope": {
+          "entity": "TEST-03",
+          "account": "1920",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "B-01",
+          "workflow": "bank",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "AMBIGUOUS",
+        "reason": "Conflicting closing statements",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": false,
+        "regions": [
+          {
+            "file": "revised.pdf",
+            "sha256": "b81247939b8276697db2fb4d006f23209084564285fcb96924d51cf2ccf30303",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "scope.json",
+            "sha256": "1019bb4b3d598e70c1cd1e7bce8f69e06222bf2dc13c8bed272f7568754e8614",
+            "field": "workflow"
+          },
+          {
+            "file": "statement.pdf",
+            "sha256": "cc4de7ebf2142c658ef7935ce6f92fb9befa7268007ffb9e1d0958486cc8d7cd",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "95d2be5346bc8dae89d028d23cabd6480412b092a51694938efb079e50f150bd",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 20.05960000678897
+    },
+    {
+      "workspace": "cycle09/packs/TEST-04",
+      "finding": {
+        "scope": {
+          "entity": "TEST-04",
+          "account": "1920",
+          "currency": "EUR",
+          "close": "2025-12-31",
+          "ref": "B-01",
+          "workflow": "bank",
+          "start": "2025-01-01",
+          "next_end": "2026-12-31"
+        },
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "EUR",
+        "scan": false,
+        "regions": [
+          {
+            "file": "scope.json",
+            "sha256": "a30a5e9e9c5c964a7ecf771a423ef191f90afd2a3fceae9ee0808445587ce60c",
+            "field": "workflow"
+          },
+          {
+            "file": "statement.pdf",
+            "sha256": "b653ebd59fd2b714b1fe009a62ab260e572ef9495aa4e37b0f992d0283068ab7",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "a40cc7bb8e67572479d4f6cfe2321964a0d34af3506677c6397c3cd609f805cb",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 13.902799924835563
+    },
+    {
+      "workspace": "cycle09/packs/TEST-05",
+      "finding": {
+        "scope": {
+          "entity": "TEST-05",
+          "account": "1920",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "B-01",
+          "workflow": "bank",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": true,
+        "regions": [
+          {
+            "file": "scope.json",
+            "sha256": "493fb46093046eee634f527990aded7124ae8d8f3c8191d14c7456deefb3c62b",
+            "field": "workflow"
+          },
+          {
+            "file": "statement.pdf",
+            "sha256": "92d8c548d4d7d89bf9174082f2b4ea8e9c03a37159f70d6f0da1a2509e60a7b9",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "14ba93fecdc0f72a77f0087d78aefde0f434910ed1293729fc36cd391ac802a0",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 125.0,
+      "wall_ms": 144.87050008028746
+    },
+    {
+      "workspace": "cycle09/packs/TEST-06",
+      "finding": {
+        "scope": {
+          "entity": "TEST-06",
+          "account": "2291",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "L-01",
+          "workflow": "loan",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "DISCREPANCY",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "240000.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "agreement.pdf",
+            "sha256": "c826530caa2f79015e7b6f0b70cff51dbcc475e28f73c3da1365013e8111b8c0",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "plan.pdf",
+            "sha256": "112f02ee666ab0d538c0caad4f4ee597069898d973991ecc82649b5e00f4edf0",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "scope.json",
+            "sha256": "ad89550ba077fef6b915f765f49082ca682d13c73dc249f0de01aa4e174763d4",
+            "field": "workflow"
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "3ad11c9e50e5b592975d20b5a3555d832b7893533b9646b47ce6c7da1c8fba4d",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 31.25,
+      "wall_ms": 20.061499904841185
+    },
+    {
+      "workspace": "cycle09/packs/TEST-07",
+      "finding": {
+        "scope": {
+          "entity": "TEST-07",
+          "account": "2291",
+          "currency": "EUR",
+          "close": "2025-12-31",
+          "ref": "L-01",
+          "workflow": "loan",
+          "start": "2025-01-01",
+          "next_end": "2026-12-31"
+        },
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "EUR",
+        "scan": false,
+        "regions": [
+          {
+            "file": "agreement.pdf",
+            "sha256": "1ef87ca5f7a6eaf18b45f4075fea3f31ce5bab4409a53291acad7c14385a6c10",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "plan.pdf",
+            "sha256": "b2636d91abd4d4b560102d2e21d9959163b7356372db274e7d561561d9b7acb8",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "scope.json",
+            "sha256": "cb03a4345fb7d339571dd89e3f4511dc138e68083fc2339429a739de82699440",
+            "field": "workflow"
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "8adc0346f89a568c65a73471c8b69657c4fffbe3750fb48d3faeacb424e550e7",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 20.150700001977384
+    },
+    {
+      "workspace": "cycle09/packs/TEST-08",
+      "finding": {
+        "scope": {
+          "entity": "TEST-08",
+          "account": "2291",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "L-01",
+          "workflow": "loan",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "MISSING_EVIDENCE",
+        "reason": "Need linked agreement and installment schedule",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": false,
+        "regions": [
+          {
+            "file": "agreement.pdf",
+            "sha256": "8623003c46d599b702345d3cf7c251440fda6b5d177bcaa0783df10412e92a84",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "scope.json",
+            "sha256": "6ed78b953a5a3144f7aee3bda47e39de1cb3c3b70b79869b909a35663bc44579",
+            "field": "workflow"
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "50644c7ccf2e3d6634d4fdffb04b3c1aed4782b8e48fbaf8ae3171d8dc04782c",
+            "row": 3
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 14.450800023041666
+    },
+    {
+      "workspace": "cycle09/packs/TEST-09",
+      "finding": {
+        "scope": {
+          "entity": "TEST-09",
+          "account": "6790",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "INV-01",
+          "workflow": "cutoff",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "DISCREPANCY",
+        "reason": "Potential cutoff timing difference",
+        "delta": "85000.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "invoice.pdf",
+            "sha256": "1b67196e93521c41d953d8dd6a6d199d3bad387025a0a26c512a010022117577",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "ledger.csv",
+            "sha256": "a30cd11e29fa9594bcabd621e0076248d117ba5eecb1a2592ffe6ee54c5d748e",
+            "row": 3
+          },
+          {
+            "file": "scope.json",
+            "sha256": "1a1c3b3d562c2240b99764c186530e5a655a64d9c4b960474b382c4f77260f3e",
+            "field": "workflow"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 14.374400023370981
+    },
+    {
+      "workspace": "cycle09/packs/TEST-10",
+      "finding": {
+        "scope": {
+          "entity": "TEST-10",
+          "account": "6790",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "INV-01",
+          "workflow": "cutoff",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "invoice.pdf",
+            "sha256": "8226a989ffcf094598da44d0a82a8b4d54f1269626dcab9d005e5f9919c7c17a",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "ledger.csv",
+            "sha256": "49776d36119094d1d581e05b5a5a801a32e951630eb22138a007dbcf41732e60",
+            "row": 3
+          },
+          {
+            "file": "scope.json",
+            "sha256": "b1c647c77409db9deacce77b48bae304ebd68c0b4e77fd4ab9afdf0e64b6b8fc",
+            "field": "workflow"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 14.74319992121309
+    },
+    {
+      "workspace": "cycle09/packs/TEST-11",
+      "finding": {
+        "scope": {
+          "entity": "TEST-11",
+          "account": "6790",
+          "currency": "EUR",
+          "close": "2025-12-31",
+          "ref": "INV-01",
+          "workflow": "cutoff",
+          "start": "2025-01-01",
+          "next_end": "2026-12-31"
+        },
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "expected": null,
+        "recorded": null,
+        "currency": "EUR",
+        "scan": false,
+        "regions": [
+          {
+            "file": "invoice.pdf",
+            "sha256": "7f4de367cceb2e0b377acd146e4c0251f96ff4524cee58884f3ab3f9e0674a80",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "ledger.csv",
+            "sha256": "b7aa3c8571278a86cf613cba01e470d0934f1841fc884ff352248780812e23d1",
+            "row": 3
+          },
+          {
+            "file": "scope.json",
+            "sha256": "f6f472c489502531c2603f1569a0f25236343cbf8bb3ab4be95d73a43a996d7b",
+            "field": "workflow"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 14.531300053931773
+    },
+    {
+      "workspace": "cycle09/packs/TEST-12",
+      "finding": {
+        "scope": {
+          "entity": "TEST-12",
+          "account": "6790",
+          "currency": "NOK",
+          "close": "2026-12-31",
+          "ref": "INV-01",
+          "workflow": "cutoff",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": true,
+        "regions": [
+          {
+            "file": "invoice.pdf",
+            "sha256": "83471aae7193f2e3a187f2c843f092d41bdbd35a3d4619280505f3f65a1b496f",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              595.0,
+              842.0
+            ]
+          },
+          {
+            "file": "ledger.csv",
+            "sha256": "45db38ef144d2a6cb1dcc93fb7f06c7f9ba90e1d27fc5038524b281245422d7e",
+            "row": 3
+          },
+          {
+            "file": "scope.json",
+            "sha256": "c30224890c631c205f84f84298bdfe9ba9928b369b0d74341e2fd022f7721907",
+            "field": "workflow"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 171.875,
+      "wall_ms": 181.91269994713366
+    }
+  ],
+  "peak_bytes": 106332160,
+  "blocked_events": []
+}
