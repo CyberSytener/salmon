@@ -1,0 +1,10 @@
+{
+  "entity": "SYN-10",
+  "account": "1924",
+  "ref": "BK-614",
+  "currency": "NOK",
+  "close": "2027-12-31",
+  "start": "2027-01-01",
+  "next_end": "2028-12-31",
+  "workflow": "bank"
+}

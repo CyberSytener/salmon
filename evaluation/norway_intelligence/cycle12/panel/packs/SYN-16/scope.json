@@ -1,0 +1,10 @@
+{
+  "entity": "SYN-16",
+  "account": "2287",
+  "ref": "LN-614",
+  "currency": "NOK",
+  "close": "2027-12-31",
+  "start": "2027-01-01",
+  "next_end": "2028-12-31",
+  "workflow": "loan"
+}
