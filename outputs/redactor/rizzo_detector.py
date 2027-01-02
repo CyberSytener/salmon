@@ -325,7 +325,12 @@ def _span_rect(spans: list[tuple[int, int, Any]], start: int, end: int) -> tuple
 
 def validate_lines_geometry(page_text: str, lines: dict[int, tuple[str, list[Any]]]) -> None:
     """Cycle 05 strict page-text and word-geometry integrity check."""
-    if not isinstance(lines, dict) or not lines or not isinstance(page_text, str) or not page_text.strip():
+    if (
+        not isinstance(lines, dict)
+        or not lines
+        or not isinstance(page_text, str)
+        or all(is_unicode_whitespace(ch) for ch in page_text)
+    ):
         raise RizzoMalformedOutputError("MISSING_TEXT_OR_LINES")
     if "\n".join(line_text for line_text, _ in lines.values()) != page_text:
         raise RizzoMalformedOutputError("TEXT_LINE_ALIGNMENT_MISMATCH")

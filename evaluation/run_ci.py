@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         ("ci_regression", "verify_pdf_export.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_pdf_export.py")]),
         ("ci_regression", "verify_evidence_contract.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_evidence_contract.py")]),
         ("ci_regression", "verify_saap_and_packs.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_saap_and_packs.py")]),
+        ("ci_regression", "verify_rizzo_detector.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_rizzo_detector.py")]),
         ("ci_regression", "verify_alpha_workflow.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_alpha_workflow.py")]),
         ("ci_regression", "verify_security.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_security.py")]),
         ("ci_regression", "verify_hub.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_hub.py")]),
