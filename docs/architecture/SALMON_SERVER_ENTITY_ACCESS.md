@@ -196,3 +196,82 @@ SALMON Server could evolve from a document redaction tool into an organization-c
 The product should complement existing document management, archive and accounting systems instead of replacing them. Future read-only integration candidates include SharePoint, iManage, Acadre, cBrain F2, KMD WorkZone and other organization-approved systems. These are candidates for research, not confirmed supported connectors.
 
 Keep this architecture as a post-alpha direction. It is not a request to expand the frozen alpha, enable experimental hooks, expose the Gateway externally or begin development in the active research/product branches. Build only after validating the user need and security boundaries.
+
+## 11. Extended product vision: one organizational workspace
+
+**Status:** Additional post-alpha product direction, recorded 2027-01-02. This extends Sections 2–10; it does not change the alpha release gate.
+
+SALMON should evolve toward a coherent, organization-controlled workplace for confidential information rather than a collection of unrelated AI utilities. Use the following working product names:
+
+- **SALMON Desktop:** an autonomous, local-first office application. An individual can process documents on their own computer without a mandatory SALMON cloud account, subscription or server connection. Local project/workspace data remains separate from organizational data.
+- **SALMON Server:** an organization-operated storage, policy, search, document-processing and shared computing service. The organization controls its deployment, users, keys, documents, models and external-network policy.
+- **Teams & Workspaces:** a common organizational space with separated departments, projects, clients/matters, individual workspaces and roles. Authorized staff may collaborate across boundaries only through explicit policy.
+- **SALMON Chat (working name):** lightweight internal collaboration organized around authorized documents, evidence, access requests and decisions. It is an optional later layer, not a prerequisite for standalone or server use.
+
+A standalone device, a networked office client and the central server must have explicitly different trust and storage boundaries. Joining an organizational workspace must not silently upload personal/local documents or make corporate material available to every device. Separate local and organizational contexts in the interface, identity, storage, caches, search, logs and model sessions. Moving or copying data between contexts must be a deliberate policy-checked operation. Offline standalone work remains independent; offline corporate caches, if supported later, require their own expiration, protection and revocation model and must not imply permanent offline access.
+
+### Network and identity
+
+Corporate VPN or an equivalent private organizational network is a possible transport and deployment boundary. VPN membership, IP address, device ownership, or physical location alone never establishes entitlement to information. Use authenticated encrypted connections, independently verified employee and service identities, explicit session lifetimes, and server-side authorization at every access boundary. Evaluate reuse of an existing organization-managed identity provider rather than inventing authentication infrastructure.
+
+An illustrative role structure includes organization administrator, workspace administrator, employee, reviewer/approver, auditor and restricted service identity. Administrative authority is distinct from permission to read documents or reveal protected fields. Allow role- and attribute-based policy, individual grants, workspace membership and classification restrictions to combine without bypassing mandatory protections. Audit access to the audit trail itself. Group changes, revoked sessions, lost devices and departed employees must invalidate future access; do not promise to erase already copied information.
+
+## 12. Shared local computing and task-oriented intelligence
+
+The server may host local models and perform inference (including token generation), OCR, indexing and document processing for ordinary low-power office PCs. The desktop client should remain responsive while the server schedules computationally intensive work. This can consolidate hardware resources, reduce the need to run large models on every workstation and offer useful AI workflows without sending confidential information to third-party model providers.
+
+Prefer three complementary execution paths, with selection based on validated capability and task requirements rather than model size alone:
+
+1. **Deterministic tools:** exact decimal arithmetic, statistics, reconciliation, validation, dates, aggregation and other operations where reproducible results are required. Preserve typed values, units, currency, period and source references.
+2. **Compact specialized models:** CPU-friendly classifiers, extraction, OCR assistance, embedding/retrieval or domain-specific tasks; their output is candidate evidence, not a disclosure authorization.
+3. **Local general-purpose models:** complex question answering, evidence synthesis, explanation and natural-language interfaces to approved tools. A locally hosted model is not automatically a trusted principal; it receives only the evidence permitted for the requesting user and operation.
+
+Use a shared scheduler with per-user/workspace isolation, resource quotas, bounded queues, cancellation and predictable CPU/RAM/GPU limits. Isolate conversation context, model KV/prompt caches, retrieval state and job results across principals. Avoid raw document content in operational telemetry. Validate outputs and derived results against current access policy before delivering or sharing them. Revalidate authorization if a job runs long enough for access, source revision or policy to change. A local model must not gain unrestricted vault access, run arbitrary tools or connect to an external provider by default.
+
+Select models and tools only after evaluating reproducibility, Norwegian and multilingual performance, memory and latency on realistic equipment, supply-chain provenance and redistribution rights. Do not assume that an open-weight model is open-source software or freely redistributable. The server architecture should permit model replacement without replacing the confidentiality or evidence contract.
+
+## 13. Evidence-centered internal collaboration
+
+The proposed chat layer should solve a narrow problem first: employees need to discuss the same corporate evidence without distributing the complete underlying record to everyone in a conversation.
+
+Support minimal channels or project threads, direct messages where policy permits, permission-aware document references, comments, access-request notifications and decision history. Do not build a general-purpose Slack replacement in the first iteration; reuse established messaging/transport components where practical, provided the authorization boundary remains enforceable.
+
+### Example: one contract, three authorized representations
+
+A lawyer, accountant and project manager discuss the same contract revision in a shared thread. Illustratively, the lawyer may see legal clauses, the accountant may see authorized amounts and banking details, and the manager may see permitted milestones. Each user's actual entitlements depend on workspace, classification, occurrence policy and current grants. The shared document reference identifies the same source revision; it is not an unrestricted bearer link or an attachment containing the full original. Clicking it requests a server-authorized representation.
+
+A reviewer can approve an occurrence-level request within the discussion. The notification indicates a permitted status change; it must not reveal the hidden value. Each later view, including previews, citations and AI answers, is evaluated for the recipient's current permissions. Access changes must govern future fetches even for historical messages or forwarded references. Discussion membership does not automatically grant source access.
+
+### Collaboration-specific security requirements
+
+- Authorize channel membership, search and message visibility independently from document discovery, reading, disclosure and export. Do not reveal the existence of a restricted document through channel previews, links, titles or mentions.
+- Do not materialize one privileged view for the entire conversation. Shared messages, files, generated answers and summaries are themselves releases to an audience; evaluate them as such. A posting user's access does not confer that access on recipients.
+- Prevent unintended leakage through link unfurling, quoted text, attachments, previews/thumbnails, full-text indexing, notification delivery, logs, local caches, forwarded messages, bots and integrations. Treat user-written text and uploaded files as new content that can contain confidential data, even if the original document reference is safe. Hold uncertain high-risk shares for review; do not claim perfect automatic detection or prevention of manual copying.
+- An assistant in a thread must act within an explicitly authorized identity and scope. For a shared answer, it may not use private evidence merely because the initiating user can read it. Evaluate recipient-specific answers or restrict shared answers to mutually authorized evidence; preserve provenance and derived-disclosure checks.
+- Keep external integrations and outbound messaging disabled by default in the initial local pilot. No automatic declassification, secret restoration or distribution of raw documents through chat.
+
+Measure whether this evidence-centered workflow reduces duplicate attachments, document-search time, access requests and reviewer effort against existing organizational workflows. Its potential advantage over ordinary chat is narrower, policy-aware collaboration, not demonstrated superiority over established messaging products.
+
+## 14. Product identity, trust and pricing philosophy
+
+Proposed positioning: **Your data. Your computers. Your rules.**
+
+The owner's product vision is to make the core product free, open-source, and useful without a mandatory subscription or vendor account. A self-hosted organization should be able to control its own compute, information and identities. Organizational employee accounts are necessary for multi-user authorization; they are distinct from a required vendor/cloud account. Avoid monetization through the sale or exploitation of personal or confidential data. Core local workflows should not depend on an external AI subscription. External providers, if ever enabled, remain optional and independently governed.
+
+The proposed launch demonstration dramatizes the pricing decision: start at $100/month, reduce to $10/month, then remove the remaining digit to reveal $0/month for the free core. The narrative expresses frustration with recurring subscriptions and asks why users should trust free software. Answer through inspectable source code, absence of mandatory vendor registration, and demonstrably local operation rather than a slogan alone. Encourage users to inspect the code themselves or with their own AI tools. Source availability is not a substitute for security assessment.
+
+Treat this as a proposed product philosophy and presentation, not a current availability or pricing announcement. The exact scope of the free distribution, licensing, third-party redistribution, deployment/operating costs and any optional paid support or implementation services must be resolved before public claims. Self-hosting still has hardware, electricity and administration costs. No claim of complete data protection, license compliance or unrestricted public-sector suitability should be made without evidence.
+
+## 15. Scope control and proposed delivery order
+
+Keep the frozen offline alpha independent. Its pending Windows acceptance and licensing gates are not replaced by this vision. Do not begin chat or server implementation on the frozen alpha branch or widen its release scope.
+
+After alpha validation and practitioner discovery:
+
+1. Prove controlled shared storage and role-based views with synthetic documents, two isolated workspaces, multiple authenticated users and read-only access.
+2. Add narrowly scoped requests, grants, revocation, policy-aware search and audit; evaluate cross-workspace isolation and source revisions.
+3. Prototype shared local computing with bounded task routing and per-user job isolation. Demonstrate deterministic results and source citations before broader AI functionality.
+4. Add document-centered threads and notifications only after the underlying access contract is proven. Test historical references, forwards, mixed-entitlement participants, altered roles, recipient changes, revoked sessions, cached content and AI-derived disclosure.
+5. Compare practical time savings with real reviewers using fictional data, conduct independent security evaluation, and require deployment-specific approval before real confidential materials enter a pilot.
+
+These stages are a roadmap, not a commitment to implement every feature. Prefer the smallest coherent prototype demonstrating the core value. The existing workspace, evidence, pseudonymization, vault and audit primitives may reduce development effort, but a secure networked multi-user system is not simply a small UI extension; authentication, concurrency, client/server trust, lifecycle and disclosure boundaries need their own engineering and validation.
