@@ -1,0 +1,10 @@
+{
+  "entity": "TEST-11",
+  "account": "6790",
+  "currency": "EUR",
+  "close": "2025-12-31",
+  "ref": "INV-01",
+  "workflow": "cutoff",
+  "start": "2025-01-01",
+  "next_end": "2026-12-31"
+}

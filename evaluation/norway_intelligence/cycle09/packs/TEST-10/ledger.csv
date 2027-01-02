@@ -1,0 +1,3 @@
+entity;account;currency;close;ref;posted;amount
+TEST-10;6790;USD;2026-12-31;INV-01;2026-12-31;901,17
+TEST-10;6790;NOK;2026-12-31;INV-01;2026-12-31;85 000,00

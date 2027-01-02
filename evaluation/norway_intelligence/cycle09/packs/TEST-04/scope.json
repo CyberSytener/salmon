@@ -1,0 +1,10 @@
+{
+  "entity": "TEST-04",
+  "account": "1920",
+  "currency": "EUR",
+  "close": "2025-12-31",
+  "ref": "B-01",
+  "workflow": "bank",
+  "start": "2025-01-01",
+  "next_end": "2026-12-31"
+}

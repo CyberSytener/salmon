@@ -1,0 +1,14 @@
+entity,workflow,source,status,delta,currency,required_locations
+TEST-01,bank,native,DISCREPANCY,2750.00,NOK,statement.pdf@p1|trial.csv@r3
+TEST-02,bank,native,MATCH,0.00,NOK,statement.pdf@p1|copy.pdf@p1|trial.csv@r3
+TEST-03,bank,native,AMBIGUOUS,,,statement.pdf@p1|revised.pdf@p1|trial.csv@r3
+TEST-04,bank,native,MATCH,0.00,EUR,statement.pdf@p1|trial.csv@r3
+TEST-05,bank,scan,DISCREPANCY,2750.00,NOK,statement.pdf@p1|trial.csv@r3
+TEST-06,loan,native,DISCREPANCY,240000.00,NOK,agreement.pdf@p1|plan.pdf@p1|trial.csv@r3
+TEST-07,loan,native,MATCH,0.00,EUR,agreement.pdf@p1|plan.pdf@p1|trial.csv@r3
+TEST-08,loan,native,MISSING_EVIDENCE,,,agreement.pdf@p1|trial.csv@r3
+TEST-09,cutoff,native,DISCREPANCY,85000.00,NOK,invoice.pdf@p1|ledger.csv@r3
+TEST-10,cutoff,native,MATCH,0.00,NOK,invoice.pdf@p1|ledger.csv@r3
+TEST-11,cutoff,native,MATCH,0.00,EUR,invoice.pdf@p1|ledger.csv@r3
+TEST-12,cutoff,scan,MATCH,0.00,NOK,invoice.pdf@p1|ledger.csv@r3
+
