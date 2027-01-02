@@ -1,0 +1,10 @@
+{
+  "entity": "FIRM-02",
+  "account": "2291",
+  "ref": "LN-34",
+  "close": "2026-12-31",
+  "start": "2026-01-01",
+  "next_end": "2027-12-31",
+  "currency": "NOK",
+  "workflow": "loan"
+}

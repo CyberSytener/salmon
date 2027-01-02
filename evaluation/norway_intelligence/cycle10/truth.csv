@@ -1,0 +1,14 @@
+entity,split,family,degradation,truth,delta,currency,expected,recorded
+FIRM-01,dev,bank-list,clean,D,1099.75,NOK,19100.00,18000.25
+FIRM-02,dev,loan-list,clean,D,12000.00,NOK,12100.00,100.00
+FIRM-03,dev,invoice-list,clean,D,8234.50,NOK,8234.50,0.00
+FIRM-04,holdout,bank-register,rotate,D,1099.75,NOK,19100.00,18000.25
+FIRM-05,holdout,bank-register,faint,M,0.00,EUR,19100.00,19100.00
+FIRM-06,holdout,bank-register,glyph,U,,,,
+FIRM-07,holdout,loan-register,jpeg,D,12000.00,NOK,12100.00,100.00
+FIRM-08,holdout,loan-register,clean,M,0.00,EUR,12100.00,12100.00
+FIRM-09,holdout,loan-register,stagger,D,12000.00,NOK,12100.00,100.00
+FIRM-10,holdout,invoice-register,clean,D,8234.50,NOK,8234.50,0.00
+FIRM-11,holdout,invoice-register,rotate,M,0.00,EUR,8234.50,8234.50
+FIRM-12,holdout,invoice-register,missing,U,,,,
+

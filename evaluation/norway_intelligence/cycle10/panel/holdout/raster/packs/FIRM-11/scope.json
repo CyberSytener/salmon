@@ -1,0 +1,10 @@
+{
+  "entity": "FIRM-11",
+  "account": "6790",
+  "ref": "FA-56",
+  "close": "2025-12-31",
+  "start": "2025-01-01",
+  "next_end": "2026-12-31",
+  "currency": "EUR",
+  "workflow": "cutoff"
+}
