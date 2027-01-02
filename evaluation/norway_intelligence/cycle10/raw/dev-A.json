@@ -1,0 +1,272 @@
+{
+  "cases": [
+    {
+      "workspace": "cycle10/panel/dev/native/packs/FIRM-01",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-01",
+          "account": "1920",
+          "ref": "BK-21",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "bank"
+        },
+        "status": "MISSING_EVIDENCE",
+        "reason": "No scoped bank balance",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": false,
+        "regions": [
+          {
+            "file": "scope.json",
+            "sha256": "5166394eef660e18ffd6c4b38967eb3c4100ee7da24318f5b40d8a800f50a571",
+            "field": "workflow"
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "a2e7d2e17842e2c4fd7a12bc0e939ff6a1cf5e36d230891831ea5bc0c471a919",
+            "row": 5
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 17.370900022797287
+    },
+    {
+      "workspace": "cycle10/panel/dev/native/packs/FIRM-02",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-02",
+          "account": "2291",
+          "ref": "LN-34",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "loan"
+        },
+        "status": "MISSING_EVIDENCE",
+        "reason": "Need linked agreement and installment schedule",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": false,
+        "regions": [
+          {
+            "file": "scope.json",
+            "sha256": "e3d3ecf522a7a2b11b9fe21075f0c42ae1dcee34522b1fa6f4edef031e819067",
+            "field": "workflow"
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "910f15899242a37eab84677c14f6fe05ef3702053f075912c9e00422b59a49df",
+            "row": 5
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 31.25,
+      "wall_ms": 16.864000004716218
+    },
+    {
+      "workspace": "cycle10/panel/dev/native/packs/FIRM-03",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-03",
+          "account": "6790",
+          "ref": "FA-56",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "cutoff"
+        },
+        "status": "MISSING_EVIDENCE",
+        "reason": "No scoped invoice",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": false,
+        "regions": [
+          {
+            "file": "ledger.csv",
+            "sha256": "aaea346188364841ed9495739b9f1657701d8fdf23320d0b79c2f8f9d0bb9635",
+            "row": 5
+          },
+          {
+            "file": "scope.json",
+            "sha256": "e06be433d11954e05fe416988c00ab00e99d418c4734096b9e68bb43e58763fc",
+            "field": "workflow"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 12.254399945959449
+    },
+    {
+      "workspace": "cycle10/panel/dev/raster/packs/FIRM-01",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-01",
+          "account": "1920",
+          "ref": "BK-21",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "bank"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": true,
+        "regions": [
+          {
+            "file": "scope.json",
+            "sha256": "5166394eef660e18ffd6c4b38967eb3c4100ee7da24318f5b40d8a800f50a571",
+            "field": "workflow"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              880.0,
+              420.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "a2e7d2e17842e2c4fd7a12bc0e939ff6a1cf5e36d230891831ea5bc0c471a919",
+            "row": 5
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 156.25,
+      "wall_ms": 146.87749999575317
+    },
+    {
+      "workspace": "cycle10/panel/dev/raster/packs/FIRM-02",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-02",
+          "account": "2291",
+          "ref": "LN-34",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "loan"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": true,
+        "regions": [
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              880.0,
+              420.0
+            ]
+          },
+          {
+            "file": "scope.json",
+            "sha256": "e3d3ecf522a7a2b11b9fe21075f0c42ae1dcee34522b1fa6f4edef031e819067",
+            "field": "workflow"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              880.0,
+              420.0
+            ]
+          },
+          {
+            "file": "trial.csv",
+            "sha256": "910f15899242a37eab84677c14f6fe05ef3702053f075912c9e00422b59a49df",
+            "row": 5
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 328.125,
+      "wall_ms": 324.50149999931455
+    },
+    {
+      "workspace": "cycle10/panel/dev/raster/packs/FIRM-03",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-03",
+          "account": "6790",
+          "ref": "FA-56",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "cutoff"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "expected": null,
+        "recorded": null,
+        "currency": null,
+        "scan": true,
+        "regions": [
+          {
+            "file": "ledger.csv",
+            "sha256": "aaea346188364841ed9495739b9f1657701d8fdf23320d0b79c2f8f9d0bb9635",
+            "row": 5
+          },
+          {
+            "file": "scope.json",
+            "sha256": "e06be433d11954e05fe416988c00ab00e99d418c4734096b9e68bb43e58763fc",
+            "field": "workflow"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              0.0,
+              0.0,
+              880.0,
+              420.0
+            ]
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 171.875,
+      "wall_ms": 174.29360002279282
+    }
+  ],
+  "peak_bytes": 107724800,
+  "blocked_events": []
+}

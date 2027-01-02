@@ -1,0 +1,1441 @@
+{
+  "cases": [
+    {
+      "workspace": "cycle10/panel/dev/native/packs/FIRM-01",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-01",
+          "account": "1920",
+          "ref": "BK-21",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "bank"
+        },
+        "status": "DISCREPANCY",
+        "reason": "explicitly bound native operands",
+        "delta": "1099.75",
+        "expected": "19100.00",
+        "recorded": "18000.25",
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "trial.csv",
+            "sha256": "a2e7d2e17842e2c4fd7a12bc0e939ff6a1cf5e36d230891831ea5bc0c471a919",
+            "row": 5,
+            "field": "amount",
+            "raw": "18 000,25",
+            "normalized": "18000.25",
+            "posted": "2026-12-31",
+            "binding": {
+              "entity": "FIRM-01",
+              "account": "1920",
+              "currency": "NOK",
+              "close": "2026-12-31",
+              "ref": "BK-21"
+            }
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              85.35200500488281,
+              52.099998474121094,
+              132.02000427246094,
+              68.58799743652344
+            ],
+            "field": "foretak",
+            "raw": "FIRM-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              86.02400207519531,
+              74.0999984741211,
+              147.39198303222656,
+              90.58799743652344
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              30.0,
+              258.17498779296875,
+              54.46400451660156,
+              273.28900146484375
+            ],
+            "field": "Konto",
+            "raw": "1920"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              192.0,
+              258.17498779296875,
+              222.56900024414062,
+              273.28900146484375
+            ],
+            "field": "Referanse",
+            "raw": "BK-21"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              354.0,
+              258.17498779296875,
+              377.8370056152344,
+              273.28900146484375
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              516.0,
+              258.17498779296875,
+              564.9281616210938,
+              273.28900146484375
+            ],
+            "field": "Saldo",
+            "raw": "19.100,00",
+            "normalized": "19100.00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "01d8cfaf07130a9af336c527ebb37e351e4137e80279c2bb7719fa36ba30cc0b",
+            "page": 1,
+            "box": [
+              678.0,
+              258.17498779296875,
+              711.6381225585938,
+              273.28900146484375
+            ],
+            "field": "Gebyr",
+            "raw": "100,00"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 13.298199977725744
+    },
+    {
+      "workspace": "cycle10/panel/dev/native/packs/FIRM-02",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-02",
+          "account": "2291",
+          "ref": "LN-34",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "loan"
+        },
+        "status": "DISCREPANCY",
+        "reason": "explicitly bound native operands",
+        "delta": "12000.00",
+        "expected": "12100.00",
+        "recorded": "100.00",
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "trial.csv",
+            "sha256": "910f15899242a37eab84677c14f6fe05ef3702053f075912c9e00422b59a49df",
+            "row": 5,
+            "field": "amount",
+            "raw": "100,00",
+            "normalized": "100.00",
+            "posted": "2026-12-31",
+            "binding": {
+              "entity": "FIRM-02",
+              "account": "2291",
+              "currency": "NOK",
+              "close": "2026-12-31",
+              "ref": "LN-34"
+            }
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "e75ff79d0d1d8161f2f3d05e1c4fb7671d4a11b35e8fb78628361f8bc463ef58",
+            "page": 1,
+            "box": [
+              85.35200500488281,
+              52.099998474121094,
+              132.02000427246094,
+              68.58799743652344
+            ],
+            "field": "foretak",
+            "raw": "FIRM-02"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "e75ff79d0d1d8161f2f3d05e1c4fb7671d4a11b35e8fb78628361f8bc463ef58",
+            "page": 1,
+            "box": [
+              86.02400207519531,
+              74.0999984741211,
+              147.39198303222656,
+              90.58799743652344
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "e75ff79d0d1d8161f2f3d05e1c4fb7671d4a11b35e8fb78628361f8bc463ef58",
+            "page": 1,
+            "box": [
+              101.36000061035156,
+              96.0999984741211,
+              134.03599548339844,
+              112.58799743652344
+            ],
+            "field": "instrument",
+            "raw": "LN-34"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "e75ff79d0d1d8161f2f3d05e1c4fb7671d4a11b35e8fb78628361f8bc463ef58",
+            "page": 1,
+            "box": [
+              76.02799987792969,
+              140.10000610351562,
+              102.71598815917969,
+              156.58799743652344
+            ],
+            "field": "konto",
+            "raw": "2291"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "e75ff79d0d1d8161f2f3d05e1c4fb7671d4a11b35e8fb78628361f8bc463ef58",
+            "page": 1,
+            "box": [
+              78.69200134277344,
+              162.10000610351562,
+              104.69599914550781,
+              178.58799743652344
+            ],
+            "field": "valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "e75ff79d0d1d8161f2f3d05e1c4fb7671d4a11b35e8fb78628361f8bc463ef58",
+            "page": 1,
+            "box": [
+              68.68400573730469,
+              118.0999984741211,
+              94.02799987792969,
+              134.58799743652344
+            ],
+            "field": "plan",
+            "raw": "P-42"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              85.35200500488281,
+              52.099998474121094,
+              132.02000427246094,
+              68.58799743652344
+            ],
+            "field": "foretak",
+            "raw": "FIRM-02"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              86.02400207519531,
+              74.0999984741211,
+              147.39198303222656,
+              90.58799743652344
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              30.0,
+              258.17498779296875,
+              54.46400451660156,
+              273.28900146484375
+            ],
+            "field": "Konto",
+            "raw": "2291"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              165.0,
+              258.17498779296875,
+              194.95298767089844,
+              273.28900146484375
+            ],
+            "field": "Referanse",
+            "raw": "LN-34"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              300.0,
+              258.17498779296875,
+              323.8370056152344,
+              273.28900146484375
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              435.0,
+              258.17498779296875,
+              491.25396728515625,
+              273.28900146484375
+            ],
+            "field": "Forfall",
+            "raw": "2027-02-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              570.0,
+              258.17498779296875,
+              612.8121337890625,
+              273.28900146484375
+            ],
+            "field": "Avdrag",
+            "raw": "7 000,25",
+            "normalized": "7000.25"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              705.0,
+              258.17498779296875,
+              732.5220947265625,
+              273.28900146484375
+            ],
+            "field": "Rente",
+            "raw": "91,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              30.0,
+              289.17498779296875,
+              54.46400451660156,
+              304.28900146484375
+            ],
+            "field": "Konto",
+            "raw": "2291"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              165.0,
+              289.17498779296875,
+              194.95298767089844,
+              304.28900146484375
+            ],
+            "field": "Referanse",
+            "raw": "LN-34"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              300.0,
+              289.17498779296875,
+              323.8370056152344,
+              304.28900146484375
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              435.0,
+              289.17498779296875,
+              491.25396728515625,
+              304.28900146484375
+            ],
+            "field": "Forfall",
+            "raw": "2027-09-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              570.0,
+              289.17498779296875,
+              612.8121337890625,
+              304.28900146484375
+            ],
+            "field": "Avdrag",
+            "raw": "5.099,75",
+            "normalized": "5099.75"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              705.0,
+              289.17498779296875,
+              732.5220947265625,
+              304.28900146484375
+            ],
+            "field": "Rente",
+            "raw": "88,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              30.0,
+              320.17498779296875,
+              54.46400451660156,
+              335.28900146484375
+            ],
+            "field": "Konto",
+            "raw": "2291"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              165.0,
+              320.17498779296875,
+              194.95298767089844,
+              335.28900146484375
+            ],
+            "field": "Referanse",
+            "raw": "LN-34"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              300.0,
+              320.17498779296875,
+              323.8370056152344,
+              335.28900146484375
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              435.0,
+              320.17498779296875,
+              491.25396728515625,
+              335.28900146484375
+            ],
+            "field": "Forfall",
+            "raw": "2028-01-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              570.0,
+              320.17498779296875,
+              612.8121337890625,
+              335.28900146484375
+            ],
+            "field": "Avdrag",
+            "raw": "4 000,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              705.0,
+              320.17498779296875,
+              732.5220947265625,
+              335.28900146484375
+            ],
+            "field": "Rente",
+            "raw": "66,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "41579a2962808a1fed5bda1e8b72304ded5733cc483cd2a42fa410ffeef8f533",
+            "page": 1,
+            "box": [
+              68.68400573730469,
+              96.0999984741211,
+              94.02799987792969,
+              112.58799743652344
+            ],
+            "field": "plan",
+            "raw": "P-42"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 16.959700034931302
+    },
+    {
+      "workspace": "cycle10/panel/dev/native/packs/FIRM-03",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-03",
+          "account": "6790",
+          "ref": "FA-56",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "cutoff"
+        },
+        "status": "DISCREPANCY",
+        "reason": "explicitly bound native operands",
+        "delta": "8234.50",
+        "expected": "8234.50",
+        "recorded": "0.00",
+        "currency": "NOK",
+        "scan": false,
+        "regions": [
+          {
+            "file": "ledger.csv",
+            "sha256": "aaea346188364841ed9495739b9f1657701d8fdf23320d0b79c2f8f9d0bb9635",
+            "row": 5,
+            "field": "amount",
+            "raw": "8 234,50",
+            "normalized": "8234.50",
+            "posted": "2027-01-21",
+            "binding": {
+              "entity": "FIRM-03",
+              "account": "6790",
+              "currency": "NOK",
+              "close": "2026-12-31",
+              "ref": "FA-56"
+            }
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              85.35200500488281,
+              52.099998474121094,
+              132.02000427246094,
+              68.58799743652344
+            ],
+            "field": "foretak",
+            "raw": "FIRM-03"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              86.02400207519531,
+              74.0999984741211,
+              147.39198303222656,
+              90.58799743652344
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              30.0,
+              258.17498779296875,
+              54.46400451660156,
+              273.28900146484375
+            ],
+            "field": "Konto",
+            "raw": "6790"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              145.7142791748047,
+              258.17498779296875,
+              175.66726684570312,
+              273.28900146484375
+            ],
+            "field": "Referanse",
+            "raw": "FA-56"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              261.4285583496094,
+              258.17498779296875,
+              285.26556396484375,
+              273.28900146484375
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              377.1428527832031,
+              258.17498779296875,
+              433.3968200683594,
+              273.28900146484375
+            ],
+            "field": "Fakturadato",
+            "raw": "2027-01-15"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              492.8571472167969,
+              258.17498779296875,
+              549.111328125,
+              273.28900146484375
+            ],
+            "field": "Frå",
+            "raw": "2026-12-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              608.5714111328125,
+              258.17498779296875,
+              664.82568359375,
+              273.28900146484375
+            ],
+            "field": "Til",
+            "raw": "2026-12-20"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9c002c3cd4b7e4d909dccaa52c3aeefa2702cf76403531511b606ed8c39a6050",
+            "page": 1,
+            "box": [
+              724.2857055664062,
+              258.17498779296875,
+              767.0978393554688,
+              273.28900146484375
+            ],
+            "field": "Sum",
+            "raw": "8 234,50",
+            "normalized": "8234.50"
+          }
+        ],
+        "retries": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 9.526600013487041
+    },
+    {
+      "workspace": "cycle10/panel/dev/raster/packs/FIRM-01",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-01",
+          "account": "1920",
+          "ref": "BK-21",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "bank"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "scanned operands require visual review",
+        "delta": "1099.75",
+        "expected": "19100.00",
+        "recorded": "18000.25",
+        "currency": "NOK",
+        "scan": true,
+        "regions": [
+          {
+            "file": "trial.csv",
+            "sha256": "a2e7d2e17842e2c4fd7a12bc0e939ff6a1cf5e36d230891831ea5bc0c471a919",
+            "row": 5,
+            "field": "amount",
+            "raw": "18 000,25",
+            "normalized": "18000.25",
+            "posted": "2026-12-31",
+            "binding": {
+              "entity": "FIRM-01",
+              "account": "1920",
+              "currency": "NOK",
+              "close": "2026-12-31",
+              "ref": "BK-21"
+            }
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              86.4000015258789,
+              56.399993896484375,
+              129.4080352783203,
+              66.00959777832031
+            ],
+            "field": "foretak",
+            "raw": "FIRM-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              86.4000015258789,
+              78.39999389648438,
+              144.9600372314453,
+              88.00959777832031
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              31.20001220703125,
+              262.0,
+              54.00001525878906,
+              272.010009765625
+            ],
+            "field": "Konto",
+            "raw": "1920"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              192.80001831054688,
+              262.0,
+              220.30001831054688,
+              272.010009765625
+            ],
+            "field": "Referanse",
+            "raw": "BK-21"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              354.79998779296875,
+              262.0,
+              377.6000061035156,
+              272.010009765625
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              517.2000122070312,
+              262.0,
+              564.0001220703125,
+              272.010009765625
+            ],
+            "field": "Saldo",
+            "raw": "19.100,00",
+            "normalized": "19100.00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "c9ebe211a926e32881e98a8bd55abc1ef4689691a100ed7a98f3d775d7b801dc",
+            "page": 1,
+            "box": [
+              679.2000122070312,
+              262.0,
+              710.9999389648438,
+              272.010009765625
+            ],
+            "field": "Gebyr",
+            "raw": "100,00"
+          }
+        ],
+        "retries": [
+          {
+            "file": "source.pdf",
+            "page": 1,
+            "box": [
+              514.2000122070312,
+              259.0,
+              567.0001220703125,
+              275.010009765625
+            ],
+            "first": "19.100,00",
+            "second": "19.100,00"
+          }
+        ]
+      },
+      "cpu_ms": 171.875,
+      "wall_ms": 161.2029999960214
+    },
+    {
+      "workspace": "cycle10/panel/dev/raster/packs/FIRM-02",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-02",
+          "account": "2291",
+          "ref": "LN-34",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "loan"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "scanned operands require visual review",
+        "delta": "12000.00",
+        "expected": "12100.00",
+        "recorded": "100.00",
+        "currency": "NOK",
+        "scan": true,
+        "regions": [
+          {
+            "file": "trial.csv",
+            "sha256": "910f15899242a37eab84677c14f6fe05ef3702053f075912c9e00422b59a49df",
+            "row": 5,
+            "field": "amount",
+            "raw": "100,00",
+            "normalized": "100.00",
+            "posted": "2026-12-31",
+            "binding": {
+              "entity": "FIRM-02",
+              "account": "2291",
+              "currency": "NOK",
+              "close": "2026-12-31",
+              "ref": "LN-34"
+            }
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              86.40000915527344,
+              56.399993896484375,
+              131.48007202148438,
+              65.60920715332031
+            ],
+            "field": "foretak",
+            "raw": "FIRM-02"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              86.40000915527344,
+              78.39999389648438,
+              144.8201141357422,
+              87.60920715332031
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              102.00000762939453,
+              100.39999389648438,
+              133.5100555419922,
+              109.60920715332031
+            ],
+            "field": "instrument",
+            "raw": "LN-34"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              76.40000915527344,
+              144.39999389648438,
+              100.32005310058594,
+              153.6092071533203
+            ],
+            "field": "konto",
+            "raw": "2291"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              79.60000610351562,
+              166.39999389648438,
+              104.30203247070312,
+              175.6092071533203
+            ],
+            "field": "valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "agreement.pdf",
+            "sha256": "61d479a9b29937f01828c9657c3a1d9c4cd7fecf2a4f1382b72c59cd0c6caf79",
+            "page": 1,
+            "box": [
+              69.60000610351562,
+              122.39999389648438,
+              93.52005004882812,
+              131.6092071533203
+            ],
+            "field": "plan",
+            "raw": "P-42"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              86.4000015258789,
+              56.399993896484375,
+              131.42404174804688,
+              66.00959777832031
+            ],
+            "field": "foretak",
+            "raw": "FIRM-02"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              86.4000015258789,
+              78.39999389648438,
+              144.9600372314453,
+              88.00959777832031
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              30.4000244140625,
+              262.3999938964844,
+              52.28804016113281,
+              272.0096130371094
+            ],
+            "field": "Konto",
+            "raw": "2291"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              166.00003051757812,
+              262.3999938964844,
+              194.56005859375,
+              272.0096130371094
+            ],
+            "field": "Referanse",
+            "raw": "LN-34"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              300.8000183105469,
+              262.3999938964844,
+              323.55206298828125,
+              272.0096130371094
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              435.2000427246094,
+              262.3999938964844,
+              488.9601135253906,
+              272.0096130371094
+            ],
+            "field": "Forfall",
+            "raw": "2027-02-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              570.4000244140625,
+              262.3999938964844,
+              612.14404296875,
+              272.0096130371094
+            ],
+            "field": "Avdrag",
+            "raw": "7 000,25",
+            "normalized": "7000.25"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              705.2000122070312,
+              262.3999938964844,
+              731.8400268554688,
+              272.0096130371094
+            ],
+            "field": "Rente",
+            "raw": "91,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              30.4000244140625,
+              293.1999816894531,
+              52.28804016113281,
+              302.8096008300781
+            ],
+            "field": "Konto",
+            "raw": "2291"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              166.00003051757812,
+              293.1999816894531,
+              194.56005859375,
+              302.8096008300781
+            ],
+            "field": "Referanse",
+            "raw": "LN-34"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              300.8000183105469,
+              293.1999816894531,
+              323.55206298828125,
+              302.8096008300781
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              435.2000427246094,
+              293.1999816894531,
+              488.9601135253906,
+              302.8096008300781
+            ],
+            "field": "Forfall",
+            "raw": "2027-09-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              570.4000244140625,
+              293.1999816894531,
+              612.2559814453125,
+              302.8096008300781
+            ],
+            "field": "Avdrag",
+            "raw": "5.099,75",
+            "normalized": "5099.75"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              705.2000122070312,
+              293.1999816894531,
+              731.8400268554688,
+              302.8096008300781
+            ],
+            "field": "Rente",
+            "raw": "88,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              30.4000244140625,
+              324.3999938964844,
+              52.28802490234375,
+              334.0096130371094
+            ],
+            "field": "Konto",
+            "raw": "2291"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              166.00003051757812,
+              324.3999938964844,
+              194.8000030517578,
+              334.0096130371094
+            ],
+            "field": "Referanse",
+            "raw": "LN-34"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              300.8000183105469,
+              324.3999938964844,
+              323.5519714355469,
+              334.0096130371094
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              435.2000427246094,
+              324.3999938964844,
+              488.9601135253906,
+              334.0096130371094
+            ],
+            "field": "Forfall",
+            "raw": "2028-01-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              570.4000244140625,
+              324.3999938964844,
+              612.14404296875,
+              334.0096130371094
+            ],
+            "field": "Avdrag",
+            "raw": "4 000,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              705.5999755859375,
+              324.3999938964844,
+              732.0001220703125,
+              334.0096130371094
+            ],
+            "field": "Rente",
+            "raw": "66,00"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "6a050cd5643496b0199b4d501aa0e921bfa49e02027fc87feb044e25d75c2c72",
+            "page": 1,
+            "box": [
+              69.5999984741211,
+              100.39999389648438,
+              93.5200424194336,
+              109.60920715332031
+            ],
+            "field": "plan",
+            "raw": "P-42"
+          }
+        ],
+        "retries": [
+          {
+            "file": "source.pdf",
+            "page": 1,
+            "box": [
+              567.4000244140625,
+              259.3999938964844,
+              615.14404296875,
+              275.0096130371094
+            ],
+            "first": "7 000,25",
+            "second": "7 000,25"
+          },
+          {
+            "file": "source.pdf",
+            "page": 1,
+            "box": [
+              567.4000244140625,
+              290.1999816894531,
+              615.2559814453125,
+              305.8096008300781
+            ],
+            "first": "5.099,75",
+            "second": "5.099,75"
+          }
+        ]
+      },
+      "cpu_ms": 343.75,
+      "wall_ms": 352.51479991711676
+    },
+    {
+      "workspace": "cycle10/panel/dev/raster/packs/FIRM-03",
+      "finding": {
+        "scope": {
+          "entity": "FIRM-03",
+          "account": "6790",
+          "ref": "FA-56",
+          "close": "2026-12-31",
+          "start": "2026-01-01",
+          "next_end": "2027-12-31",
+          "currency": "NOK",
+          "workflow": "cutoff"
+        },
+        "status": "REVIEW_REQUIRED",
+        "reason": "scanned operands require visual review",
+        "delta": "8234.50",
+        "expected": "8234.50",
+        "recorded": "0.00",
+        "currency": "NOK",
+        "scan": true,
+        "regions": [
+          {
+            "file": "ledger.csv",
+            "sha256": "aaea346188364841ed9495739b9f1657701d8fdf23320d0b79c2f8f9d0bb9635",
+            "row": 5,
+            "field": "amount",
+            "raw": "8 234,50",
+            "normalized": "8234.50",
+            "posted": "2027-01-21",
+            "binding": {
+              "entity": "FIRM-03",
+              "account": "6790",
+              "currency": "NOK",
+              "close": "2026-12-31",
+              "ref": "FA-56"
+            }
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              86.4000015258789,
+              56.399993896484375,
+              131.42404174804688,
+              66.00959777832031
+            ],
+            "field": "foretak",
+            "raw": "FIRM-03"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              86.4000015258789,
+              78.39999389648438,
+              144.9600372314453,
+              88.00959777832031
+            ],
+            "field": "periode",
+            "raw": "2026-12-31"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              30.4000244140625,
+              262.3999938964844,
+              53.82403564453125,
+              272.0096130371094
+            ],
+            "field": "Konto",
+            "raw": "6790"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              146.4000244140625,
+              262.3999938964844,
+              174.96005249023438,
+              272.0096130371094
+            ],
+            "field": "Referanse",
+            "raw": "FA-56"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              262.0000305175781,
+              262.3999938964844,
+              285.18402099609375,
+              272.0096130371094
+            ],
+            "field": "Valuta",
+            "raw": "NOK"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              377.60003662109375,
+              262.3999938964844,
+              432.7999267578125,
+              272.0096130371094
+            ],
+            "field": "Fakturadato",
+            "raw": "2027-01-15"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              493.2000427246094,
+              262.3999938964844,
+              546.9598999023438,
+              272.0096130371094
+            ],
+            "field": "Frå",
+            "raw": "2026-12-01"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              608.800048828125,
+              262.3999938964844,
+              664.000244140625,
+              272.0096130371094
+            ],
+            "field": "Til",
+            "raw": "2026-12-20"
+          },
+          {
+            "file": "source.pdf",
+            "sha256": "9333de3acf8e0a58c0f2e6d11a6e338aa157885a8234592ef9199a874521f28e",
+            "page": 1,
+            "box": [
+              724.4000854492188,
+              262.3999938964844,
+              766.5441284179688,
+              272.0096130371094
+            ],
+            "field": "Sum",
+            "raw": "8 234,50",
+            "normalized": "8234.50"
+          }
+        ],
+        "retries": [
+          {
+            "file": "source.pdf",
+            "page": 1,
+            "box": [
+              721.4000854492188,
+              259.3999938964844,
+              769.5441284179688,
+              275.0096130371094
+            ],
+            "first": "8 234,50",
+            "second": "8 234,50"
+          }
+        ]
+      },
+      "cpu_ms": 187.5,
+      "wall_ms": 187.8596000606194
+    }
+  ],
+  "peak_bytes": 108703744,
+  "blocked_events": []
+}
