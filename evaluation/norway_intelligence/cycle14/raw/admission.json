@@ -1,0 +1,358 @@
+{
+  "distinct_official_pairs": 1636,
+  "cases": [
+    {
+      "id": "C01",
+      "frozen": "MATCH",
+      "admitted": "MATCH",
+      "checks": [],
+      "value": "0.00",
+      "currency": "NOK",
+      "edges": [
+        [
+          "PAY-INV-C01",
+          "INV-C01",
+          "125.00",
+          "NOK"
+        ]
+      ],
+      "residuals": {
+        "INV-C01": "0.00"
+      }
+    },
+    {
+      "id": "C02",
+      "frozen": "GAP",
+      "admitted": "GAP",
+      "checks": [],
+      "value": "55.00",
+      "currency": "NOK",
+      "edges": [
+        [
+          "PAY-INV-C02",
+          "INV-C02",
+          "70.00",
+          "NOK"
+        ]
+      ],
+      "residuals": {
+        "INV-C02": "55.00"
+      }
+    },
+    {
+      "id": "C03",
+      "frozen": "MATCH",
+      "admitted": "MATCH",
+      "checks": [],
+      "value": "0.00",
+      "currency": "NOK",
+      "edges": [
+        [
+          "PAY-INV-C03",
+          "INV-C03",
+          "125.00",
+          "NOK"
+        ]
+      ],
+      "residuals": {
+        "INV-C03": "0.00"
+      }
+    },
+    {
+      "id": "C04",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "C05",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "C06",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "C07",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "C08",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "C09",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "C10",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "E01",
+      "frozen": "GAP",
+      "admitted": "GAP",
+      "checks": [],
+      "value": "55.00",
+      "currency": "NOK",
+      "edges": [
+        [
+          "PAY-INV-E01",
+          "INV-E01",
+          "70.00",
+          "NOK"
+        ]
+      ],
+      "residuals": {
+        "INV-E01": "55.00"
+      }
+    },
+    {
+      "id": "E02",
+      "frozen": "MATCH",
+      "admitted": "MATCH",
+      "checks": [],
+      "value": "0.00",
+      "currency": "NOK",
+      "edges": [
+        [
+          "CN-INV-E02",
+          "INV-E02",
+          "25.00",
+          "NOK"
+        ],
+        [
+          "PAY-INV-E02",
+          "INV-E02",
+          "100.00",
+          "NOK"
+        ]
+      ],
+      "residuals": {
+        "INV-E02": "0.00"
+      }
+    },
+    {
+      "id": "E03",
+      "frozen": "MATCH",
+      "admitted": "MATCH",
+      "checks": [],
+      "value": "0.00",
+      "currency": "NOK",
+      "edges": [
+        [
+          "PAY-INV-E03",
+          "INV-E03",
+          "125.00",
+          "NOK"
+        ]
+      ],
+      "residuals": {
+        "INV-E03": "0.00"
+      }
+    },
+    {
+      "id": "E04",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "E05",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "E06",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "E07",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "E08",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "E09",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "S01",
+      "frozen": "MATCH",
+      "admitted": "HOLD",
+      "checks": [
+        {
+          "file": "source-1.xml",
+          "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "1500"
+          ],
+          "listed": false
+        },
+        {
+          "file": "source-1.xml",
+          "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "3000"
+          ],
+          "listed": false
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "frozen": "GAP",
+      "admitted": "HOLD",
+      "checks": [
+        {
+          "file": "source-1.xml",
+          "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "1500"
+          ],
+          "listed": false
+        },
+        {
+          "file": "source-1.xml",
+          "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "3000"
+          ],
+          "listed": false
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "frozen": "MATCH",
+      "admitted": "HOLD",
+      "checks": [
+        {
+          "file": "source-1.xml",
+          "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "1500"
+          ],
+          "listed": false
+        },
+        {
+          "file": "source-1.xml",
+          "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "3000"
+          ],
+          "listed": false
+        },
+        {
+          "file": "source-2.xml",
+          "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "1500"
+          ],
+          "listed": false
+        },
+        {
+          "file": "source-2.xml",
+          "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+          "paths": [
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCategory[1]",
+            "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:GroupingCode[1]"
+          ],
+          "values": [
+            "RegnskapNorge",
+            "3000"
+          ],
+          "listed": false
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "S05",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "S06",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "S07",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    },
+    {
+      "id": "S08",
+      "frozen": "HOLD",
+      "admitted": "HOLD",
+      "checks": []
+    }
+  ]
+}

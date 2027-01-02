@@ -11,7 +11,8 @@ ROOT=Path(__file__).resolve().parent
 CACHE=ROOT/".cache"
 def prepare(download=False):
     CACHE.mkdir(exist_ok=True)
-    for name,(url,digest) in json.loads((ROOT/"assets.json").read_bytes()).items():
+    assets=json.loads((ROOT/"assets.json").read_bytes()) | json.loads((ROOT/"group-assets.json").read_bytes())
+    for name,(url,digest) in assets.items():
         p=CACHE/name
         if not p.exists() and download:
             with urlopen(url,timeout=60) as src:

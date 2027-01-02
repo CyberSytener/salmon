@@ -1,0 +1,5014 @@
+{
+ "events": [],
+ "cases": [
+  {
+   "id": "C01",
+   "finding": {
+    "status": "MATCH",
+    "reason": "",
+    "value": "0.00",
+    "currency": "NOK",
+    "edges": [
+     [
+      "PAY-INV-C01",
+      "INV-C01",
+      "125.00",
+      "NOK"
+     ]
+    ],
+    "residuals": {
+     "INV-C01": "0.00"
+    },
+    "fields": {
+     "source-1.xml": {
+      "msg": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C01"
+      },
+      "statement": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C01"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C01"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "TEST-BANK"
+      },
+      "account_currency": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-12-22"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "tx_currency": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C01"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "4501140bab8cdaf5697eae14604f2f3da1d603b72a4b8271ef09faff17062cb3",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "cdc9b86de5e055de0c09c38fcc3cbcea82efb7550afe520d1f28286273527690",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C01",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C01",
+         "INV-C01"
+        ],
+        [
+         "CN-INV-C01",
+         "INV-C01"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "06cf5ffc0c0b7f2ae64c3bbe5d2d4421e93aa573ae53ff4da743adfc8caeaf3a",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C01",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C01",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 8.43929999973625,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C02",
+   "finding": {
+    "status": "GAP",
+    "reason": "",
+    "value": "55.00",
+    "currency": "NOK",
+    "edges": [
+     [
+      "PAY-INV-C02",
+      "INV-C02",
+      "70.00",
+      "NOK"
+     ]
+    ],
+    "residuals": {
+     "INV-C02": "55.00"
+    },
+    "fields": {
+     "source-1.xml": {
+      "msg": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C02"
+      },
+      "statement": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C02"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C02"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "TEST-BANK"
+      },
+      "account_currency": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-12-22"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "70.00"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "70.00"
+      },
+      "tx_currency": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C02"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "8e69257590ffaafe1c2bc4309654851371342a991e72a8b4cb520d9569255329",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "06c4acff59f8789100904b4c759c189146c0ed1332af242413bd2fd8794687ae",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C02",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C02",
+         "INV-C02"
+        ],
+        [
+         "CN-INV-C02",
+         "INV-C02"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "d8ff59934414486091d79e5b07b268e386ec403078e4a386f369e79de7f9a92d",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C02",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C02",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.2863999949768186,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C03",
+   "finding": {
+    "status": "MATCH",
+    "reason": "",
+    "value": "0.00",
+    "currency": "NOK",
+    "edges": [
+     [
+      "PAY-INV-C03",
+      "INV-C03",
+      "125.00",
+      "NOK"
+     ]
+    ],
+    "residuals": {
+     "INV-C03": "0.00"
+    },
+    "fields": {
+     "source-1.xml": {
+      "msg": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C03"
+      },
+      "statement": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C03"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C03"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "TEST-BANK"
+      },
+      "account_currency": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-12-22"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "tx_currency": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C03"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     },
+     "source-2.xml": {
+      "msg": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C03"
+      },
+      "statement": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C03"
+      },
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C03"
+      },
+      "account": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "TEST-BANK"
+      },
+      "account_currency": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-12-22"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "tx_currency": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C03"
+      },
+      "type": {
+       "file": "source-2.xml",
+       "sha256": "543afa15ac4cf93cb8329f4ba958a8ae3296033f47bce348adb535c2f9bbb94d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [
+     "source-2.xml"
+    ],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "0f8fa3190506b9a043a81de86784146af4bd4f94b2a10553cfd39d2ec24b2998",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C03",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C03",
+         "INV-C03"
+        ],
+        [
+         "CN-INV-C03",
+         "INV-C03"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "32a7e66ce7746d160054715357a1e733cc30901b26ca7569599c662002b02ba6",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C03",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C03",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 4.598699975758791,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C04",
+   "finding": {
+    "status": "HOLD",
+    "reason": "outside supported element/attribute profile",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "bd701aa507c4cc248267de47617017620cd8eb3b48938c95a8bcca17a7dd748e",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C04",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C04",
+         "INV-C04"
+        ],
+        [
+         "CN-INV-C04",
+         "INV-C04"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "e4d5b7fb22724a9018be511e4c2026367de5a39fddecabf57b22a343d14b1a67",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C04",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C04",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 2.582699991762638,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C05",
+   "finding": {
+    "status": "HOLD",
+    "reason": "unsupported root or namespace",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": false
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "54a20c70c7d7cc459c343f3c0abb71dc7ff578180c9802bb7512f4a1e7a999de",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C05",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C05",
+         "INV-C05"
+        ],
+        [
+         "CN-INV-C05",
+         "INV-C05"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "a652e052d5158877e1f9e231caa2a30dd83156f6ca0fa7ba712493bcb248bed8",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C05",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C05",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 2.6012000162154436,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C06",
+   "finding": {
+    "status": "HOLD",
+    "reason": "bank binding or transaction amount",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "msg": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C06"
+      },
+      "statement": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C06"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C06"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "OTHER-BANK"
+      },
+      "account_currency": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-12-22"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "tx_currency": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C06"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "f6b03ec334f1dafa1fe0759f38960c5387439c0bf8620d8c6088dad2aa8a408d",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "56a9a50d3dc7902480c82673562ad9db6166f74159ed693600ea06a698edacd0",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C06",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C06",
+         "INV-C06"
+        ],
+        [
+         "CN-INV-C06",
+         "INV-C06"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "1077bffb0f3b460ef71041e919496a9babe2f030cc8759d58c3586bd92eb9faf",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C06",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C06",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.2306999200955033,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C07",
+   "finding": {
+    "status": "HOLD",
+    "reason": "expected '>'",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": false
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "def80c1d3f2302f83f6cc7629676ba546db43f3a523d8f1465d5c78b4b40673c",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C07",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C07",
+         "INV-C07"
+        ],
+        [
+         "CN-INV-C07",
+         "INV-C07"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "8415ce46392bf5f8b30f6e654fb42fda12db07eacb4edd6ca5beb969af5e6f38",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C07",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C07",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 2.1391999907791615,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C08",
+   "finding": {
+    "status": "HOLD",
+    "reason": "DTD/entity declaration prohibited",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": false
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "5132ac4b08dec2ffbf53dfd512015a188a8e29cbf51cbcb228914b862f17ab34",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C08",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C08",
+         "INV-C08"
+        ],
+        [
+         "CN-INV-C08",
+         "INV-C08"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "1e39d348f3f97a8fc2a6f9aca231af45bac1d91e6fd21190de256b50c41e10c9",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C08",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C08",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 2.059500082395971,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C09",
+   "finding": {
+    "status": "HOLD",
+    "reason": "missing direct mandate or period",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "msg": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C09"
+      },
+      "statement": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C09"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C09"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "TEST-BANK"
+      },
+      "account_currency": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-11-22"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "tx_currency": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C09"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "51677b9a47dabbb3bc19ffc71c95e503729a70333c41c4407ad24e1a7c972cbc",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "529da79521af5ff1cc5dbeb300b173b81b8c3060510e6bc152c9c20e5281aa35",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C09",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C09",
+         "INV-C09"
+        ],
+        [
+         "CN-INV-C09",
+         "INV-C09"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "ba90c9022b65e66d436ae8fd46bdef3ce62c3802a1f49542af9218d97db90914",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C09",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C09",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.18829994648695,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "C10",
+   "finding": {
+    "status": "HOLD",
+    "reason": "bank binding or transaction amount",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "msg": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:GrpHdr[1]/c:MsgId[1]",
+       "raw": "MSG-INV-C10"
+      },
+      "statement": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Id[1]",
+       "raw": "ST-INV-C10"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryRef[1]",
+       "raw": "PAY-INV-C10"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Id[1]/c:Othr[1]/c:Id[1]",
+       "raw": "TEST-BANK"
+      },
+      "account_currency": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ccy[1]",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Acct[1]/c:Ownr[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RltdPties[1]/c:Dbtr[1]/c:Pty[1]/c:Id[1]/c:OrgId[1]/c:Othr[1]/c:Id[1]",
+       "raw": "990000026"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:BookgDt[1]/c:Dt[1]",
+       "raw": "2026-12-22"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]",
+       "raw": "125.00"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "tx_amount": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]",
+       "raw": "124.00"
+      },
+      "tx_currency": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:Amt[1]/@Ccy",
+       "raw": "NOK"
+      },
+      "direction": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "tx_direction": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:CdtDbtInd[1]",
+       "raw": "CRDT"
+      },
+      "status": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:Sts[1]/c:Cd[1]",
+       "raw": "BOOK"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Nb[1]",
+       "raw": "INV-C10"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "df8ac5991523a02adf86c097ec72b8c50761f1bdffe9ef4d248446dde8ecaa15",
+       "path": "/c:Document[1]/c:BkToCstmrStmt[1]/c:Stmt[1]/c:Ntry[1]/c:NtryDtls[1]/c:TxDtls[1]/c:RmtInf[1]/c:Strd[1]/c:RfrdDocInf[1]/c:Tp[1]/c:CdOrPrtry[1]/c:Cd[1]",
+       "raw": "CINV"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "receipt"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "71e3ace1f2f99b847dd8f0948b2e74cdc2f79692de996a5d1800aca9a59d6ba6",
+      "location": "JSON fields",
+      "fields": {
+       "family": "C",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-C10",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-C10",
+         "INV-C10"
+        ],
+        [
+         "CN-INV-C10",
+         "INV-C10"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "d45333b7c88392335954763042b2f246cdb83f1633c16ff13fcf451283e0fe9a",
+      "location": "row 2",
+      "fields": {
+       "kind": "open_invoice",
+       "id": "INV-C10",
+       "date": "2026-12-03",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-C10",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": "2026-12-15"
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.334400011226535,
+   "peak_process_bytes": 58724352
+  },
+  {
+   "id": "E01",
+   "finding": {
+    "status": "GAP",
+    "reason": "",
+    "value": "55.00",
+    "currency": "NOK",
+    "edges": [
+     [
+      "PAY-INV-E01",
+      "INV-E01",
+      "70.00",
+      "NOK"
+     ]
+    ],
+    "residuals": {
+     "INV-E01": "55.00"
+    },
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E01"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "8b962f8bbb795f4070f67ad9d4bdaf21c1ca9d5dff48674f61ed40d09a64afd9",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "3d1b53db589565e435480a27a2748f63114f236f0794c1c474ed6c2cd14699e9",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E01",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E01",
+         "INV-E01"
+        ],
+        [
+         "CN-INV-E01",
+         "INV-E01"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "c5e3ed7495dec312205ecf185091712b44e86fcbd1aa3927d731acb4eaee4ed6",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E01",
+       "date": "2026-12-22",
+       "amount": "70.00",
+       "currency": "NOK",
+       "reference": "INV-E01",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 328.125,
+   "wall_ms": 321.043899981305,
+   "peak_process_bytes": 199671808
+  },
+  {
+   "id": "E02",
+   "finding": {
+    "status": "MATCH",
+    "reason": "",
+    "value": "0.00",
+    "currency": "NOK",
+    "edges": [
+     [
+      "CN-INV-E02",
+      "INV-E02",
+      "25.00",
+      "NOK"
+     ],
+     [
+      "PAY-INV-E02",
+      "INV-E02",
+      "100.00",
+      "NOK"
+     ]
+    ],
+    "residuals": {
+     "INV-E02": "0.00"
+    },
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E02"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "e77db22b64c8c590e74362ddbb31cfc5dd8a46cc076dd54f230c2856f3e8257e",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     },
+     "source-2.xml": {
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/b:ID[1]",
+       "raw": "CN-INV-E02"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "25.00"
+      },
+      "customization": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/b:CreditNoteTypeCode[1]",
+       "raw": "381"
+      },
+      "reference": {
+       "file": "source-2.xml",
+       "sha256": "9719e58ee97bb75ba3fe72210a34ad34e22d4a4c13c583cc73f190004c2eb8e5",
+       "path": "/n:CreditNote[1]/a:BillingReference[1]/a:InvoiceDocumentReference[1]/b:ID[1]",
+       "raw": "INV-E02"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "credit",
+      "assertions": []
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "e39154013ddddff543b2d2590e10b4483cf507af63ee202e0f08fa8707ceebf8",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E02",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E02",
+         "INV-E02"
+        ],
+        [
+         "CN-INV-E02",
+         "INV-E02"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "fda851525d8d031c2f789b5643a8240b031b825309aea7d59b99747945ea383b",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E02",
+       "date": "2026-12-22",
+       "amount": "100.00",
+       "currency": "NOK",
+       "reference": "INV-E02",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 62.5,
+   "wall_ms": 65.95259997993708,
+   "peak_process_bytes": 213839872
+  },
+  {
+   "id": "E03",
+   "finding": {
+    "status": "MATCH",
+    "reason": "",
+    "value": "0.00",
+    "currency": "NOK",
+    "edges": [
+     [
+      "PAY-INV-E03",
+      "INV-E03",
+      "125.00",
+      "NOK"
+     ]
+    ],
+    "residuals": {
+     "INV-E03": "0.00"
+    },
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E03"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     },
+     "source-2.xml": {
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E03"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-2.xml",
+       "sha256": "8489db3e0883976f5252de99136f99f29b7010a5af43cc1ae875ae41fd568a26",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     }
+    },
+    "duplicates": [
+     "source-2.xml"
+    ],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "62c71b02619b58afe1bca6a7a397a92fd0388998a18cd41cba341e62c844c4d9",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E03",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E03",
+         "INV-E03"
+        ],
+        [
+         "CN-INV-E03",
+         "INV-E03"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "4a6c64a6e7871d70981df07beccfb5db66752c68e76a8f05d152a1485eb7511f",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E03",
+       "date": "2026-12-22",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-E03",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 10.646700044162571,
+   "peak_process_bytes": 213852160
+  },
+  {
+   "id": "E04",
+   "finding": {
+    "status": "HOLD",
+    "reason": "conflicting source revisions",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E04"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "d4cbb367638bac0d3fbb2eca22c9a8a0730f2baba4cd865480ae04caab420771",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     },
+     "source-2.xml": {
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E04"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-2.xml",
+       "sha256": "024970f634e86b276e1e26733bc39820b730bf9bbb0f8eab0547cf70365f89e7",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-17"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "40a66a6303b5f20186e623bfb99b85dad0f85b9a1c4fdf24d47f502917eb31a9",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E04",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E04",
+         "INV-E04"
+        ],
+        [
+         "CN-INV-E04",
+         "INV-E04"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "4235a0dbfade0aed4b89afb3402050ada0eb83aa6c5e6b147c95ab3e8f01c85a",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E04",
+       "date": "2026-12-22",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-E04",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 10.566300014033914,
+   "peak_process_bytes": 213868544
+  },
+  {
+   "id": "E05",
+   "finding": {
+    "status": "HOLD",
+    "reason": "billing rule: PEPPOL-EN16931-R007",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": [
+       [
+        "fatal",
+        "PEPPOL-EN16931-R007"
+       ]
+      ]
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "b49f8d721e2bee16bd60816e072d071d0fb3efdc04443622f4a4523442cee8a3",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E05",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E05",
+         "INV-E05"
+        ],
+        [
+         "CN-INV-E05",
+         "INV-E05"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "922a8697c9c5a670a069e5eef997c6f3f80634f5183a282be2b4b884fe9bfcbb",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E05",
+       "date": "2026-12-22",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-E05",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 5.590299959294498,
+   "peak_process_bytes": 213934080
+  },
+  {
+   "id": "E06",
+   "finding": {
+    "status": "HOLD",
+    "reason": "billing rule: PEPPOL-EN16931-R003",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": [
+       [
+        "fatal",
+        "PEPPOL-EN16931-R003"
+       ]
+      ]
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "a2d0404ddf6c7c538a1b566b6f383762b0776f0ffcc8e342e53769de9ab0e830",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E06",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E06",
+         "INV-E06"
+        ],
+        [
+         "CN-INV-E06",
+         "INV-E06"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "6b78e72b7142fc52b1ce77aacba6e786e9dd79ac9b6dc358fbdb2d4c6cdacb10",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E06",
+       "date": "2026-12-22",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-E06",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 5.469899973832071,
+   "peak_process_bytes": 213934080
+  },
+  {
+   "id": "E07",
+   "finding": {
+    "status": "HOLD",
+    "reason": "entity or currency conflict",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E07"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "EUR"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "EUR"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "719d6fc4bcba0f58b07c77df2022119914cb8fb660a68e8dba5452ad676125b1",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "2e285b91db9b95822a0b3f37074e9d3884e427bf2ffe326fdb51f49a6348e3bf",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E07",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E07",
+         "INV-E07"
+        ],
+        [
+         "CN-INV-E07",
+         "INV-E07"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "5fd2819f68c935d5f56a44551220e64ac61a266f5bc2e64bd4168ff73fd7b87c",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E07",
+       "date": "2026-12-22",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-E07",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 6.089200032874942,
+   "peak_process_bytes": 213954560
+  },
+  {
+   "id": "E08",
+   "finding": {
+    "status": "HOLD",
+    "reason": "missing direct mandate or period",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E08"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "b2c83318bceca9c62105ebfcbecea12837df1bb4559a8159931e267146f9616c",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     },
+     "source-2.xml": {
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/b:ID[1]",
+       "raw": "CN-INV-E08"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "25.00"
+      },
+      "customization": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/b:CreditNoteTypeCode[1]",
+       "raw": "381"
+      },
+      "reference": {
+       "file": "source-2.xml",
+       "sha256": "d72def414317c53dc507d997951db88720a6cd011fdc5ebc76f9132eec2498f7",
+       "path": "/n:CreditNote[1]/a:BillingReference[1]/a:InvoiceDocumentReference[1]/b:ID[1]",
+       "raw": "OTHER"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "credit",
+      "assertions": []
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "85583d87c30e3313edcb8ddb9fcdc4cd6ced79323101d450d6a4bb16298ea894",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E08",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-E08",
+         "INV-E08"
+        ],
+        [
+         "CN-INV-E08",
+         "INV-E08"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "d29f56f2aba31c6133bd3248c6354a7e89e1a92d6dcff33718fd923c52010e00",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E08",
+       "date": "2026-12-22",
+       "amount": "100.00",
+       "currency": "NOK",
+       "reference": "INV-E08",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 10.850099963136017,
+   "peak_process_bytes": 213970944
+  },
+  {
+   "id": "E09",
+   "finding": {
+    "status": "HOLD",
+    "reason": "missing direct mandate or period",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:ID[1]",
+       "raw": "INV-E09"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:IssueDate[1]",
+       "raw": "2026-12-03"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:DocumentCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "amount_currency": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]/@currencyID",
+       "raw": "NOK"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/a:AccountingSupplierParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000018"
+      },
+      "party": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/a:AccountingCustomerParty[1]/a:Party[1]/a:PartyLegalEntity[1]/b:CompanyID[1]",
+       "raw": "990000026"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/a:LegalMonetaryTotal[1]/b:PayableAmount[1]",
+       "raw": "125.00"
+      },
+      "customization": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:CustomizationID[1]",
+       "raw": "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+      },
+      "profile": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:ProfileID[1]",
+       "raw": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      },
+      "type": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:InvoiceTypeCode[1]",
+       "raw": "380"
+      },
+      "due": {
+       "file": "source-1.xml",
+       "sha256": "aaeb1c90d5c821fe306f658f2f9514fe904d6a97d35cc12d4392b2520183fbea",
+       "path": "/i:Invoice[1]/b:DueDate[1]",
+       "raw": "2026-12-15"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "invoice",
+      "assertions": []
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "c3ec618012063177974e00f34c641776a551a4b1d16f8488e5983f6b6f4101a4",
+      "location": "JSON fields",
+      "fields": {
+       "family": "E",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-E09",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": []
+      }
+     },
+     "peer.csv": {
+      "sha256": "3e0937e4d17247cd3a7335acf3dbd859e1df7543fa66ed95aac0f26cc778f095",
+      "location": "row 2",
+      "fields": {
+       "kind": "receipt",
+       "id": "PAY-INV-E09",
+       "date": "2026-12-22",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-E09",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 6.096299970522523,
+   "peak_process_bytes": 213987328
+  },
+  {
+   "id": "S01",
+   "finding": {
+    "status": "MATCH",
+    "reason": "",
+    "value": "0.00",
+    "currency": "NOK",
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S01"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S01"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S01"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "0e1c6f39bbaf93079fbc158517a90b6f7341a97ba8fd2deeb0161a2d051802c1",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "1c8fff495021e263906369001bb4642e5cc6d332693d8a695fe3145ae4f90945",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S01",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S01",
+         "INV-S01"
+        ],
+        [
+         "CN-INV-S01",
+         "INV-S01"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "9852429c5af48a7cd05b2a1a260f4b3db64e966ee40560a128877f0778d5e54d",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S01",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 7.855999981984496,
+   "peak_process_bytes": 215310336
+  },
+  {
+   "id": "S02",
+   "finding": {
+    "status": "GAP",
+    "reason": "",
+    "value": "5.00",
+    "currency": "NOK",
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S02"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S02"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S02"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "d4a1a553fdf5b0ccdb598d72a2f237e423b79059df1ef48a822a5913b624a303",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "1cc9e5b14db22ec0b5e5e707dd19f95d5777c0a7ef44bc0744929754080ae266",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S02",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S02",
+         "INV-S02"
+        ],
+        [
+         "CN-INV-S02",
+         "INV-S02"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "5f82d2fae0fb101d1afd32912d9f5a51fabbdae3c2250923e162c0f8a56d478e",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "120.00",
+       "currency": "NOK",
+       "reference": "INV-S02",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.7465000059455633,
+   "peak_process_bytes": 215347200
+  },
+  {
+   "id": "S03",
+   "finding": {
+    "status": "MATCH",
+    "reason": "",
+    "value": "0.00",
+    "currency": "NOK",
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S03"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S03"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S03"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     },
+     "source-2.xml": {
+      "version": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S03"
+      },
+      "journal": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S03"
+      },
+      "other_reference": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S03"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-2.xml",
+       "sha256": "8309f1d3f48d423f332741577b4c51c2b6678485080c938ecac775323f35a38b",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [
+     "source-2.xml"
+    ],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "4066228d316c73f90fd912979d349e5a3f70221ca442b59df8753015c6fa8478",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S03",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S03",
+         "INV-S03"
+        ],
+        [
+         "CN-INV-S03",
+         "INV-S03"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "5d385e1ac7cc933eea609d284804c96688d19dba8f3b2368c0019eabeb5da72c",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S03",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 5.6310000363737345,
+   "peak_process_bytes": 215379968
+  },
+  {
+   "id": "S04",
+   "finding": {
+    "status": "HOLD",
+    "reason": "conflicting source revisions",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S04"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S04"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S04"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "26794facaa578b968c44d1e41d6eec38b5ee22a46208627c9ce04980838bdc7c",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     },
+     "source-2.xml": {
+      "version": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S04"
+      },
+      "journal": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "ALT"
+      },
+      "date": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S04"
+      },
+      "other_reference": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S04"
+      },
+      "amount": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-2.xml",
+       "sha256": "652ebf0cfa888d789654405b3570a68aaf98d3b180f0f686cc0f42a91486ccfc",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     },
+     "source-2.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "163b6d81e817c2cd6ffb5fb2da5283859f2a7f865e2e367c71f19da860f7222b",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S04",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S04",
+         "INV-S04"
+        ],
+        [
+         "CN-INV-S04",
+         "INV-S04"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "8b8de6df66734e7549bd1ed9b12aba214de36883d8bdba8960e054bdd4525373",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S04",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 5.7604999747127295,
+   "peak_process_bytes": 215408640
+  },
+  {
+   "id": "S05",
+   "finding": {
+    "status": "HOLD",
+    "reason": "unsupported SAF-T header",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.99"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S05"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S05"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S05"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "188ba6ae356f1123749a4f395f4fa7226e650956291d2cb6be1622893644c8a5",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "396644ae997f68a44d74faba938c78d30c41b6d7978b7026edcc8d891950411b",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S05",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S05",
+         "INV-S05"
+        ],
+        [
+         "CN-INV-S05",
+         "INV-S05"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "167b34033631518d5cc617ed02dd2a465eb232c54e600c0e8388cbda465c57ce",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S05",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.658600035123527,
+   "peak_process_bytes": 215420928
+  },
+  {
+   "id": "S06",
+   "finding": {
+    "status": "HOLD",
+    "reason": "Element '{urn:StandardAuditFile-Taxation-Financial:NO}Description': This element is not expected. Expected is ( {urn:StandardAuditFile-Taxation-Financial:NO}JournalID ).",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {}
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": false,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "85779bb518eec108407d34576a6ba418b83f22910c6a802d4318b31c66e0a1ec",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S06",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S06",
+         "INV-S06"
+        ],
+        [
+         "CN-INV-S06",
+         "INV-S06"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "7a914d351271cd9de7bba2623cf7ddb3e091cf088d2714b8be412a4e19ef8746",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S06",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 2.1986999781802297,
+   "peak_process_bytes": 215433216
+  },
+  {
+   "id": "S07",
+   "finding": {
+    "status": "HOLD",
+    "reason": "accounting period mismatch",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-30"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S07"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S07"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S07"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "2edbc14ea3fbc4c776ab3bad74b40dd3e81c8351c2451c9586e63b23523f7377",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "5ca9ccf78041aaad44005e0479cfdd8fcb3479b75e67db40302a9fe0a2e3d97b",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S07",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S07",
+         "INV-S07"
+        ],
+        [
+         "CN-INV-S07",
+         "INV-S07"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "935ca425fcfeda7161b1f53df110cb7428b550824951e968bd653c2ef01b6c3c",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S07",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.626000019721687,
+   "peak_process_bytes": 215449600
+  },
+  {
+   "id": "S08",
+   "finding": {
+    "status": "HOLD",
+    "reason": "unbound account or occurrence",
+    "value": null,
+    "currency": null,
+    "edges": [],
+    "residuals": {},
+    "fields": {
+     "source-1.xml": {
+      "version": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileVersion[1]",
+       "raw": "1.30"
+      },
+      "country": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:AuditFileCountry[1]",
+       "raw": "NO"
+      },
+      "entity": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:Company[1]/s:RegistrationNumber[1]",
+       "raw": "990000018"
+      },
+      "currency": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:DefaultCurrencyCode[1]",
+       "raw": "NOK"
+      },
+      "start": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionStartDate[1]",
+       "raw": "2026-12-01"
+      },
+      "close": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:Header[1]/s:SelectionCriteria[1]/s:SelectionEndDate[1]",
+       "raw": "2026-12-31"
+      },
+      "id": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionID[1]",
+       "raw": "TX-INV-S08"
+      },
+      "journal": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:JournalID[1]",
+       "raw": "GL"
+      },
+      "date": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:TransactionDate[1]",
+       "raw": "2026-12-03"
+      },
+      "posting": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:GLPostingDate[1]",
+       "raw": "2026-12-03"
+      },
+      "month": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Period[1]",
+       "raw": "12"
+      },
+      "year": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:PeriodYear[1]",
+       "raw": "2026"
+      },
+      "count": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:NumberOfEntries[1]",
+       "raw": "1"
+      },
+      "total_debit": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalDebit[1]",
+       "raw": "125.00"
+      },
+      "total_credit": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:TotalCredit[1]",
+       "raw": "125.00"
+      },
+      "master": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:AccountID[1]",
+       "raw": "1500"
+      },
+      "other_master": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "opening": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:OpeningDebitBalance[1]",
+       "raw": "0.00"
+      },
+      "closing": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[1]/s:ClosingDebitBalance[1]",
+       "raw": "125.00"
+      },
+      "other_open": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:OpeningCreditBalance[1]",
+       "raw": "0.00"
+      },
+      "other_close": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:MasterFiles[1]/s:GeneralLedgerAccounts[1]/s:Account[2]/s:ClosingCreditBalance[1]",
+       "raw": "125.00"
+      },
+      "record": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:RecordID[1]",
+       "raw": "1"
+      },
+      "other_record": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:RecordID[1]",
+       "raw": "2"
+      },
+      "account": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:AccountID[1]",
+       "raw": "1777"
+      },
+      "contra": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:AccountID[1]",
+       "raw": "3000"
+      },
+      "reference": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:SourceDocumentID[1]",
+       "raw": "INV-S08"
+      },
+      "other_reference": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:SourceDocumentID[1]",
+       "raw": "INV-S08"
+      },
+      "amount": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[1]/s:DebitAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      },
+      "contra_amount": {
+       "file": "source-1.xml",
+       "sha256": "f0c18a93ad028f6961456cb7a667cec78f3cdee8dc42d46fea34e122d69373c4",
+       "path": "/s:AuditFile[1]/s:GeneralLedgerEntries[1]/s:Journal[1]/s:Transaction[1]/s:Line[2]/s:CreditAmount[1]/s:Amount[1]",
+       "raw": "125.00"
+      }
+     }
+    },
+    "validation": {
+     "source-1.xml": {
+      "xsd": true,
+      "kind": "ledger"
+     }
+    },
+    "duplicates": [],
+    "confirmed": null,
+    "context": {
+     "scope.json": {
+      "sha256": "6e6236e580b9486b50d8262166bc901f841d3856d07cec917f6dbdfe5b233853",
+      "location": "JSON fields",
+      "fields": {
+       "family": "S",
+       "entity": "990000018",
+       "party": "990000026",
+       "currency": "NOK",
+       "control": "1500",
+       "bank": "TEST-BANK",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "reference": "INV-S08",
+       "opening_basis": "complete_unapplied_at_issue",
+       "direct_authorizations": [
+        [
+         "PAY-INV-S08",
+         "INV-S08"
+        ],
+        [
+         "CN-INV-S08",
+         "INV-S08"
+        ]
+       ]
+      }
+     },
+     "peer.csv": {
+      "sha256": "5b0f1d3e1992660b129a71aa598d0fc51ef579a772a4e3ae51daf9733a5129c1",
+      "location": "row 2",
+      "fields": {
+       "kind": "statement",
+       "id": "TEST-BANK",
+       "date": "2026-12-31",
+       "amount": "125.00",
+       "currency": "NOK",
+       "reference": "INV-S08",
+       "entity": "990000018",
+       "party": "990000026",
+       "control": "1500",
+       "due": ""
+      }
+     }
+    }
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 3.736599930562079,
+   "peak_process_bytes": 215474176
+  }
+ ],
+ "peak_bytes": 215482368
+}

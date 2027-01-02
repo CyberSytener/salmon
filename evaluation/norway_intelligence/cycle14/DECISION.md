@@ -1,0 +1,15 @@
+# Cycle 14 decisions by format
+
+| Format and pinned profile | Decision | Evidence and boundary |
+|---|---|---|
+| Norwegian SAF-T Financial 1.30 | **REJECT the frozen adapter as an admission gate** | Its three numerical proposals had correct fields, paths and arithmetic. All three also contained unlisted mandatory account-grouping pairs. XSD and journal controls passed. The separate local code-list audit withheld all three. There is no fully admitted positive SAF-T case in the frozen holdout. |
+| EHF/Peppol BIS Billing, May 2025, UBL 2.1 | **ADAPT the tested invoice/credit mapping** | Three supported packets, six holds, zero false matches. Both the invoice and credit note passed the UBL XSD and both official billing rule sets. The linked credit and receipt were each applied once under a separate local authorization. |
+| ISO 20022 camt.053.001.08 | **ADAPT the tested booked-credit mapping** | Three supported packets, seven holds, zero false matches. Each accepted entry contained one explicitly referenced transaction, concordant entry/detail amounts and currencies, identified debtor and account owner, scoped bank account, and local permission to apply it. |
+
+Use the final admission report for decision-making. The frozen score is retained as a record of the SAF-T failure. The extra audit was added after scoring, without changing the scored adapters, fixture bytes or truth. Its result is an independent standards check, not a successful retest of a tuned holdout. The strongest SAF-T components to retain for research are the exact line/master citations and monetary consistency checks. An adapter would need an independently frozen valid-positive panel with verified account-grouping pairs before an ADAPT decision.
+
+**Implementation boundary.** The shape allowlist deliberately accepts only the demonstrated structures. SAF-T covers a two-account, two-line, single-journal transaction; billing covers one domestic standard-rated line per document; camt covers one statement, one booked credit and one transaction with a structured CINV document number. Valid documents of other shapes can be held. No universal SAF-T, UBL, EHF, bank implementation-guide or current-release conformance claim follows. The historical billing release was pinned to make validation repeatable.
+
+The scope file supplies the control-account mapping, identity binding, opening-balance assumption, cutoff and permitted event/invoice pairs. None is asserted to come from XML when the format does not supply it. A total, free-text mention or preceding-invoice link never creates allocation authority. The solver sees direct references only. No WHOLE rule, OCR, model inference, journal write-back, release permission or reviewer confirmation is present.
+
+Official inputs are downloaded into an ignored local cache and verified by content hash; schema bundles, stylesheets and validator wheels are not redistributed by this research commit. There are no product dependency or default changes. Cycle E ends here.
