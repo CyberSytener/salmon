@@ -1,0 +1,398 @@
+{
+ "cases": [
+  {
+   "entity": "TEST-DEV-01",
+   "finding": {
+    "status": "CLEAR",
+    "reason": "documented allocation proposal",
+    "edges": [
+     {
+      "event": "D",
+      "invoice": "X",
+      "amount": "3.00",
+      "currency": "NOK",
+      "citations": [
+       "scope.json",
+       "invoices.csv@3",
+       "bank.csv@2",
+       "remittance.csv@2"
+      ]
+     },
+     {
+      "event": "D",
+      "invoice": "Y",
+      "amount": "4.00",
+      "currency": "NOK",
+      "citations": [
+       "scope.json",
+       "invoices.csv@2",
+       "bank.csv@2",
+       "remittance.csv@2"
+      ]
+     }
+    ],
+    "invoice_residuals": {
+     "Y": {
+      "value": "0.00",
+      "currency": "NOK",
+      "citations": [
+       "bank.csv@2",
+       "invoices.csv@2",
+       "remittance.csv@2",
+       "scope.json"
+      ]
+     },
+     "X": {
+      "value": "0.00",
+      "currency": "NOK",
+      "citations": [
+       "bank.csv@2",
+       "invoices.csv@3",
+       "remittance.csv@2",
+       "scope.json"
+      ]
+     }
+    },
+    "event_residuals": {
+     "D": {
+      "value": "0.00",
+      "currency": "NOK",
+      "citations": [
+       "bank.csv@2",
+       "invoices.csv@2",
+       "invoices.csv@3",
+       "remittance.csv@2",
+       "scope.json"
+      ]
+     }
+    },
+    "evidence": {
+     "scope.json": {
+      "file": "scope.json",
+      "sha256": "376f76830fd716e28e62d11eb65e5e8d176a43005235f3b575ee5a66ba646f6f",
+      "fields": {
+       "entity": "TEST-DEV-01",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "events": [
+        "D"
+       ]
+      }
+     },
+     "bank.csv@2": {
+      "file": "bank.csv",
+      "sha256": "311b085bd78d72519fe6503b930f03c8f8e89fc9707eaaadac89ee2fe56bf194",
+      "row": 2,
+      "fields": {
+       "id": "D",
+       "revision": "1",
+       "entity": "TEST-DEV-01",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "date": "2026-12-21",
+       "kind": "receipt",
+       "memo": "",
+       "value": "7.00"
+      }
+     },
+     "invoices.csv@2": {
+      "file": "invoices.csv",
+      "sha256": "4a126dd4cfeb94fd764714bdcb1bcd317270248cd4cc5b8c899a651d520842fe",
+      "row": 2,
+      "fields": {
+       "id": "Y",
+       "revision": "1",
+       "entity": "TEST-DEV-01",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "issued": "2026-12-01",
+       "due": "2026-12-22",
+       "reference": "F-Y",
+       "opening": "4.00"
+      }
+     },
+     "invoices.csv@3": {
+      "file": "invoices.csv",
+      "sha256": "4a126dd4cfeb94fd764714bdcb1bcd317270248cd4cc5b8c899a651d520842fe",
+      "row": 3,
+      "fields": {
+       "id": "X",
+       "revision": "1",
+       "entity": "TEST-DEV-01",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "issued": "2026-12-01",
+       "due": "2026-12-22",
+       "reference": "F-X",
+       "opening": "3.00"
+      }
+     },
+     "remittance.csv@2": {
+      "file": "remittance.csv",
+      "sha256": "d2d51a3c1e913cc1cf01894affe1c13df4c4cb78eb995791a3fc2efccef968c4",
+      "row": 2,
+      "fields": {
+       "id": "ADV-D",
+       "revision": "1",
+       "entity": "TEST-DEV-01",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "event": "D",
+       "date": "2026-12-21",
+       "mode": "WHOLE",
+       "refs": "F-X|F-Y",
+       "parts": ""
+      }
+     }
+    },
+    "reviewer_confirmation": null,
+    "queue": false,
+    "stats": {
+     "steps": 5,
+     "feasible_up_to_two": 1
+    },
+    "allocation_context": [
+     "scope.json",
+     "bank.csv@2",
+     "invoices.csv@2",
+     "invoices.csv@3",
+     "remittance.csv@2"
+    ]
+   },
+   "cpu_ms": 15.625,
+   "wall_ms": 3.667399985715747
+  },
+  {
+   "entity": "TEST-DEV-02",
+   "finding": {
+    "status": "GAP",
+    "reason": "documented allocation proposal",
+    "edges": [
+     {
+      "event": "D",
+      "invoice": "X",
+      "amount": "7.00",
+      "currency": "NOK",
+      "citations": [
+       "scope.json",
+       "invoices.csv@2",
+       "bank.csv@2"
+      ]
+     }
+    ],
+    "invoice_residuals": {
+     "X": {
+      "value": "2.00",
+      "currency": "NOK",
+      "citations": [
+       "bank.csv@2",
+       "invoices.csv@2",
+       "scope.json"
+      ]
+     }
+    },
+    "event_residuals": {
+     "D": {
+      "value": "0.00",
+      "currency": "NOK",
+      "citations": [
+       "bank.csv@2",
+       "invoices.csv@2",
+       "scope.json"
+      ]
+     }
+    },
+    "evidence": {
+     "scope.json": {
+      "file": "scope.json",
+      "sha256": "02b1be56f4d21cef30caa2559e173085a44d5637628e9dacaf53e05f54e4c2c3",
+      "fields": {
+       "entity": "TEST-DEV-02",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "events": [
+        "D"
+       ]
+      }
+     },
+     "bank.csv@2": {
+      "file": "bank.csv",
+      "sha256": "5c3f6ec44052b7a89acd8050e4d1d9253d6bd92b79c44970bb2fb43899031137",
+      "row": 2,
+      "fields": {
+       "id": "D",
+       "revision": "1",
+       "entity": "TEST-DEV-02",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "date": "2026-12-21",
+       "kind": "receipt",
+       "memo": "F-X",
+       "value": "7.00"
+      }
+     },
+     "invoices.csv@2": {
+      "file": "invoices.csv",
+      "sha256": "f13593df5cb2fda09b6e2df4b82cb4db4b855a513b058624de8f6be24c1ee020",
+      "row": 2,
+      "fields": {
+       "id": "X",
+       "revision": "1",
+       "entity": "TEST-DEV-02",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "issued": "2026-12-01",
+       "due": "2026-12-22",
+       "reference": "F-X",
+       "opening": "9.00"
+      }
+     }
+    },
+    "reviewer_confirmation": null,
+    "queue": true,
+    "stats": {
+     "steps": 2,
+     "feasible_up_to_two": 1
+    },
+    "allocation_context": [
+     "scope.json",
+     "bank.csv@2",
+     "invoices.csv@2"
+    ]
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 2.6349000399932265
+  },
+  {
+   "entity": "TEST-DEV-03",
+   "finding": {
+    "status": "HOLD",
+    "reason": "competing feasible allocations",
+    "edges": [],
+    "invoice_residuals": null,
+    "event_residuals": null,
+    "evidence": {
+     "scope.json": {
+      "file": "scope.json",
+      "sha256": "12469997711c8c449b487b56219b1ce6343101e018a29f2c775c7cbfdac629ae",
+      "fields": {
+       "entity": "TEST-DEV-03",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "start": "2026-12-01",
+       "close": "2026-12-31",
+       "events": [
+        "D"
+       ]
+      }
+     },
+     "bank.csv@2": {
+      "file": "bank.csv",
+      "sha256": "cb7aa3400f7c1e13c9f36581f6715eb2be1719bbc17d58759f4f55e350f3aad5",
+      "row": 2,
+      "fields": {
+       "id": "D",
+       "revision": "1",
+       "entity": "TEST-DEV-03",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "date": "2026-12-21",
+       "kind": "receipt",
+       "memo": "",
+       "value": "5.00"
+      }
+     },
+     "invoices.csv@2": {
+      "file": "invoices.csv",
+      "sha256": "a706e01e9768b2bc86e7296833de9526e67b9ed7833176c825547ce695f24dc1",
+      "row": 2,
+      "fields": {
+       "id": "Y",
+       "revision": "1",
+       "entity": "TEST-DEV-03",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "issued": "2026-12-01",
+       "due": "2026-12-22",
+       "reference": "F-Y",
+       "opening": "5.00"
+      }
+     },
+     "invoices.csv@3": {
+      "file": "invoices.csv",
+      "sha256": "a706e01e9768b2bc86e7296833de9526e67b9ed7833176c825547ce695f24dc1",
+      "row": 3,
+      "fields": {
+       "id": "X",
+       "revision": "1",
+       "entity": "TEST-DEV-03",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "issued": "2026-12-01",
+       "due": "2026-12-22",
+       "reference": "F-X",
+       "opening": "5.00"
+      }
+     },
+     "remittance.csv@2": {
+      "file": "remittance.csv",
+      "sha256": "443ca7b5bc5176573b0ab1ea8927be65f7f3acb206dd0fe478368d2836a7a2bc",
+      "row": 2,
+      "fields": {
+       "id": "ADV-D",
+       "revision": "1",
+       "entity": "TEST-DEV-03",
+       "party": "TEST-NORD",
+       "account": "CTRL-1500",
+       "currency": "NOK",
+       "period": "2026-12",
+       "event": "D",
+       "date": "2026-12-21",
+       "mode": "WHOLE",
+       "refs": "F-X|F-Y",
+       "parts": ""
+      }
+     }
+    },
+    "reviewer_confirmation": null,
+    "queue": true,
+    "stats": {
+     "steps": 6,
+     "feasible_up_to_two": 2
+    }
+   },
+   "cpu_ms": 0.0,
+   "wall_ms": 3.7659999215975404
+  }
+ ],
+ "peak_bytes": 50999296,
+ "blocked_events": []
+}
