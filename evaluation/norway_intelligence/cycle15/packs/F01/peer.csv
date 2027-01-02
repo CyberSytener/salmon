@@ -1,0 +1,2 @@
+kind,id,date,amount,currency,reference,entity,party,control,due
+statement,Fictional bank account A,2026-12-31,293.26,NOK,DRAW-01,990000018,990000026,B-17,

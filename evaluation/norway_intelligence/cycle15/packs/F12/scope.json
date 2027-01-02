@@ -1,0 +1,24 @@
+{
+  "family": "S",
+  "entity": "990000018",
+  "party": "990000026",
+  "currency": "NOK",
+  "control": "B-17",
+  "bank": "Fictional bank account A",
+  "start": "2027-12-01",
+  "close": "2027-12-31",
+  "reference": "DRAW-12",
+  "opening_basis": "complete_unapplied_at_issue",
+  "direct_authorizations": [],
+  "grouping_basis": "naeringsspesifikasjon",
+  "approved_chart": {
+    "B-17": [
+      "balanseverdiForOmloepsmiddel",
+      "1920"
+    ],
+    "L-04": [
+      "langsiktigGjeld",
+      "2220"
+    ]
+  }
+}

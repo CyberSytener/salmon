@@ -1,0 +1,2 @@
+packs/** -text
+truth.tsv text eol=lf
