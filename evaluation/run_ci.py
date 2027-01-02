@@ -59,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
         ("ci_regression", "verify_hub.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_hub.py")]),
         ("ci_regression", "verify_foundry.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_foundry.py")]),
         ("ci_regression", "verify_gateway.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_gateway.py")]),
+        ("ci_regression", "verify_financial_evidence.py", [sys.executable, "-B", str(REDACTOR_DIR / "verify_financial_evidence.py")]),
         ("ci_regression", "test_contract.py", [sys.executable, "-B", str(ROOT / "evaluation" / "test_contract.py")]),
         ("ci_regression", "test_company_match.py", [sys.executable, "-B", str(ROOT / "evaluation" / "test_company_match.py")]),
         ("ci_regression", "test_org_memory.py", [sys.executable, "-B", str(ROOT / "evaluation" / "test_org_memory.py")]),

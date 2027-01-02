@@ -88,6 +88,7 @@ _CONTRACT_CLAUSE_LABEL_RE = re.compile(
 )
 
 _FINANCIAL_LABEL_RE = re.compile(
+    r"(?:"
     r"\b(?:"
     r"saldo|lønn?|månedslønn|fastlønn|timelønn|årslønn|utbetaling"
     r"|salary|wage|bonus|compensation|remuneration|retainer"
@@ -98,7 +99,9 @@ _FINANCIAL_LABEL_RE = re.compile(
     r"|faktura(?!\s*(?:nr\.?|no\.?|nummer|#|id\b))"
     r"|innbetalt|restbeløp|utestående|forfalt|depositum|forskudd|erstatning|kompensasjon"
     r"|honorar|vederlag|godtgjørelse|godtgjering|provisjon"
-    r"|beløp|totalsum|subtotal|total|sum"
+    r"|beløp|totalsum|delsum|sluttsum|subtotal|total|sum"
+    r")"
+    r"|\b[A-Za-zÆØÅæøå]{2,18}(?:saldo|lønn|pris|sats|avgift|gebyr|honorar|vederlag|beløp|utbetaling|godtgjørelse|godtgjering|provisjon)"
     r")\b",
     re.IGNORECASE,
 )
