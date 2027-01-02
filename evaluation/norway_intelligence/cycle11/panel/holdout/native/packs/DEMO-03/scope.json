@@ -1,0 +1,11 @@
+{
+  "entity": "DEMO-03",
+  "account": "1932",
+  "ref": "BK-36",
+  "currency": "NOK",
+  "close": "2027-12-31",
+  "workflow": "bank",
+  "start": "2027-01-01",
+  "next_end": "2028-12-31",
+  "renditions": {}
+}

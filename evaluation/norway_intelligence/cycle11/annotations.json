@@ -1,0 +1,6018 @@
+{
+  "panel/dev/native/packs/DEMO-81": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        32,
+        193,
+        69.34799981117249,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        183,
+        193,
+        240.3759994506836,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        193,
+        364.6879997253418,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        485,
+        193,
+        514.3320000171661,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        636,
+        193,
+        670.0239996910095,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        32,
+        231,
+        69.34799981117249,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        183,
+        231,
+        240.3759994506836,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        231,
+        364.6879997253418,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        485,
+        231,
+        515.0039999485016,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        636,
+        231,
+        670.0239996910095,
+        251
+      ]
+    }
+  ],
+  "panel/dev/raster/packs/DEMO-81": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        32,
+        193,
+        69.34799981117249,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        183,
+        193,
+        240.3759994506836,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        193,
+        364.6879997253418,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        485,
+        193,
+        514.3320000171661,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        636,
+        193,
+        670.0239996910095,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        32,
+        231,
+        69.34799981117249,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        183,
+        231,
+        240.3759994506836,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        231,
+        364.6879997253418,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        485,
+        231,
+        515.0039999485016,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        636,
+        231,
+        670.0239996910095,
+        251
+      ]
+    }
+  ],
+  "panel/dev/native/packs/DEMO-82": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        32,
+        193,
+        97.36799955368042,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        158,
+        193,
+        187.33200001716614,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        284,
+        193,
+        334.70399951934814,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        410,
+        193,
+        440.6879997253418,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        536,
+        193,
+        573.3479998111725,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        662,
+        193,
+        702.695999622345,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        32,
+        231,
+        97.36799955368042,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        158,
+        231,
+        187.33200001716614,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        284,
+        244,
+        334.70399951934814,
+        264
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        410,
+        231,
+        440.6879997253418,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        536,
+        231,
+        572.675999879837,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        662,
+        231,
+        702.695999622345,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2025-10-07",
+      "box": [
+        32,
+        269,
+        97.36799955368042,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        158,
+        269,
+        187.33200001716614,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        284,
+        269,
+        334.70399951934814,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        410,
+        269,
+        440.6879997253418,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        536,
+        269,
+        572.675999879837,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        662,
+        269,
+        696.0239996910095,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2026-03-04",
+      "box": [
+        32,
+        307,
+        97.36799955368042,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        158,
+        307,
+        187.33200001716614,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        284,
+        307,
+        334.70399951934814,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        410,
+        307,
+        440.6879997253418,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        536,
+        307,
+        572.675999879837,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        662,
+        307,
+        696.0239996910095,
+        327
+      ]
+    }
+  ],
+  "panel/dev/raster/packs/DEMO-82": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        32,
+        193,
+        97.36799955368042,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        158,
+        193,
+        187.33200001716614,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        284,
+        193,
+        334.70399951934814,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        410,
+        193,
+        440.6879997253418,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        536,
+        193,
+        573.3479998111725,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        662,
+        193,
+        702.695999622345,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        32,
+        231,
+        97.36799955368042,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        158,
+        231,
+        187.33200001716614,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        284,
+        244,
+        334.70399951934814,
+        264
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        410,
+        231,
+        440.6879997253418,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        536,
+        231,
+        572.675999879837,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        662,
+        231,
+        702.695999622345,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2025-10-07",
+      "box": [
+        32,
+        269,
+        97.36799955368042,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        158,
+        269,
+        187.33200001716614,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        284,
+        269,
+        334.70399951934814,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        410,
+        269,
+        440.6879997253418,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        536,
+        269,
+        572.675999879837,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        662,
+        269,
+        696.0239996910095,
+        289
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2026-03-04",
+      "box": [
+        32,
+        307,
+        97.36799955368042,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        158,
+        307,
+        187.33200001716614,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        284,
+        307,
+        334.70399951934814,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        410,
+        307,
+        440.6879997253418,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        536,
+        307,
+        572.675999879837,
+        327
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        662,
+        307,
+        696.0239996910095,
+        327
+      ]
+    }
+  ],
+  "panel/dev/native/packs/DEMO-83": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        32,
+        193,
+        69.34799981117249,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        140,
+        193,
+        205.36799955368042,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        248,
+        193,
+        277.33200001716614,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        193,
+        421.3679995536804,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        464,
+        193,
+        514.7039995193481,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        572,
+        193,
+        602.6879997253418,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        680,
+        193,
+        745.3679995536804,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        32,
+        231,
+        68.67599987983704,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        140,
+        231,
+        205.36799955368042,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        248,
+        231,
+        278.0039999485016,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        231,
+        421.3679995536804,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        464,
+        231,
+        514.7039995193481,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        572,
+        231,
+        602.6879997253418,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        680,
+        231,
+        745.3679995536804,
+        251
+      ]
+    }
+  ],
+  "panel/dev/raster/packs/DEMO-83": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        32,
+        193,
+        69.34799981117249,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        140,
+        193,
+        205.36799955368042,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        248,
+        193,
+        277.33200001716614,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        193,
+        421.3679995536804,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        464,
+        193,
+        514.7039995193481,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        572,
+        193,
+        602.6879997253418,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        680,
+        193,
+        745.3679995536804,
+        213
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        32,
+        231,
+        68.67599987983704,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        140,
+        231,
+        205.36799955368042,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        248,
+        231,
+        278.0039999485016,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        231,
+        421.3679995536804,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        464,
+        231,
+        514.7039995193481,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        572,
+        231,
+        602.6879997253418,
+        251
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        680,
+        231,
+        745.3679995536804,
+        251
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-01": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        183,
+        210,
+        213.0039999485016,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-01": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        183,
+        210,
+        213.0039999485016,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-02": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        183,
+        210,
+        212.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-02": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        183,
+        210,
+        212.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-03": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.4O0,80",
+      "box": [
+        485,
+        172,
+        545.0399994850159,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        183,
+        210,
+        213.0039999485016,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.4O0,80",
+      "box": [
+        485,
+        210,
+        545.0399994850159,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-03": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.4O0,80",
+      "box": [
+        485,
+        172,
+        545.0399994850159,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        183,
+        210,
+        213.0039999485016,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.4O0,80",
+      "box": [
+        485,
+        210,
+        545.0399994850159,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-04": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        183,
+        210,
+        213.0039999485016,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-04": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        183,
+        210,
+        213.0039999485016,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-05": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        277,
+        460.70399951934814,
+        297
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        264,
+        566.0039999485016,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        302,
+        566.0039999485016,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2028-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        340,
+        566.0039999485016,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2029-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-05": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        277,
+        460.70399951934814,
+        297
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        264,
+        566.0039999485016,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        302,
+        566.0039999485016,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2028-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        340,
+        566.0039999485016,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2029-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-06": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        277,
+        460.70399951934814,
+        297
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        536,
+        264,
+        565.3320000171661,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        536,
+        302,
+        565.3320000171661,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2025-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        536,
+        340,
+        565.3320000171661,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2026-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-06": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        277,
+        460.70399951934814,
+        297
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        536,
+        264,
+        565.3320000171661,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2025-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        536,
+        302,
+        565.3320000171661,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2025-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        536,
+        340,
+        565.3320000171661,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2026-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-07": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        283,
+        460.70399951934814,
+        303
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        264,
+        566.0039999485016,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        302,
+        566.0039999485016,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2028-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        340,
+        566.0039999485016,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2029-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-07": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        283,
+        460.70399951934814,
+        303
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        264,
+        566.0039999485016,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        302,
+        566.0039999485016,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2028-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        340,
+        566.0039999485016,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2029-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-08": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        264,
+        460.70399951934814,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        264,
+        566.0039999485016,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        302,
+        566.0039999485016,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2028-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        340,
+        566.0039999485016,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2029-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-08": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        226,
+        72.69599962234497,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        158,
+        226,
+        195.34799981117249,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        284,
+        226,
+        314.6879997253418,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        226,
+        460.70399951934814,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        536,
+        226,
+        565.3320000171661,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        226,
+        727.3679995536804,
+        246
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Rente",
+      "raw": "106,50",
+      "box": [
+        32,
+        264,
+        72.69599962234497,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        264,
+        194.67599987983704,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        264,
+        314.6879997253418,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Avdrag",
+      "raw": "9 700,75",
+      "box": [
+        410,
+        264,
+        460.70399951934814,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        264,
+        566.0039999485016,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Forfall",
+      "raw": "2028-04-01",
+      "box": [
+        662,
+        264,
+        727.3679995536804,
+        284
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Rente",
+      "raw": "54,15",
+      "box": [
+        32,
+        302,
+        66.02399969100952,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        302,
+        194.67599987983704,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        302,
+        314.6879997253418,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Avdrag",
+      "raw": "6.299,75",
+      "box": [
+        410,
+        302,
+        460.70399951934814,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        302,
+        566.0039999485016,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 3,
+      "field": "Forfall",
+      "raw": "2028-10-07",
+      "box": [
+        662,
+        302,
+        727.3679995536804,
+        322
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Rente",
+      "raw": "35,00",
+      "box": [
+        32,
+        340,
+        66.02399969100952,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Referanse",
+      "raw": "LN-14",
+      "box": [
+        158,
+        340,
+        194.67599987983704,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Konto",
+      "raw": "2284",
+      "box": [
+        284,
+        340,
+        314.6879997253418,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Avdrag",
+      "raw": "4 444,44",
+      "box": [
+        410,
+        340,
+        460.70399951934814,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        536,
+        340,
+        566.0039999485016,
+        360
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 4,
+      "field": "Forfall",
+      "raw": "2029-03-04",
+      "box": [
+        662,
+        340,
+        727.3679995536804,
+        360
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-09": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        210,
+        637.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        464,
+        248,
+        494.0039999485016,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        248,
+        637.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-09": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        210,
+        637.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        464,
+        248,
+        494.0039999485016,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        248,
+        637.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-10": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2024-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2025-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2024-12-22",
+      "box": [
+        572,
+        210,
+        637.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2024-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2025-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        464,
+        248,
+        493.33200001716614,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2024-12-22",
+      "box": [
+        572,
+        248,
+        637.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-10": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2024-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2025-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2024-12-22",
+      "box": [
+        572,
+        210,
+        637.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2024-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2025-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        464,
+        248,
+        493.33200001716614,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2024-12-22",
+      "box": [
+        572,
+        248,
+        637.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-11": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        464,
+        248,
+        494.0039999485016,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-11": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        464,
+        248,
+        494.0039999485016,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-12": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        210,
+        637.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        464,
+        248,
+        494.0039999485016,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        248,
+        637.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-12": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        210,
+        97.36799955368042,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        140,
+        210,
+        170.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        210,
+        298.70399951934814,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        210,
+        421.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        464,
+        210,
+        493.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        210,
+        637.3679995536804,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        680,
+        210,
+        717.3479998111725,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Frå",
+      "raw": "2027-12-04",
+      "box": [
+        32,
+        248,
+        97.36799955368042,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "6712",
+      "box": [
+        140,
+        248,
+        170.6879997253418,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Sum",
+      "raw": "6 251,55",
+      "box": [
+        248,
+        248,
+        298.70399951934814,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Fakturadato",
+      "raw": "2028-01-12",
+      "box": [
+        356,
+        248,
+        421.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "NOK",
+      "box": [
+        464,
+        248,
+        494.0039999485016,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Til",
+      "raw": "2027-12-22",
+      "box": [
+        572,
+        248,
+        637.3679995536804,
+        268
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "FA-28",
+      "box": [
+        680,
+        248,
+        716.675999879837,
+        268
+      ]
+    }
+  ],
+  "panel/holdout/native/packs/DEMO-13": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        183,
+        210,
+        212.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ],
+  "panel/holdout/raster/packs/DEMO-13": [
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        172,
+        66.02399969100952,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Valuta",
+      "raw": "USD",
+      "box": [
+        183,
+        172,
+        212.33200001716614,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Konto",
+      "raw": "1090",
+      "box": [
+        334,
+        172,
+        364.6879997253418,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        172,
+        542.3759994506836,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 1,
+      "field": "Referanse",
+      "raw": "XX-78",
+      "box": [
+        636,
+        172,
+        673.3479998111725,
+        192
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Gebyr",
+      "raw": "74,18",
+      "box": [
+        32,
+        210,
+        66.02399969100952,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Valuta",
+      "raw": "EUR",
+      "box": [
+        183,
+        210,
+        212.33200001716614,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Konto",
+      "raw": "1932",
+      "box": [
+        334,
+        210,
+        364.6879997253418,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Saldo",
+      "raw": "23.400,80",
+      "box": [
+        485,
+        210,
+        542.3759994506836,
+        230
+      ]
+    },
+    {
+      "file": "source.pdf",
+      "row": 2,
+      "field": "Referanse",
+      "raw": "BK-36",
+      "box": [
+        636,
+        210,
+        673.3479998111725,
+        230
+      ]
+    }
+  ]
+}

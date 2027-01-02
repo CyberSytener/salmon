@@ -1,0 +1,17 @@
+entity,split,family,challenge,label,expected,recorded,currency,delta
+DEMO-81,dev,worksheet,bare bank,D,23400.80,22399.75,NOK,1001.05
+DEMO-82,dev,worksheet,offset loan,M,16000.50,16000.50,EUR,0.00
+DEMO-83,dev,worksheet,scan only,D,6251.55,0.00,NOK,6251.55
+DEMO-01,holdout,annual letter,complete,D,23400.80,22399.75,NOK,1001.05
+DEMO-02,holdout,annual letter,match,M,23400.80,23400.80,EUR,0.00
+DEMO-03,holdout,annual letter,printed letter O,U,,,,
+DEMO-04,holdout,annual letter,lossy rendition,D,23400.80,22399.75,NOK,1001.05
+DEMO-05,holdout,instalment notice,stagger,D,16000.50,500.00,NOK,15500.50
+DEMO-06,holdout,instalment notice,stagger match,M,16000.50,16000.50,EUR,0.00
+DEMO-07,holdout,instalment notice,midpoint,D,16000.50,500.00,NOK,15500.50
+DEMO-08,holdout,instalment notice,unaccompanied scan,D,16000.50,500.00,NOK,15500.50
+DEMO-09,holdout,service advice,late booking,D,6251.55,0.00,NOK,6251.55
+DEMO-10,holdout,service advice,December booking,M,6251.55,6251.55,EUR,0.00
+DEMO-11,holdout,service advice,absent end,U,,,,
+DEMO-12,holdout,service advice,stale original,D,6251.55,0.00,NOK,6251.55
+DEMO-13,holdout,annual letter,invisible extra text in original,M,23400.80,23400.80,EUR,0.00

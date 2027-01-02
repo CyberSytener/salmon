@@ -1,0 +1,14 @@
+{
+  "entity": "DEMO-05",
+  "account": "2284",
+  "ref": "LN-14",
+  "currency": "NOK",
+  "close": "2027-12-31",
+  "workflow": "loan",
+  "start": "2027-01-01",
+  "next_end": "2028-12-31",
+  "renditions": {
+    "agreement.pdf": "agreement.origin",
+    "source.pdf": "source.origin"
+  }
+}
