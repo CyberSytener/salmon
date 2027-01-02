@@ -1,0 +1,26 @@
+{
+  "saft.xsd": [
+    "https://raw.githubusercontent.com/Skatteetaten/saf-t/e254335340e5ece4626502a2276425be54edf69e/SAF-T_Financial_1.3/Norwegian_SAF-T_Financial_Schema_v_1.30.xsd",
+    "5362d6778872b4ed2524e09b083e634ae950a4f1d9f1b95076b4c9e4df6a0650"
+  ],
+  "camt.xsd": [
+    "https://www.iso20022.org/sites/default/files/documents/messages/camt/schemas/camt.053.001.08.xsd",
+    "338e9cb0c9989b5181802a7b773eece070d6815fc9d6483ac0579117bc24ccba"
+  ],
+  "ubl.zip": [
+    "https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.zip",
+    "60b80d76394a8a2add90723ecb8e0e2e9d826775de9749df37a72d60703f86ed"
+  ],
+  "compiler.zip": [
+    "https://repo.maven.apache.org/maven2/name/dmaus/schxslt/schxslt/1.10.1/schxslt-1.10.1.jar",
+    "4f4f21edab7b37f96ad59ae12a344d3510f1092ac46b6d81a4efa0120b73cb58"
+  ],
+  "cen.sch": [
+    "https://docs.peppol.eu/poacc/billing/3.0/2025-Q2/files/CEN-EN16931-UBL.sch",
+    "3c4d9d9161eca5f0a7e02d8a83975a90838439364d7c34007e8e4a32f342be1e"
+  ],
+  "peppol.sch": [
+    "https://docs.peppol.eu/poacc/billing/3.0/2025-Q2/files/PEPPOL-EN16931-UBL.sch",
+    "2840f5158f7bbdbf3b3f5d2ea391b9ac9e649e1fdbba8502bd8c15ec52924f23"
+  ]
+}
