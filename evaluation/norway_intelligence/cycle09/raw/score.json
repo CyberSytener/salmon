@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "detected": 0,
+    "false_gap": 0,
+    "missed": [
+      "TEST-01",
+      "TEST-05",
+      "TEST-06",
+      "TEST-09"
+    ],
+    "correct_status": 0,
+    "exact_money": 0,
+    "correct_native": 0,
+    "correct_scan": 0,
+    "valid_citations": 40,
+    "total_citations": 40,
+    "required_locations_present": 12,
+    "review_cases": 12,
+    "review_locations": 40
+  },
+  "adapted": {
+    "detected": 3,
+    "false_gap": 0,
+    "missed": [
+      "TEST-05"
+    ],
+    "correct_status": 10,
+    "exact_money": 8,
+    "correct_native": 10,
+    "correct_scan": 0,
+    "valid_citations": 40,
+    "total_citations": 40,
+    "required_locations_present": 12,
+    "review_cases": 7,
+    "review_locations": 23
+  }
+}

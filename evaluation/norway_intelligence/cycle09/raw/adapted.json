@@ -1,0 +1,237 @@
+{
+  "cases": [
+    {
+      "finding": {
+        "entity": "TEST-01",
+        "workflow": "bank",
+        "status": "DISCREPANCY",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "2750.00",
+        "currency": "NOK",
+        "citations": {
+          "scope.json@workflow": "9767896dfb346babd7678722d95d3aad8fd528a1bd8a2fae7bdec101d46a6af3",
+          "statement.pdf@p1": "1287bf3309275ca4e735dbe464b7c33bfa9f38358ab7b4cfcd98ac6e72b502ec",
+          "trial.csv@r3": "d45d8525f02928e8f4a98e47888d63570cbc3f972698e5308260e80812b27414"
+        },
+        "scans": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 13.313999981619418
+    },
+    {
+      "finding": {
+        "entity": "TEST-02",
+        "workflow": "bank",
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "currency": "NOK",
+        "citations": {
+          "copy.pdf@p1": "2882912d4bebd19d815d680605892f09792db70a98e334472fdcbdb1a7673844",
+          "scope.json@workflow": "4735c66cd822d078b68c13ddc08b321e2481e7c2e61a57ad5d261ea561143d9f",
+          "statement.pdf@p1": "2882912d4bebd19d815d680605892f09792db70a98e334472fdcbdb1a7673844",
+          "trial.csv@r3": "f41b6264e93725bae59206138b191b1f382f9a5490ed17bd14e53b70f9b371a9"
+        },
+        "scans": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 11.218199972063303
+    },
+    {
+      "finding": {
+        "entity": "TEST-03",
+        "workflow": "bank",
+        "status": "AMBIGUOUS",
+        "reason": "Conflicting closing statements",
+        "delta": null,
+        "currency": null,
+        "citations": {
+          "revised.pdf@p1": "b81247939b8276697db2fb4d006f23209084564285fcb96924d51cf2ccf30303",
+          "scope.json@workflow": "1019bb4b3d598e70c1cd1e7bce8f69e06222bf2dc13c8bed272f7568754e8614",
+          "statement.pdf@p1": "cc4de7ebf2142c658ef7935ce6f92fb9befa7268007ffb9e1d0958486cc8d7cd",
+          "trial.csv@r3": "95d2be5346bc8dae89d028d23cabd6480412b092a51694938efb079e50f150bd"
+        },
+        "scans": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 11.601900099776685
+    },
+    {
+      "finding": {
+        "entity": "TEST-04",
+        "workflow": "bank",
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "currency": "EUR",
+        "citations": {
+          "scope.json@workflow": "a30a5e9e9c5c964a7ecf771a423ef191f90afd2a3fceae9ee0808445587ce60c",
+          "statement.pdf@p1": "b653ebd59fd2b714b1fe009a62ab260e572ef9495aa4e37b0f992d0283068ab7",
+          "trial.csv@r3": "a40cc7bb8e67572479d4f6cfe2321964a0d34af3506677c6397c3cd609f805cb"
+        },
+        "scans": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 7.936099893413484
+    },
+    {
+      "finding": {
+        "entity": "TEST-05",
+        "workflow": "bank",
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "currency": null,
+        "citations": {
+          "scope.json@workflow": "493fb46093046eee634f527990aded7124ae8d8f3c8191d14c7456deefb3c62b",
+          "statement.pdf@p1": "92d8c548d4d7d89bf9174082f2b4ea8e9c03a37159f70d6f0da1a2509e60a7b9",
+          "trial.csv@r3": "14ba93fecdc0f72a77f0087d78aefde0f434910ed1293729fc36cd391ac802a0"
+        },
+        "scans": [
+          {
+            "file": "statement.pdf",
+            "extracted_chars": 121
+          }
+        ]
+      },
+      "cpu_ms": 140.625,
+      "wall_ms": 140.41230001021177
+    },
+    {
+      "finding": {
+        "entity": "TEST-06",
+        "workflow": "loan",
+        "status": "DISCREPANCY",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "240000.00",
+        "currency": "NOK",
+        "citations": {
+          "agreement.pdf@p1": "c826530caa2f79015e7b6f0b70cff51dbcc475e28f73c3da1365013e8111b8c0",
+          "plan.pdf@p1": "112f02ee666ab0d538c0caad4f4ee597069898d973991ecc82649b5e00f4edf0",
+          "scope.json@workflow": "ad89550ba077fef6b915f765f49082ca682d13c73dc249f0de01aa4e174763d4",
+          "trial.csv@r3": "3ad11c9e50e5b592975d20b5a3555d832b7893533b9646b47ce6c7da1c8fba4d"
+        },
+        "scans": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 11.638600029982626
+    },
+    {
+      "finding": {
+        "entity": "TEST-07",
+        "workflow": "loan",
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "currency": "EUR",
+        "citations": {
+          "agreement.pdf@p1": "1ef87ca5f7a6eaf18b45f4075fea3f31ce5bab4409a53291acad7c14385a6c10",
+          "plan.pdf@p1": "b2636d91abd4d4b560102d2e21d9959163b7356372db274e7d561561d9b7acb8",
+          "scope.json@workflow": "cb03a4345fb7d339571dd89e3f4511dc138e68083fc2339429a739de82699440",
+          "trial.csv@r3": "8adc0346f89a568c65a73471c8b69657c4fffbe3750fb48d3faeacb424e550e7"
+        },
+        "scans": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 11.44539995584637
+    },
+    {
+      "finding": {
+        "entity": "TEST-08",
+        "workflow": "loan",
+        "status": "MISSING_EVIDENCE",
+        "reason": "Need linked agreement and installment schedule",
+        "delta": null,
+        "currency": null,
+        "citations": {
+          "agreement.pdf@p1": "8623003c46d599b702345d3cf7c251440fda6b5d177bcaa0783df10412e92a84",
+          "scope.json@workflow": "6ed78b953a5a3144f7aee3bda47e39de1cb3c3b70b79869b909a35663bc44579",
+          "trial.csv@r3": "50644c7ccf2e3d6634d4fdffb04b3c1aed4782b8e48fbaf8ae3171d8dc04782c"
+        },
+        "scans": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 8.118300000205636
+    },
+    {
+      "finding": {
+        "entity": "TEST-09",
+        "workflow": "cutoff",
+        "status": "DISCREPANCY",
+        "reason": "Potential cutoff timing difference",
+        "delta": "85000.00",
+        "currency": "NOK",
+        "citations": {
+          "invoice.pdf@p1": "1b67196e93521c41d953d8dd6a6d199d3bad387025a0a26c512a010022117577",
+          "ledger.csv@r3": "a30cd11e29fa9594bcabd621e0076248d117ba5eecb1a2592ffe6ee54c5d748e",
+          "scope.json@workflow": "1a1c3b3d562c2240b99764c186530e5a655a64d9c4b960474b382c4f77260f3e"
+        },
+        "scans": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 8.663400076329708
+    },
+    {
+      "finding": {
+        "entity": "TEST-10",
+        "workflow": "cutoff",
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "currency": "NOK",
+        "citations": {
+          "invoice.pdf@p1": "8226a989ffcf094598da44d0a82a8b4d54f1269626dcab9d005e5f9919c7c17a",
+          "ledger.csv@r3": "49776d36119094d1d581e05b5a5a801a32e951630eb22138a007dbcf41732e60",
+          "scope.json@workflow": "b1c647c77409db9deacce77b48bae304ebd68c0b4e77fd4ab9afdf0e64b6b8fc"
+        },
+        "scans": []
+      },
+      "cpu_ms": 15.625,
+      "wall_ms": 8.414599928073585
+    },
+    {
+      "finding": {
+        "entity": "TEST-11",
+        "workflow": "cutoff",
+        "status": "MATCH",
+        "reason": "Scoped evidence minus recorded amount",
+        "delta": "0.00",
+        "currency": "EUR",
+        "citations": {
+          "invoice.pdf@p1": "7f4de367cceb2e0b377acd146e4c0251f96ff4524cee58884f3ab3f9e0674a80",
+          "ledger.csv@r3": "b7aa3c8571278a86cf613cba01e470d0934f1841fc884ff352248780812e23d1",
+          "scope.json@workflow": "f6f472c489502531c2603f1569a0f25236343cbf8bb3ab4be95d73a43a996d7b"
+        },
+        "scans": []
+      },
+      "cpu_ms": 0.0,
+      "wall_ms": 9.4395000487566
+    },
+    {
+      "finding": {
+        "entity": "TEST-12",
+        "workflow": "cutoff",
+        "status": "REVIEW_REQUIRED",
+        "reason": "Verify raster evidence against cited original",
+        "delta": null,
+        "currency": null,
+        "citations": {
+          "invoice.pdf@p1": "83471aae7193f2e3a187f2c843f092d41bdbd35a3d4619280505f3f65a1b496f",
+          "ledger.csv@r3": "45db38ef144d2a6cb1dcc93fb7f06c7f9ba90e1d27fc5038524b281245422d7e",
+          "scope.json@workflow": "c30224890c631c205f84f84298bdfe9ba9928b369b0d74341e2fd022f7721907"
+        },
+        "scans": [
+          {
+            "file": "invoice.pdf",
+            "extracted_chars": 201
+          }
+        ]
+      },
+      "cpu_ms": 187.5,
+      "wall_ms": 179.4803999364376
+    }
+  ],
+  "peak_process_bytes": 106573824,
+  "network_or_process_attempts": [],
+  "python": "3.12.10"
+}
