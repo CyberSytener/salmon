@@ -1,0 +1,11 @@
+{
+  "entity": "DEMO-82",
+  "account": "2284",
+  "ref": "LN-14",
+  "currency": "EUR",
+  "close": "2024-12-31",
+  "workflow": "loan",
+  "start": "2024-01-01",
+  "next_end": "2025-12-31",
+  "renditions": {}
+}
