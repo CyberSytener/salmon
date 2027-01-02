@@ -133,6 +133,34 @@ def _check_portable_manifest() -> dict[str, Any]:
     }
 
 
+def _check_optional_detectors() -> dict[str, Any]:
+    try:
+        import rizzo_detector
+    except ModuleNotFoundError:
+        return {
+            "ok": True,
+            "rizzoPii": {
+                "detectorId": "model:rizzo-pii",
+                "enabledByDefault": False,
+                "packagedInPortable": False,
+                "installed": False,
+                "available": False,
+                "loaded": False,
+                "status": "NOT_PACKAGED",
+                "containsPii": False,
+            },
+        }
+    except Exception as exc:
+        return {"ok": False, "errorCode": type(exc).__name__}
+
+    st = rizzo_detector.diagnostic_status(verify_hashes=False)
+    safe_default = st.get("enabledByDefault") is False and st.get("containsPii") is False
+    return {
+        "ok": safe_default,
+        "rizzoPii": {"installed": True, **st},
+    }
+
+
 def run_diagnostics(hub_instance: Any = None) -> dict[str, Any]:
     """Run privacy-safe offline readiness diagnostics across Salmon subsystems."""
     py = _check_python()
@@ -141,7 +169,8 @@ def run_diagnostics(hub_instance: Any = None) -> dict[str, Any]:
     sec = _check_security(hub_instance=hub_instance)
     hooks = _check_saap_hooks()
     portable = _check_portable_manifest()
-    overall = all((py["ok"], ocr["ok"], packs["ok"], sec["ok"], hooks["ok"], portable["ok"]))
+    opt_det = _check_optional_detectors()
+    overall = all((py["ok"], ocr["ok"], packs["ok"], sec["ok"], hooks["ok"], portable["ok"], opt_det["ok"]))
     return {
         "ok": overall,
         "containsPii": False,
@@ -152,6 +181,7 @@ def run_diagnostics(hub_instance: Any = None) -> dict[str, Any]:
         "security": sec,
         "saapHooks": hooks,
         "portableManifest": portable,
+        "optionalDetectors": opt_det,
     }
 
 
@@ -166,7 +196,7 @@ def main() -> int:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         print(f"Salmon Diagnostics — ok={report['ok']}")
-        for key in ("python", "ocr", "packs", "security", "saapHooks", "portableManifest"):
+        for key in ("python", "ocr", "packs", "security", "saapHooks", "portableManifest", "optionalDetectors"):
             print(f"  [{'OK' if report[key]['ok'] else 'WARN'}] {key}")
     return 0 if report["ok"] else 1
 

@@ -340,6 +340,13 @@
           <option value="auto">Правила, модули и локальная LLM</option>
           <option value="local">Только правила и модули</option>
         </select>
+        <div id="rizzoSettings" style="margin-top:10px">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:.88rem">
+            <input type="checkbox" id="useRizzo" autocomplete="off">
+            <span>Кандидаты Rizzo-PII для PDF (опционально, только REVIEW)</span>
+          </label>
+          <p id="rizzoStatus" class="profile-note" role="status" style="margin-top:4px"></p>
+        </div>
         <details id="dictionaryPanel">
           <summary>Словари <span id="dictionaryCount"></span></summary>
           <p class="profile-note">Введите по одному слову или фразе в строке. Поиск учитывает границы слов и игнорирует регистр. Включите нужную категорию в разделе «Текст в PDF и на фото».</p>

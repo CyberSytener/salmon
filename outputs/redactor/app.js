@@ -32,8 +32,32 @@ function inProfile(item) {
   return !item.kind || profile.has(item.kind);
 }
 
+let useRizzo = false;
+
+async function refreshRizzoStatus() {
+  const note = $("rizzoStatus");
+  if (!note) return;
+  try {
+    const response = await fetch("/api/detectors/rizzo");
+    if (!response.ok) throw new Error();
+    const info = await response.json();
+    if (info.loaded) {
+      note.textContent = "Rizzo-PII: загружен в изолированном процессе · все кандидаты поступают в REVIEW.";
+    } else if (info.available) {
+      note.textContent = "Rizzo-PII: отключён по умолчанию · локальные веса доступны (загружаются только при включении).";
+    } else if (info.weightsPresent && !info.runtimeAvailable) {
+      note.textContent = "Rizzo-PII: отключён по умолчанию · не найдено окружение onnxruntime/tokenizers.";
+    } else {
+      note.textContent = "Rizzo-PII: отключён по умолчанию · локальные веса не подключены (требуется REDACTOR_RIZZO_DIR).";
+    }
+  } catch {
+    note.textContent = "Rizzo-PII: статус дополнительного детектора недоступен.";
+  }
+}
+
 async function refreshModelStatus() {
   const label = $("modelStatus");
+  void refreshRizzoStatus();
   try {
     const response = await fetch("/api/model");
     if (!response.ok) throw new Error();
@@ -401,7 +425,7 @@ async function scan(retry = false) {
       updateSearch();
       const reasons = [];
       try {
-        const response = await post(`/api/scan/${token}/${part.number}`, {
+        const scanBody = {
           reviewNameVariants: reviewNameVariants && categories.includes("name"),
           model, categories, modules: moduleSettings.fields, reviewIndirect: categories.includes("other"),
           dictionaries: Object.fromEntries(Object.entries(dictionaries).filter(([kind]) => categories.includes(kind))),
@@ -409,7 +433,9 @@ async function scan(retry = false) {
           layoutStats: Object.fromEntries(pdfSettings.layouts.filter(l => layoutStats[l.id]).map(l => [l.id,layoutStats[l.id]])),
           templateOnly: pdfSettings.fast && !retry,
           packIds: activeWorkspacePacks,
-        });
+        };
+        if (useRizzo && state.kind === "pdf") scanBody.rizzo = true;
+        const response = await post(`/api/scan/${token}/${part.number}`, scanBody);
         const result = await response.json();
         if (state.token !== token) return;
         if (result.unfamiliar) reasons.push("Возможна новая форма с номером. Проверьте поля. Обучение доступно в профиле → Шаблоны PDF.");
@@ -427,6 +453,16 @@ async function scan(retry = false) {
           reasons.push("Часть ответа модели не удалось сопоставить с текстом.");
         } else if (searchesText && !model) {
           reasons.push("Контекстный поиск пропущен после сбоя модели.");
+        }
+        if (result.rizzo === "unavailable") {
+          reasons.push("Дополнительный детектор Rizzo-PII недоступен или локальные веса не прошли проверку SHA-256.");
+          void refreshRizzoStatus();
+        } else if (result.rizzo === "malformed") {
+          reasons.push("Ответ Rizzo-PII отклонён проверкой границ и геометрии.");
+        } else if (result.rizzo === "overflow") {
+          reasons.push("Страница превышает окно токенов Rizzo-PII. Проверьте поля вручную.");
+        } else if (result.rizzo === "ok") {
+          void refreshRizzoStatus();
         }
         for (const item of result.findings) {
           const key = findingKey(item);
@@ -468,11 +504,14 @@ function applyProfile() {
   const nextDictionaries = readDictionaries();
   if (!nextDictionaries) return;
   const nextVariants = Boolean(nextDictionaries.name?.terms.length && $("reviewNameVariants").checked);
+  const nextRizzo = Boolean($("useRizzo")?.checked);
+  const rizzoChanged = nextRizzo !== useRizzo;
   const namesChanged = nextVariants !== reviewNameVariants ||
     JSON.stringify(dictionaries.name) !== JSON.stringify(nextDictionaries.name);
-  const changed = namesChanged || JSON.stringify(dictionaries) !== JSON.stringify(nextDictionaries) ||
+  const changed = rizzoChanged || namesChanged || JSON.stringify(dictionaries) !== JSON.stringify(nextDictionaries) ||
     JSON.stringify(next) !== JSON.stringify(moduleSettings) ||
     JSON.stringify(templates) !== JSON.stringify(pdfSettings);
+  useRizzo = nextRizzo;
   reviewNameVariants = nextVariants;
   dictionaries = nextDictionaries;
   pdfSettings = templates;
@@ -490,6 +529,17 @@ function applyProfile() {
   if (!state.token) return;
   const after = fileCategories().filter((kind) => profile.has(kind));
   if (!changed && before.join() === after.join()) return;
+  if (rizzoChanged && !useRizzo) {
+    state.findings = state.findings.filter(item => {
+      if (!item.rizzoCandidate || item.active || item.corrected) return true;
+      if (item === state.selected) {
+        state.selected = null;
+        setDrawing(false);
+      }
+      item.row.remove();
+      return false;
+    });
+  }
   if (namesChanged) {
     // Discard pending comparisons from the previous roster. Keep accepted masks.
     state.findings = state.findings.filter(item => {
@@ -912,6 +962,8 @@ $("fieldDialog").oncancel = event => { if ($("saveFields").disabled) event.preve
 $("openProfile").addEventListener("click", () => {
   for (const input of profileOptions) input.checked = profile.has(input.value);
   $("scanEngine").value = $("scanEngine").disabled ? "local" : moduleSettings.engine;
+  if ($("useRizzo")) $("useRizzo").checked = useRizzo;
+  void refreshRizzoStatus();
   $("moduleMessage").textContent = "";
   openDictionaries();
   $("moduleRows").replaceChildren();
@@ -941,9 +993,11 @@ $("download").addEventListener("click", () => {
   const empty = !state.findings.some((item) => item.active && inProfile(item));
   const suggestions = state.findings.filter(item => item.reviewOnly && !item.active && inProfile(item));
   const variants = suggestions.filter(item => item.nameVariant).length;
-  const indirect = suggestions.length - variants;
+  const rizzoPending = suggestions.filter(item => item.rizzoCandidate).length;
+  const indirect = suggestions.length - variants - rizzoPending;
   if (!pending && !empty && !suggestions.length) return void download();
   const summary = [];
+  if (rizzoPending) summary.push("Непроверенные кандидаты Rizzo-PII — " + rizzoPending + ". Подтвердите нужные маски перед сохранением.");
   if (variants) summary.push("Не выбраны возможные варианты ФИО — " + variants + ". Проверьте их перед сохранением.");
   if (indirect) summary.push("Невыбранные подсказки о косвенных признаках — " + indirect + ". Проверьте, можно ли узнать человека по сочетанию полей.");
   if (state.review.some(part => part.nameReviewNeeded)) summary.push("Проверьте ФИО на фотографии. Основной поиск мог пропустить надписи.");

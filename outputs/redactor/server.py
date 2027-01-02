@@ -1259,6 +1259,20 @@ class Handler(BaseHTTPRequestHandler):
             })
         elif self.command == "GET" and route == ["api", "saap", "hooks"]:
             self.json({"hooks": saap_hooks.REGISTRY.status()})
+        elif self.command == "GET" and route == ["api", "detectors", "rizzo"]:
+            try:
+                import rizzo_detector as _rizzo
+                self.json(_rizzo.diagnostic_status(verify_hashes=False))
+            except ModuleNotFoundError:
+                self.json({
+                    "detectorId": "model:rizzo-pii",
+                    "enabledByDefault": False,
+                    "packagedInPortable": False,
+                    "available": False,
+                    "loaded": False,
+                    "status": "NOT_PACKAGED",
+                    "containsPii": False,
+                })
         elif self.command == "GET" and route == ["api", "diagnostics"]:
             import diagnose as _diag
             self.json(_diag.run_diagnostics(hub_instance=hub.default_hub()))
@@ -1488,12 +1502,16 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Не удалось прочитать подпись поля.")
             self.json(document_modules.learn(lines, box, options["kind"], TEXT_CATEGORIES))
         elif len(route) == 4 and route[:2] == ["api", "scan"] and self.command == "POST":
-            (data, info), number = get_document(route[2], workspace_id=self.request_workspace()), int(route[3])
+            ws_id = self.request_workspace()
+            (data, info), number = get_document(route[2], workspace_id=ws_id), int(route[3])
             options = json.loads(self.body(196608))
             if not isinstance(options, dict):
                 raise ValueError("Некорректные настройки поиска.")
             if not 0 <= number < len(info["pages"]):
                 raise ValueError("Страница недоступна.")
+            if "rizzo" in options and not isinstance(options["rizzo"], bool):
+                raise ValueError("Некорректная настройка детектора Rizzo.")
+            use_rizzo = options.get("rizzo") is True
             modules = document_modules.compile_modules(options.get("modules", []), TEXT_CATEGORIES)
             modules.extend(phrase_index.compile_dictionaries(options.get("dictionaries", {}), TEXT_CATEGORIES,
                                                            review_names=options.get("reviewNameVariants") is True))
@@ -1541,11 +1559,41 @@ class Handler(BaseHTTPRequestHandler):
                                 pack_id=ph["packId"],
                                 pack_version=ph["packVersion"],
                                 ocr_used=bool(email_options.get("raster_text")),
+                                workspace_id=ws_id,
                                 checksum_valid=ph.get("checksumValid"),
                             )
                             finding["evidence"] = ev.to_ui_meta()
                             result["findings"].append(finding)
                             existing_boxes.add(key)
+                if use_rizzo:
+                    try:
+                        import rizzo_detector as _rizzo
+                    except ModuleNotFoundError:
+                        result["rizzo"] = "unavailable"
+                        result["rizzoMeta"] = {
+                            "detectorId": "model:rizzo-pii",
+                            "status": "unavailable",
+                            "ok": False,
+                            "errorCode": "NOT_PACKAGED",
+                            "containsPii": False,
+                        }
+                    else:
+                        rz_res = _rizzo.augment_pdf_findings(
+                            pdf_bytes=data,
+                            page_number=number,
+                            lines=lines,
+                            baseline_findings=result["findings"],
+                            categories=text,
+                            labels_map=LABELS,
+                            enabled=True,
+                            ocr_used=bool(email_options.get("raster_text")),
+                            ocr_failed=bool(ocr_failure),
+                            projection=email_options.get("projection"),
+                            workspace_id=ws_id,
+                        )
+                        result["findings"] = rz_res.findings
+                        result["rizzo"] = rz_res.status
+                        result["rizzoMeta"] = rz_res.to_safe_meta()
                 if ("identifier" in text and not ocr_failure and not result["templateHits"]
                         and not email_options.get("projection")):
                     result["unfamiliar"] = discovery.unfamiliar(lines,layouts)

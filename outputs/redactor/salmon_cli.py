@@ -70,45 +70,92 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
     review_pending = 0
     ocr_failures = 0
     model_failures = 0
+    rizzo_failures = 0
+    use_rizzo = bool(getattr(args, "use_rizzo", False))
+    ws_norm = str(args.workspace or "default").strip().lower() or "default"
 
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         page_count = len(pdf)
         for pno, page in enumerate(pdf):
+            words = page.get_text("words")
+            ocr_used = bool(server.needs_ocr(page, words))
             with rec.stage("pdf_parsing"):
-                lines, failed = server.page_lines(page)
+                lines, failed = server.page_lines(page, words=words)
             if failed:
                 ocr_failures += 1
             with rec.stage("rule_detection"):
                 findings, model_status = server.scan_page(
-                    pno, lines, use_model=bool(args.use_model), review_indirect=True,
+                    pno, lines, use_model=bool(args.use_model), raster_text=ocr_used, review_indirect=True,
                 )
             if bool(args.use_model) and model_status != "ok":
                 model_failures += 1
-            seen = {(f.get("kind"), tuple(f.get("box") or ())) for f in findings}
-            for f in findings:
-                if f.get("reviewOnly") and not args.include_review:
-                    review_pending += 1
-                    continue
-                masks.append({"page": pno, "box": list(f["box"])})
-                category_counts[str(f.get("kind") or "other")] += 1
+
+            page_findings: list[dict[str, Any]] = list(findings)
+            seen = {(f.get("kind"), tuple(f.get("box") or ())) for f in page_findings}
             if active_packs:
                 with rec.stage("pack_detection"):
                     for ph in salmon_packs.scan_lines_with_packs(lines, active_packs):
                         key = (ph["kind"], tuple(ph["box"]))
                         if key in seen:
                             continue
-                        if ph.get("reviewOnly") and not args.include_review:
-                            review_pending += 1
-                            continue
-                        masks.append({"page": pno, "box": list(ph["box"])})
-                        category_counts[str(ph["kind"])] += 1
+                        pack_item = {
+                            "page": pno,
+                            "box": ph["box"],
+                            "kind": ph["kind"],
+                            "label": server.LABELS.get(ph["kind"], ph["kind"]),
+                            "text": ph["text"],
+                            "source": ph["source"],
+                            "reviewOnly": bool(ph.get("reviewOnly")),
+                        }
+                        ev = server.evidence_contract.adapt_pack_finding(
+                            pack_item,
+                            pack_id=ph["packId"],
+                            pack_version=ph["packVersion"],
+                            ocr_used=ocr_used,
+                            workspace_id=ws_norm,
+                            checksum_valid=ph.get("checksumValid"),
+                        )
+                        pack_item["evidence"] = ev.to_ui_meta()
+                        page_findings.append(pack_item)
                         seen.add(key)
+
+            if use_rizzo:
+                with rec.stage("model_assisted"):
+                    try:
+                        import rizzo_detector as _rizzo
+                    except ModuleNotFoundError:
+                        rizzo_failures += 1
+                    else:
+                        rz_res = _rizzo.augment_pdf_findings(
+                            pdf_bytes=data,
+                            page_number=pno,
+                            lines=lines,
+                            baseline_findings=page_findings,
+                            categories=server.TEXT_CATEGORIES,
+                            labels_map=server.LABELS,
+                            enabled=True,
+                            ocr_used=ocr_used,
+                            ocr_failed=failed,
+                            workspace_id=ws_norm,
+                        )
+                        page_findings = rz_res.findings
+                        if not rz_res.ok:
+                            rizzo_failures += 1
+
+            for f in page_findings:
+                if f.get("reviewOnly") and not args.include_review:
+                    review_pending += 1
+                    continue
+                masks.append({"page": pno, "box": list(f["box"])})
+                category_counts[str(f.get("kind") or "other")] += 1
 
     block_reasons: list[str] = []
     if ocr_failures > 0:
         block_reasons.append("OCR_FAILURE")
     if model_failures > 0:
         block_reasons.append("MODEL_DEGRADED")
+    if rizzo_failures > 0:
+        block_reasons.append("RIZZO_DEGRADED")
     if review_pending > 0:
         block_reasons.append("UNRESOLVED_REVIEW")
 
@@ -119,7 +166,7 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
             "error": block_reasons[0],
             "blockReasons": block_reasons,
             "containsPii": False,
-            "workspaceId": str(args.workspace or "default").strip().lower() or "default",
+            "workspaceId": ws_norm,
             "pages": page_count,
             "packsApplied": [p["id"] for p in active_packs],
             "masksExported": 0,
@@ -127,6 +174,7 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
             "reviewPendingCount": review_pending,
             "ocrFailures": ocr_failures,
             "modelFailures": model_failures,
+            **({"rizzoFailures": rizzo_failures} if use_rizzo else {}),
             "verified": False,
             "stagesMs": snap["stagesMs"],
             "peakRssMiB": snap["peakRssMiB"],
@@ -153,7 +201,7 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
     summary = {
         "ok": True,
         "containsPii": False,
-        "workspaceId": str(args.workspace or "default").strip().lower() or "default",
+        "workspaceId": ws_norm,
         "pages": page_count,
         "packsApplied": [p["id"] for p in active_packs],
         "masksExported": len(masks),
@@ -161,6 +209,7 @@ def _cmd_redact_pdf(args: argparse.Namespace) -> int:
         "reviewPendingCount": review_pending,
         "ocrFailures": ocr_failures,
         "modelFailures": model_failures,
+        **({"rizzoFailures": rizzo_failures} if use_rizzo else {}),
         "verified": bool(v_info.get("ok")),
         "stagesMs": snap["stagesMs"],
         "peakRssMiB": snap["peakRssMiB"],
@@ -253,6 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_red.add_argument("--workspace", default="default")
     p_red.add_argument("--packs", default="", help="Comma-separated Community Pack IDs")
     p_red.add_argument("--use-model", action="store_true")
+    p_red.add_argument("--use-rizzo", action="store_true", help="Enable optional local Rizzo-PII candidate detector (REVIEW-only)")
     p_red.add_argument("--include-review", action="store_true", help="Also mask reviewOnly suggestions")
     p_red.add_argument("--report", default="", help="Optional path for zero-PII JSON summary")
     p_red.set_defaults(func=_cmd_redact_pdf)
