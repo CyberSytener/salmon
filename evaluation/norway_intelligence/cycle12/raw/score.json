@@ -1,0 +1,504 @@
+{
+  "G": {
+    "metrics": {
+      "cases": 24,
+      "issued": 0,
+      "supported": 0,
+      "exact": 0,
+      "wrong_bindings": 0,
+      "checked_rows": 0,
+      "unsupported": 0,
+      "detected": 0,
+      "missed": 8,
+      "false_alert": 0,
+      "wrong_match": 0,
+      "unresolved": 24,
+      "queue": 24,
+      "queue_citations": 131,
+      "citations": 131,
+      "valid": 131,
+      "confirmations": 0,
+      "cpu_ms": 234.375,
+      "wall_ms": 232.56169992964715
+    },
+    "details": [
+      {
+        "entity": "SYN-01",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-02",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-03",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-04",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-05",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-06",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-07",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unmapped page layout",
+        "citations": 1
+      },
+      {
+        "entity": "SYN-08",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unmapped page layout",
+        "citations": 1
+      },
+      {
+        "entity": "SYN-09",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unmapped page layout",
+        "citations": 1
+      },
+      {
+        "entity": "SYN-10",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-11",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-12",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unresolved identity or period: periode",
+        "citations": 2
+      },
+      {
+        "entity": "SYN-13",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-14",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-15",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-16",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-17",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-18",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "ambiguous row band",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-19",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unmapped page layout",
+        "citations": 7
+      },
+      {
+        "entity": "SYN-20",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unmapped page layout",
+        "citations": 7
+      },
+      {
+        "entity": "SYN-21",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unmapped page layout",
+        "citations": 7
+      },
+      {
+        "entity": "SYN-22",
+        "truth": "D",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unresolved column header",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-23",
+        "truth": "M",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unresolved column header",
+        "citations": 9
+      },
+      {
+        "entity": "SYN-24",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unresolved column header",
+        "citations": 9
+      }
+    ],
+    "peak_bytes": 58003456,
+    "events": [],
+    "median_cpu_ms": 15.625,
+    "median_wall_ms": 8.881400048267096,
+    "historical_cases": 38,
+    "historic_supported": 31,
+    "preserved": 31,
+    "all_historic_identical": 38,
+    "published_checked": 35,
+    "published_identical": 35
+  },
+  "global": {
+    "metrics": {
+      "cases": 24,
+      "issued": 16,
+      "supported": 16,
+      "exact": 16,
+      "wrong_bindings": 0,
+      "checked_rows": 36,
+      "unsupported": 0,
+      "detected": 8,
+      "missed": 0,
+      "false_alert": 0,
+      "wrong_match": 0,
+      "unresolved": 8,
+      "queue": 16,
+      "queue_citations": 230,
+      "citations": 379,
+      "valid": 379,
+      "confirmations": 0,
+      "cpu_ms": 312.5,
+      "wall_ms": 322.8891004109755
+    },
+    "details": [
+      {
+        "entity": "SYN-01",
+        "truth": "D",
+        "delta": "1920.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 8
+      },
+      {
+        "entity": "SYN-02",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 8
+      },
+      {
+        "entity": "SYN-03",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "document currency mismatch",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-04",
+        "truth": "D",
+        "delta": "1920.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 8
+      },
+      {
+        "entity": "SYN-05",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 8
+      },
+      {
+        "entity": "SYN-06",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "incomplete occurrence cover",
+        "citations": 3
+      },
+      {
+        "entity": "SYN-07",
+        "truth": "D",
+        "delta": "1920.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 10
+      },
+      {
+        "entity": "SYN-08",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 10
+      },
+      {
+        "entity": "SYN-09",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "competing table revisions",
+        "citations": 12
+      },
+      {
+        "entity": "SYN-10",
+        "truth": "D",
+        "delta": "1920.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 8
+      },
+      {
+        "entity": "SYN-11",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 8
+      },
+      {
+        "entity": "SYN-12",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unresolved identity or period: periode",
+        "citations": 2
+      },
+      {
+        "entity": "SYN-13",
+        "truth": "D",
+        "delta": "9000.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 28
+      },
+      {
+        "entity": "SYN-14",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 28
+      },
+      {
+        "entity": "SYN-15",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "incomplete occurrence cover",
+        "citations": 10
+      },
+      {
+        "entity": "SYN-16",
+        "truth": "D",
+        "delta": "9000.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 28
+      },
+      {
+        "entity": "SYN-17",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 28
+      },
+      {
+        "entity": "SYN-18",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "incomplete occurrence cover",
+        "citations": 10
+      },
+      {
+        "entity": "SYN-19",
+        "truth": "D",
+        "delta": "9000.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 31
+      },
+      {
+        "entity": "SYN-20",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 31
+      },
+      {
+        "entity": "SYN-21",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "unresolved identity or period: periode",
+        "citations": 11
+      },
+      {
+        "entity": "SYN-22",
+        "truth": "D",
+        "delta": "9000.50",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 28
+      },
+      {
+        "entity": "SYN-23",
+        "truth": "M",
+        "delta": "0.00",
+        "supported": true,
+        "binding_errors": 0,
+        "reason": "unique structural cover",
+        "citations": 28
+      },
+      {
+        "entity": "SYN-24",
+        "truth": "U",
+        "delta": null,
+        "supported": false,
+        "binding_errors": 0,
+        "reason": "competing table revisions",
+        "citations": 30
+      }
+    ],
+    "peak_bytes": 58138624,
+    "events": [],
+    "median_cpu_ms": 15.625,
+    "median_wall_ms": 14.593950065318495,
+    "historical_cases": 38,
+    "historic_supported": 31,
+    "preserved": 31,
+    "all_historic_identical": 38,
+    "published_checked": 35,
+    "published_identical": 35
+  }
+}
