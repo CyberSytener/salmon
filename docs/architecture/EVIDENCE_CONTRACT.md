@@ -21,4 +21,4 @@ Unified internal evidence contract shared by Document Redactor and the NDA AI Pr
   - automatic candidate suppression from a single field label is prohibited.
 
 ## Adapters
-`adapt_rule_finding`, `adapt_dictionary_finding`, `adapt_spatial_finding`, `adapt_indirect_finding`, `adapt_pack_finding`, `adapt_model_finding`, `adapt_gateway_span`, `adapt_finding_auto`.
+`adapt_rule_finding`, `adapt_dictionary_finding`, `adapt_spatial_finding`, `adapt_indirect_finding`, `adapt_pack_finding`, `adapt_model_finding`, `adapt_gateway_span`, `adapt_finding_auto`, plus optional post-alpha Gateway financial review adapter `FinancialSpan.to_evidence` (`outputs/redactor/financial_evidence.py`, `detector_id="financial:contextual_evidence"`, `review_only=True`, `mandatory=False`, `ui_state="REVIEW_REQUIRED"`).
